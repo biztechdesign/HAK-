@@ -5112,3 +5112,5 @@ main > #printing-methods { background: var(--hk-color-bg-alt); padding-block: cl
     radial-gradient(100% 30% at 100% 0%, color-mix(in srgb, var(--hk-orange-500) 26%, transparent) 0%, transparent 70%),
     radial-gradient(90% 25% at 0% 100%, color-mix(in srgb, var(--hk-orange-400) 18%, transparent) 0%, transparent 70%); }
 }
+/* v1.7.6 — no focus ring on the programmatic skip-link target (main, tabindex -1); it drew a line around the whole page (D-189) */
+main[tabindex="-1"]:focus, main[tabindex="-1"]:focus-visible, [tabindex="-1"]:not(a, button, input, select, textarea, [role]):focus-visible { outline: none; }
