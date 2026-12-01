@@ -57,6 +57,25 @@
   --hk-warm-600: #6B5D4B;
   --hk-warm-700: #4E4437;
 
+  /* Photo-matched tints (D-143): backdrops that continue a photo's own background so text
+     panels and photos read as one surface. Use only behind the matching photography. */
+  --hk-tint-blush: #F7E8E4;       /* premium gift-set photo backdrop */
+  --hk-tint-mist: #EEF1F6;        /* desk pen-set photo backdrop */
+  --hk-tint-periwinkle: #EFF2FC;  /* new-arrivals stand photo backdrop */
+  --hk-tint-clay: #EDDACE;        /* About band photo backdrop */
+
+  /* Third-party brand colours — the only non-HAK colours allowed (D-143) */
+  --hk-color-whatsapp: #25D366;
+  --hk-color-whatsapp-hover: #1EBE5A;
+
+  /* Product badge variants (D-151): semantic aliases of palette tokens, no new colours */
+  --hk-badge-bestseller-bg: var(--hk-indigo-50);  --hk-badge-bestseller-text: var(--hk-indigo-500);
+  --hk-badge-new-bg: var(--hk-green-50);          --hk-badge-new-text: var(--hk-green-800);
+  --hk-badge-sale-bg: var(--hk-orange-50);        --hk-badge-sale-text: var(--hk-orange-700);
+  --hk-badge-limited-bg: var(--hk-amber-50);      --hk-badge-limited-text: var(--hk-amber-800);
+  --hk-badge-out-bg: var(--hk-neutral-100);       --hk-badge-out-text: var(--hk-neutral-600);
+  --hk-badge-exclusive-bg: var(--hk-indigo-800);  --hk-badge-exclusive-text: var(--hk-neutral-0);
+
   /* Functional */
   --hk-green-50:  #EDF7F0;
   --hk-green-200: #B7DFC4;
@@ -93,7 +112,7 @@
      mobile <768 · tablet 768–1023 · desktop 1024–1439 · large ≥1440 */
   --hk-text-display: 2.25rem;   /* hero        36 / 44 / 52 / 56 */
   --hk-text-h1:      2rem;      /*             32 / 40 / 44 / 48 */
-  --hk-text-h2:      1.625rem;  /* section     26 / 30 / 34 / 36 */
+  --hk-text-h2:      1.75rem;   /* section     28 / 30 / 34 / 36 (v0.90.0) */
   --hk-text-h3:      1.5rem;    /* promotional 24 / 26 / 30 / 32 */
   --hk-text-h4:      1.25rem;   /*             20 / 22 / 24 / 24 */
   --hk-text-h5:      1.0625rem; /* card title  17 / 18 / 18 / 18 */
@@ -357,7 +376,7 @@
 /* Stepped type scale (D-80) */
 @media (min-width: 768px)  { :root { --hk-text-display: 2.75rem; --hk-text-h1: 2.5rem;  --hk-text-h2: 1.875rem; --hk-text-h3: 1.625rem; --hk-text-h4: 1.375rem; --hk-text-h5: 1.125rem; } }
 @media (min-width: 1024px) { :root { --hk-text-display: 3.25rem; --hk-text-h1: 2.75rem; --hk-text-h2: 2.125rem; --hk-text-h3: 1.875rem; --hk-text-h4: 1.5rem; } }
-@media (min-width: 1440px) { :root { --hk-text-display: 3.5rem;  --hk-text-h1: 3rem;    --hk-text-h2: 2.25rem;  --hk-text-h3: 2rem; } }
+@media (min-width: 1440px) { :root { --hk-text-display: 3.75rem; --hk-text-h1: 3rem;    --hk-text-h2: 2.25rem;  --hk-text-h3: 2rem; } }
 
 /* Ultra-wide: product grids may widen (D-17). */
 @media (min-width: 1920px) {

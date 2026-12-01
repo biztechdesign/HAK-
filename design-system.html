@@ -15,15 +15,15 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,200..300,0..1,0&display=block">
 
   <!-- Shared project CSS (load order matters) -->
-  <link rel="stylesheet" href="assets/css/tokens.css?v=0.74.6">
-  <link rel="stylesheet" href="assets/css/styles.css?v=0.74.6">
-  <link rel="stylesheet" href="assets/css/components.css?v=0.74.6">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=1.7.5">
+  <link rel="stylesheet" href="assets/css/styles.css?v=1.7.5">
+  <link rel="stylesheet" href="assets/css/components.css?v=1.7.5">
   <!-- Showcase-only CSS -->
-  <link rel="stylesheet" href="assets/css/design-system.css?v=0.74.6">
+  <link rel="stylesheet" href="assets/css/design-system.css?v=1.7.5">
 
   <!-- Tailwind CSS v3 (prototype Play CDN) + shared config. Replace with compiled CSS in production. -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script src="tailwind.config.js?v=0.74.6"></script>
+  <script src="tailwind.config.js?v=1.7.5"></script>
 </head>
 <body class="ds-body">
   <a class="hk-skip-link" href="#ds-main">Skip to content</a>
@@ -140,6 +140,196 @@
             <figure class="ds-dont"><div class="ds-logo-stage" style="background:var(--hk-color-bg-page)"><span class="hk-logo" style="font-size:2rem;color:#15803D" aria-hidden="true">HAK<span class="hk-logo__plus" style="color:#7C3AED">+</span></span></div><figcaption class="ds-dont__label"><span class="material-symbols-rounded icon-16" aria-hidden="true">close</span>Do not recolour</figcaption></figure>
             <figure class="ds-dont"><div class="ds-logo-stage" style="background:var(--hk-orange-500)"><span class="hk-logo" style="font-size:2rem" aria-hidden="true">HAK<span class="hk-logo__plus">+</span></span></div><figcaption class="ds-dont__label"><span class="material-symbols-rounded icon-16" aria-hidden="true">close</span>Do not place on orange or busy imagery</figcaption></figure>
             <figure class="ds-dont"><div class="ds-logo-stage" style="background:var(--hk-color-bg-page)"><span class="hk-logo" style="font-size:2rem;text-shadow:0 4px 10px rgba(0,0,0,.4)" aria-hidden="true">HAK<span class="hk-logo__plus">+</span></span></div><figcaption class="ds-dont__label"><span class="material-symbols-rounded icon-16" aria-hidden="true">close</span>Do not add effects or shadows</figcaption></figure>
+          </div>
+        </section>
+
+<!-- =====================================================================
+     CURRENT RULES (v0.85.0)
+     ===================================================================== -->
+        <h2 class="ds-group-title">Current rules</h2>
+
+        <section class="ds-section" id="current-rules" data-ds-section="Current approved rules" data-ds-group="Current rules" data-ds-keywords="rules approved pills navy band eyebrow orange card action whatsapp tint">
+          <div class="ds-section__head"><div><h2 class="hk-h3">Current approved rules (v1.6.2, 1 Dec 2026)</h2><p>These rules reflect the client reviews of 1 Dec 2026 (D-128 to D-148). Where an older note further down this page disagrees, <strong>this section wins</strong>. The full list is in <code class="ds-inline">documentation/design-system.md</code>, section 0.</p></div></div>
+          <div class="ds-preview">
+            <ul class="hk-body-sm" style="display:grid;gap:var(--hk-space-2);margin:0;padding-inline-start:1.25rem">
+              <li><strong>Foundations unchanged:</strong> Gabarito headings, Inter everything else; Material Symbols Rounded at weight 300; brand tokens only.</li>
+              <li><strong>Pills</strong> (<code class="ds-inline">--hk-radius-full</code>) are functional only: filter chips, badges, the language toggle, counters and circular icon controls. <strong>Every standard button and input uses 8 px</strong> (<code class="ds-inline">--hk-radius-base</code>, D-186).</li>
+              <li><strong>Two full-width deep-navy bands:</strong> the hero and the catalogue band. Everything else sits in the container on white.</li>
+              <li><strong>Section headings:</strong> a navy Gabarito H2 with "View all …" or arrows on the right. <strong>No eyebrow and no description</strong> (D-142).</li>
+              <li><strong>Product cards:</strong> a royal-indigo compact pill "Add to cart" for in-stock items; an outlined pill "Request a quote" for sourced items; semantic tinted badges (D-151); stock status next to the price (D-148).</li>
+              <li><strong>Links:</strong> every standalone link is Inter 14/500 in royal indigo (<code class="ds-inline">--hk-color-text-link</code>), white on dark surfaces, with an 18 px arrow (D-148).</li>
+              <li><strong>Auto-advance</strong> is allowed for the hero, event tabs, featured products and announcements, only if it pauses on hover and focus, stops off screen and respects reduced motion.</li>
+            </ul>
+            <div class="ds-row" style="margin-block-start:var(--hk-space-6)">
+              <a class="hk-btn hk-btn--accent hk-pill" href="#current-rules">Request a quote</a>
+              <a class="hk-btn hk-pill" href="#current-rules">Book an online meeting</a>
+              <a class="hk-btn hk-btn--secondary hk-pill" href="#current-rules">Request a callback</a>
+            </div>
+            <h3 class="hk-h6" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Colour exceptions (D-143)</h3>
+            <div style="display:grid;gap:var(--hk-space-4);grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))">
+              <div style="display:flex;align-items:center;gap:var(--hk-space-3)"><span style="inline-size:2.5rem;block-size:2.5rem;border-radius:var(--hk-radius-base);background:var(--hk-tint-blush);box-shadow:inset 0 0 0 1px var(--hk-color-border)"></span><span class="hk-body-sm"><code class="ds-inline">--hk-tint-blush</code><br>Behind the premium gift-set photo only</span></div>
+              <div style="display:flex;align-items:center;gap:var(--hk-space-3)"><span style="inline-size:2.5rem;block-size:2.5rem;border-radius:var(--hk-radius-base);background:var(--hk-tint-mist);box-shadow:inset 0 0 0 1px var(--hk-color-border)"></span><span class="hk-body-sm"><code class="ds-inline">--hk-tint-mist</code><br>Behind the desk pen-set photo only</span></div>
+              <div style="display:flex;align-items:center;gap:var(--hk-space-3)"><span style="inline-size:2.5rem;block-size:2.5rem;border-radius:var(--hk-radius-base);background:var(--hk-tint-periwinkle);box-shadow:inset 0 0 0 1px var(--hk-color-border)"></span><span class="hk-body-sm"><code class="ds-inline">--hk-tint-periwinkle</code><br>Behind the new-arrivals photo only</span></div>
+              <div style="display:flex;align-items:center;gap:var(--hk-space-3)"><span style="inline-size:2.5rem;block-size:2.5rem;border-radius:var(--hk-radius-base);background:var(--hk-tint-clay);box-shadow:inset 0 0 0 1px var(--hk-color-border)"></span><span class="hk-body-sm"><code class="ds-inline">--hk-tint-clay</code><br>About band photo backdrop</span></div>
+              <div style="display:flex;align-items:center;gap:var(--hk-space-3)"><span style="inline-size:2.5rem;block-size:2.5rem;border-radius:var(--hk-radius-base);background:var(--hk-color-whatsapp);box-shadow:inset 0 0 0 1px var(--hk-color-border)"></span><span class="hk-body-sm"><code class="ds-inline">--hk-color-whatsapp</code><br>WhatsApp chat button only (third-party brand)</span></div>
+            </div>
+          </div>
+        </section>
+
+<!-- =====================================================================
+     VISUAL REFINEMENT (v0.90.0, D-148) — live components, same markup and CSS as the homepage
+     ===================================================================== -->
+        <section class="ds-section" id="refinement-v090" data-ds-section="Homepage components (v0.90)" data-ds-group="Current rules" data-ds-keywords="typography headings eyebrow buttons links chips hexagon product card badge event accordion carousel steps floating label input icons">
+          <div class="ds-section__head"><div><h2 class="hk-h3">Homepage components (v0.90.0)</h2><p>Each example below uses the homepage's own markup and classes, so it renders from the same CSS. When a homepage component changes, this section changes with it.</p></div></div>
+
+          <h3 class="hk-h6" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Type hierarchy</h3>
+          <div class="ds-preview" style="display:grid;gap:var(--hk-space-4)">
+            <div style="background:var(--hk-color-bg-brand-deep);padding:var(--hk-space-6);border-radius:var(--hk-banner-radius)" class="hk-hero2"><p class="hk-hero2__eyebrow">Eyebrow on dark · Inter 14/500</p><p class="hk-hero2__title" style="font-size:clamp(2.25rem,1.2rem + 3.2vw,4rem)">Hero display.<span class="hk-hero2__accent">Gabarito 700.</span></p></div>
+            <div class="hk-split-head hk-split-head--v2"><div class="hk-split-head__title"><p class="hk-h2" style="margin:0;font-family:var(--hk-font-heading);font-size:var(--hk-text-h2);font-weight:600;color:var(--hk-indigo-800)">Section heading · H2 36 / 28</p></div><div class="hk-split-head__aside"><a class="hk-btn-soft" href="#refinement-v090">View all<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+            <div class="hk-post hk-post--lead"><span class="hk-eyebrow" style="color:var(--hk-color-text-muted)">Eyebrow on light · Inter 14/500, muted</span><p class="hk-post__title" style="margin:0;color:var(--hk-indigo-700)">Promotional heading · H3 32 / 24</p><p class="hk-post__text">Body copy · Inter 16/400, line height 1.6.</p></div>
+            <div><h3 class="hk-need__title" style="color:var(--hk-indigo-700)">Supporting banner heading · H4 24 / 20</h3><h3 class="hk-steps4__title">Card title · Inter 600, 18 / 16</h3><p class="hk-steps4__text">Supporting description · Inter 14/400, line height 1.55.</p><p class="hk-post__meta">Metadata · Inter 13/400</p></div>
+          </div>
+
+          <h3 class="hk-h6" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Buttons and links</h3>
+          <div class="ds-preview"><div class="ds-row" style="align-items:center;flex-wrap:wrap;gap:var(--hk-space-3)">
+            <a class="hk-btn hk-btn--accent hk-btn--lg" href="#refinement-v090">Request a quote</a>
+            <a class="hk-btn hk-btn--lg" href="#refinement-v090">Functional action</a>
+            <a class="hk-btn hk-btn--secondary hk-btn--lg" href="#refinement-v090">Secondary action</a>
+            <a class="hk-btn hk-btn--sm" href="#refinement-v090">Compact 40 px</a>
+            <a class="hk-btn-soft" href="#refinement-v090">View all products<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+            <a class="hk-link--editorial" href="#refinement-v090">Text link<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+            <a class="hk-occ-tile__more" href="#refinement-v090">Card link<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+          </div>
+          <p class="hk-body-sm" style="margin-block-start:var(--hk-space-3)">Action hierarchy (D-164): orange filled = conversion; royal-indigo filled = functional; outlined = secondary; outlined royal indigo (<code class="ds-inline">.hk-btn-soft</code>, 40 px, 8 px radius, Inter 14/500, 18 px arrow; soft indigo fill on hover, D-165) = section-level "View all" discovery; plain indigo text link = card-level discovery. All buttons are pills: 48 px standard, 40 px compact, Inter 14/600.</p></div>
+
+          <h3 class="hk-h6" id="ds-button-system" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Button system and carousel controls (D-186)</h3>
+          <div class="ds-preview" style="display:grid;gap:var(--hk-space-5)">
+            <div class="ds-row" style="flex-wrap:wrap;gap:var(--hk-space-3);align-items:center">
+              <a class="hk-btn hk-btn--accent hk-btn--lg" href="#ds-button-system">Conversion · lg 48</a>
+              <a class="hk-btn hk-btn--lg" href="#ds-button-system">Functional · lg 48</a>
+              <a class="hk-btn hk-btn--secondary hk-btn--lg" href="#ds-button-system">Secondary · lg 48</a>
+              <a class="hk-btn-soft" href="#ds-button-system">View all · md 44<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+              <a class="hk-btn hk-btn--sm" href="#ds-button-system">Header · sm 36</a>
+              <button type="button" class="hk-btn hk-btn--lg" disabled>Disabled</button>
+              <a class="hk-occ-tile__more" style="display:inline-flex" href="#ds-button-system">Tertiary link<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+            </div>
+            <div class="ds-row" style="gap:var(--hk-space-6);align-items:center;flex-wrap:wrap">
+              <div style="display:flex;gap:var(--hk-space-2)"><button type="button" class="hk-carousel__btn" disabled aria-label="Previous (disabled)"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button><button type="button" class="hk-carousel__btn" aria-label="Previous"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button><button type="button" class="hk-carousel__btn hk-carousel__btn--primary" aria-label="Next"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></div>
+              <div style="display:flex;gap:var(--hk-space-2);padding:var(--hk-space-3);border-radius:var(--hk-card-radius);background:var(--hk-color-bg-brand-deep)"><a class="hk-btn hk-btn--lg hk-catalogue-full__ghost" href="#ds-button-system">Inverse · lg 48</a><button type="button" class="hk-hero2__arrow" aria-label="Previous"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button><button type="button" class="hk-hero2__arrow hk-hero2__arrow--next" aria-label="Next"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></div>
+            </div>
+            <p class="hk-body-sm" style="margin:0">All standard buttons use an 8 px radius on the token height scale (36 / 44 / 48). Carousel controls are 44 px circles, in a light variant (festivals) and a dark variant (hero). Pills appear only on functional chips and badges.</p>
+          </div>
+
+          <h3 class="hk-h6" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Filter chips and category hexagons (default, match, dimmed)</h3>
+          <div class="ds-preview"><div class="hk-filter-chips" role="group" aria-label="Filter categories"><button type="button" class="hk-filter-chip" data-ds-filter="all" aria-pressed="true">All</button><button type="button" class="hk-filter-chip" data-ds-filter="gift" aria-pressed="false">Gift sets</button><button type="button" class="hk-filter-chip" data-ds-filter="tech" aria-pressed="false">Tech</button><button type="button" class="hk-filter-chip" data-ds-filter="drink" aria-pressed="false">Drinkware</button><button type="button" class="hk-filter-chip" data-ds-filter="office" aria-pressed="false">Office</button><button type="button" class="hk-filter-chip" data-ds-filter="bags" aria-pressed="false">Bags</button><button type="button" class="hk-filter-chip" data-ds-filter="events" aria-pressed="false">Events</button></div><ul class="hk-cat-cards" role="list" style="grid-template-columns:repeat(4,minmax(0,8rem))"><li class="hk-cat-card" data-groups="gift"><span class="hk-cat-card__media"><img src="assets/images/categories/hk534-barakah-gift-set.webp" alt="" width="405" height="329" loading="lazy"></span><a class="hk-cat-card__name" href="#" data-route="category/gift-sets/ready">Ready gift sets</a></li><li class="hk-cat-card is-match" data-groups="gift"><span class="hk-cat-card__media"><img src="assets/images/categories/hk0511-astoria-gift-set.webp" alt="" width="362" height="304" loading="lazy"></span><a class="hk-cat-card__name" href="#" data-route="category/gift-sets/custom">Custom gift sets</a></li><li class="hk-cat-card" data-groups="tech"><span class="hk-cat-card__media"><img src="assets/images/categories/hk0506-retentir-speaker.webp" alt="" width="341" height="208" loading="lazy"></span><a class="hk-cat-card__name" href="#" data-route="category/gadgets/speakers">Bluetooth speakers</a></li><li class="hk-cat-card is-dim" data-groups="tech"><span class="hk-cat-card__media"><img src="assets/images/categories/hk0449-cogent-power-bank.webp" alt="" width="197" height="304" loading="lazy"></span><a class="hk-cat-card__name" href="#" data-route="category/gadgets/power-banks">Power banks</a></li></ul></div>
+
+          <h3 class="hk-h6" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Product cards and badges (in stock, sourced)</h3>
+          <div class="ds-preview"><ul role="list" style="display:grid;gap:var(--hk-space-5);grid-template-columns:repeat(auto-fill,minmax(14rem,16rem));list-style:none;margin:0;padding:0"><li class="hk-shop-card hk-shop-card--v5" data-badge="best-seller" aria-labelledby="ds-p1">
+              <div class="hk-shop-card__media">
+                <span class="hk-shop-card__badge">Best seller</span>
+                <img src="assets/images/products/hk91-atsali-bottle.webp" alt="" width="413" height="488" loading="lazy">
+              </div>
+              <div class="hk-shop-card__body">
+                <h3 class="hk-shop-card__name" id="ds-p1"><a href="#refinement-v090">Matte thermal bottle 500 ml</a></h3>
+                <div class="hk-shop-card__row"><p class="hk-price"><span class="hk-price__now">AED 32</span></p><span class="hk-stock hk-stock--in">In stock</span></div>
+                <button type="button" class="hk-shop-card__cta"><span>Add to cart</span><span class="material-symbols-rounded" aria-hidden="true">add_shopping_cart</span></button>
+              </div>
+            </li><li class="hk-shop-card hk-shop-card--v5" data-badge="new-arrival" aria-labelledby="ds-p2">
+              <div class="hk-shop-card__media">
+                <span class="hk-shop-card__badge">New arrival</span>
+                <img src="assets/images/products/hk494-arduous-notebook.webp" alt="" width="413" height="488" loading="lazy">
+              </div>
+              <div class="hk-shop-card__body">
+                <h3 class="hk-shop-card__name" id="ds-p2"><a href="#refinement-v090">MagSafe wireless charging notebook</a></h3>
+                <div class="hk-shop-card__row"><p class="hk-price hk-price--request"><span class="hk-price__now">Price on request</span></p><span class="hk-stock hk-stock--sourced">Sourced</span></div>
+                <button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote"><span>Request a quote</span><span class="material-symbols-rounded" aria-hidden="true">request_quote</span></button>
+              </div>
+            </li></ul></div>
+
+          <h3 class="hk-h6" id="ds-badge-variants" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Product badge variants (D-151)</h3>
+          <div class="ds-preview"><div class="ds-row" style="gap:var(--hk-space-3);flex-wrap:wrap;align-items:center">
+            <span class="hk-shop-card__badge hk-shop-card__badge--bestseller" style="position:static">Best seller</span>
+            <span class="hk-shop-card__badge hk-shop-card__badge--new" style="position:static">New arrival</span>
+            <span class="hk-shop-card__badge hk-shop-card__badge--sale" style="position:static">Sale</span>
+            <span class="hk-shop-card__badge hk-shop-card__badge--limited" style="position:static">Limited stock</span>
+            <span class="hk-shop-card__badge hk-shop-card__badge--out" style="position:static">Out of stock</span>
+            <span class="hk-shop-card__badge hk-shop-card__badge--exclusive" style="position:static">Exclusive</span>
+          </div>
+          <p class="hk-body-sm" style="margin-block-start:var(--hk-space-3)">Inter 12/600, sentence case, 6 px radius, 4 × 10 px padding; Best seller, New arrival and Sale are solid (royal indigo, green-800, amber-600 with white text, D-163), top-left of the product image. The variant follows the card's <code class="ds-inline">data-badge</code> value from product data (<code class="ds-inline">best-seller</code>, <code class="ds-inline">new-arrival</code>, <code class="ds-inline">sale</code>, <code class="ds-inline">limited-stock</code>, <code class="ds-inline">out-of-stock</code>, <code class="ds-inline">exclusive</code>), or a <code class="ds-inline">hk-shop-card__badge--*</code> modifier. Tokens: <code class="ds-inline">--hk-badge-*-bg</code> and <code class="ds-inline">--hk-badge-*-text</code>. Every pair passes AA: Best seller 10.75:1, New arrival 7.13:1, Sale 5.02:1. A card shows no badge when there is no product data for one.</p></div>
+
+          <h3 class="hk-h6" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Event selection (selected and inactive rows) and carousel controls</h3>
+          <div class="ds-preview" style="display:grid;gap:var(--hk-space-6)"><div class="hk-event-index hk-event-index--v2" style="display:block;max-inline-size:28rem"><div class="hk-event-index__list"><button type="button" class="hk-event-tab" aria-selected="true" aria-pressed="true"><span class="hk-event-tab__thumb" aria-hidden="true"><img src="assets/images/events/exhibitions-and-trade-shows.webp" alt="" width="1200" height="800" loading="lazy"></span><span><span class="hk-event-tab__title">Exhibitions and trade shows</span></span><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button><button type="button" class="hk-event-tab" aria-pressed="false"><span class="hk-event-tab__thumb" aria-hidden="true"><img src="assets/images/events/conferences-and-seminars.webp" alt="" width="1200" height="800" loading="lazy"></span><span><span class="hk-event-tab__title">Conferences and seminars</span></span><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button><button type="button" class="hk-event-tab" aria-pressed="false"><span class="hk-event-tab__thumb" aria-hidden="true"><img src="assets/images/events/corporate-meetings.webp" alt="" width="1200" height="800" loading="lazy"></span><span><span class="hk-event-tab__title">Corporate meetings</span></span><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></div></div><div class="hk-carousel__controls">
+            <button type="button" class="hk-carousel__btn" aria-label="Previous occasions"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button>
+            <button type="button" class="hk-carousel__btn hk-carousel__btn--primary" aria-label="Next occasions"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
+          </div></div>
+
+          <h3 class="hk-h6" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Gifts by need: accordion labels and overlay</h3>
+          <div class="ds-preview"><ul class="hk-needs" role="list" style="max-inline-size:52rem"><li class="hk-need hk-need--indigo is-open" data-hk-need>
+            <button type="button" class="hk-need__tab" aria-expanded="true" aria-controls="ds-need-elite" id="ds-need-elite-tab"><span>Elite gifts</span></button>
+            <div class="hk-need__panel" id="ds-need-elite" role="region" aria-labelledby="ds-need-elite-tab">
+              <img class="hk-need__img" src="assets/images/gifts/1400/elite-gifts.webp" alt="" width="1400" height="591" loading="lazy">
+              <div class="hk-need__label hk-overlay-card"><h3 class="hk-need__title hk-overlay-card__title">Elite gifts</h3><p class="hk-need__desc hk-overlay-card__text">Luxury sets for VIPs, board members and key partners.</p><div class="hk-overlay-card__actions"><a class="hk-need__link hk-btn-soft" href="#" data-route="gifting/elite">Shop elite<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+            </div>
+          </li><li class="hk-need hk-need--peach" data-hk-need>
+            <button type="button" class="hk-need__tab" aria-expanded="false" aria-controls="ds-need-premium" id="ds-need-premium-tab"><span>Premium gifts</span></button>
+            <div class="hk-need__panel" id="ds-need-premium" role="region" aria-labelledby="ds-need-premium-tab">
+              <img class="hk-need__img" src="assets/images/gifts/1400/premium-gifts.webp" alt="" width="1400" height="591" loading="lazy">
+              <div class="hk-need__label hk-overlay-card"><h3 class="hk-need__title hk-overlay-card__title">Premium gifts</h3><p class="hk-need__desc hk-overlay-card__text">Refined pieces for valued clients and senior teams.</p><div class="hk-overlay-card__actions"><a class="hk-need__link hk-btn-soft" href="#" data-route="gifting/premium">Shop premium<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+            </div>
+          </li><li class="hk-need hk-need--mist" data-hk-need>
+            <button type="button" class="hk-need__tab" aria-expanded="false" aria-controls="ds-need-executive" id="ds-need-executive-tab"><span>Executive gifts</span></button>
+            <div class="hk-need__panel" id="ds-need-executive" role="region" aria-labelledby="ds-need-executive-tab">
+              <img class="hk-need__img" src="assets/images/gifts/1400/executive-gifts.webp" alt="" width="1400" height="591" loading="lazy">
+              <div class="hk-need__label hk-overlay-card"><h3 class="hk-need__title hk-overlay-card__title">Executive gifts</h3><p class="hk-need__desc hk-overlay-card__text">Polished everyday essentials for managers and partners.</p><div class="hk-overlay-card__actions"><a class="hk-need__link hk-btn-soft" href="#" data-route="gifting/executive">Shop executive<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+            </div>
+          </li></ul></div>
+
+          <h3 class="hk-h6" id="ds-overlay-card" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Image overlay card (D-159)</h3>
+          <div class="ds-preview" style="display:grid;gap:var(--hk-space-5);grid-template-columns:repeat(auto-fill,minmax(22rem,1fr))">
+            <div style="position:relative;block-size:18rem;border-radius:var(--hk-banner-radius);overflow:hidden;background:var(--hk-neutral-100)"><img src="assets/images/events/exhibitions-and-trade-shows.webp" alt="" style="position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover"><div class="hk-overlay-card"><h4 class="hk-overlay-card__title">Exhibitions and trade shows</h4><p class="hk-overlay-card__text">Variant with a conversion button and a text link, as used in Corporate events.</p><div class="hk-overlay-card__actions"><a class="hk-btn hk-btn--accent hk-event-panel__cta" href="#ds-overlay-card">Request a quote</a><a class="hk-link--editorial" href="#ds-overlay-card">View gift ideas<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div></div>
+            <div style="position:relative;block-size:18rem;border-radius:var(--hk-banner-radius);overflow:hidden;background:var(--hk-neutral-100)"><img src="assets/images/gifts/elite-gifts.webp" alt="" style="position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover"><div class="hk-overlay-card"><h4 class="hk-overlay-card__title">Elite gifts</h4><p class="hk-overlay-card__text">Variant with one collection link, as used in Gifts by need.</p><div class="hk-overlay-card__actions"><a class="hk-link--editorial" href="#ds-overlay-card">Shop elite<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div></div>
+          </div>
+          <p class="hk-body-sm" style="margin-block:var(--hk-space-3) 0">The <code class="ds-inline">.hk-overlay-card</code> component has <code class="ds-inline">__title</code>, <code class="ds-inline">__text</code> and <code class="ds-inline">__actions</code> parts. It is solid white and sits at the bottom of the image with a 20 px inset (16 px under 768 px), 20 × 24 px padding and a 12 px radius, with no shadow, blur or gradient. The title is Gabarito 24/600 in dark ink and the text Inter 15 in slate; there is 8 px from title to text and 16 px from text to actions. Actions sit below the text; when the card is 820 px or wider (the open Gifts by need panel on desktop) they move to the right of the text.</p>
+
+          <h3 class="hk-h6" id="ds-newsletter-variants" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Newsletter panel variants (D-160)</h3>
+          <div class="ds-preview" style="display:grid;gap:var(--hk-space-5);grid-template-columns:repeat(auto-fill,minmax(22rem,1fr))">
+            <div class="hk-newsletter hk-newsletter--card hk-newsletter--dark " style="grid-template-columns:minmax(0,1fr);gap:var(--hk-space-4)">
+              <div class="hk-newsletter__intro"><p class="hk-h3" style="margin:0;color:var(--hk-neutral-0)">Deep navy (homepage)</p><p style="margin:var(--hk-space-2) 0 0">New collections, corporate gifting ideas and business updates.</p></div>
+              <div class="hk-field hk-field--float"><input class="hk-input" id="ds-nl-a" type="email" placeholder=" " value="name@company.com"><label class="hk-label" for="ds-nl-a">Work email</label></div>
+              <div><a class="hk-btn hk-btn--accent hk-btn--lg" href="#ds-newsletter-variants">Subscribe for updates</a></div>
+            </div>
+            <div class="hk-newsletter hk-newsletter--card hk-newsletter--dark hk-newsletter--spectrum" style="grid-template-columns:minmax(0,1fr);gap:var(--hk-space-4)">
+              <div class="hk-newsletter__intro"><p class="hk-h3" style="margin:0;color:var(--hk-neutral-0)">Spectrum (not in use)</p><p style="margin:var(--hk-space-2) 0 0">New collections, corporate gifting ideas and business updates.</p></div>
+              <div class="hk-field hk-field--float"><input class="hk-input" id="ds-nl-b" type="email" placeholder=" " value="name@company.com"><label class="hk-label" for="ds-nl-b">Work email</label></div>
+              <div><a class="hk-btn hk-btn--accent hk-btn--lg" href="#ds-newsletter-variants">Subscribe for updates</a></div>
+            </div>
+          </div>
+          <p class="hk-body-sm" style="margin-block:var(--hk-space-3) 0">Both use <code class="ds-inline">.hk-newsletter--dark</code>, the shared dark-surface form (D-172: solid deep navy, 48 px fields with an 8 px radius, lighter navy field fill, indigo-100 labels, an orange focus border and a rectangular orange CTA); add <code class="ds-inline">.hk-newsletter--spectrum</code> for the multi-colour version. It is built only from brand tokens: an indigo-800 to indigo-600 base with orange-500 and orange-400 fields at the left and top, periwinkle (indigo-400) at the top right, royal indigo at the lower right, and a fine grain. The orange is kept away from the text and from the orange Subscribe button, which stays at 4:1 or better against its background. Fields are solid indigo-900, so the floating-label notch stays clean. On phones the colour sits at the top and middle, and the bottom stays deep indigo.</p>
+
+          <h3 class="hk-h6" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Process steps</h3>
+          <div class="ds-preview"><ol class="hk-steps4" style="max-inline-size:40rem;grid-template-columns:repeat(2,minmax(0,1fr))"><li class="hk-steps4__item">
+              <span class="hk-steps4__num" aria-hidden="true">01</span>
+              <div class="hk-steps4__media"><img src="assets/images/process/step-1.webp" alt="" width="600" height="400" loading="lazy"></div>
+              <h3 class="hk-steps4__title">Choose products</h3>
+              <p class="hk-steps4__text">Pick from the catalogue or share your brief, and we shortlist the right items.</p>
+            </li><li class="hk-steps4__item">
+              <span class="hk-steps4__num" aria-hidden="true">02</span>
+              <div class="hk-steps4__media"><img src="assets/images/process/step-2.webp" alt="" width="600" height="400" loading="lazy"></div>
+              <h3 class="hk-steps4__title">Share your branding</h3>
+              <p class="hk-steps4__text">Send your logo, colours and placement; we advise on the best printing method.</p>
+            </li></ol></div>
+
+          <h3 class="hk-h6" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Outlined floating-label inputs (empty, populated)</h3>
+          <div class="ds-preview" style="display:grid;gap:var(--hk-space-4);grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))"><div class="hk-field hk-field--float"><input class="hk-input" id="ds-fl-name" name="name" type="text" autocomplete="name" placeholder=" "><label class="hk-label" for="ds-fl-name">Full name</label></div><div class="hk-field hk-field--float"><input class="hk-input" id="ds-fl-company" name="name" type="text" autocomplete="name" placeholder=" " value="HAK Plus"><label class="hk-label" for="ds-fl-company">Company name</label></div></div>
+
+          <h3 class="hk-h6" style="margin-block:var(--hk-space-6) var(--hk-space-3)">Icons, radius and spacing</h3>
+          <div class="ds-preview">
+            <div class="ds-row" style="gap:var(--hk-space-5);align-items:center;color:var(--hk-color-text-brand)">
+              <span class="material-symbols-rounded" style="font-size:16px" aria-hidden="true">arrow_forward</span><span class="hk-body-sm">16 inline</span>
+              <span class="material-symbols-rounded" style="font-size:20px" aria-hidden="true">add_shopping_cart</span><span class="hk-body-sm">20 button</span>
+              <span class="material-symbols-rounded" style="font-size:24px" aria-hidden="true">local_shipping</span><span class="hk-body-sm">24 benefit and navigation</span>
+            </div>
+            <p class="hk-body-sm" style="margin-block-start:var(--hk-space-3)">Material Symbols Rounded, weight 300, fill 0, grade 0. Radius: 12 px cards, 16 px banners and panels, full for buttons, chips and badges. Spacing: 64 px between sections (40 px on phones), 24 px from heading to content, 12 px from image to title, 8 px from title to text and from eyebrow to heading.</p>
           </div>
         </section>
 
@@ -366,7 +556,7 @@
         </section>
 
         <section class="ds-section" id="elevation" data-ds-section="Elevation" data-ds-group="Foundations" data-ds-keywords="shadow depth">
-          <div class="ds-section__head"><div><h2 class="hk-h3">Elevation</h2><p>Surfaces separate through background, spacing and borders first. Shadows are reserved for layers above the page. Product cards have no shadow.</p></div></div>
+          <div class="ds-section__head"><div><h2 class="hk-h3">Elevation</h2><p>Surfaces separate through background, spacing and borders first. Shadows are reserved for layers above the page. Product cards rest without a shadow and take shadow 1 on hover.</p></div></div>
           <div class="ds-preview ds-preview--alt">
             <div class="ds-tiles">
               <div class="ds-tile" style="border:0;border-radius:var(--hk-radius-lg);box-shadow:var(--hk-shadow-0)">0 · base surface</div>
@@ -433,7 +623,7 @@
             <div class="ds-row">
               <button type="button" class="hk-btn hk-btn--sm">Apply filters</button>
               <button type="button" class="hk-btn">View product</button>
-              <button type="button" class="hk-btn hk-btn--lg">Explore products<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></button>
+              <button type="button" class="hk-btn hk-btn--lg">Explore products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
               <button type="button" class="hk-btn hk-btn--icon hk-btn--ghost" aria-label="Search"><span class="material-symbols-rounded" aria-hidden="true">search</span></button>
               <button type="button" class="hk-btn hk-btn--icon hk-btn--secondary" aria-label="Share product"><span class="material-symbols-rounded" aria-hidden="true">share</span></button>
               <button type="button" class="hk-btn hk-btn--secondary" aria-pressed="false" data-hk-wishlist data-name="Thermal bottle"><span class="material-symbols-rounded" aria-hidden="true">favorite</span>Add to wishlist</button>
@@ -1083,7 +1273,7 @@
         <div class="hk-alert hk-alert--neutral"><span class="material-symbols-rounded" aria-hidden="true">photo_camera</span><div class="hk-alert__body"><p>These are component demonstrations, not the homepage. Illustrations are <strong>representative placeholders</strong>; production needs real HAK Plus product, lifestyle and production photography. All headings and CTAs are HTML text.</p></div></div>
 
         <section class="ds-section" id="hero" data-ds-section="Hero compositions" data-ds-group="Marketing components" data-ds-keywords="hero banner split headline">
-          <div class="ds-section__head"><div><h2 class="hk-h3">Hero compositions</h2><p>One strong composition, no autoplay. Split hero: copy on a warm surface, merchandise arrangement on sand. Stacks image-below on mobile so the headline and actions come first.</p></div></div>
+          <div class="ds-section__head"><div><h2 class="hk-h3">Hero compositions</h2><p>Historical. The homepage now uses the full-width split slider (<code class="ds-inline">.hk-hero2</code>), which auto-advances and pauses on hover and focus (see Current rules). Split hero: copy on a warm surface, merchandise arrangement on sand. Stacks image-below on mobile so the headline and actions come first.</p></div></div>
           <div class="ds-preview ds-preview--flush">
             <div class="hk-promo hk-promo--split" style="border-radius:0" id="hero-demo">
               <div class="hk-promo__content">
@@ -1106,7 +1296,7 @@
             <div class="hk-usp"><span class="material-symbols-rounded" aria-hidden="true">local_shipping</span><div><p class="hk-usp__title">UAE-wide delivery</p><p class="hk-usp__text">Coverage to be confirmed. <span class="hk-provisional">Verify</span></p></div></div>
           </div>
           <p class="ds-note" style="margin-block-start:var(--hk-space-3)">Proof strip uses the client’s four benefits from the concept. Each claim must be verified before launch (design-decisions §9).</p>
-          <details class="ds-details" style="margin-block-start:var(--hk-space-4)"><summary><span class="material-symbols-rounded icon-20 icon-dir" aria-hidden="true">chevron_right</span>Rules and HTML</summary><div class="ds-details__body"><div class="ds-meta"><div><h4>Rules</h4><ul><li>Hero image: never lazy-loaded; provide width/height; <code class="ds-inline">fetchpriority="high"</code>.</li><li>If campaigns rotate, use manual controls with pause; no autoplay by default.</li><li>Headline ≤ 8 words; one primary and one secondary action.</li></ul></div></div><div class="ds-code" data-ds-snippet="hero-demo" data-ds-outer></div></div></details>
+          <details class="ds-details" style="margin-block-start:var(--hk-space-4)"><summary><span class="material-symbols-rounded icon-20 icon-dir" aria-hidden="true">chevron_right</span>Rules and HTML</summary><div class="ds-details__body"><div class="ds-meta"><div><h4>Rules</h4><ul><li>Hero image: never lazy-loaded; provide width/height; <code class="ds-inline">fetchpriority="high"</code>.</li><li>If campaigns rotate, auto-advance is allowed only with visible controls, pause on hover and focus, and no motion under reduced-motion settings.</li><li>Headline ≤ 8 words; one primary and one secondary action.</li></ul></div></div><div class="ds-code" data-ds-snippet="hero-demo" data-ds-outer></div></div></details>
         </section>
 
         <section class="ds-section" id="promos" data-ds-section="Promotional banners" data-ds-group="Marketing components" data-ds-keywords="promo banner campaign offer strip overlay">
@@ -1588,8 +1778,8 @@
           <div class="ds-preview">
             <div class="hk-explorer">
               <div class="hk-explorer__list" role="tablist" aria-label="Event types (example)" aria-orientation="vertical">
-                <button type="button" class="hk-explorer__tab" role="tab" id="dx-t1" aria-selected="true" aria-controls="dx-p1">Exhibitions and trade shows<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></button>
-                <button type="button" class="hk-explorer__tab" role="tab" id="dx-t2" aria-selected="false" aria-controls="dx-p2">Conferences and seminars<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></button>
+                <button type="button" class="hk-explorer__tab" role="tab" id="dx-t1" aria-selected="true" aria-controls="dx-p1">Exhibitions and trade shows<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
+                <button type="button" class="hk-explorer__tab" role="tab" id="dx-t2" aria-selected="false" aria-controls="dx-p2">Conferences and seminars<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
               </div>
               <div>
                 <div class="hk-explorer__panel" role="tabpanel" id="dx-p1" aria-labelledby="dx-t1" tabindex="0"><div class="hk-media hk-media--contain"><img src="assets/images/products/hk183-gertrude-lanyards.webp" alt="Lanyards for exhibition badges" width="413" height="488" loading="lazy"></div><div class="hk-explorer__body"><h3 class="hk-h5">Exhibitions and trade shows</h3><p>Giveaways and visitor bags.</p><ul class="hk-explorer__tags" aria-label="Suggested products"><li class="hk-badge">Tote bags</li><li class="hk-badge">Lanyards</li></ul></div></div>
@@ -1600,11 +1790,11 @@
         </section>
 
         <section class="ds-section" id="occasion-carousel" data-ds-section="Occasion carousel" data-ds-group="Homepage components" data-ds-keywords="occasion carousel seasonal slider card">
-          <div class="ds-section__head"><div><h2 class="hk-h3">Occasion carousel</h2><p><code class="ds-inline">.hk-carousel</code> (generic, <code class="ds-inline">data-hk-carousel</code>) with <code class="ds-inline">.hk-occ-card</code> items: full-bleed photo, white date pill, white name panel with an indigo arrow. Name only, no description. The whole card is one link (stretched). Manual only, no autoplay: scroll-snap track, prev/next move one card and disable at the ends, RTL-aware. 1.15 cards per view on phones, 2 from 640 px, 3 from 1024 px.</p></div><span class="hk-provisional">Occasion dates indicative</span></div>
+          <div class="ds-section__head"><div><h2 class="hk-h3">Occasion carousel</h2><p><code class="ds-inline">.hk-carousel</code> (generic, <code class="ds-inline">data-hk-carousel</code>) with <code class="ds-inline">.hk-occ-card</code> items: full-bleed photo, white date pill, white name panel with an indigo arrow. Name only, no description. The whole card is one link (stretched). Manual on this carousel: scroll-snap track, prev/next move one card and disable at the ends, RTL-aware. 1.15 cards per view on phones, 2 from 640 px, 3 from 1024 px.</p></div><span class="hk-provisional">Occasion dates indicative</span></div>
           <div class="hk-carousel" data-hk-carousel role="region" aria-roledescription="carousel" aria-label="Occasion carousel example">
             <div class="hk-carousel__controls" style="justify-content:flex-end;margin-block-end:var(--hk-space-4)">
               <button type="button" class="hk-carousel__btn" data-hk-carousel-prev aria-label="Previous occasions"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_back</span></button>
-              <button type="button" class="hk-carousel__btn" data-hk-carousel-next aria-label="Next occasions"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></button>
+              <button type="button" class="hk-carousel__btn" data-hk-carousel-next aria-label="Next occasions"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
             </div>
             <ul class="hk-carousel__track" role="list" data-hk-carousel-track>
               <li class="hk-occ-card"><img src="assets/images/occasions/eid-al-etihad.webp" alt="" width="1000" height="750" loading="lazy"><span class="hk-occ-card__when">2 December</span><div class="hk-occ-card__panel"><h3 class="hk-occ-card__name"><a href="#occasion-carousel">Eid Al Etihad</a></h3><span class="hk-occ-card__go" aria-hidden="true"><span class="material-symbols-rounded icon-dir">arrow_forward</span></span></div></li>
@@ -1696,7 +1886,7 @@
           <div class="ds-preview"><div class="ds-row" style="align-items:stretch">
             <div style="padding:var(--hk-space-6);border-radius:var(--hk-radius-lg);background:var(--hk-color-bg-alt)"><span class="hk-eyebrow">For businesses</span><p class="hk-h3" style="margin-block-start:var(--hk-space-2)">Planning a bulk order?</p></div>
             <div class="hk-on-dark" style="padding:var(--hk-space-6);border-radius:var(--hk-radius-lg);background:var(--hk-color-bg-brand-deep)"><span class="hk-eyebrow">For resellers</span><p class="hk-h3" style="margin-block-start:var(--hk-space-2);color:var(--hk-neutral-0)">Grow your business</p></div>
-          </div><p class="hk-body-sm hk-text-secondary">Informational labels, never links (D-113). Inter 13 px (14 px from 768), weight 500, sentence case, normal tracking, 8 px above the heading. Muted slate <code class="ds-inline">--hk-color-text-muted</code> #667085 on light surfaces (4.6–5.0:1 on white, cool neutral and peach); on the warm recipient banners, where #667085 is 4.3:1, the next slate step <code class="ds-inline">--hk-color-text-secondary</code>. Light orange <code class="ds-inline">--hk-orange-300</code> on dark indigo (8.5:1). Royal indigo is kept for links, actions and selected states. Mapping (D-114): Product collections (Shop by category), Featured products (Popular with our clients), Festivals and occasions, Corporate events, Gifts by recipient (Gifts that build relationships), Employee gifting, Client and partner gifting, Printing and personalisation, For resellers, For businesses, About HAK Plus, Blogs and insights. None on the hero, benefits, printing techniques, certifications, newsletter or footer.</p></div>
+          </div><p class="hk-body-sm hk-text-secondary">Historical: homepage section headings no longer carry eyebrows (D-142); labels inside cards still may. Informational labels, never links (D-113). Inter 13 px (14 px from 768), weight 500, sentence case, normal tracking, 8 px above the heading. Muted slate <code class="ds-inline">--hk-color-text-muted</code> #667085 on light surfaces (4.6–5.0:1 on white, cool neutral and peach); on the warm recipient banners, where #667085 is 4.3:1, the next slate step <code class="ds-inline">--hk-color-text-secondary</code>. Light orange <code class="ds-inline">--hk-orange-300</code> on dark indigo (8.5:1). Royal indigo is kept for links, actions and selected states. Mapping (D-114): Product collections (Shop by category), Featured products (Popular with our clients), Festivals and occasions, Corporate events, Gifts by recipient (Gifts that build relationships), Employee gifting, Client and partner gifting, Printing and personalisation, For resellers, For businesses, About HAK Plus, Blogs and insights. None on the hero, benefits, printing techniques, certifications, newsletter or footer.</p></div>
           <h3 class="ds-sub">Section heading with action</h3>
           <div class="ds-preview"><div class="hk-section-head" style="margin:0"><div class="hk-section-head__text"><span class="hk-eyebrow">Product collections</span><h2 class="hk-h2">Shop by category</h2></div><a class="hk-link--editorial" href="#harmonised">View all products<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
           <p class="hk-body-sm hk-text-secondary">.hk-section-head aligns its action (link, tabs or carousel controls) to the bottom of the heading row, not the eyebrow. Eyebrow to heading 8 px; heading group to content 24 px.</p></div>
@@ -1887,18 +2077,18 @@
   &lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
   &lt;link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Gabarito:wght@600;700&amp;display=swap"&gt;
   &lt;link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,200..300,0..1,0&amp;display=block"&gt;
-  &lt;link rel="stylesheet" href="assets/css/tokens.css?v=0.74.6"&gt;
-  &lt;link rel="stylesheet" href="assets/css/styles.css?v=0.74.6"&gt;
-  &lt;link rel="stylesheet" href="assets/css/components.css?v=0.74.6"&gt;
+  &lt;link rel="stylesheet" href="assets/css/tokens.css?v=1.7.5"&gt;
+  &lt;link rel="stylesheet" href="assets/css/styles.css?v=1.7.5"&gt;
+  &lt;link rel="stylesheet" href="assets/css/components.css?v=1.7.5"&gt;
   &lt;script src="https://cdn.tailwindcss.com/3.4.16"&gt;&lt;/script&gt;   &lt;!-- prototype only --&gt;
-  &lt;script src="tailwind.config.js?v=0.74.6"&gt;&lt;/script&gt;
+  &lt;script src="tailwind.config.js?v=1.7.5"&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
   &lt;a class="hk-skip-link" href="#main"&gt;Skip to content&lt;/a&gt;
   &lt;!-- shared announcement + header --&gt;
   &lt;main id="main" tabindex="-1"&gt; … &lt;/main&gt;
   &lt;!-- shared footer --&gt;
-  &lt;script src="assets/js/main.js?v=0.74.6"&gt;&lt;/script&gt;
+  &lt;script src="assets/js/main.js?v=1.7.5"&gt;&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre><button type="button" class="ds-copy" data-ds-copy-code><span class="material-symbols-rounded" aria-hidden="true">content_copy</span>Copy HTML</button></div>
           <div class="ds-table-wrap" style="margin-block-start:var(--hk-space-4)"><table class="ds-table"><caption class="sr-only">Compliance checklist</caption><thead><tr><th scope="col">Before shipping a page, confirm</th></tr></thead><tbody>
@@ -2075,7 +2265,7 @@
     </div></section>
   </template>
 
-  <script src="assets/js/main.js?v=0.74.6"></script>
-  <script src="assets/js/design-system.js?v=0.74.6"></script>
+  <script src="assets/js/main.js?v=1.7.5"></script>
+  <script src="assets/js/design-system.js?v=1.7.5"></script>
 </body>
 </html>

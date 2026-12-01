@@ -84,6 +84,10 @@
     HK0459: { price: 4.5, priceWas: 6 }, HK0047: { price: 11, priceWas: 14 }, HK182: { price: 5, priceWas: 7 }, HK317: { price: 13.5, priceWas: 18 },
     HK0049: { price: 12, priceWas: 15 }, HK183: { price: 4, priceWas: 5.5 }, HK0356: { price: 9, priceWas: 12 }, HK466: { price: 22, priceWas: 28 },
   };
+  // DEMO stock types (D-133): sourced items have no live stock, so they are quote-only (BRD Doc 12 §4.3).
+  // Replace with the system's product type / stock flags.
+  const demoSourced = ['HK494', 'HK0422', 'HK0047', 'HK0447'];
+  Object.values(products).flat().forEach((p) => { if (p.stock == null) p.stock = demoSourced.includes(p.sku) ? 'sourced' : 'in'; });
   if (CONFIG.demoPrices) Object.values(products).flat().forEach((p) => { if (p.price == null && demoPrices[p.sku]) Object.assign(p, demoPrices[p.sku]); });
   const categories = ['Drinkware', 'Bags', 'Gadgets', 'Stationery', 'Apparel', 'Lanyards and accessories', 'Gift sets', 'Promotional products', 'Kids'];
   const extraSearch = [
@@ -115,36 +119,45 @@
   const aed = (v) => `AED ${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   // Plain price only (D-103): "AED 12" or "AED 9.50"; no "From" or struck-through price
   const priceRow = (p) => {
-    if (p.price == null) return '<p class="hk-price hk-price--request"><span class="hk-price__now">Price on request</span></p>';
+    if (p.price == null || p.stock === 'sourced') return '<p class="hk-price hk-price--request"><span class="hk-price__now">Price on request</span></p>';
     const v = Number(p.price);
     return `<p class="hk-price"><span class="hk-price__now">AED ${v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}</span></p>`;
   };
   const card = (p, badge) => {
     const id = `hp-p${++n}`;
     const name = esc(p.name);
-    return `<li class="hk-shop-card hk-shop-card--v4"${badge ? ` data-badge="${badge.toLowerCase()}"` : ''} aria-labelledby="${id}">
+    const sourced = p.stock === 'sourced';
+    const label = badge === 'Offer' ? 'Sale' : badge;
+    return `<li class="hk-shop-card hk-shop-card--v5"${label ? ` data-badge="${label.toLowerCase().replace(/\s+/g, '-')}"` : ''} aria-labelledby="${id}">
       <div class="hk-shop-card__media">
-        ${badge ? `<span class="hk-shop-card__badge">${badge}</span>` : ''}
+        ${label ? `<span class="hk-shop-card__badge">${label}</span>` : ''}
         <img src="${IMG}${p.img}" alt="" width="413" height="488" loading="lazy">
         <div class="hk-shop-card__actions">
           <button type="button" class="hk-shop-card__action" data-hk-quickview data-name="${name}" aria-label="Quick view: ${name}"><span class="material-symbols-rounded" aria-hidden="true">center_focus_weak</span></button>
           <button type="button" class="hk-shop-card__action" data-hk-wishlist data-name="${name}" aria-pressed="false"><span class="material-symbols-rounded" aria-hidden="true">favorite</span></button>
           <button type="button" class="hk-shop-card__action" data-hk-compare data-name="${name}" aria-pressed="false" aria-label="Add ${name} to compare"><span class="material-symbols-rounded" aria-hidden="true">compare_arrows</span></button>
         </div>
-        <button type="button" class="hk-shop-card__quote" data-hk-add-cart data-name="${name}" aria-pressed="false"><span data-label>Add to cart</span><span class="material-symbols-rounded" aria-hidden="true">add_shopping_cart</span></button>
       </div>
       <div class="hk-shop-card__body">
-        <div class="hk-shop-card__info">
-          <h3 class="hk-shop-card__name" id="${id}"><a href="#" data-route="product/${esc(p.sku.toLowerCase().replace(/\s+/g, '-'))}">${name}</a></h3>
-        </div>
-        <div class="hk-shop-card__buy">
-          ${priceRow(p)}
-        </div>
+        <h3 class="hk-shop-card__name" id="${id}"><a href="#" data-route="product/${esc(p.sku.toLowerCase().replace(/\s+/g, '-'))}">${name}</a></h3>
+        <div class="hk-shop-card__row">${priceRow(p)}<span class="hk-stock hk-stock--${sourced ? 'sourced' : 'in'}">${sourced ? 'Sourced' : 'In stock'}</span></div>
+        ${sourced
+          ? `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote" data-hk-request-quote data-name="${name}" aria-pressed="false"><span data-label>Request a quote</span><span class="material-symbols-rounded" aria-hidden="true">request_quote</span></button>`
+          : `<button type="button" class="hk-shop-card__cta" data-hk-add-cart data-name="${name}" aria-pressed="false"><span data-label>Add to cart</span><span class="material-symbols-rounded" aria-hidden="true">add_shopping_cart</span></button>`}
       </div>
     </li>`;
   };
   $$('[data-hk-products]').forEach((list) => {
     const key = list.dataset.hkProducts;
+    if (key === 'tagged') {
+      // Featured row (D-129): best sellers, new arrivals and offers interleaved, each with its tag
+      const src = [[products.featured, 'Best seller'], [products.new, 'New arrival'], [products.offers, 'Offer']];
+      const mixed = [];
+      for (let k = 0; k < 4; k++) src.forEach(([arr, tag]) => { if (arr[k]) mixed.push(card(arr[k], tag)); });
+      list.innerHTML = mixed.join('');
+      if (window.HK && typeof window.HK.init === 'function') window.HK.init(list);
+      return;
+    }
     const badge = { new: 'New', offers: 'Offer' }[key] || '';
     // Auto-sliding row (D-99): all eight per tab, four visible on desktop
     list.innerHTML = (products[key] || []).map((p) => card(p, badge)).join('');
@@ -154,6 +167,48 @@
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     $$('[data-hk-hover-tabs] [role="tab"]').forEach((t) => t.addEventListener('mouseenter', () => { if (t.getAttribute('aria-selected') !== 'true') t.click(); }));
   }
+  /* ---------------------------------------------------------------------
+     Hero slider (D-128): single large banners that cross-fade every few
+     seconds while on screen. Pauses on hover and keyboard focus; never
+     auto-advances with reduced motion. Dots and prev/next are always there.
+     --------------------------------------------------------------------- */
+  $$('[data-hk-hero-slider]').forEach((root) => {
+    const slides = $$('[data-hk-hero-slide]', root);
+    const dots = $$('[data-hk-hero-dot]', root);
+    const interval = parseInt(root.dataset.interval, 10) || 6000;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0;
+    let timer = null;
+    let hover = false;
+    let focus = false;
+    let visible = true;
+    const show = (n) => {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((sl, k) => {
+        const on = k === i;
+        sl.classList.toggle('is-active', on);
+        if (on) { sl.removeAttribute('aria-hidden'); sl.inert = false; } else { sl.setAttribute('aria-hidden', 'true'); sl.inert = true; }
+      });
+      dots.forEach((d, k) => { if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      const cur = $('[data-hk-hero-current]', root);
+      if (cur) cur.textContent = String(i + 1).padStart(2, '0');
+    };
+    const schedule = () => {
+      clearInterval(timer);
+      if (!reduced && visible && !hover && !focus && !document.hidden) timer = setInterval(() => show(i + 1), interval);
+    };
+    $('[data-hk-hero-prev]', root).addEventListener('click', () => { show(i - 1); schedule(); });
+    $('[data-hk-hero-next]', root).addEventListener('click', () => { show(i + 1); schedule(); });
+    dots.forEach((d, k) => d.addEventListener('click', () => { show(k); schedule(); }));
+    root.addEventListener('mouseenter', () => { hover = true; schedule(); });
+    root.addEventListener('mouseleave', () => { hover = false; schedule(); });
+    root.addEventListener('focusin', () => { focus = true; schedule(); });
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) { focus = false; schedule(); } });
+    document.addEventListener('visibilitychange', schedule);
+    if ('IntersectionObserver' in window) new IntersectionObserver((en) => { visible = en[0].isIntersecting; schedule(); }, { threshold: 0.3 }).observe(root);
+    schedule();
+  });
+
   /* ---------------------------------------------------------------------
      Product sliders auto-advance (D-99): one card every few seconds while
      the visible tab is on screen; loops back to the start. Pauses on hover
@@ -293,6 +348,15 @@
 
   // Quick view and compare are UI only in this prototype
   document.addEventListener('click', (e) => {
+    const rq = e.target.closest('[data-hk-request-quote]');
+    if (rq) {
+      const on = rq.getAttribute('aria-pressed') !== 'true';
+      rq.setAttribute('aria-pressed', String(on));
+      rq.querySelector('.material-symbols-rounded').textContent = on ? 'check' : 'request_quote';
+      rq.querySelector('[data-label]').textContent = on ? 'Added to quote' : 'Request a quote';
+      window.HK.toast(on ? `${rq.dataset.name} added to your quote request (demonstration — not stored).` : `${rq.dataset.name} removed from your quote request.`, { type: on ? 'success' : 'info' });
+      return;
+    }
     const ac = e.target.closest('[data-hk-add-cart]');
     if (ac) {
       const on = ac.getAttribute('aria-pressed') !== 'true';
@@ -460,6 +524,78 @@
   };
   const nl = $('#newsletter-form');
   if (nl) prototypeSubmit(nl, '[data-hk-newsletter-status]', 'Details are valid', 'This is a prototype, so no subscription has been created. The email platform and consent process are still to be confirmed.');
+  /* Top-bar announcements rotate on their own (D-136; the arrows are hidden in the new header).
+     Pauses on hover and focus; no rotation with reduced motion. */
+  $$('[data-hk-ticker]').forEach((t) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let pause = false;
+    t.addEventListener('mouseenter', () => { pause = true; });
+    t.addEventListener('mouseleave', () => { pause = false; });
+    t.addEventListener('focusin', () => { pause = true; });
+    t.addEventListener('focusout', () => { pause = false; });
+    setInterval(() => { const next = $('[data-hk-ticker-next]', t); if (!pause && !document.hidden && next && !t.classList.contains('is-single')) next.click(); }, 6000);
+  });
+  /* Shop by category filter (D-140): the chosen group's tiles get the orange hexagon outline,
+     the rest fade back (on phones the rest are hidden). "All" clears it. */
+  const catGrid = $('[data-hk-cat-grid]');
+  const catChips = $$('[data-hk-cat-filter]');
+  if (catGrid && catChips.length) {
+    const status = document.createElement('p');
+    status.className = 'sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+    catGrid.after(status);
+    catChips.forEach((chip) => chip.addEventListener('click', () => {
+      const key = chip.dataset.hkCatFilter;
+      catChips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      let count = 0;
+      $$('.hk-cat-card', catGrid).forEach((li) => {
+        const on = key !== 'all' && (li.dataset.groups || '').split(' ').includes(key);
+        li.classList.toggle('is-match', on);
+        li.classList.toggle('is-dim', key !== 'all' && !on);
+        if (on) count += 1;
+      });
+      catGrid.toggleAttribute('data-filtered', key !== 'all');
+      status.textContent = key === 'all' ? 'Showing all categories' : `${count} ${chip.textContent} categories highlighted`;
+    }));
+  }
+  /* Gifts by need (D-141): six panels; one is open. Click or keyboard opens a panel; on devices with a
+     fine pointer, hovering a tab also opens it. */
+  $$('[data-hk-needs]').forEach((list) => {
+    const items = $$('[data-hk-need]', list);
+    const open = (li) => items.forEach((it) => {
+      const on = it === li;
+      it.classList.toggle('is-open', on);
+      $('.hk-need__tab', it).setAttribute('aria-expanded', String(on));
+    });
+    items.forEach((li) => {
+      const tab = $('.hk-need__tab', li);
+      tab.addEventListener('click', () => open(li));
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) li.addEventListener('mouseenter', () => open(li));
+    });
+  });
+  const mt = $('#meeting-form');
+  if (mt) prototypeSubmit(mt, '[data-hk-meeting-status]', 'Details are valid', 'This is a prototype, so no meeting request has been sent. On the live site it goes to the salesperson on duty.');
+  $$('[data-hk-min-today]').forEach((el) => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); el.min = d.toISOString().slice(0, 10); });
+  /* English / Arabic switch (D-133). Arabic copy is not translated yet, so the switch previews the
+     right-to-left layout only; the choice is remembered for the next visit. */
+  const langBtns = $$('[data-hk-lang]');
+  const setDir = (rtl) => {
+    document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+    langBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(rtl));
+      const l = $('[data-hk-lang-label]', b);
+      l.textContent = rtl ? 'English' : 'العربية';
+      l.setAttribute('lang', rtl ? 'en' : 'ar');
+    });
+    try { localStorage.setItem('hk-dir', rtl ? 'rtl' : 'ltr'); } catch (e) { /* storage unavailable */ }
+  };
+  let savedDir = 'ltr';
+  try { savedDir = localStorage.getItem('hk-dir') || 'ltr'; } catch (e) { /* storage unavailable */ }
+  if (savedDir === 'rtl') setDir(true);
+  langBtns.forEach((b) => b.addEventListener('click', () => {
+    const rtl = document.documentElement.dir !== 'rtl';
+    setDir(rtl);
+    if (rtl) window.HK.toast('Arabic translation is in progress. You are seeing the right-to-left layout.', { type: 'info' });
+  }));
   const cb = $('#callback-form');
   if (cb) prototypeSubmit(cb, '[data-hk-callback-status]', 'Details are valid', 'This is a prototype, so no callback request has been sent.');
 

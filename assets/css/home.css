@@ -87,3 +87,7 @@ main .hk-section-head, .hk-split-head { margin-block-end: var(--hk-space-6); }
 #printing .hk-pstep__head { margin-block-end: 0; }
 #printing .hk-pstep { row-gap: var(--hk-space-8); }
 @media (min-width: 1024px) { #printing .hk-pstep__main, #printing .hk-pstep__visual { align-self: start; } }
+
+/* v0.80.0 — full-width hero sits directly under the header; the trust card overlaps its lower edge (D-137) */
+main > .hp-hero { padding-block: 0; }
+main > .hp-hero + .hp-benefits { position: relative; z-index: 2; margin-block-start: calc(var(--hk-hero-overlap) * -1); }

@@ -659,3 +659,106 @@ Measured in the browser at 320, 375, 390, 480, 768, 1024, 1280, 1440, 1536, 1600
 - The Laptop sleeves and Electronic accessories routes are prototype paths that map to the hakplus.com categories of the same names.
 
 **Accessibility (calculated):** indigo eyebrow on peach 9.9:1, on warm neutral 9.3:1, on white 10.8:1; light-orange eyebrow on deep indigo 8.5:1; step description on peach 6.6:1; dark text on orange buttons 5.8:1. The disabled carousel control (3.3:1) is exempt as a disabled control. Product tabs switch by mouse and arrow keys, and the "View all" label follows the selected tab.
+
+**v0.75.0 (client comments, 1 Dec 2026):**
+- **Shop by category:** hexagon tiles, with two more rows (36 real catalogue categories).
+- **Hero:** one large banner at a time, sliding automatically through three banners.
+- **Main menu:** Home, About us, Products, Catalogue, Request a Quote, Contact us.
+
+**v0.76.0 (client comments, round 2):**
+- **Section order:** follows the client's sequence (categories, printing methods, festivals, events, gifts, featured products).
+- **Printing methods:** a new row of circles.
+- **Gifts:** shown by level (Elite, Premium, Executive, Promotional).
+- **Featured products:** one auto-scrolling row with Best seller, New arrival and Offer tags.
+- **Catalogue:** a new section before the reseller banner.
+
+**v0.76.1:** the Catalogue section now comes before "Your brand, brought to life".
+
+**v0.77.0–0.77.1:**
+- **Current offers:** a three-banner section (Special offers, Clearance sale, Back in stock) above the catalogue.
+- **Popular with our clients:** now shows 5 products at a time on desktop.
+
+**v0.78.0:**
+- **WhatsApp:** a floating chat button.
+- **Language:** an English/Arabic switch (right-to-left preview; the Arabic text still needs translating).
+- **Book an online meeting:** in the header, the mobile menu and the footer, with a short form.
+- **Footer:** columns renamed to Marketing Materials, Our Company, Our Services and Customer Support & Contact, plus a Cookie policy link.
+- **Product cards:** "Request a quote" (and "Price on request") on quote-only products, "Add to cart" on in-stock ones.
+
+**v0.78.4:** "My account" and "Track your order" links are in the top bar, the mobile menu and the footer.
+
+**v0.79.0:** the header matches the client reference: a simpler top bar with a language pill, a pill-shaped search, and pill buttons for the meeting and callback.
+
+**v0.80.0:** a full-width navy hero with the text left and the photo right, plus a slide counter and arrows. The trust strip is now a white card overlapping the hero.
+
+**v0.81.0:** the header is more compact, and the active menu underline sits on the bottom edge.
+
+**v0.82.0:** Shop by category has a subtitle, filter chips (All, Gift sets, Tech, Drinkware, Office, Bags, Events) and outlined hexagons. Filtering highlights the matching categories in orange.
+
+**v0.83.0:**
+- **Section headings:** printing methods, festivals, events, gifts, featured products and blog follow the client references.
+- **Gifts by need:** six expanding panels.
+- **Catalogue:** a full-width navy band.
+- **Blog:** one featured article plus a list of two.
+
+**v0.84.0:** section headings no longer have the small label above them or a description below them.
+
+**v0.85.0:** a brand-guideline compliance pass. Every colour on the page now comes from a brand token, and the design-system rules describe the current approved design.
+
+**v0.86.0:** card titles and descriptions are larger, photos are shorter, and the gap under each photo is tighter.
+
+**v0.87.0:** "How it works" is now four numbered step cards.
+
+**v0.88.0:** one consistent type scale and sentence case across all sections. Each Gifts by need panel has a single text block.
+
+**v0.89.0:** all headings are navy (white on navy bands), and the blog list photos are wider.
+
+**v0.89.1:** the blog list photos are back to their earlier width.
+
+**v0.90.0:** a visual refinement pass. Layout is unchanged; type, colour, buttons, links, icons and badges follow one shared set of rules.
+
+**v0.90.3:** the two smaller blog photos are landscape and wider.
+
+**v0.91.0:** Corporate events has lighter rows, a soft selected state and a white overlay on the photo.
+
+**v0.92.0:** product badges use soft colour tints by type (best seller, new arrival, sale).
+
+**v0.92.1:** the hero has a clean edge between the text panel and the photo again.
+
+**v0.92.2:** new photos for the six Gifts by need panels.
+
+**v0.93.1:** taller Corporate events rows and photo; whole How it works illustrations; a shorter footer with duplicate links removed.
+
+**v0.94.1:** refined Current offers banners; footer support links moved into the link columns.
+
+**v0.95.0:** Corporate events: no row numbers, a wide white overlay with text and buttons side by side on desktop, and fuller descriptions for each event.
+
+**v0.95.1:** event overlay buttons always sit below the text; icons are back to weight 300.
+
+**v0.96.1:** Corporate events and Gifts by need share one white overlay card.
+
+**v0.97.3:** the newsletter panel uses a multi-colour brand gradient (indigo, periwinkle and orange).
+
+**v0.98.2:** Gifts by need shows photos in every panel, with plain white labels and the shared white card.
+
+**v0.99.0:** a softer newsletter gradient and a new first hero photo.
+
+**v1.0.3:** cleaner printing method cards, solid product badges, rectangular product and catalogue buttons, and a shallower Gifts by need card.
+
+**v1.1.2:** deep-navy headings, dark-ink card titles, a slate footer, and soft indigo "View all" buttons.
+
+**v1.2.1:** the GiftMate mascots in the bulk order card, and new photos for all three hero slides.
+
+**v1.2.3:** a larger, overlapping GiftMate pair, and no eyebrows in the reseller, bulk order and About sections.
+
+**v1.3.0:** the newsletter is solid deep navy with brighter text, lighter fields and a rectangular orange button.
+
+**v1.3.2:** the real catalogue cover in the catalogue band, on a subtle "+" pattern.
+
+**v1.3.10:** new photos for the Special offers and Clearance sale banners.
+
+**v1.3.11:** new photos for all three hero slides.
+
+**v1.6.2:** design-system consistency: one 8 px button shape and height scale, an 8 px search field, one carousel control style, and aligned product prices.
+
+**v1.7.3:** evenly sized category thumbnails, a 3-column category grid on all phones, and lighter gift accordion photos.

@@ -1,8 +1,112 @@
 # HAK Plus — Design system
 
-**Version 0.1.0 · Phase 2 · Draft for review (24 Nov 2026)**
+**Version 0.3.0 · Client-led homepage revision (1 Dec 2026)** · Section 0 lists the current rules; older sections are kept for history and give way to section 0 where they differ.
 Live reference: [`design-system.html`](../design-system.html). Source of truth for values: [`assets/css/tokens.css`](../assets/css/tokens.css).
 Brand colours, the logo and all imagery are **provisional** until official assets are supplied.
+
+---
+
+## 0. Current approved rules (v1.6.2, 1 Dec 2026)
+
+These rules describe the homepage as approved through the client reviews of 1 Dec 2026 (D-128 to D-148). **Where any later section of this file, or an older entry in `design-decisions.md`, disagrees, this section wins.**
+
+### Foundations (unchanged)
+- **Fonts:** Gabarito for display and section headings (600/700); Inter for body, navigation, product names, buttons, forms and metadata. No other families.
+- **Icons:** Material Symbols Rounded only, weight 300, fill 0, grade 0 (D-158; D-148 had set 200). Sizes: 16–18 px inline, 20 px in buttons, 22–24 px for navigation, controls and benefits.
+- **Colour:** brand tokens only (`tokens.css`). Indigo is the action and structure colour, orange the highlight and conversion colour.
+- **Spacing and type:** the token scales only; no one-off sizes.
+
+### Colour exceptions (D-143)
+- **Photo-matched tints:** `--hk-tint-blush`, `--hk-tint-mist`, `--hk-tint-periwinkle` and `--hk-tint-clay` may be used only directly behind the photograph they were sampled from, so a text panel and its photo read as one surface.
+- **Third-party brand colour:** `--hk-color-whatsapp` (and its hover) only on the WhatsApp chat button.
+
+### Shape
+- **Pills (`--hk-radius-full`), functional only (D-186):** filter chips, status badges where appropriate, the language toggle, counters and circular icon controls (carousel arrows, back-to-top, social). **No standard CTA is a pill.**
+- **Rounded rectangles (`--hk-radius-base`, 8 px):** every standard button (header actions, hero, product, catalogue, bulk order, reseller, About, newsletter, dialogs) and every input, header search included (D-186).
+- **Cards** use `--hk-card-radius` (12 px). **Banners, panels and large media** use `--hk-banner-radius` (16 px). **Category tiles** are hexagons.
+
+### Page structure
+- **Canvas:** white, with **two full-width deep-navy bands**: the hero (directly under the header) and the catalogue band. Every other section sits in the container.
+- **Header:**
+  - **Top bar:** one rotating announcement; Track order | Catalogue 2025–26 | Resellers; an outlined pill language switch.
+  - **Main bar:** 72 px, with a grey pill search and the Account, Compare, Wishlist and Cart tools.
+  - **Nav row:** 48 px. Home, About us, Products (mega menu), Catalogue, Request a Quote, Contact us. The active link has a 3 px orange underline on the row's bottom edge. The two pill actions sit on the right.
+- **Section headings:** a Gabarito H2 in navy (`--hk-indigo-700`) on the left, and the "View all …" link (or carousel arrows) on the right. **No eyebrow and no description** on section headings (D-142). Small labels inside cards (reseller, bulk order, About) are allowed.
+- **Section order:** hero → trust card → Shop by category → Printing methods → Festivals and occasions → Corporate events → Gifts by need → Popular with our clients → Current offers → Catalogue → How it works → Reseller and bulk order → About → Blog → Newsletter.
+
+### Components
+- **Hero (`.hk-hero2`):**
+  - **Layout:** text on the left half, photo on the right half.
+  - **Text:** the headline's second line is in brand orange.
+  - **Controls:** a "01 / 03" counter with an outlined previous arrow and an orange next arrow.
+  - **Behaviour:** auto-advances, pausing on hover and focus.
+- **Trust card:** a white card overlapping the hero, with orange icons on soft-orange rounded squares.
+- **Category tiles:** hexagons on `--hk-neutral-50` with an `--hk-indigo-100` outline, plus filter chips. A filtered match gets an orange outline and the rest fade.
+- **Printing methods (D-163):** transparent cards, a full-width 3:2 photo with a 12 px radius, an Inter 18/600 dark-ink title 12 px below it and a 15 px slate "best for" line 6 px below that.
+- **How it works:** four step cards, each with a navy number circle, a dashed connector, a 3:2 illustration box (`object-fit: contain`, D-154), a title and a line of text.
+- **Gifts by need:** a six-panel expanding gallery; the open panel carries the shared image overlay card (D-159).
+- **Image overlay card (`.hk-overlay-card`, D-159):** solid white, at the bottom of the active image across its full width with a 20 px inset (16 px on phones), 20 × 24 px padding and a 12 px radius, with no shadow or blur. The title is Gabarito 24/600 in dark ink and the text Inter 15 in slate, with 8 px and 16 px spacing. Actions sit below the text, or to the right of it when the card is 820 px or wider (D-163): an orange button (44 px, 8 px radius) and/or an indigo text link with an arrow.
+- **Product cards (`.hk-shop-card--v5`):**
+  - **Card:** bordered white card, left-aligned, with a navy badge pill.
+  - **Price row:** price plus stock status (In stock in green, Sourced in grey).
+  - **Action (D-163):** a full-width 44 px button with an 8 px radius (`--hk-radius-base`), not a pill. **Royal-indigo "Add to cart"** for in-stock items; **outlined royal-indigo "Request a quote"** for sourced items (D-148). Orange is kept for page-level conversion buttons.
+- **Offers:** three banners, each a full photo fading into its photo-matched tint.
+- **Image overlay card (`.hk-overlay-card`, D-159):** shared by Corporate events and the open Gifts by need panel. It is solid white, at the bottom of the active image across its full width with a 20 px inset (16 px on phones), 20 × 24 px padding and a 12 px radius, with no shadow or blur. The title is Gabarito 24/600 in dark ink and the text Inter 15 in slate, with 8 px from title to text and 16 px from text to actions. Actions sit below the text, or to the right of it when the card is 820 px or wider (D-163): an orange button (44 px, 8 px radius) and/or an indigo text link with an arrow.
+- **Events (D-150):** five borderless rows on the left (88 px, 80 × 60 thumbnails with 6 px radius (D-154), no numbers, an Inter 16–17/500 title centred on the thumbnail (D-157), muted chevron) separated by hairlines. The selected row has the soft indigo surface (`--hk-color-bg-brand-soft`), a 3 px royal-indigo start bar and a 600-weight title, so selection never relies on colour alone. On the right is the photo (16 px radius, fixed size while switching) with a white overlay spanning the photo at a 20 px inset, actions below the text in one row (D-158): Gabarito 24 title, slate 15 px text, an orange "Request a quote" button (44 px, 8 px radius, the one non-pill button) and an indigo "View gift ideas" link. There is no "01 / 05" counter. This section heading uses dark ink (`--hk-color-text-primary`) at the client's request.
+- **Links:** every standalone link (section "View all …", card "Shop gifts" and "Read more", offer links) is Inter 14/500 in royal indigo (`--hk-color-text-link`) with an 18 px `arrow_forward` and no underline until hover. On navy and photo overlays links are white (D-148).
+- **Buttons:** all buttons are pills, Inter 14/600. Standard 48 px, compact 40 px. Orange = conversion ("Request a quote", "Become a reseller", "Subscribe", "Download catalogue"); royal indigo = functional; outlined = secondary (D-148).
+- **Footer:** columns are Marketing Materials, Our Company, Our Services, and Customer Support & Contact. The legal row has Privacy, Terms and Cookie policy.
+- **Newsletter / dark-surface form (D-172):** solid `--hk-indigo-800` panel; 48 px fields with an 8 px radius, a slightly lighter navy fill, a soft indigo border and indigo-100 labels; a clean notch behind the floating label; orange-300 focus; a rectangular `--hk-orange-500` CTA with dark-ink text.
+- **Floating actions:** the WhatsApp button, with back-to-top above it.
+
+### Typography scale (D-148; replaces the D-144 to D-146 card sizes)
+| Role | Element and font | Desktop / mobile | Weight | Line height |
+|---|---|---|---|---|
+| Hero display | `h1`, Gabarito | 64 / 36 | 700 | 1.08 |
+| Section heading | `h2`, Gabarito, `--hk-text-h2` | 36 / 28 | 600 | 1.2 |
+| Promotional heading (reseller, bulk order, About, newsletter, featured article) | Gabarito, `--hk-text-h3` | 32 / 24 | 600 | 1.2 |
+| Supporting banner heading (offers, event overlay, Gifts by need, blog list) | `h3`, Gabarito, `--hk-text-h4` | 24 / 20 | 600 | 1.25 |
+| Card title (printing methods, festivals, steps, event list) | `h3`, Inter, `--hk-text-h5` | 18 / 16 | 600 | 1.35 |
+| Small item title (trust card, reseller benefits) | `h3`, Inter | 15 | 600 | 1.35 |
+| Product name | `h3`, Inter | 16 / 15 | 500 | 1.4 |
+| Product price | Inter, `--hk-text-price` | 20 / 18 | 600 | — |
+| Body | `p`, Inter | 16 | 400 | 1.6 |
+| Supporting description | `p`, Inter | 14 | 400 | 1.55 |
+| Eyebrow | Inter, sentence case, no tracking | 14 | 500 | — |
+| Metadata, stock status | Inter | 13 | 400 | 1.5 |
+| Navigation | Inter | 15 | 500 | — |
+| Footer heading / link | Inter | 15 / 14 | 600 / 400 | 1.6 |
+
+- **Casing:** sentence case everywhere. No uppercase labels or letter-spaced capitals.
+- **Colour hierarchy (D-164):** deep navy `--hk-indigo-800` for headings on light surfaces (section H2s, promotional and banner headings, footer column headings); white on navy surfaces; dark ink `--hk-color-text-primary` for card and functional headings (product names and prices, method, festival, step and article titles, overlay titles); slate `--hk-color-text-secondary` for body text, footer links and contact details; muted `--hk-neutral-500` for eyebrows, metadata, copyright and legal links. Royal indigo `--hk-indigo-500` is for interactive elements only.
+- **Action hierarchy (D-164):** orange filled = conversion; royal-indigo filled = functional; outlined = secondary; outlined `.hk-btn-soft` (D-165: 40 px, 8 px radius, 1 px indigo-500 border, transparent background, indigo-500 Inter 14/500 text, 18 px arrow; indigo-50 fill on hover) = section-level "View all …"; plain indigo text link = card-level discovery.
+- **Eyebrows:** muted slate (`--hk-color-text-muted`) on light surfaces, `--hk-orange-300` on navy; 8 px above the heading.
+- **Orange:** page-level conversion buttons and the hero accent line only. Event numbers, counters, card links and badges are not orange.
+- **Product badges (D-151):** soft tinted variants of one component, Inter 12/600, sentence case, 4 px radius (`--hk-badge-radius`), 4 × 10 px padding, top-left of the image, with no border, shadow or icon. The variant follows the card's `data-badge` value, and a card shows no badge without product data.
+  | Variant | Background / text token | Contrast |
+  |---|---|---|
+  | Best seller | `--hk-indigo-500` / white (D-163) | 10.75:1 |
+  | New arrival | `--hk-green-800` / white (D-163) | 7.13:1 |
+  | Sale | `--hk-amber-600` / white (D-163) | 5.02:1 |
+  | Limited stock | `--hk-amber-50` / `--hk-amber-800` | 6.6:1 |
+  | Out of stock | `--hk-neutral-100` / `--hk-neutral-600` | 6.2:1 |
+  | Exclusive | `--hk-indigo-800` / white | 16.8:1 |
+- **Card images:** no taller than square, with 12 px from the image to the title. One text block per card or panel.
+- **Spacing:** 64 px between sections (40 px below 768 px), 24 px from heading row to content, 8 px from title to description.
+
+
+### Component standards (D-186, consolidated)
+- **Button sizes:** token scale only. `--hk-btn-h-sm` 36 px (header actions), `--hk-btn-h-md` 44 px (product actions, overlay actions, the section "View all" button), `--hk-btn-h-lg` 48 px (hero, catalogue, bulk order, reseller, newsletter). Padding 16 / 20 / 24 px; Inter 14 px, 600 (500 for `.hk-btn-soft`); icons 20 px (18 px for arrows), with an 8 px gap.
+- **Button variants:** **conversion** orange filled with dark-ink text; **commerce/functional** royal indigo filled (Add to cart, Book an online meeting, More about us); **secondary** outlined royal indigo (Request a callback, Request a quote on sourced products, the section "View all" `.hk-btn-soft`); **inverse** outlined white on navy (catalogue "Request a quote"); **tertiary** plain indigo text link with an 18 px arrow (card-level discovery); **icon-only** 44 px circle.
+- **Button states:** hover darkens one step, pressed one step further, keyboard focus is a 2 px ring (indigo on light, white on navy), disabled is 45% opacity with no pointer events, and loading is `aria-busy` with a progress cursor. No layout shift or shadow on interaction.
+- **Carousel controls:** one 44 px circular system. **Light** (festivals): previous white with a strong border, next filled royal indigo, disabled grey. **Dark** (hero, on navy and photos): previous navy glass with a white border, next filled white with an indigo icon. Icons are 22 px chevrons; focus ring indigo on light, orange-300 on dark.
+- **Inputs:** 48 px (header search 46 px), 8 px radius, persistent labels (floating-label pattern), visible borders; error, success and disabled states from the shared form component; the dark-surface variant is D-172.
+- **Touch targets:** at least 44 px on phones and touch devices, filter chips included.
+- **Product cards:** a flex column; the price row has one fixed height, so prices and CTAs line up across a row whatever the name length.
+- **Kept, reconciled with the approved tokens:** the heading scale stays at H2 36/28 (the brief suggested 48/40/36/28), section spacing stays 64/40 px (the brief suggested 80/48), and icons stay at weight 300 (D-158, the client's direct instruction; the brief says 200). Each needs a client decision to change.
+
+### Motion
+- **Auto-advance** is allowed for the hero, event tabs, featured products and the top-bar announcement. It must pause on hover and keyboard focus, stop when the section is off screen, and never run with reduced motion. This replaces the earlier "no autoplay" rule.
 
 ---
 
@@ -150,11 +254,11 @@ Vary section spacing by content. Never apply one value to every section.
 | `base` | 8 | Buttons, inputs, menus items |
 | `lg` | 12 | Cards, media, menus |
 | `xl` | 16 | Banners, bento tiles, dialogs |
-| `full` | 9999 | Swatches, avatars, switches |
+| `full` | 9999 | Pills (see section 0), swatches, avatars, switches, badges |
 
 Borders are 1 px default. Focus is a 2 px ring with a 2 px offset; selected and error states add a 1 px inset to make 2 px.
 
-Shadows 0–5, indigo-tinted and soft: 2 for the sticky header and hover, 3 for dropdowns and the mega menu, 4 for toasts and floating elements, 5 for dialogs. **Product cards have no shadow.**
+Shadows 0–5, indigo-tinted and soft: 1 for card hover, 2 for the sticky header, 3 for dropdowns, the mega menu, the trust card and floating buttons, 4 for toasts, 5 for dialogs. Product cards rest without a shadow and take shadow 1 on hover.
 
 ## 9. Motion
 
@@ -166,7 +270,7 @@ Shadows 0–5, indigo-tinted and soft: 2 for the sticky header and hover, 3 for 
 | `--hk-duration-slow` | 400 ms | Large surfaces, rarely |
 | `--hk-ease-standard` / `-enter` / `-exit` | cubic-beziers | State change / entering / leaving |
 
-No autoplay, parallax or decorative loops. Image hover scales by at most 3–4% inside a clipped frame, so there’s no layout shift. `prefers-reduced-motion: reduce` collapses all transitions and animations.
+No parallax or decorative loops. Auto-advance only as allowed in section 0. Image hover scales by at most 3–4% inside a clipped frame, so there’s no layout shift. `prefers-reduced-motion: reduce` collapses all transitions and animations.
 
 ## 10. Component architecture
 
@@ -195,8 +299,12 @@ No autoplay, parallax or decorative loops. Image hover scales by at most 3–4% 
 |---|---|---|
 | 0.1.0 | 24 Nov 2026 | First complete draft: tokens, components, showcase, documentation |
 | 0.2.0 | 24 Nov 2026 | Homepage component variants (hero banner, supporting banners, hexagon categories, occasion grid, explorer, assistance, resources, newsletter, external link); no token changes |
+| 0.4.0 | 1 Dec 2026 | Visual refinement (D-148): icon weight 200 (back to 300 in D-158), one link style, pill buttons with royal-indigo product actions, one badge style, revised type scale; `--hk-text-h2` 28 px on phones and `--hk-text-display` 60 px at 1440 |
+| 0.3.0 | 1 Dec 2026 | Section 0 added: current approved rules after the client reviews (pills, full-width navy hero and catalogue bands, orange card actions, headings without eyebrows). New tokens: photo-matched tints and the WhatsApp colour (D-143) |
 
 ## Homepage refinement rules (v0.27.0, D-68)
+
+> **Historical.** Kept for traceability; section 0 overrides anything here that differs.
 
 - **Canvas:** white is the page canvas. Full-width grey bands are not used. Tinted surfaces (warm ivory, cool neutral, soft indigo) appear only inside image surfaces and contained components: product and category tiles, the bulk-order card and the recipient cards. Strong emphasis is kept for the hero, the recipient cards, the reseller card, the About photograph and the footer.
 - **Typography:**
@@ -205,7 +313,7 @@ No autoplay, parallax or decorative loops. Image hover scales by at most 3–4% 
 - **Eyebrows:** sentence case, Inter 600 at 14 px. Every section heading has one (v0.37.0): Categories, Printing and personalisation, Festivals and occasions, Corporate events, Gifts by recipient, Featured products, About HAK Plus, From the blog, Newsletter. Cards keep theirs (For resellers, For businesses, Employee gifting, Client and partner gifting).
 - **Section rhythm (v0.38.0):** sections have no vertical padding of their own. One margin, `--hp-gap` (64 → 120 px), separates every section, so gaps never double up. There are two attached pairs: the hero with its trust bar (24 px), and the About photo with its certification strip (0). Heading-to-content distance is 32 px.
 - **Buttons:** content CTAs use `.hk-btn--lg` (52 px), Inter 600 with 20 px icons. Pill-shaped buttons are not used.
-- **Containers:** avoid cards inside cards. Reseller benefits are an open list with hairlines. Category tiles use a warm ivory surface and product cards a cool neutral image surface, both with no outline (D-86). Shadows are no stronger than `--hk-shadow-2`.
+- **Containers:** avoid cards inside cards. Reseller benefits are an open list with hairlines. Category tiles are hexagons on a warm ivory surface (D-128) and product cards use a cool neutral image surface, both with no outline (D-86). Shadows are no stronger than `--hk-shadow-2`.
 - **Icons:** Material Symbols Rounded only, at weight 300, fill 0 and grade 0, including active states (D-102).
 - **Buttons:** “Request a quote” is always the orange accent button (hero, events, bulk card). Every button is a rounded rectangle; no pills.
 - **Product names:** plain descriptive names; model codes (e.g. ATSALI) are not shown, and the SKU sits on the meta line.
@@ -220,6 +328,8 @@ No autoplay, parallax or decorative loops. Image hover scales by at most 3–4% 
   The columns collapse into accordions on phones.
 
 ## Final refinement (v0.40.0, D-80) — supersedes D-78/D-79 where they differ
+
+> **Historical.** Kept for traceability; section 0 overrides anything here that differs.
 
 - **Type roles:**
   - **Hero:** display, 56 px on desktop.
@@ -242,6 +352,8 @@ No autoplay, parallax or decorative loops. Image hover scales by at most 3–4% 
 - **Arrows (D-106):** text links end in `arrow_forward`, 18 px, in the link colour (royal indigo). Buttons never carry arrows.
 
 ## Targeted refinements (v0.46.0, D-85)
+
+> **Historical.** Kept for traceability; section 0 overrides anything here that differs.
 - **How it works:** the panel background is `--hk-color-bg-accent-soft`, and the active step uses accent orange.
 - **Newsletter:** `.hk-newsletter--dark` is a deep-indigo card on white. Fields are translucent white (6% fill, 32% border) with white text.
 - **Footer:** `.hk-footer--light` is the default footer. It is white, with the full-colour logo, slate links and indigo hover. The reversed logo is kept for any future dark placement.
