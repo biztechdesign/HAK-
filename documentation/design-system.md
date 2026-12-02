@@ -6,7 +6,7 @@ Brand colours, the logo and all imagery are **provisional** until official asset
 
 ---
 
-## 0. Current approved rules (v2.5.3, 2 Dec 2026)
+## 0. Current approved rules (v2.11.2, 2 Dec 2026)
 
 These rules describe the homepage as approved through the client reviews of 1 Dec 2026 (D-128 to D-148). **Where any later section of this file, or an older entry in `design-decisions.md`, disagrees, this section wins.**
 
@@ -32,7 +32,7 @@ These rules describe the homepage as approved through the client reviews of 1 De
   - **Main bar:** 72 px, with a grey pill search and the Account, Compare, Wishlist and Cart tools.
   - **Nav row:** 48 px. Home, About us, Products (mega menu), Catalogue, Request a Quote, Contact us. The active link has a 3 px orange underline on the row's bottom edge. The two pill actions sit on the right.
 - **Section headings:** a Gabarito H2 in navy (`--hk-indigo-700`) on the left, and the "View all …" link (or carousel arrows) on the right. **No eyebrow and no description** on section headings (D-142). Small labels inside cards (reseller, bulk order, About) are allowed.
-- **Section order (D-190):** hero → trust strip → Shop by category → Festivals and occasions → Corporate events → Gifts by need → Popular with our clients → Printing methods → Current offers → Catalogue → How it works → Reseller and bulk order → About → Blog → Newsletter.
+- **Section order (D-190):** hero → campaign strip → trust strip → Shop by category → Festivals and occasions → Corporate events → Gifts by need → Popular with our clients → Printing methods → Current offers → Catalogue → How it works → Reseller and bulk order → About → Blog → Newsletter.
 
 ### Components
 - **Hero (D-190):** the three-banner `.hk-showcase` in the container, one large navy banner and two stacked tiles. The `.hk-hero2` slider described below is no longer on the homepage.
@@ -40,8 +40,8 @@ These rules describe the homepage as approved through the client reviews of 1 De
   - **Text:** the headline's second line is in brand orange.
   - **Controls:** a "01 / 03" counter with an outlined previous arrow and an orange next arrow.
   - **Behaviour:** auto-advances, pausing on hover and focus.
-- **Trust strip (`.hk-trust-strip`, D-190, D-194 to D-196):** a ribbon strip on the category gradient with three points. The four-benefit row below it is removed.
-- **Category tiles (D-190):** 24 shown, 12 more through the filters (D-191); coloured hexagons in six tints (`--hk-cat-1…6-*`, mixes of palette tokens) with a soft white light behind the product, an icon badge, the label and an arrow inside. A filtered match gets a royal-indigo outline and the rest fade.
+- **Strips under the hero (D-203, D-204):** (1) the campaign strip (`.hk-campaign-strip[data-hk-campaign]`: ribbon, title, line and solid button; one modifier per campaign, first `--national-day` in flag colours), scheduled with `data-start` / `data-end`; (2) the regular trust strip (`.hk-usp-panel--bar`, four benefits, thin dividers and a line above and below), always shown.
+- **Category tiles (D-190, D-206, D-207, D-209, D-211):** 24 shown, 12 more through the filters; hexagons in six tints flat (no shadow, D-208), with a grouped product photo (`categories/groups/`, 480 × 365, transparent), the label centred on one or two lines and bottom-aligned just above the arrow, and a plain arrow with no circle centred below it; no icon badge (D-211). Gaps are 2 px between rows and 8 px between columns; the grouped photo is 90% of the hexagon width from 1280 px and 86.5% below (D-209). A filtered match gets a royal-indigo outline and the rest fade.
 - **Printing methods (D-163):** transparent cards, a full-width 3:2 photo with a 12 px radius, an Inter 18/600 dark-ink title 12 px below it and a 15 px slate "best for" line 6 px below that.
 - **How it works:** four step cards, each with a navy number circle, a dashed connector, a 3:2 illustration box (`object-fit: contain`, D-154), a title and a line of text.
 - **Gifts by need:** a six-panel expanding gallery; the open panel carries the shared image overlay card (D-159).
@@ -50,7 +50,7 @@ These rules describe the homepage as approved through the client reviews of 1 De
   - **Card:** bordered white card, left-aligned, with a navy badge pill.
   - **Price row:** price plus stock status (In stock in green, Sourced in grey).
   - **Action (D-163):** a full-width 44 px button with an 8 px radius (`--hk-radius-base`), not a pill. **Royal-indigo "Add to cart"** for in-stock items; **outlined royal-indigo "Request a quote"** for sourced items (D-148). Orange is kept for page-level conversion buttons.
-- **Offers (D-193):** three banners, each in its own category colour (`--hk-cat-3`, `-4`, `-5`) with a soft white light behind the products; photos are fitted bottom-right and multiplied into the card colour.
+- **Offers (D-193, D-207):** three banners in the category hexagon colours (tints 3, 4 and 5 mixed 50% with their outline) with a soft white light behind the products; photos are fitted bottom-right and multiplied into the card colour.
 - **Image overlay card (`.hk-overlay-card`, D-159):** shared by Corporate events and the open Gifts by need panel. It is solid white, at the bottom of the active image across its full width with a 20 px inset (16 px on phones), 20 × 24 px padding and a 12 px radius, with no shadow or blur. The title is Gabarito 24/600 in dark ink and the text Inter 15 in slate, with 8 px from title to text and 16 px from text to actions. Actions sit below the text, or to the right of it when the card is 820 px or wider (D-163): an orange button (44 px, 8 px radius) and/or an indigo text link with an arrow.
 - **Events (D-196, D-197):** nine pills above a split card (photo left; count, title, text, orange "Request a quote" and outlined "View gift ideas" right). From 768 px one line of pills that fit plus a dashed "+N more" that wraps the rest ("Show less"); phones swipe. The card keeps its height when the event changes.
 - **Links:** every standalone link (section "View all …", card "Shop gifts" and "Read more", offer links) is Inter 14/500 in royal indigo (`--hk-color-text-link`) with an 18 px `arrow_forward` and no underline until hover. On navy and photo overlays links are white (D-148).

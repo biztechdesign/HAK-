@@ -788,3 +788,23 @@ Measured in the browser at 320, 375, 390, 480, 768, 1024, 1280, 1440, 1536, 1600
 **v2.5.2:** responsive audit fixes across phones, tablets, landscape and Arabic.
 
 **v2.5.3:** clearer category icon badges.
+
+**v2.6.0:** a campaign ribbon strip and the regular trust strip under the hero.
+
+**v2.7.1:** UAE National Day campaign strip; lines above and below the regular trust strip.
+
+**v2.8.1:** the National Day strip reworked as a promo banner.
+
+**v2.8.3:** slightly darker category hexagons.
+
+**v2.9.2:** grouped product photos in the category hexagons; offer cards match the hexagon colours.
+
+**v2.9.3:** no shadows on the category hexagons.
+
+**v2.10.0:** closer category hexagons, larger photos, arrow below the label.
+
+**v2.10.1:** category icon and label centred over the arrow.
+
+**v2.11.1:** category icons removed, labels centred, plain arrow without a circle, names closer to the arrow.
+
+**v2.11.2:** cleaner category photos (solid white products, no halos, nothing outside the hexagon).
