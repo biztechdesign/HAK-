@@ -269,8 +269,9 @@
     let focus = false;
     let visible = false;
     const next = () => {
-      const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-      tabs[(i + 1) % tabs.length].click();
+      const shown = tabs.filter((t) => !t.hidden);
+      const i = shown.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+      shown[(i + 1) % shown.length].click();
     };
     const schedule = () => {
       clearInterval(timer);
@@ -285,6 +286,68 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; schedule(); }, { threshold: 0.4 }).observe(area);
     } else { visible = true; schedule(); }
+  });
+
+  /* ---------------------------------------------------------------------
+     Event pills (D-197): from 768 px the row shows as many pills as fit on
+     one line and a "+N more" button; opening it wraps the rest onto further
+     lines ("Show less"). The chosen pill always stays visible. On phones all
+     pills sit in one swipeable row and the chosen one is scrolled into view.
+     --------------------------------------------------------------------- */
+  $$('[data-hk-event-pills]').forEach((root) => {
+    const list = $('[role="tablist"]', root);
+    const more = $('[data-hk-pills-more]', root);
+    const label = $('[data-label]', more);
+    const tabs = $$('[role="tab"]', list);
+    const wide = window.matchMedia('(min-width: 768px)');
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const gap = () => parseFloat(getComputedStyle(list).columnGap) || 8;
+    let open = false;
+    const layout = () => {
+      tabs.forEach((t) => { t.hidden = false; });
+      more.hidden = true;
+      root.classList.toggle('is-open', open && wide.matches);
+      if (!wide.matches) return;
+      // The selected pill carries a check mark, so measure with the real state
+      const widths = tabs.map((t) => t.getBoundingClientRect().width);
+      const room = root.clientWidth;
+      const g = gap();
+      const total = widths.reduce((sum, w) => sum + w + g, -g);
+      if (total <= room) { open = false; root.classList.remove('is-open'); return; }
+      more.hidden = false;
+      label.textContent = open ? 'Show less' : `+${tabs.length} more`;
+      more.setAttribute('aria-expanded', String(open));
+      if (open) return;
+      const free = room - more.getBoundingClientRect().width - g;
+      const sel = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+      const shown = new Set([sel]);
+      let used = widths[sel];
+      for (let i = 0; i < tabs.length; i += 1) {
+        if (i !== sel) {
+          if (used + g + widths[i] > free) break;
+          used += g + widths[i];
+          shown.add(i);
+        }
+      }
+      tabs.forEach((t, i) => { t.hidden = !shown.has(i); });
+      label.textContent = `+${tabs.length - shown.size} more`;
+    };
+    more.addEventListener('click', () => { open = !open; layout(); });
+    // Arrow keys reach every event: open the row before focus moves to a hidden pill
+    list.addEventListener('keydown', (e) => {
+      if (!open && !more.hidden && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { open = true; layout(); }
+    }, true);
+    list.addEventListener('hk:tab-change', (e) => {
+      layout();
+      if (wide.matches) return;
+      const l = list.getBoundingClientRect();
+      const r = e.detail.tab.getBoundingClientRect();
+      list.scrollBy({ left: r.left + r.width / 2 - (l.left + l.width / 2), behavior });
+    });
+    let width = 0;
+    window.addEventListener('resize', () => { if (root.clientWidth !== width) { width = root.clientWidth; layout(); } });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    layout();
   });
 
   /* ---------------------------------------------------------------------

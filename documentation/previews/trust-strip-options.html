@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Ribbon strip options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,200..300,0..1,0&display=block">
+<link rel="stylesheet" href="../../assets/css/tokens.css"><link rel="stylesheet" href="../../assets/css/styles.css"><link rel="stylesheet" href="../../assets/css/components.css">
+<style>
+  *, ::before, ::after { box-sizing: border-box; }
+  body { margin: 0; padding-block: var(--hk-space-10); background: var(--hk-neutral-0); }
+  .opt { isolation: isolate; margin-block-end: var(--hk-space-12); }
+  .opt h2 { margin: 0 0 var(--hk-space-4); font: 600 var(--hk-text-body)/1.4 var(--hk-font-body); color: var(--hk-color-text-secondary); }
+  .material-symbols-rounded { overflow: hidden; inline-size: 1em; }
+  ul.ts { --satin: linear-gradient(to bottom, var(--hk-indigo-700), var(--hk-indigo-500) 22%, var(--hk-indigo-400) 48%, var(--hk-indigo-500) 72%, var(--hk-indigo-700));
+    position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+  ul.ts li { display: flex; align-items: center; justify-content: center; gap: var(--hk-space-3); min-inline-size: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h5); font-weight: var(--hk-weight-semibold); line-height: 1.25; color: var(--hk-indigo-800); }
+  .hex { flex: none; display: grid; place-items: center; inline-size: var(--s, 2.75rem); aspect-ratio: 0.866; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+  /* B — gift-wrapped: a satin band down the left edge, tied with a bow */
+  ul.ts-wrap { overflow: hidden; min-block-size: 5.5rem; padding-inline-start: 9.5rem; border-radius: var(--hk-card-radius); background: color-mix(in srgb, var(--hk-tint-clay) 50%, var(--hk-neutral-0)); }
+  .ts-wrap::before { content: ''; position: absolute; z-index: -1; inset-block: 0; inset-inline-start: 4rem; inline-size: 1.5rem; background: linear-gradient(to right, var(--hk-indigo-700), var(--hk-indigo-500) 22%, var(--hk-indigo-400) 48%, var(--hk-indigo-500) 72%, var(--hk-indigo-700)); }
+  .ts-wrap::after { content: ''; position: absolute; inset-block-start: 50%; inset-inline-start: 4.75rem; translate: -50% -50%; inline-size: 7rem; aspect-ratio: 207 / 132; background: url('bow.webp') center / contain no-repeat; }
+  ul.ts-wrap li + li { border-inline-start: 1px solid var(--hk-indigo-200); margin-block: var(--hk-space-5); }
+  .ts-wrap li > .material-symbols-rounded { font-size: 32px; color: var(--hk-color-text-brand); }
+
+  /* C — category gradient with the ribbons at both ends and white hexagon icons */
+  ul.ts-grad { overflow: hidden; min-block-size: 5.25rem; padding-inline: 13rem 7.5rem; border-radius: var(--hk-card-radius); background: linear-gradient(90deg, var(--hk-cat-2-bg), var(--hk-cat-5-bg) 34%, var(--hk-cat-3-bg) 67%, var(--hk-cat-6-bg)); }
+  .ts-grad::before, .ts-grad::after { content: ''; position: absolute; z-index: -1; inset-block-end: 0; block-size: 4.125rem; background: center bottom / contain no-repeat; }
+  .ts-grad::before { inset-inline-start: var(--hk-space-3); inline-size: 12.125rem; background-image: url('../../assets/images/brand/ribbon-start.webp'); }
+  .ts-grad::after { inset-inline-end: 0; inline-size: 7.0625rem; background-image: url('../../assets/images/brand/ribbon-end.webp'); }
+  .ts-grad .hex { background: var(--hk-neutral-0); color: var(--hk-color-text-brand); }
+  .ts-grad .hex .material-symbols-rounded { font-size: 24px; }
+
+  /* D — one satin ribbon banner with folded tails */
+  ul.ts-satin { isolation: auto; margin-inline: 2.25rem; min-block-size: 4.25rem; background: var(--satin); }
+  ul.ts-satin li { color: var(--hk-neutral-0); text-shadow: 0 1px 2px rgba(16, 19, 47, .55); }
+  ul.ts-satin li + li { border-inline-start: 1px solid rgba(255, 255, 255, .35); margin-block: var(--hk-space-4); }
+  .ts-satin li > .material-symbols-rounded { font-size: 30px; }
+  .ts-satin::before, .ts-satin::after { content: ''; position: absolute; z-index: -1; inset-block-start: .75rem; inline-size: 4rem; block-size: 100%; background: linear-gradient(to bottom, var(--hk-indigo-900), var(--hk-indigo-700) 50%, var(--hk-indigo-900)); }
+  .ts-satin::before { inset-inline-start: -2.25rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 1.1rem 50%); }
+  .ts-satin::after { inset-inline-end: -2.25rem; clip-path: polygon(0 0, 100% 0, calc(100% - 1.1rem) 50%, 100% 100%, 0 100%); }
+
+  @media (max-width: 1279px) { ul.ts-grad { padding-inline: 6rem 4.5rem; } .ts-grad::before { inline-size: 6rem; inset-inline-start: 0; background: url('bow.webp') left bottom / contain no-repeat; } .ts-grad::after { inline-size: 4.5rem; } }
+  @media (max-width: 767px) {
+    ul.ts li { flex-direction: column; justify-content: flex-start; gap: var(--hk-space-1); padding-inline: var(--hk-space-1); font-size: var(--hk-text-body-sm); text-align: center; }
+    /* B: band runs across the top, bow in the middle */
+    ul.ts-wrap { padding: 4rem var(--hk-space-1) var(--hk-space-3); }
+    .ts-wrap::before { inset: 1.5rem 0 auto; inline-size: auto; block-size: 1.125rem; background: var(--satin); }
+    .ts-wrap::after { inset-block-start: 2.05rem; inset-inline-start: 50%; inline-size: 5.5rem; }
+    ul.ts-wrap li + li { margin-block: 0; }
+    .ts-wrap li > .material-symbols-rounded { font-size: 26px; }
+    /* C: bow at the start, ribbon at the end, above the points */
+    ul.ts-grad { padding: 3.75rem var(--hk-space-1) var(--hk-space-4); background: linear-gradient(120deg, var(--hk-cat-2-bg), var(--hk-cat-5-bg) 34%, var(--hk-cat-3-bg) 67%, var(--hk-cat-6-bg)); }
+    .ts-grad::before, .ts-grad::after { inset-block: var(--hk-space-2) auto; block-size: 3rem; }
+    .ts-grad::before { inset-inline-start: var(--hk-space-3); background-position: left top; }
+    .ts-grad .hex { --s: 2.5rem; }
+    /* D */
+    ul.ts-satin { margin-inline: .9rem; padding-block: var(--hk-space-3); }
+    ul.ts-satin li + li { margin-block: 0; }
+    .ts-satin::before, .ts-satin::after { inline-size: 2rem; inset-block-start: .5rem; }
+    .ts-satin::before { inset-inline-start: -.9rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, .5rem 50%); }
+    .ts-satin::after { inset-inline-end: -.9rem; clip-path: polygon(0 0, 100% 0, calc(100% - .5rem) 50%, 100% 100%, 0 100%); }
+    .ts-satin li > .material-symbols-rounded { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<main class="hk-container">
+  <section class="opt"><h2>A. Ribbon strip (on the homepage now)</h2><ul class="hk-trust-strip" role="list"><li><span class="material-symbols-rounded" aria-hidden="true">local_shipping</span>Quick UAE delivery</li><li><span class="material-symbols-rounded" aria-hidden="true">kid_star</span>Custom branding</li><li><span class="material-symbols-rounded" aria-hidden="true">headset_mic</span>Dedicated support</li></ul></section>
+  <section class="opt"><h2>B. Gift-wrapped strip</h2><ul class="ts ts-wrap"><li><span class="material-symbols-rounded" aria-hidden="true">local_shipping</span><span>Quick UAE delivery</span></li><li><span class="material-symbols-rounded" aria-hidden="true">kid_star</span><span>Custom branding</span></li><li><span class="material-symbols-rounded" aria-hidden="true">headset_mic</span><span>Dedicated support</span></li></ul></section>
+  <section class="opt"><h2>C. Category gradient with ribbons</h2><ul class="ts ts-grad"><li><span class=hex><span class="material-symbols-rounded" aria-hidden="true">local_shipping</span></span><span>Quick UAE delivery</span></li><li><span class=hex><span class="material-symbols-rounded" aria-hidden="true">kid_star</span></span><span>Custom branding</span></li><li><span class=hex><span class="material-symbols-rounded" aria-hidden="true">headset_mic</span></span><span>Dedicated support</span></li></ul></section>
+  <section class="opt"><h2>D. Satin ribbon banner</h2><ul class="ts ts-satin"><li><span class="material-symbols-rounded" aria-hidden="true">local_shipping</span><span>Quick UAE delivery</span></li><li><span class="material-symbols-rounded" aria-hidden="true">kid_star</span><span>Custom branding</span></li><li><span class="material-symbols-rounded" aria-hidden="true">headset_mic</span><span>Dedicated support</span></li></ul></section>
+</main>
+</body>
+</html>

@@ -762,3 +762,29 @@ Measured in the browser at 320, 375, 390, 480, 768, 1024, 1280, 1440, 1536, 1600
 **v1.6.2:** design-system consistency: one 8 px button shape and height scale, an 8 px search field, one carousel control style, and aligned product prices.
 
 **v1.7.3:** evenly sized category thumbnails, a 3-column category grid on all phones, and lighter gift accordion photos.
+
+**v1.8.4:** the three-banner hero, a ribbon trust strip, coloured category hexagons with icons and arrows, a larger logo, and Printing methods below Popular with our clients.
+
+**v1.8.5:** Shop by category shows 24 categories; the rest appear through the filters.
+
+**v1.8.7:** category icon, label and arrow share one row.
+
+**v1.8.9:** each Current offers card has its own colour from the category palette.
+
+**v1.9.0:** the trust strip has the category gradient behind the ribbons.
+
+**v1.9.2:** a sharper satin bow and ribbon in the trust strip.
+
+**v2.0.2:** events as one line of pills with a split card; the four-benefit row is removed.
+
+**v2.1.0:** "+N more" in the events row instead of arrows; one pill style for the category filter and events.
+
+**v2.2.1:** lighter colours in Shop by category and Current offers.
+
+**v2.3.0:** a softer trust strip and pale category icon badges.
+
+**v2.4.1:** animated GiftMate pair in the bulk order card; honeycomb in the newsletter.
+
+**v2.5.2:** responsive audit fixes across phones, tablets, landscape and Arabic.
+
+**v2.5.3:** clearer category icon badges.

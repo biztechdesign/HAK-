@@ -64,6 +64,14 @@
   --hk-tint-periwinkle: #EFF2FC;  /* new-arrivals stand photo backdrop */
   --hk-tint-clay: #EDDACE;        /* About band photo backdrop */
 
+  /* Category hexagon colours (D-190, lightened in D-198): palette tokens and mixes, no new hues. bg / outline / icon */
+  --hk-cat-1-bg: var(--hk-red-50); --hk-cat-1-line: color-mix(in srgb, var(--hk-red-200) 55%, var(--hk-red-50)); --hk-cat-1-icon: var(--hk-red-600);
+  --hk-cat-2-bg: var(--hk-indigo-50); --hk-cat-2-line: color-mix(in srgb, var(--hk-indigo-200) 55%, var(--hk-indigo-50)); --hk-cat-2-icon: var(--hk-indigo-500);
+  --hk-cat-3-bg: var(--hk-orange-50); --hk-cat-3-line: color-mix(in srgb, var(--hk-orange-200) 55%, var(--hk-orange-50)); --hk-cat-3-icon: var(--hk-orange-600);
+  --hk-cat-4-bg: var(--hk-green-50); --hk-cat-4-line: color-mix(in srgb, var(--hk-green-200) 55%, var(--hk-green-50)); --hk-cat-4-icon: var(--hk-green-600);
+  --hk-cat-5-bg: color-mix(in srgb, color-mix(in srgb, var(--hk-indigo-100) 60%, var(--hk-red-50)) 65%, var(--hk-neutral-0)); --hk-cat-5-line: color-mix(in srgb, var(--hk-indigo-200) 50%, var(--hk-red-50)); --hk-cat-5-icon: color-mix(in srgb, var(--hk-indigo-400) 70%, var(--hk-red-600));
+  --hk-cat-6-bg: var(--hk-amber-50); --hk-cat-6-line: color-mix(in srgb, var(--hk-amber-200) 55%, var(--hk-amber-50)); --hk-cat-6-icon: var(--hk-amber-600);
+
   /* Third-party brand colours — the only non-HAK colours allowed (D-143) */
   --hk-color-whatsapp: #25D366;
   --hk-color-whatsapp-hover: #1EBE5A;
