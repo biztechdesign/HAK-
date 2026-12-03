@@ -6,7 +6,7 @@ Brand colours, the logo and all imagery are **provisional** until official asset
 
 ---
 
-## 0. Current approved rules (v2.11.2, 2 Dec 2026)
+## 0. Current approved rules (v2.13.0, 3 Dec 2026)
 
 These rules describe the homepage as approved through the client reviews of 1 Dec 2026 (D-128 to D-148). **Where any later section of this file, or an older entry in `design-decisions.md`, disagrees, this section wins.**
 
@@ -41,7 +41,7 @@ These rules describe the homepage as approved through the client reviews of 1 De
   - **Controls:** a "01 / 03" counter with an outlined previous arrow and an orange next arrow.
   - **Behaviour:** auto-advances, pausing on hover and focus.
 - **Strips under the hero (D-203, D-204):** (1) the campaign strip (`.hk-campaign-strip[data-hk-campaign]`: ribbon, title, line and solid button; one modifier per campaign, first `--national-day` in flag colours), scheduled with `data-start` / `data-end`; (2) the regular trust strip (`.hk-usp-panel--bar`, four benefits, thin dividers and a line above and below), always shown.
-- **Category tiles (D-190, D-206, D-207, D-209, D-211):** 24 shown, 12 more through the filters; hexagons in six tints flat (no shadow, D-208), with a grouped product photo (`categories/groups/`, 480 × 365, transparent), the label centred on one or two lines and bottom-aligned just above the arrow, and a plain arrow with no circle centred below it; no icon badge (D-211). Gaps are 2 px between rows and 8 px between columns; the grouped photo is 90% of the hexagon width from 1280 px and 86.5% below (D-209). A filtered match gets a royal-indigo outline and the rest fade.
+- **Category tiles (D-190, D-207, D-209, D-213 to D-215):** 24 shown, 12 more through the filters; white hexagons with rounded corners, a thin neutral-300 outline and no shadow (D-214); hover turns the outline the category colour. Rows overlap by 10% of the tile width, each row over the one below; 8 px between columns. Grouped product photo on white (`categories/groups/`, 480 × 365), then a tinted icon, the label and a plain arrow as one centred group (D-215). A filtered match gets a royal-indigo outline and the rest fade.
 - **Printing methods (D-163):** transparent cards, a full-width 3:2 photo with a 12 px radius, an Inter 18/600 dark-ink title 12 px below it and a 15 px slate "best for" line 6 px below that.
 - **How it works:** four step cards, each with a navy number circle, a dashed connector, a 3:2 illustration box (`object-fit: contain`, D-154), a title and a line of text.
 - **Gifts by need:** a six-panel expanding gallery; the open panel carries the shared image overlay card (D-159).
@@ -105,6 +105,13 @@ These rules describe the homepage as approved through the client reviews of 1 De
 - **Touch targets:** at least 44 px on phones and touch devices, filter chips included.
 - **Product cards:** a flex column; the price row has one fixed height, so prices and CTAs line up across a row whatever the name length.
 - **Kept, reconciled with the approved tokens:** the heading scale stays at H2 36/28 (the brief suggested 48/40/36/28), section spacing stays 64/40 px (the brief suggested 80/48), and icons stay at weight 300 (D-158, the client's direct instruction; the brief says 200). Each needs a client decision to change.
+
+### Product listing (D-216)
+- **Page:** white canvas; breadcrumb, then a rounded photo banner with the H1 and one line centred in white over a brand-indigo shade (plain indigo for search; D-224); "Shop by occasion" (no visible title) is a single scrolling row of fixed-size small hexagons with round arrows from 768 px (D-226), in the homepage category style (icon chip, name and product count; chosen = filled brand indigo with white text; scrolls sideways below 1024 px, D-220, D-221); sidebar from 1024 px, drawer below.
+- **Filters:** shown only when products in view have the attribute; counts on every option, empty options disabled, price as a two-handle slider plus AED Min and Max boxes (D-223), 6 options then "Show N more", Reset per group, Clear all. One state for pills, sidebar, chips, drawer and URL.
+- **Listing card:** homepage card v5 + attribute line + the product's own swatches (max 5, then "+N"). One badge at most. Action by product type: Add to cart, Select options, Customise product or Request a quote; never Add to cart before a required choice.
+- **Toolbar:** one full-width row above the filters and the grid: "Filters" over the sidebar; "Showing 1–24 of N products", sort and view over the grid; no divider (D-228, D-230).
+- **Grid:** columns follow the results width (1 → 2 → 3 → 4), never more than 4 per row; 24 per page; numbered pagination.
 
 ### Motion
 - **Auto-advance** is allowed for the hero, event tabs, featured products and the top-bar announcement. It must pause on hover and keyboard focus, stop when the section is off screen, and never run with reduced motion. This replaces the earlier "no autoplay" rule.

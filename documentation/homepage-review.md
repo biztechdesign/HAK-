@@ -808,3 +808,13 @@ Measured in the browser at 320, 375, 390, 480, 768, 1024, 1280, 1440, 1536, 1600
 **v2.11.1:** category icons removed, labels centred, plain arrow without a circle, names closer to the arrow.
 
 **v2.11.2:** cleaner category photos (solid white products, no halos, nothing outside the hexagon).
+
+**v2.12.0:** white rounded category hexagons with overlapping rows and icons (client trial).
+
+**v2.12.1:** no shadows on the category hexagons, darker thin outline, plain arrow.
+
+**v2.12.2:** category icon, label and arrow centred as one group.
+
+**v2.13.0:** new product listing page (`products.html`); homepage unchanged. See `product-listing.md`.
+
+**v2.13.1:** homepage category and "View all products" links now open the product listing page (D-218). No visual change.

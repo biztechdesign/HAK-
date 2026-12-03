@@ -5502,3 +5502,44 @@ ul.hk-trust-strip[role='list'] { padding: var(--hk-space-3) 13rem; }
 .hk-cat-card:hover .hk-cat-card__arrow { translate: 3px 0; }
 [dir='rtl'] .hk-cat-card:hover .hk-cat-card__arrow { translate: -3px 0; }
 @media (prefers-reduced-motion: reduce) { .hk-cat-card:hover .hk-cat-card__arrow { translate: none; } }
+
+/* ==========================================================================
+   v2.12.0 — D-213: white category hexagons with rounded corners, rows that overlap, and the icons back (client reference)
+   v2.12.1 — D-214: no shadows; a darker thin outline defines the tile, plain arrow (client)
+   ========================================================================== */
+.hk-cat-cards { --_hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47' preserveAspectRatio='none'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='24' stroke-linejoin='round'/%3E%3C/svg%3E"); gap: 0 var(--hk-space-2); }
+.hk-cat-cards > .hk-cat-card { position: relative; margin-block-end: -10%; }
+/* each row lies over the one below it (pairs work for 2, 3, 4 and 6 columns) */
+.hk-cat-cards > li:nth-child(-n + 36) { z-index: 1; }
+.hk-cat-cards > li:nth-child(-n + 34) { z-index: 2; }
+.hk-cat-cards > li:nth-child(-n + 32) { z-index: 3; }
+.hk-cat-cards > li:nth-child(-n + 30) { z-index: 4; }
+.hk-cat-cards > li:nth-child(-n + 28) { z-index: 5; }
+.hk-cat-cards > li:nth-child(-n + 26) { z-index: 6; }
+.hk-cat-cards > li:nth-child(-n + 24) { z-index: 7; }
+.hk-cat-cards > li:nth-child(-n + 22) { z-index: 8; }
+.hk-cat-cards > li:nth-child(-n + 20) { z-index: 9; }
+.hk-cat-cards > li:nth-child(-n + 18) { z-index: 10; }
+.hk-cat-cards > li:nth-child(-n + 16) { z-index: 11; }
+.hk-cat-cards > li:nth-child(-n + 14) { z-index: 12; }
+.hk-cat-cards > li:nth-child(-n + 12) { z-index: 13; }
+.hk-cat-cards > li:nth-child(-n + 10) { z-index: 14; }
+.hk-cat-cards > li:nth-child(-n + 8) { z-index: 15; }
+.hk-cat-cards > li:nth-child(-n + 6) { z-index: 16; }
+.hk-cat-cards > li:nth-child(-n + 4) { z-index: 17; }
+.hk-cat-cards > li:nth-child(-n + 2) { z-index: 18; }
+.hk-cat-cards .hk-cat-card .hk-cat-card__media::before, .hk-cat-cards .hk-cat-card .hk-cat-card__media::after { clip-path: none; -webkit-mask: var(--_hex) center / 100% 100% no-repeat; mask: var(--_hex) center / 100% 100% no-repeat; }
+.hk-cat-cards .hk-cat-card .hk-cat-card__media::before, .hk-cat-cards .hk-cat-card:hover .hk-cat-card__media::before { background: var(--hk-neutral-0); }
+.hk-cat-cards .hk-cat-card:not(:hover, .is-match, :has(.hk-cat-card__name:focus-visible)) .hk-cat-card__media::after { background: var(--hk-neutral-300); }
+/* v2.12.2 — D-215: icon, label and arrow sit together as one centred group (client: the arrow looked left hanging) */
+.hk-cat-card, .hk-cat-cards[data-filtered] > li.hk-cat-card.is-match { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto fit-content(58%) auto minmax(0, 1fr); }
+.hk-cat-card > .hk-cat-card__media { grid-column: 1 / -1; }
+.hk-cat-card > .hk-cat-card__icon, .hk-cat-card > .hk-cat-card__name, .hk-cat-card > .hk-cat-card__arrow { --_row: 85cqi; --_ico: clamp(1.5rem, 15cqi, 2.25rem); --_arr: clamp(1rem, 9cqi, 1.25rem); }
+.hk-cat-card > .hk-cat-card__icon { grid-column: 2; z-index: 1; display: grid; place-items: center; overflow: hidden; justify-self: start; inline-size: var(--_ico); aspect-ratio: 1; margin-block-start: calc(var(--_row) - var(--_ico) / 2); border-radius: 50%; background: color-mix(in srgb, var(--_icon) 36%, var(--hk-neutral-0)); color: color-mix(in srgb, var(--_icon) 50%, var(--hk-neutral-900)); }
+.hk-cat-card > .hk-cat-card__icon .material-symbols-rounded { inline-size: 1em; overflow: hidden; font-size: clamp(16px, 10cqi, 22px); }
+.hk-cat-card > .hk-cat-card__name { grid-column: 3; justify-self: start; align-items: center; justify-content: flex-start; max-inline-size: none; margin: 0; margin-block-start: calc(var(--_row) - 1.35em); margin-inline: 3cqi 2cqi; text-align: start; }
+.hk-cat-card > .hk-cat-card__arrow { grid-column: 4; justify-self: start; inline-size: var(--_arr); aspect-ratio: 1; margin: 0; margin-block-start: calc(var(--_row) - var(--_arr) / 2); }
+.hk-cat-card > .hk-cat-card__arrow .material-symbols-rounded { font-size: clamp(16px, 9cqi, 20px); }
+#categories .hk-cat-more { margin-block-start: calc(var(--hk-space-8) + var(--hk-space-5)); }
+.hk-cat-cards { isolation: isolate; }
+.hk-cat-cards > .hk-cat-card:is(:hover, .is-match, :has(.hk-cat-card__name:focus-visible)):nth-child(n) { z-index: 20; }

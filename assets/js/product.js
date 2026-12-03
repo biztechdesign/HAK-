@@ -1,0 +1,1565 @@
+/* ==========================================================================
+   HAK Plus — Product detail page (v2.14.0, D-217 to D-224)
+
+   One page, two templates, chosen by the product model (product-data.js):
+     standard      gallery + purchase panel (colour, quantity, optional branding)
+     configurable  gallery + four-stage configurator, estimate and order summary
+
+   Shared components in this file: Gallery (with lightbox), Upload (artwork),
+   Delivery, cost summary, information tabs, related product cards.
+
+   URL: product.html?sku=HK91 · ?sku=HAK-TS001 · &colour=navy
+   Prototype states: &demo=loading | error | unavailable | price-request |
+   out-of-stock | upload-error | delivery-unavailable · &review=1 outlines
+   illustrative values. Nothing is sent to a server: cart, quote, mock-up and
+   checkout are demonstrations, and they say so.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const C = window.HK_CATALOGUE;
+  const D = window.HK_PRODUCTS;
+  const HK = window.HK;
+  const root = document.querySelector('[data-pdp-root]');
+  if (!C || !D || !HK || !root) return;
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = HK.escapeHTML;
+  const params = new URLSearchParams(location.search);
+  const demo = params.get('demo') || '';
+  const R = D.rules;
+  const session = {
+    get(k, f) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } },
+    set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+  };
+  const money = (v) => `AED ${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const num = (v) => Number(v).toLocaleString('en-US');
+  const icon = (n, cls = '') => `<span class="material-symbols-rounded${cls ? ` ${cls}` : ''}" aria-hidden="true">${n}</span>`;
+  const proto = (src) => (src === 'proto' ? ' data-proto' : '');
+  const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+  const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
+  const STOCK = { in: ['in', 'In stock'], low: ['low', 'Limited stock'], mto: ['mto', 'Made to order'], quote: ['sourced', 'Sourced on request'], out: ['out', 'Out of stock'] };
+  const BADGE = { 'best-seller': ['bestseller', 'Best seller'], 'new-arrival': ['new', 'New arrival'], sale: ['sale', 'Sale'] };
+  const vatOf = (gross) => gross - gross / (1 + R.vat.rate);
+  if (params.get('review') === '1') document.documentElement.classList.add('hk-review');
+
+  /* =====================================================================
+     Model: catalogue record + detail entry → one product object
+     ===================================================================== */
+  function resolve(sku) {
+    const base = C.products.find((p) => p.sku.toUpperCase() === sku) || D.extra.find((p) => p.sku.toUpperCase() === sku);
+    const det = D.details[sku];
+    if (!base && !det) return null;
+    const m = { ...(base || {}), ...(det || {}) };
+    m.kind = (det && det.kind) || 'standard';
+    m.catObj = C.categories.find((c) => c.slug === m.cat) || null;
+    m.subLabel = m.catObj && m.sub ? m.catObj.subs[m.sub] : '';
+    m.colours = arr(m.colours);
+    m.method = arr(m.method);
+    if (!m.gallery) {
+      m.gallery = [{ src: C.imagePath + m.img, alt: m.name, w: 413, h: 488, colour: m.colours.length === 1 ? m.colours[0] : null }];
+      if (m.alt) m.gallery.push({ src: C.imagePath + m.alt, alt: `${m.name}, second view`, w: 413, h: 488, colour: null });
+      Object.entries(m.colourImg || {}).forEach(([c, f]) => m.gallery.push({ src: C.imagePath + f, alt: `${m.name}, ${C.colours[c].label}`, w: 413, h: 488, colour: c }));
+    }
+    if (!m.specs) {
+      m.specs = [['SKU', m.sku]];
+      if (m.subLabel) m.specs.push(['Type', m.subLabel]);
+      if (m.size) m.specs.push(['Size', C.labels.size[m.size]]);
+      if (m.gsm) m.specs.push(['Paper weight', C.labels.gsm[m.gsm]]);
+      if (m.material && m.material.length) m.specs.push(['Material', arr(m.material).map((x) => C.labels.material[x]).join(', '), 'proto']);
+      if (m.colours.length) m.specs.push(['Colours', m.colours.map((c) => C.colours[c].label).join(', ')]);
+      if (m.method.length) m.specs.push(['Branding methods', m.method.map((x) => C.labels.method[x]).join(', '), 'proto']);
+    }
+    if (!m.summary) {
+      const bits = [];
+      if (m.colours.length > 1) bits.push(`Available in ${m.colours.length} colours`);
+      if (m.method.length) {
+        // Keep acronyms such as "UV" as written; join the last two with "or".
+        const ls = m.method.map((x) => { const l = C.labels.method[x]; return /^[A-Z]{2}/.test(l) ? l : l.toLowerCase(); });
+        bits.push(`ready for your logo with ${ls.length > 1 ? `${ls.slice(0, -1).join(', ')} or ${ls[ls.length - 1]}` : ls[0]}`);
+      }
+      m.summary = bits.length ? `${bits.join(', ')}.` : '';
+      m.summary = m.summary.charAt(0).toUpperCase() + m.summary.slice(1);
+    }
+    if (!m.description) m.description = m.summary ? [m.summary] : [];
+    if (!m.moq) m.moq = { unbranded: 1, branded: 1 };
+    if (!m.branding && m.method.length) m.branding = { optional: true, positions: null, methodPositions: null, pricing: null };
+    if (demo === 'price-request') m.price = null;
+    if (demo === 'out-of-stock') { m.stock = 'out'; m.variantStock = null; }
+    if (m.price === undefined) m.price = null;
+    return m;
+  }
+
+  /* =====================================================================
+     Shared: gallery with zoom, swipe, keyboard and fullscreen preview
+     ===================================================================== */
+  function Gallery(el, images, { name, badge }) {
+    let shown = images.slice();
+    let idx = 0;
+    let note = '';
+    const lb = $('#pdp-lightbox');
+    el.innerHTML = `
+      <div class="hk-gallery__stage">
+        ${badge && BADGE[badge] ? `<span class="hk-shop-card__badge hk-shop-card__badge--${BADGE[badge][0]} hk-gallery__badge">${BADGE[badge][1]}</span>` : ''}
+        <div class="hk-gallery__track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${esc(name)} images. Use the arrow keys to change image." data-g-track></div>
+        <div class="hk-gallery__tools"><button type="button" class="hk-gallery__btn" data-g-full aria-label="View images full screen">${icon('open_in_full')}</button></div>
+        <button type="button" class="hk-gallery__btn hk-gallery__nav hk-gallery__nav--prev" data-g-prev aria-label="Previous image">${icon('chevron_left', 'icon-dir')}</button>
+        <button type="button" class="hk-gallery__btn hk-gallery__nav hk-gallery__nav--next" data-g-next aria-label="Next image">${icon('chevron_right', 'icon-dir')}</button>
+        <span class="hk-gallery__count" aria-hidden="true" data-g-count></span>
+      </div>
+      <p class="hk-gallery__note" data-g-note hidden></p>
+      <ul class="hk-gallery__thumbs" role="list" aria-label="Choose an image" data-g-thumbs></ul>
+      <p class="sr-only" role="status" aria-live="polite" data-g-live></p>`;
+    const track = $('[data-g-track]', el);
+    const thumbs = $('[data-g-thumbs]', el);
+    const live = $('[data-g-live]', el);
+    const label = (im, i, list) => `Image ${i + 1} of ${list.length}${im.label ? `: ${im.label}` : im.colour ? `: ${C.colours[im.colour] ? C.colours[im.colour].label : im.colour}` : ''}`;
+    const thumbHTML = (list, cur, attr) => list.map((im, i) => `<li><button type="button" class="hk-gallery__thumb" ${attr}="${i}" aria-label="${esc(label(im, i, list))}" aria-current="${i === cur}"><img src="${esc(im.src)}" alt="" width="72" height="72" loading="lazy" decoding="async"></button></li>`).join('');
+
+    function render() {
+      el.dataset.count = String(shown.length);
+      track.innerHTML = shown.map((im, i) => `<div class="hk-gallery__slide" role="group" aria-roledescription="slide" aria-label="${esc(label(im, i, shown))}"${im.fit ? ` data-fit="${im.fit}"` : ''}><img src="${esc(im.src)}" alt="${esc(im.alt)}" width="${im.w}" height="${im.h}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`).join('');
+      thumbs.innerHTML = thumbHTML(shown, idx, 'data-g-thumb');
+      $$('img', track).forEach((img) => img.addEventListener('error', () => { img.closest('.hk-gallery__slide').innerHTML = `<div class="hk-plp-card__fallback" style="position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--hk-space-2);color:var(--hk-color-text-muted)">${icon('image_not_supported')}Image unavailable</div>`; }, { once: true }));
+      go(Math.min(idx, shown.length - 1), false);
+    }
+    function sync() {
+      $('[data-g-count]', el).textContent = `${idx + 1} / ${shown.length}`;
+      $('[data-g-prev]', el).disabled = idx === 0;
+      $('[data-g-next]', el).disabled = idx === shown.length - 1;
+      $$('[data-g-thumb]', el).forEach((t, i) => t.setAttribute('aria-current', String(i === idx)));
+      const n = $('[data-g-note]', el);
+      n.hidden = !note; n.innerHTML = note;
+    }
+    function go(i, smooth = true, announce = false) {
+      idx = Math.max(0, Math.min(shown.length - 1, i));
+      const slide = track.children[idx];
+      if (slide) {
+        const dx = slide.getBoundingClientRect().left - track.getBoundingClientRect().left;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (Math.abs(dx) > 1) track.scrollBy({ left: dx, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+      }
+      sync();
+      if (announce) live.textContent = label(shown[idx], idx, shown);
+    }
+    let raf = 0;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const i = Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth));
+        if (i !== idx && i < shown.length) { idx = i; sync(); }
+      });
+    }, { passive: true });
+    track.addEventListener('keydown', (e) => {
+      const rtl = document.dir === 'rtl';
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + (rtl ? -1 : 1), true, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx + (rtl ? 1 : -1), true, true); }
+      if (e.key === 'Home') { e.preventDefault(); go(0, true, true); }
+      if (e.key === 'End') { e.preventDefault(); go(shown.length - 1, true, true); }
+      if (e.key === 'Enter') { e.preventDefault(); openLightbox(); }
+    });
+    $('[data-g-prev]', el).addEventListener('click', () => go(idx - 1, true, true));
+    $('[data-g-next]', el).addEventListener('click', () => go(idx + 1, true, true));
+    thumbs.addEventListener('click', (e) => { const t = e.target.closest('[data-g-thumb]'); if (t) go(Number(t.dataset.gThumb), true, true); });
+    $('[data-g-full]', el).addEventListener('click', (e) => openLightbox(e.currentTarget));
+
+    // Hover zoom on fine pointers; click opens the fullscreen preview
+    track.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const slide = e.target.closest('.hk-gallery__slide'); if (!slide) return;
+      const img = $('img', slide); if (!img) return;
+      const r = slide.getBoundingClientRect();
+      img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+      slide.classList.add('is-zooming');
+    });
+    track.addEventListener('pointerleave', () => $$('.is-zooming', track).forEach((s) => s.classList.remove('is-zooming')));
+    track.addEventListener('click', (e) => { if (e.target.closest('.hk-gallery__slide')) openLightbox(); });
+
+    // Lightbox
+    let lbIdx = 0;
+    function lbShow(i) {
+      lbIdx = Math.max(0, Math.min(shown.length - 1, i));
+      const im = shown[lbIdx];
+      const img = $('[data-lb-img]', lb);
+      img.src = im.src; img.alt = im.alt;
+      $('[data-lb-count]', lb).textContent = `${lbIdx + 1} / ${shown.length}`;
+      $('[data-lb-prev]', lb).disabled = lbIdx === 0;
+      $('[data-lb-next]', lb).disabled = lbIdx === shown.length - 1;
+      $$('[data-lb-thumb]', lb).forEach((t, n) => t.setAttribute('aria-current', String(n === lbIdx)));
+    }
+    function openLightbox(opener) {
+      if (!lb) return;
+      $('#pdp-lightbox-title').textContent = name;
+      $('[data-lb-thumbs]', lb).innerHTML = shown.length > 1 ? thumbHTML(shown, idx, 'data-lb-thumb') : '';
+      $$('[data-lb-prev],[data-lb-next]', lb).forEach((b) => (b.hidden = shown.length < 2));
+      lbShow(idx);
+      lb.__gallery = { show: lbShow, get: () => lbIdx, done: () => go(lbIdx, false) };
+      HK.openDialog(lb, opener || track);
+    }
+    if (lb && !lb.dataset.bound) {
+      lb.dataset.bound = '1';
+      const g = () => lb.__gallery;
+      $('[data-lb-prev]', lb).addEventListener('click', () => g().show(g().get() - 1));
+      $('[data-lb-next]', lb).addEventListener('click', () => g().show(g().get() + 1));
+      $('[data-lb-thumbs]', lb).addEventListener('click', (e) => { const t = e.target.closest('[data-lb-thumb]'); if (t) g().show(Number(t.dataset.lbThumb)); });
+      lb.addEventListener('keydown', (e) => {
+        const rtl = document.dir === 'rtl';
+        if (e.key === 'ArrowRight') g().show(g().get() + (rtl ? -1 : 1));
+        if (e.key === 'ArrowLeft') g().show(g().get() + (rtl ? 1 : -1));
+      });
+      let x0 = null;
+      const stage = $('.hk-lightbox__stage', lb);
+      stage.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+      stage.addEventListener('pointerup', (e) => {
+        if (x0 == null) return; const dx = e.clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50) g().show(g().get() + ((dx < 0) !== (document.dir === 'rtl') ? 1 : -1));
+      });
+      lb.addEventListener('close', () => { if (g()) g().done(); });
+    }
+
+    render();
+    return {
+      // Show the images of one colour (plus shared views); say so when a colour has no photo yet
+      setColour(colour) {
+        const own = images.filter((im) => im.colour === colour);
+        const shared = images.filter((im) => !im.colour);
+        if (colour && own.length) { shown = own.concat(shared); note = ''; }
+        else {
+          shown = images.slice();
+          const look = (k) => k && ((window.__cfgColours || {})[k] || C.colours[k]);
+          const c = look(colour);
+          const withColour = images.find((im) => im.colour);
+          const pc = withColour && look(withColour.colour);
+          note = colour && c && pc ? `<span class="hk-swatch__dot" style="--swatch:${c.hex}" aria-hidden="true"></span>Photo shows ${esc(pc.label.toLowerCase())}. Your colour: ${esc(c.label)}.` : '';
+        }
+        idx = 0;
+        render();
+      },
+    };
+  }
+
+  /* =====================================================================
+     Shared: artwork upload (drag and drop, progress, preview, replace, remove)
+     ===================================================================== */
+  function Upload(el, { id, compact = false, onChange }) {
+    const A = R.artwork;
+    let file = null; // { name, size, url, isImage }
+    let timer = 0;
+    el.className = `hk-upload${compact ? ' hk-upload--compact' : ''}`;
+    el.innerHTML = `
+      <div class="hk-upload__zone" data-u-zone>
+        <span class="hk-upload__icon">${icon('upload')}</span>
+        <p class="hk-upload__title">Drag and drop your artwork, or <span class="hk-upload__browse">browse files</span></p>
+        <p class="hk-upload__meta" id="${id}-meta"${proto(A.src === 'proto' ? 'proto' : '')}>${esc(A.label)}, up to ${A.maxMB} MB</p>
+        <input type="file" id="${id}" accept="${A.formats.map((f) => `.${f}`).join(',')}" aria-describedby="${id}-meta ${id}-status" aria-label="Upload artwork">
+      </div>
+      <div class="hk-upload__file" data-u-file hidden>
+        <span class="hk-upload__thumb" data-u-thumb></span>
+        <div style="min-inline-size:0"><p class="hk-upload__name" data-u-name></p><p class="hk-upload__status" data-u-state></p></div>
+        <div class="hk-upload__actions" data-u-actions></div>
+        <div class="hk-upload__progress" data-u-progress hidden><div class="hk-upload__bar" data-u-bar></div></div>
+      </div>
+      <div class="hk-alert hk-alert--error" role="alert" data-u-error hidden>${icon('error')}<div><p data-u-error-text style="margin:0"></p></div></div>
+      <p class="sr-only" role="status" aria-live="polite" id="${id}-status" data-u-live></p>`;
+    const zone = $('[data-u-zone]', el);
+    const input = $('input[type=file]', el);
+    const card = $('[data-u-file]', el);
+    const errBox = $('[data-u-error]', el);
+    const live = $('[data-u-live]', el);
+    const size = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
+    const showError = (msg) => { errBox.hidden = !msg; $('[data-u-error-text]', el).textContent = msg || ''; };
+    const status = () => (file ? file.status : 'empty');
+
+    function paint() {
+      const st = status();
+      zone.hidden = st === 'done' || st === 'uploading';
+      card.hidden = st === 'empty';
+      if (st === 'empty') return;
+      $('[data-u-name]', el).textContent = file.name;
+      $('[data-u-thumb]', el).innerHTML = file.url ? `<img src="${file.url}" alt="">` : icon(file.name.toLowerCase().endsWith('.pdf') ? 'picture_as_pdf' : 'draft');
+      $('[data-u-progress]', el).hidden = st !== 'uploading';
+      const s = $('[data-u-state]', el);
+      s.className = `hk-upload__status${st === 'done' ? ' is-done' : ''}`;
+      s.innerHTML = st === 'uploading' ? `Uploading… <span data-u-pct>0%</span>` : st === 'done' ? `${icon('check_circle')}Uploaded · ${size(file.size)}` : file.restored ? `${icon('info')}Attach this file again: files are not kept after the page reloads.` : '';
+      $('[data-u-actions]', el).innerHTML = st === 'uploading'
+        ? `<button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-u-cancel>Cancel</button>`
+        : st === 'restored' ? `<button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-u-remove aria-label="Remove ${esc(file.name)}">${icon('delete')}Remove</button>`
+        : `<button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-u-replace>${icon('sync')}Replace</button><button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-u-remove aria-label="Remove ${esc(file.name)}">${icon('delete')}Remove</button>`;
+    }
+    function validate(f) {
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      if (!A.formats.includes(ext)) return `${f.name} is not a supported file type. Upload ${A.label}.`;
+      if (f.size > A.maxMB * 1024 * 1024) return `${f.name} is ${size(f.size)}. The maximum is ${A.maxMB} MB; reduce the file size or send a PDF.`;
+      if (!f.size) return `${f.name} is empty. Choose another file.`;
+      return '';
+    }
+    function accept(f) {
+      if (!f) return;
+      const err = validate(f);
+      const prev = file && file.status === 'done' ? file : null;
+      if (err) {
+        showError(prev ? `${err} Your previous file, ${prev.name}, is still attached.` : err);
+        live.textContent = 'File not added.';
+        input.value = '';
+        onChange(status());
+        return;
+      }
+      showError('');
+      const isImage = /\.(png|jpe?g)$/i.test(f.name);
+      file = { name: f.name, size: f.size, url: isImage ? URL.createObjectURL(f) : '', status: 'uploading', prev };
+      paint(); onChange('uploading');
+      live.textContent = `Uploading ${f.name}.`;
+      let pct = 0;
+      clearInterval(timer);
+      timer = setInterval(() => {
+        pct = Math.min(100, pct + 9 + Math.random() * 14);
+        const bar = $('[data-u-bar]', el); const lbl = $('[data-u-pct]', el);
+        if (bar) bar.style.inlineSize = `${pct}%`;
+        if (lbl) lbl.textContent = `${Math.round(pct)}%`;
+        if (demo === 'upload-error' && pct > 55) {
+          clearInterval(timer);
+          const failed = file.name;
+          file = prev; input.value = '';
+          paint(); onChange(status());
+          showError(`${failed} did not upload: the connection was interrupted. Try again.${prev ? ` Your previous file, ${prev.name}, is still attached.` : ''}`);
+          live.textContent = 'Upload failed.';
+          return;
+        }
+        if (pct >= 100) {
+          clearInterval(timer);
+          file.status = 'done'; delete file.prev;
+          paint(); onChange('done');
+          live.textContent = `${file.name} uploaded.`;
+        }
+      }, 140);
+    }
+    input.addEventListener('change', () => accept(input.files[0]));
+    ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add('is-dragover'); }));
+    ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, () => zone.classList.remove('is-dragover')));
+    zone.addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) accept(e.dataTransfer.files[0]); });
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-u-replace]')) { input.value = ''; input.click(); }
+      if (e.target.closest('[data-u-cancel]')) { clearInterval(timer); const p = file.prev; file = p || null; input.value = ''; paint(); onChange(status()); live.textContent = 'Upload cancelled.'; }
+      if (e.target.closest('[data-u-remove]')) { const n = file.name; file = null; input.value = ''; showError(''); paint(); onChange('empty'); live.textContent = `${n} removed.`; zone.querySelector('input').focus(); }
+    });
+    return {
+      status,
+      name: () => (file && file.status === 'done' ? file.name : ''),
+      restore(name) { if (name && !file) { file = { name, size: 0, url: '', status: 'restored', restored: true }; paint(); } },
+      focus() { (zone.hidden ? $('[data-u-replace]', el) || input : input).focus(); },
+    };
+  }
+
+  /* =====================================================================
+     Shared: full-width product information (D-237)
+     Approved underline tabs (.hk-tabs, keyboard handled by main.js), the same
+     for every product: description, specifications, then supplementary content.
+     ===================================================================== */
+  function infoHTML(m) {
+    const methodIds = m.kind === 'configurable' ? m.options.find((o) => o.id === 'method').values.map((v) => v.id) : m.method;
+    const more = [];
+    if (methodIds.length) {
+      more.push(['branding', m.kind === 'configurable' ? 'Printing instructions' : 'Branding and printing', `
+        <ul class="hk-methods" role="list">${methodIds.map((id) => { const x = D.methods[id] || { label: C.labels.method[id] || id, note: '' }; return `<li>${x.img ? `<img class="hk-methods__img" src="${x.img}" alt="" width="504" height="336" loading="lazy">` : ''}<h3 class="hk-methods__title">${esc(x.label)}</h3><p class="hk-methods__text">${esc(x.note)}</p></li>`; }).join('')}</ul>
+        <div class="hk-prose" style="margin-block-start:var(--hk-space-6)"><h3>Artwork</h3><p>Send your logo as ${esc(R.artwork.label)}, up to ${R.artwork.maxMB} MB. Vector files (AI, EPS or PDF) print most sharply. Our team checks every artwork file before production.</p></div>`]);
+    }
+    // Size guide only for products sold in sizes; no measurements have been supplied, so it says so
+    if (m.kind === 'configurable' && m.options.some((o) => o.id === 'sizes')) {
+      const sizes = m.options.find((o) => o.id === 'sizes').values.map((v) => v.label).join(', ');
+      more.push(['size-guide', 'Size guide', `<div class="hk-prose" data-proto><p>Available sizes: ${esc(sizes)}. Garment measurements for this T-shirt have not been published yet.</p><p>Ask us for the size chart before you order: <button type="button" class="hk-link hk-link--btn" data-hk-dialog-open="callback-dialog">request a callback</button> or message us on WhatsApp.</p></div>`]);
+    }
+    if (m.care) more.push(['care', 'Care information', `<div class="hk-prose">${arr(m.care).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`]);
+    const dm = R.delivery.methods;
+    more.push(['delivery', 'Delivery and returns', `<div class="hk-prose"><p>We deliver across the UAE: ${esc(R.delivery.emirates.join(', '))}. ${m.kind === 'configurable' ? 'Production time depends on quantity and is shown separately from delivery time.' : ''}</p><ul>${dm.map((d) => `<li><strong>${esc(d.label)}.</strong> ${d.id === 'courier' ? `Delivery charges are ${esc(R.delivery.chargeNote.toLowerCase())}.` : `From ${esc(R.delivery.collection.name)}, ${esc(R.delivery.collection.lines.join(', '))}. ${esc(R.delivery.collection.hours)}.`}</li>`).join('')}</ul><p>Returns: see our <a class="hk-link" href="#" data-route="returns-policy">returns policy</a>. Branded and made-to-order items are produced for you, so the policy explains what applies.</p></div>`]);
+    more.push(['downloads', 'Attachments and downloads', `<ul class="hk-downloads" role="list">${R.downloads.map((d) => `<li><a href="#" data-route="${d.route}">${icon(d.icon)}<span><strong>${esc(d.label)}</strong><small>${esc(d.meta)}</small></span>${icon('download')}</a></li>`).join('')}</ul>`]);
+    const tabs = [['description', 'Description', `<div class="hk-prose">${m.description.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`], ['specs', 'Specifications', specsTable(m)], ...more];
+    return `<div class="hk-pdp-info hk-tabs">
+      <h2 class="sr-only" id="pi-title">Product information</h2>
+      <div class="hk-tabs__list" role="tablist" aria-labelledby="pi-title">${tabs.map(([k, l], i) => `<button type="button" class="hk-tab" role="tab" id="pi-${k}-tab" aria-selected="${i === 0}" aria-controls="pi-${k}">${l}</button>`).join('')}</div>
+      ${tabs.map(([k, , body], i) => `<div class="hk-tabpanel hk-pdp-info__panel hk-pdp-info__panel--${k}" role="tabpanel" id="pi-${k}" aria-labelledby="pi-${k}-tab" tabindex="0"${i ? ' hidden' : ''}>${body}</div>`).join('')}
+    </div>`;
+  }
+  // Full-width information section under the product area (same for every product)
+  function placeInfo(m) {
+    const slot = $('[data-pdp-info-slot]');
+    slot.innerHTML = infoHTML(m);
+    $('[data-pdp-info-wrap]').hidden = false;
+    HK.init(slot);
+  }
+  function specsTable(m) {
+    return `<table class="hk-specs"><caption class="sr-only">Specifications</caption><tbody>${m.specs.map(([k, v, src]) => `<tr><th scope="row">${esc(k)}</th><td${proto(src)}${k === 'SKU' ? ' dir="ltr"' : ''}>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+  }
+  // Open an information tab from a configuration control (size guide, printing methods)
+  function openInfo(key) {
+    const tab = $(`#pi-${key}-tab`); if (!tab) return;
+    if (tab.getAttribute('aria-selected') !== 'true') tab.click();
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    $('.hk-pdp-info').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    tab.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', (e) => { const t = e.target.closest('[data-open-info]'); if (t) { e.preventDefault(); openInfo(t.dataset.openInfo); } });
+
+  /* =====================================================================
+     Shared: product identity, price and the two-column shell (D-232)
+     The same order for every product: category, H1, SKU and availability,
+     summary, highlights, price. Product type changes only the purchase module.
+     ===================================================================== */
+  function identityHTML(m, stockKey, priceHTML) {
+    const [cls, txt] = STOCK[stockKey] || STOCK.in;
+    const catHref = m.catObj ? `products.html?category=${m.cat}${m.sub && m.catObj.subs[m.sub] ? `&sub=${m.sub}` : ''}` : 'products.html';
+    const catLabel = m.subLabel || (m.catObj && m.catObj.label) || 'Products';
+    return `
+      <a class="hk-pdp-id__cat" href="${catHref}">${esc(catLabel)}</a>
+      <h1 class="hk-h1 hk-pdp-id__title" id="pdp-title">${esc(m.name)}</h1>
+      <p class="hk-pdp-id__meta"><span class="hk-pdp-id__sku">SKU: <span dir="ltr">${esc(m.sku)}</span></span><span class="hk-stock hk-stock--${cls}" data-pdp-stock${m.sources && m.sources.stock === 'proto' ? ' data-proto' : ''}>${txt}</span></p>
+      ${m.summary ? `<p class="hk-pdp-id__summary">${esc(m.summary)}</p>` : ''}
+      <div class="hk-pdp-price" data-pdp-price>${priceHTML || ''}</div>`;
+  }
+  // Shared price block: amount, unit and the conditions that apply (same type for both products)
+  const priceBlock = ({ from = false, amount = null, request = false, unit = '', cond = '', protoAttr = '' }) => (request
+    ? `<p class="hk-pdp-price__line"><span class="hk-pdp-price__amount hk-pdp-price__amount--request">Price on request</span></p>${cond ? `<p class="hk-pdp-price__cond">${cond}</p>` : ''}`
+    : `<p class="hk-pdp-price__line"${protoAttr}>${from ? '<span class="hk-pdp-price__from">From</span>' : ''}<span class="hk-pdp-price__amount"><small>AED</small>${Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span class="hk-pdp-price__unit">${unit}</span></p>${cond ? `<p class="hk-pdp-price__cond">${cond}</p>` : ''}`);
+  function shellHTML(m, stockKey, priceHTML, purchaseHTML) {
+    return `<div class="hk-pdp hk-pdp--${m.kind === 'configurable' ? 'config' : 'standard'}">
+        <div class="hk-pdp__grid">
+          <div class="hk-pdp__id" data-pdp-id>${identityHTML(m, stockKey, priceHTML)}</div>
+          <div class="hk-pdp__media"><div class="hk-pdp__gal hk-gallery" data-pdp-gallery></div></div>
+          <div class="hk-pdp__buy">${purchaseHTML}</div>
+        </div>
+      </div>`;
+  }
+  const priceText = (p) => (p.price == null ? '<p class="hk-price hk-price--request"><span class="hk-price__value">Price on request</span></p>' : `<p class="hk-price"><span class="hk-price__now">AED ${p.price.toLocaleString('en-US', { minimumFractionDigits: p.price % 1 ? 2 : 0, maximumFractionDigits: 2 })}</span></p>`);
+  function card(p) {
+    const id = `rel-${p.sku.toLowerCase()}`;
+    const name = esc(p.name);
+    const [cls, txt] = STOCK[p.stock === 'quote' ? 'quote' : p.stock] || STOCK.in;
+    const href = `product.html?sku=${encodeURIComponent(p.sku)}`;
+    const src = p.img.startsWith('../') ? `assets/images/${p.img.slice(3)}` : C.imagePath + p.img;
+    const quote = p.stock === 'out' || p.type === 'quote' || p.stock === 'quote' || p.price == null;
+    const cta = p.type === 'custom' ? `<a class="hk-shop-card__cta" href="${href}"><span data-label>Customise product</span></a>`
+      : quote ? `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote" data-hk-request-quote data-name="${name}" aria-pressed="false"><span data-label>Request a quote</span>${icon('request_quote')}</button>`
+        : p.type === 'variant' ? `<a class="hk-shop-card__cta hk-shop-card__cta--quote" href="${href}"><span data-label>Select options</span></a>`
+          : `<button type="button" class="hk-shop-card__cta" data-hk-add-cart data-name="${name}" aria-pressed="false"><span data-label>Add to cart</span>${icon('add_shopping_cart')}</button>`;
+    const attr = [p.size && C.labels.size[p.size], arr(p.material).slice(0, 2).map((x) => C.labels.material[x]).join(' and ')].filter(Boolean).join(' · ');
+    return `<li class="hk-shop-card hk-shop-card--v5 hk-plp-card"${p.badge ? ` data-badge="${p.badge}"` : ''} aria-labelledby="${id}">
+      <div class="hk-shop-card__media hk-plp-card__media">
+        ${p.badge && BADGE[p.badge] ? `<span class="hk-shop-card__badge">${BADGE[p.badge][1]}</span>` : ''}
+        <img class="hk-plp-card__img" src="${src}" alt="" width="413" height="488" loading="lazy" decoding="async">
+        <span class="hk-plp-card__fallback" aria-hidden="true">${icon('image_not_supported')}Image unavailable</span>
+        <div class="hk-shop-card__actions hk-plp-card__actions"><button type="button" class="hk-shop-card__action" data-hk-wishlist data-name="${name}" aria-pressed="false" aria-label="Save ${name} to wishlist">${icon('favorite')}</button></div>
+      </div>
+      <div class="hk-shop-card__body">
+        <h3 class="hk-shop-card__name" id="${id}"><a href="${href}">${name}</a></h3>
+        ${attr ? `<p class="hk-plp-card__attr">${esc(attr)}</p>` : ''}
+        <div class="hk-shop-card__row">${p.type === 'custom' && p.price == null ? '<p class="hk-price hk-price--request"><span class="hk-price__value">Configure for price</span></p>' : priceText(p)}<span class="hk-stock hk-stock--${cls}">${txt}</span></div>
+        <div class="hk-plp-card__cta">${cta}</div>
+      </div>
+    </li>`;
+  }
+  function renderRelated(m) {
+    // Related: same subcategory first, then the same category (catalogue data only, no invented logic)
+    const pool = C.products.concat(D.extra.filter((e) => !C.products.some((p) => p.sku === e.sku))).filter((p) => p.sku !== m.sku);
+    const sameSub = pool.filter((p) => p.cat === m.cat && m.sub && p.sub === m.sub);
+    const sameCat = pool.filter((p) => p.cat === m.cat && !sameSub.includes(p));
+    let related = sameSub.concat(sameCat);
+    // Few products in this category: add products that take the same branding methods (catalogue data only)
+    if (related.length < 5) {
+      const meth = new Set(m.kind === 'configurable' ? m.options.find((o) => o.id === 'method').values.map((v) => v.id) : arr(m.method));
+      const textile = (p) => arr(p.material).some((x) => ['cotton', 'polyester', 'canvas', 'jute', 'felt'].includes(x));
+      const same = pool.filter((p) => !related.includes(p) && arr(p.method).some((x) => meth.has(x)));
+      related = related.concat(same.filter(textile), same.filter((p) => !textile(p)));
+    }
+    related = related.slice(0, 5);
+    const wrap = $('[data-pdp-related]');
+    if (related.length) {
+      $('[data-pdp-related-grid]').innerHTML = related.map(card).join('');
+      if (m.catObj) { const a = $('[data-pdp-related-all]'); a.href = `products.html?category=${m.cat}`; a.firstChild.textContent = `View all ${m.catObj.label.toLowerCase()}`; }
+      wrap.hidden = false;
+    }
+    const best = C.products.filter((p) => p.badge === 'best-seller' && p.sku !== m.sku && !related.some((r) => r.sku === p.sku)).slice(0, 5);
+    if (best.length) { $('[data-pdp-best-grid]').innerHTML = best.map(card).join(''); $('[data-pdp-best]').hidden = false; }
+    $$('.hk-plp-card__img').forEach((img) => img.addEventListener('error', () => img.closest('.hk-plp-card__media').classList.add('is-broken'), { once: true }));
+    HK.init($('[data-pdp-related]')); HK.init($('[data-pdp-best]'));
+    // Customer assistance: product enquiry carries the product name and SKU
+  }
+
+  /* Shared: wishlist / compare / share tools under the actions -------- */
+  function toolsHTML(m) {
+    const inCompare = session.get('hk-plp-compare', []).includes(m.sku);
+    return `<ul class="hk-pdp-acts" role="list" aria-label="More actions">
+      <li><button type="button" class="hk-btn hk-btn--secondary hk-btn--icon hk-btn--lg hk-pdp-act" data-tool="wish" aria-pressed="false" aria-label="Save to wishlist" title="Save to wishlist">${icon('favorite')}</button></li>
+      <li><button type="button" class="hk-btn hk-btn--secondary hk-btn--icon hk-btn--lg hk-pdp-act" data-tool="compare" aria-pressed="${inCompare}" aria-label="${inCompare ? 'Added to compare' : 'Add to compare'}" title="${inCompare ? 'Added to compare' : 'Add to compare'}">${icon('compare_arrows')}</button></li>
+      <li><button type="button" class="hk-btn hk-btn--secondary hk-btn--icon hk-btn--lg hk-pdp-act" data-tool="share" aria-label="Share this product" title="Share">${icon('share')}</button></li>
+    </ul>`;
+  }
+  function bindTools(scope, m) {
+    scope.addEventListener('click', async (e) => {
+      const t = e.target.closest('[data-tool]'); if (!t) return;
+      if (t.dataset.tool === 'wish') {
+        const on = t.getAttribute('aria-pressed') !== 'true';
+        t.setAttribute('aria-pressed', String(on)); t.setAttribute('aria-label', on ? 'Saved to wishlist' : 'Save to wishlist'); t.title = t.getAttribute('aria-label');
+        HK.toast(on ? `${m.name} saved to wishlist (demonstration — not stored).` : `${m.name} removed from wishlist.`, { type: on ? 'success' : 'info' });
+      }
+      if (t.dataset.tool === 'compare') {
+        const list = session.get('hk-plp-compare', []);
+        const on = !list.includes(m.sku);
+        if (on && list.length >= 4) { HK.toast('You can compare up to 4 products. Remove one on the products page first.', { type: 'warning' }); return; }
+        session.set('hk-plp-compare', on ? list.concat(m.sku) : list.filter((s) => s !== m.sku));
+        t.setAttribute('aria-pressed', String(on)); t.setAttribute('aria-label', on ? 'Added to compare' : 'Add to compare'); t.title = t.getAttribute('aria-label');
+        HK.toast(on ? `${m.name} added to compare. Open the products page to compare.` : `${m.name} removed from compare.`, { type: on ? 'success' : 'info' });
+      }
+      if (t.dataset.tool === 'share') {
+        const url = location.href;
+        try {
+          if (navigator.share) { await navigator.share({ title: m.name, url }); return; }
+          await navigator.clipboard.writeText(url);
+          HK.toast('Product link copied.', { type: 'success' });
+        } catch (err) { if (err && err.name !== 'AbortError') HK.toast(`Copy this link to share: ${url}`); }
+      }
+    });
+  }
+  const bumpCart = (n) => {
+    const cart = document.querySelector('.hk-tool[data-route="cart"]');
+    if (!cart) return;
+    const c = (parseInt(cart.dataset.count, 10) || 0) + n;
+    cart.dataset.count = c; cart.setAttribute('aria-label', `Cart, ${c} item${c === 1 ? '' : 's'}`);
+    const b = cart.querySelector('.hk-tool__badge'); if (b) b.textContent = c;
+  };
+  const costRows = (rows) => rows.map((r) => `<div class="hk-cost__row"><dt>${r[0]}${r[2] ? `<small>${r[2]}</small>` : ''}</dt><dd${r[3] ? ` class="${r[3]}"` : ''}>${r[1]}</dd></div>`).join('');
+
+  /* =====================================================================
+     Shared order pattern (D-235, D-243): sticky step tabs over stage cards
+     that stay open; options as one-line rows that expand to their choices.
+     Used by both templates.
+     ===================================================================== */
+  const stepsNavHTML = (labels) => `<nav class="hk-cfg-steps" aria-label="Order steps" style="--steps:${labels.length}"><ol class="hk-cfg-steps__list">${labels.map((t, i) => `<li><a class="hk-cfg-steps__tab" href="#stage-${i + 1}" data-step-tab="${i + 1}"><span class="hk-cfg-steps__num" data-step-num="${i + 1}" aria-hidden="true">${i + 1}</span><span>${t}</span><span class="sr-only" data-step-sr="${i + 1}"></span></a></li>`).join('')}</ol></nav>`;
+  const stageHTML = (n, title, lead, body, rows = false) => `<section class="hk-cfg-stage" id="stage-${n}" data-stage="${n}" aria-labelledby="stage-${n}-title" tabindex="-1">
+      <div class="hk-cfg-stage__head"><h3 class="hk-cfg-stage__title" id="stage-${n}-title">${n}. ${title}</h3><span class="hk-cfg-stage__status" data-stage-status="${n}"></span></div>
+      ${lead ? `<p class="hk-cfg-stage__lead" data-stage-lead="${n}">${lead}</p>` : ''}
+      <div class="hk-cfg-stage__body${rows ? ' hk-cfg-stage__body--rows' : ''}">${body}</div>
+      <div data-stage-errors="${n}"></div>
+    </section>`;
+  // One option row: name, current choice, status; the panel holds the choices
+  const rowHTML = (id, label, inner, optional = false) => `<div class="hk-cfg-opt" data-opt-row="${id}">
+      <h4 class="hk-cfg-opt__heading"><button type="button" class="hk-cfg-opt__trigger" id="opt-${id}-btn" aria-expanded="false" aria-controls="opt-${id}-panel" data-opt-toggle="${id}">
+        <span class="hk-cfg-opt__text"><span class="hk-cfg-opt__label">${esc(label)}${optional ? ' <span class="hk-cfg-opt__opt">(optional)</span>' : ''}</span><span class="hk-cfg-opt__value" data-opt-value="${id}"></span></span>
+        <span class="hk-cfg-opt__status" data-opt-status="${id}"></span>${icon('expand_more', 'hk-cfg-opt__chev')}
+      </button></h4>
+      <div class="hk-cfg-opt__panel" id="opt-${id}-panel" role="region" aria-labelledby="opt-${id}-btn" hidden>${inner}</div>
+    </div>`;
+  // Row state: value text, status [class, icon, word], row flags
+  function setRow(id, value, [cls, ic, word], { error = false, missing = false } = {}) {
+    const v = $(`[data-opt-value="${id}"]`); if (!v) return;
+    v.textContent = value;
+    const sEl = $(`[data-opt-status="${id}"]`); sEl.className = `hk-cfg-opt__status ${cls}`; sEl.innerHTML = `${ic ? icon(ic) : ''}${word}`;
+    const row = $(`[data-opt-row="${id}"]`); row.classList.toggle('is-error', error); row.classList.toggle('is-missing', missing);
+  }
+  // Stage card and its step tab: status only
+  function setStage(n, { done = false, error = false, label = '' }) {
+    const sec = $(`#stage-${n}`); if (!sec) return;
+    sec.classList.toggle('is-complete', done); sec.classList.toggle('is-error', error);
+    const stEl = $(`[data-stage-status="${n}"]`);
+    stEl.className = `hk-cfg-stage__status${done ? ' is-complete' : error ? ' is-error' : ''}`;
+    stEl.innerHTML = `${done ? icon('check_circle') : error ? icon('error') : ''}${label}`;
+    const tab = $(`[data-step-tab="${n}"]`);
+    tab.classList.toggle('is-complete', done); tab.classList.toggle('is-error', error);
+    $(`[data-step-num="${n}"]`).innerHTML = done ? icon('check') : error ? icon('priority_high') : String(n);
+    $(`[data-step-sr="${n}"]`).textContent = `, ${label.toLowerCase()}`;
+  }
+  // Option rows inside root: one open at a time
+  function Rows(root) {
+    let open = null;
+    const paint = () => $$('[data-opt-row]', root).forEach((r) => {
+      const on = r.dataset.optRow === open;
+      r.classList.toggle('is-open', on);
+      $('.hk-cfg-opt__panel', r).hidden = !on;
+      $('.hk-cfg-opt__trigger', r).setAttribute('aria-expanded', String(on));
+    });
+    root.addEventListener('click', (e) => { const t = e.target.closest('[data-opt-toggle]'); if (!t) return; open = open === t.dataset.optToggle ? null : t.dataset.optToggle; paint(); });
+    return { open(id) { open = id; paint(); }, get current() { return open; } };
+  }
+  // Step tabs: jump to a stage; the tab of the stage in view is marked as current
+  function initSteps(count) {
+    const tabs = $$('[data-step-tab]');
+    const nav = $('.hk-cfg-steps');
+    nav.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-step-tab]'); if (!t) return; e.preventDefault();
+      const sec = $(`#stage-${t.dataset.stepTab}`);
+      sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      sec.focus({ preventScroll: true });
+    });
+    let frame = 0;
+    const spy = () => {
+      frame = 0;
+      const line = nav.getBoundingClientRect().bottom + 32;
+      let cur = 1;
+      for (let n = 1; n <= count; n += 1) if ($(`#stage-${n}`).getBoundingClientRect().top <= line) cur = n;
+      tabs.forEach((t) => { if (Number(t.dataset.stepTab) === cur) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current'); });
+    };
+    addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(spy); }, { passive: true });
+    spy();
+  }
+
+  /* =====================================================================
+     Template 1: standard catalogue product
+     ===================================================================== */
+  function renderStandard(m) {
+    const store = session.get(`hk-pdp-${m.sku}`, {});
+    const urlColour = params.get('colour');
+    const st = {
+      colour: m.colours.includes(urlColour) ? urlColour : m.colours.includes(store.colour) ? store.colour : m.colours[0] || null,
+      qty: Number(store.qty) || null,
+      branded: !!store.branded, method: store.method || '', position: store.position || '', notes: store.notes || '',
+    };
+    const vs = (c) => (m.variantStock && c && m.variantStock[c]) || { status: m.stock || 'in' };
+    const moq = () => (st.branded ? m.moq.branded : m.moq.unbranded) || 1;
+    if (!st.qty) st.qty = Math.max(moq(), 1);
+    const canBrand = !!(m.branding && m.method.length);
+    const positionsFor = (method) => {
+      const B = m.branding; if (!B || !B.positions) return [];
+      return ((B.methodPositions && B.methodPositions[method]) || Object.keys(B.positions)).map((id) => [id, B.positions[id]]);
+    };
+    let announce = false;
+    const save = () => session.set(`hk-pdp-${m.sku}`, { colour: st.colour, qty: st.qty, branded: st.branded, method: st.method, position: st.position, notes: st.notes });
+
+    // D-243: the same order pattern as configurable products (step tabs, stage cards, option rows, order summary)
+    const STEPS = canBrand ? ['Product', 'Quantity', 'Branding'] : ['Product', 'Quantity'];
+    const swatches = `<fieldset class="hk-opt-group"><legend class="sr-only">Colour</legend>
+                <div class="hk-swatches" role="radiogroup" aria-label="Colour" data-hk-bound="1" data-buy-swatches>${m.colours.map((c) => `<button type="button" class="hk-swatch" role="radio" aria-checked="${c === st.colour}" aria-label="${esc(C.colours[c].label)}${vs(c).status === 'out' ? ' (out of stock)' : ''}" data-colour="${c}" data-stock="${vs(c).status}" tabindex="${c === st.colour ? 0 : -1}"><span class="hk-swatch__dot" style="--swatch:${C.colours[c].hex}"></span></button>`).join('')}</div>
+                <p class="hk-opt-group__note" data-buy-variant-note hidden></p></fieldset>`;
+    const qtyBody = `<div class="hk-opt-group" role="group" aria-labelledby="buy-qty-label">
+                <div class="hk-opt-group__head"><label class="hk-opt-group__label" id="buy-qty-label" for="buy-qty">Quantity</label><span class="hk-opt-group__aside" data-buy-moq${m.moq.src === 'proto' ? ' data-proto' : ''}></span></div>
+                <div class="hk-qty"><div class="hk-stepper"><button type="button" class="hk-stepper__btn" data-qty="-1" aria-label="Decrease quantity">${icon('remove')}</button><input class="hk-stepper__input" id="buy-qty" type="number" inputmode="numeric" min="1" step="1" value="${st.qty}" aria-describedby="buy-qty-msg"><button type="button" class="hk-stepper__btn" data-qty="1" aria-label="Increase quantity">${icon('add')}</button></div><span class="hk-qty__moq">pieces</span></div>
+                <p class="hk-opt-group__note" id="buy-qty-msg" role="status" data-buy-qty-msg hidden></p>
+              </div>`;
+    const brandBody = canBrand ? `${rowHTML('brand', 'Branding', `<fieldset class="hk-opt-group"><legend class="sr-only">Branding</legend>
+                <div class="hk-rcards hk-rcards--2">
+                  <label class="hk-rcard"><input type="radio" name="buy-brand" value="0"${st.branded ? '' : ' checked'}><span class="hk-rcard__title">Unbranded</span><span class="hk-rcard__text">Product only, no printing.</span></label>
+                  <label class="hk-rcard"><input type="radio" name="buy-brand" value="1"${st.branded ? ' checked' : ''}><span class="hk-rcard__title">Add your logo</span><span class="hk-rcard__text">Printing is quoted after we review your artwork.</span></label>
+                </div></fieldset>`)}
+              <div class="hk-buy__brand-rows" data-buy-brand hidden>
+                ${rowHTML('method', 'Printing method', `<fieldset class="hk-opt-group"><legend class="sr-only">Printing method</legend>
+                  <div class="hk-rcards hk-rcards--2">${m.method.map((id) => { const x = D.methods[id] || { label: C.labels.method[id], note: '' }; return `<label class="hk-rcard"><input type="radio" name="buy-method" value="${id}"${st.method === id ? ' checked' : ''}><span class="hk-rcard__title">${esc(x.label)}</span><span class="hk-rcard__text">${esc(x.note)}</span></label>`; }).join('')}</div>
+                  <p class="hk-opt-group__help"><button type="button" class="hk-link--editorial hk-link--btn hk-opt-group__more" data-open-info="branding">About printing methods${icon('arrow_forward', 'icon-dir')}</button></p>
+                  <p class="hk-opt-group__note hk-opt-group__note--error" data-buy-method-err hidden>${icon('error')}<span>Choose a printing method.</span></p></fieldset>`)}
+                ${rowHTML('position', 'Printing position', `<fieldset class="hk-opt-group" data-buy-pos-group><legend class="sr-only">Printing position</legend><div class="hk-opts" data-buy-positions></div>
+                  <p class="hk-opt-group__note hk-opt-group__note--error" data-buy-pos-err hidden>${icon('error')}<span>Choose a printing position.</span></p></fieldset>`)}
+              </div>
+              <div class="hk-buy__brand-extra" data-buy-brand-extra hidden>
+                <div class="hk-opt-group"><div class="hk-opt-group__head"><span class="hk-opt-group__label" id="buy-art-label">Artwork <span class="hk-opt-group__value">(optional for a quote)</span></span></div><div data-buy-upload></div></div>
+                <div class="hk-field" style="margin:0"><label class="hk-label" for="buy-notes">Branding instructions <span class="hk-label__opt">(optional)</span></label><textarea class="hk-textarea" id="buy-notes" rows="3" maxlength="600" placeholder="Logo colours, size, placement or anything we should know">${esc(st.notes)}</textarea></div>
+              </div>` : '';
+
+    const slot = $('[data-pdp-slot]');
+    slot.innerHTML = shellHTML(m, vs(st.colour).status, '', `
+            <form class="hk-buy hk-cfg" data-buy novalidate aria-labelledby="buy-title">
+              <div class="hk-cfg__head"><h2 class="hk-cfg__title" id="buy-title">Choose and order</h2><p class="hk-cfg__count" data-cfg-count></p></div>
+              ${stepsNavHTML(STEPS)}
+              <div class="hk-cfg__stages">
+                ${stageHTML(1, 'Choose your product', m.colours.length ? 'Open an option to change it. Stock is shown for each colour.' : 'This product comes in one version.', m.colours.length ? rowHTML('colour', 'Colour', swatches) : '', true)}
+                ${stageHTML(2, 'Choose quantity', '', qtyBody)}
+                ${canBrand ? stageHTML(3, 'Branding', 'Order it plain, or add your logo and we quote the printing.', brandBody, true) : ''}
+              </div>
+              <section class="hk-order-sum" id="buy-summary" aria-labelledby="buy-sum-title" tabindex="-1">
+                <div class="hk-order-sum__head"><h3 class="hk-cost__title" id="buy-sum-title">Order summary</h3><span class="hk-cfg-stage__status" data-sum-status></span></div>
+                <div class="hk-order">
+                  <div class="hk-order__product"><img src="${esc(m.gallery[0].src)}" alt="" width="64" height="64" loading="lazy"><p><strong>${esc(m.name)}</strong><span dir="ltr">SKU ${esc(m.sku)}</span></p></div>
+                  <dl class="hk-order__config" data-buy-config></dl>
+                  <div class="hk-cost hk-cost--flat" data-buy-cost></div>
+                  <div class="hk-alert hk-alert--warning" role="alert" data-buy-alert hidden></div>
+                  <div class="hk-pdp-cta"><div class="hk-buy__actions" data-buy-actions></div>${toolsHTML(m)}</div>
+                  <p class="hk-buy__help" data-buy-help></p>
+                </div>
+              </section>
+            </form>
+            <p class="sr-only" role="status" aria-live="polite" data-pdp-live></p>`);
+    const gallery = Gallery($('[data-pdp-gallery]'), m.gallery, { name: m.name, badge: m.badge });
+    bindTools($('.hk-pdp__buy'), m);
+    if (st.colour && m.colours.length > 1) gallery.setColour(st.colour);
+    const form = $('[data-buy]');
+    const qtyIn = $('#buy-qty');
+    const upload = canBrand ? Upload($('[data-buy-upload]'), { id: 'buy-art', compact: true, onChange: () => {} }) : null;
+    const rows = Rows(form);
+
+    function problems() {
+      const out = [];
+      const v = vs(st.colour);
+      if (v.status === 'out') out.push({ key: 'colour', msg: `${C.colours[st.colour] ? C.colours[st.colour].label : 'This product'} is out of stock. Choose another colour or request a quote and we will check availability.` });
+      if (st.qty < moq()) out.push({ key: 'qty', msg: `${st.branded ? 'Branded orders start' : 'Orders start'} at ${plural(moq(), 'piece', 'pieces')}.`, fix: moq() });
+      if (v.status === 'low' && v.available && st.qty > v.available) out.push({ key: 'stock', msg: `Only ${num(v.available)} pieces in ${C.colours[st.colour].label.toLowerCase()} are available now. Reduce the quantity, or request a quote for ${num(st.qty)} and we will confirm a date.`, fix: v.available });
+      if (st.branded && !st.method) out.push({ key: 'method', msg: 'Choose a printing method.' });
+      if (st.branded && st.method && positionsFor(st.method).length && !st.position) out.push({ key: 'position', msg: 'Choose a printing position.' });
+      return out;
+    }
+    function update() {
+      const v = vs(st.colour);
+      const stockKey = v.status;
+      const [cls, txt] = STOCK[stockKey] || STOCK.in;
+      const sEl = $('[data-pdp-stock]'); sEl.className = `hk-stock hk-stock--${cls}`; sEl.textContent = txt;
+      const cn = $('[data-buy-colour-name]'); if (cn) cn.textContent = C.colours[st.colour] ? C.colours[st.colour].label : '';
+      const vn = $('[data-buy-variant-note]');
+      if (vn) {
+        const msg = v.status === 'low' && v.available ? `${icon('inventory_2')}<span>Limited stock: ${num(v.available)} pieces available in ${C.colours[st.colour].label.toLowerCase()}.</span>` : v.status === 'out' ? `${icon('block')}<span>Out of stock in ${C.colours[st.colour].label.toLowerCase()}.</span>` : '';
+        vn.hidden = !msg; vn.innerHTML = msg; vn.className = `hk-opt-group__note${v.status === 'low' ? ' hk-opt-group__note--warning' : v.status === 'out' ? ' hk-opt-group__note--error' : ''}`;
+        if (m.variantStock) vn.setAttribute('data-proto', '');
+      }
+      // Price (shared price block in the identity area)
+      $('[data-pdp-price]').innerHTML = m.price == null
+        ? priceBlock({ request: true, cond: `Price and availability are confirmed in a quotation${canBrand ? ', with or without your logo' : ''}.` })
+        : priceBlock({ amount: m.price, unit: 'per piece', cond: `Includes ${R.vat.rate * 100}% VAT${moq() > 1 ? ` · minimum ${plural(moq(), 'piece', 'pieces')}` : ''}${canBrand ? ' · printing quoted separately' : ''}`, protoAttr: C.demoPrices ? ' data-proto' : '' });
+      // MOQ
+      $('[data-buy-moq]').textContent = moq() > 1 ? `Minimum ${plural(moq(), 'piece', 'pieces')}${st.branded ? ' for branded orders' : ''}` : (m.moq.branded > 1 && canBrand ? `No minimum unbranded · ${num(m.moq.branded)} branded` : '');
+      qtyIn.value = st.qty;
+      $('[data-qty="-1"]').disabled = st.qty <= 1;
+      // Branding panel and dependent positions
+      const brand = $('[data-buy-brand]');
+      if (brand) {
+        brand.hidden = !st.branded;
+        $('[data-buy-brand-extra]').hidden = !st.branded;
+        const pos = positionsFor(st.method);
+        const pg = $('[data-buy-pos-group]');
+        $('[data-opt-row="position"]').hidden = !st.method || !pos.length;
+        if (st.position && !pos.some(([id]) => id === st.position)) {
+          // keep the customer's choice visible as a conflict instead of clearing it
+          $('[data-buy-positions]').innerHTML = pos.map(([id, l]) => `<label class="hk-opt"><input type="radio" name="buy-pos" value="${id}"><span class="hk-opt__label">${esc(l)}</span></label>`).join('') + `<label class="hk-opt is-blocked"><input type="radio" name="buy-pos" value="${st.position}" checked><span class="hk-opt__label">${esc(m.branding.positions[st.position])}</span></label>`;
+          const e = $('[data-buy-pos-err]'); e.hidden = false; $('span:last-child', e).textContent = `${m.branding.positions[st.position]} is not available with ${(D.methods[st.method] || {}).label}. Choose another position.`;
+        } else {
+          $('[data-buy-positions]').innerHTML = pos.map(([id, l]) => `<label class="hk-opt"><input type="radio" name="buy-pos" value="${id}"${st.position === id ? ' checked' : ''}><span class="hk-opt__check material-symbols-rounded" aria-hidden="true">check</span><span class="hk-opt__label">${esc(l)}</span></label>`).join('');
+          $('[data-buy-pos-err]').hidden = true;
+        }
+        if (m.branding.methodPositions) pg.setAttribute('data-proto', '');
+      }
+      // Cost summary
+      const cost = $('[data-buy-cost]');
+      if (m.price == null) {
+        cost.innerHTML = `<p class="hk-cost__note" style="font-size:var(--hk-text-body-sm)">This product is priced by quotation. Tell us the quantity${canBrand ? ' and branding' : ''} you need and we will reply with a price.</p>`;
+      } else {
+        const sub = m.price * st.qty;
+        const rows = [[`Product`, money(sub), `${num(st.qty)} × ${money(m.price)}`]];
+        if (st.branded) {
+          rows.push(['Printing', 'Quoted after artwork review', st.method ? (D.methods[st.method] || {}).label : 'Method not chosen yet', 'is-pending']);
+          rows.push(['Setup', 'Quoted if it applies', '', 'is-pending']);
+        }
+        rows.push(['Delivery', R.delivery.chargeNote, '', 'is-muted']);
+        rows.push([`VAT (${R.vat.rate * 100}%)`, `Included, ${money(vatOf(sub))}`, '', 'is-muted']);
+        cost.innerHTML = `<dl class="hk-cost__rows" style="margin:0">${costRows(rows)}</dl><dl style="margin:0"><div class="hk-cost__total"><dt>${st.branded ? 'Product subtotal' : 'Estimated subtotal'}<small>${st.branded ? 'Printing and setup are added in your quotation' : 'Before delivery'}</small></dt><dd>${money(sub)}</dd></div></dl>`;
+      }
+      // Actions: orange for the conversion that applies; indigo for Add to cart (D-164)
+      const quoteOnly = m.price == null || ['quote', 'out'].includes(v.status) || m.type === 'quote';
+      const actions = $('[data-buy-actions]');
+      const quoteBtn = (accent) => `<button type="button" class="hk-btn hk-btn--lg ${accent ? 'hk-btn--accent' : 'hk-btn--secondary'}" data-buy-quote><span data-label>Request a quote</span></button>`;
+      if (quoteOnly || st.branded) actions.innerHTML = quoteBtn(true);
+      else actions.innerHTML = `<button type="button" class="hk-btn hk-btn--lg" data-buy-cart>${icon('add_shopping_cart')}<span data-label>Add to cart</span></button>${quoteBtn(false)}`;
+      const help = st.branded && !quoteOnly ? 'Branded orders are confirmed by quotation, because printing is priced after artwork review.' : quoteOnly && v.status === 'out' ? 'This product is out of stock in the chosen colour. Request a quote and we confirm availability and a date.' : quoteOnly && m.price != null ? 'This item is supplied on request, so we confirm price and availability in a quotation.' : '';
+      $('[data-buy-help]').textContent = help; $('[data-buy-help]').hidden = !help;
+      if (announce) $('[data-pdp-live]').textContent = m.price == null ? '' : `Product subtotal ${money(m.price * st.qty)} for ${plural(st.qty, 'piece', 'pieces')}.`;
+      // Inline messages (never clear the customer's values)
+      const probs = problems();
+      const qm = $('[data-buy-qty-msg]');
+      const qp = probs.find((p) => p.key === 'qty' || p.key === 'stock');
+      qm.hidden = !qp; qm.className = `hk-opt-group__note hk-opt-group__note--${qp && qp.key === 'qty' ? 'error' : 'warning'}`;
+      qm.innerHTML = qp ? `${icon(qp.key === 'qty' ? 'error' : 'inventory_2')}<span>${esc(qp.msg)} <button type="button" class="hk-link" data-qty-set="${qp.fix}" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">Set to ${num(qp.fix)}</button></span>` : '';
+      qtyIn.setAttribute('aria-invalid', String(!!(qp && qp.key === 'qty')));
+      // Option rows, stage cards, step tabs and the summary status (shared pattern, D-243)
+      const cName = st.colour && C.colours[st.colour] ? C.colours[st.colour].label : '';
+      if (m.colours.length) setRow('colour', cName, v.status === 'out' ? ['is-error', 'error', 'Out of stock'] : v.status === 'low' ? ['is-required', 'inventory_2', 'Limited stock'] : st.colour === m.colours[0] ? ['', '', 'Default'] : ['is-selected', 'check_circle', 'Selected'], { error: v.status === 'out' });
+      const methodLabel = st.method ? (D.methods[st.method] || { label: st.method }).label : '';
+      const posList = positionsFor(st.method);
+      const posBad = !!st.position && !posList.some(([id]) => id === st.position);
+      const brandMissing = st.branded && (!st.method || (posList.length && !st.position));
+      if (canBrand) {
+        setRow('brand', st.branded ? 'Add your logo' : 'Unbranded', st.branded ? ['is-selected', 'check_circle', 'Selected'] : ['', '', 'Default']);
+        setRow('method', methodLabel || 'Not selected', st.method ? ['is-selected', 'check_circle', 'Selected'] : ['is-required', 'error_outline', 'Required'], { missing: !st.method });
+        setRow('position', st.position ? m.branding.positions[st.position] : 'Not selected', posBad ? ['is-error', 'error', 'Not available'] : st.position ? ['is-selected', 'check_circle', 'Selected'] : ['is-required', 'error_outline', 'Required'], { error: posBad, missing: !st.position });
+      }
+      const e1 = probs.some((x) => x.key === 'colour');
+      const e2 = probs.some((x) => x.key === 'qty');
+      const w2 = probs.some((x) => x.key === 'stock');
+      setStage(1, { done: !e1, error: e1, label: e1 ? 'Needs attention' : 'Complete' });
+      setStage(2, { done: !e2 && !w2, error: e2, label: e2 ? 'Needs attention' : w2 ? 'Check stock' : 'Complete' });
+      if (canBrand) setStage(3, { done: !brandMissing && !posBad, error: posBad, label: posBad ? 'Needs attention' : brandMissing ? 'In progress' : 'Complete' });
+      const nSteps = STEPS.length;
+      $('[data-cfg-count]').textContent = `${$$('.hk-cfg-stage.is-complete', form).length} of ${nSteps} steps complete`;
+      $('[data-buy-config]').innerHTML = [
+        m.colours.length ? ['Colour', cName] : null,
+        canBrand ? ['Branding', st.branded ? ([methodLabel, st.position && !posBad ? m.branding.positions[st.position] : ''].filter(Boolean).join(', ') || 'Logo, method not chosen yet') : 'Unbranded'] : null,
+      ].filter(Boolean).map(([k, val]) => `<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join('');
+      const left = probs.length + (posBad ? 1 : 0);
+      const sumSt = $('[data-sum-status]');
+      sumSt.className = `hk-cfg-stage__status${left ? '' : ' is-complete'}`;
+      sumSt.innerHTML = left ? `${plural(left, 'item', 'items')} to check` : `${icon('check_circle')}${quoteOnly || st.branded ? 'Ready for a quotation' : 'Ready to order'}`;
+      // An open alert follows the fixes: fixed items drop off, and it closes when nothing is left
+      const al = $('[data-buy-alert]');
+      if (!al.hidden) {
+        const still = probs.filter((p) => !alertKeys || alertKeys.includes(p.key));
+        if (!still.length) al.hidden = true;
+        else { const ul = $('ul', al); if (ul) ul.innerHTML = still.map((p) => `<li>${esc(p.msg)}</li>`).join(''); }
+      }
+      save();
+    }
+    // Show the problems that block this action; returns true when the action may go ahead
+    let alertKeys = null;
+    function showErrors(keys) {
+      alertKeys = keys || null;
+      const probs = problems().filter((p) => !keys || keys.includes(p.key));
+      const a = $('[data-buy-alert]');
+      if ($('[data-buy-method-err]')) $('[data-buy-method-err]').hidden = !probs.some((p) => p.key === 'method');
+      if ($('[data-buy-pos-err]') && probs.some((p) => p.key === 'position')) $('[data-buy-pos-err]').hidden = false;
+      if (!probs.length) { a.hidden = true; return true; }
+      a.hidden = false;
+      a.innerHTML = `${icon('warning')}<div><p style="margin:0;font-weight:var(--hk-weight-semibold)">Check your selection</p><ul style="margin:var(--hk-space-1) 0 0;padding-inline-start:var(--hk-space-5)">${probs.map((p) => `<li>${esc(p.msg)}</li>`).join('')}</ul></div>`;
+      const first = probs[0].key;
+      const target = first === 'qty' || first === 'stock' ? qtyIn : first === 'method' ? $('input[name="buy-method"]') : first === 'position' ? $('input[name="buy-pos"]') : $('[data-buy-swatches] [aria-checked="true"]');
+      const row = target && target.closest('[data-opt-row]');
+      if (row) rows.open(row.dataset.optRow);
+      if (target) target.focus();
+      return false;
+    }
+    // Events
+    const sw = $('[data-buy-swatches]');
+    if (sw) {
+      const pick = (b, focus) => {
+        $$('[role=radio]', sw).forEach((o) => { const on = o === b; o.setAttribute('aria-checked', String(on)); o.tabIndex = on ? 0 : -1; });
+        st.colour = b.dataset.colour; if (focus) b.focus();
+        gallery.setColour(st.colour);
+        $('[data-buy-alert]').hidden = true;
+        update();
+      };
+      sw.addEventListener('click', (e) => { const b = e.target.closest('[role=radio]'); if (b) pick(b, false); });
+      sw.addEventListener('keydown', (e) => {
+        const all = $$('[role=radio]', sw); const i = all.indexOf(document.activeElement); if (i < 0) return;
+        const rtl = document.dir === 'rtl';
+        const map = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 };
+        if (map[e.key]) { e.preventDefault(); pick(all[(i + map[e.key] + all.length) % all.length], true); }
+      });
+    }
+    form.addEventListener('click', (e) => {
+      const q = e.target.closest('[data-qty]');
+      if (q) { st.qty = Math.max(1, st.qty + Number(q.dataset.qty)); update(); }
+      const fix = e.target.closest('[data-qty-set]');
+      if (fix) { st.qty = Number(fix.dataset.qtySet); update(); qtyIn.focus(); }
+      if (e.target.closest('[data-buy-cart]')) {
+        const btn = e.target.closest('[data-buy-cart]');
+        if (!showErrors()) return;
+        HK.setLoading ? HK.setLoading(btn, true) : btn.setAttribute('aria-busy', 'true');
+        setTimeout(() => {
+          HK.setLoading ? HK.setLoading(btn, false) : btn.removeAttribute('aria-busy');
+          bumpCart(1);
+          $('[data-label]', btn).textContent = 'Added to cart'; $('.material-symbols-rounded', btn).textContent = 'check';
+          HK.toast(`${num(st.qty)} × ${m.name}${st.colour ? `, ${C.colours[st.colour].label}` : ''} added to your cart (demonstration — not stored).`, { type: 'success' });
+          setTimeout(() => { $('[data-label]', btn) && ($('[data-label]', btn).textContent = 'Add to cart'); $('.material-symbols-rounded', btn) && ($('.material-symbols-rounded', btn).textContent = 'add_shopping_cart'); }, 2600);
+        }, 600);
+      }
+      if (e.target.closest('[data-buy-quote]')) {
+        // A quote may exceed stock or MOQ (we confirm it), but the branding choice must be complete
+        if (!showErrors(['method', 'position'])) return;
+        const btn = e.target.closest('[data-buy-quote]');
+        $('[data-label]', btn).textContent = 'Added to quote request';
+        HK.toast(`${num(st.qty)} × ${m.name}${st.colour ? `, ${C.colours[st.colour].label}` : ''}${st.branded ? `, ${(D.methods[st.method] || {}).label}` : ', unbranded'} added to your quote request (demonstration — not sent).`, { type: 'success' });
+      }
+    });
+    qtyIn.addEventListener('change', () => { const v = Math.round(Number(qtyIn.value)); st.qty = Number.isFinite(v) && v > 0 ? v : st.qty; update(); });
+    qtyIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); qtyIn.blur(); qtyIn.focus(); } });
+    form.addEventListener('change', (e) => {
+      if (e.target.name === 'buy-brand') { st.branded = e.target.value === '1'; $('[data-buy-alert]').hidden = true; update(); if (st.branded && !st.method) rows.open('method'); }
+      if (e.target.name === 'buy-method') { st.method = e.target.value; $('[data-buy-method-err]').hidden = true; update(); if (positionsFor(st.method).length && !st.position) rows.open('position'); }
+      if (e.target.name === 'buy-pos') { st.position = e.target.value; update(); }
+    });
+    form.addEventListener('input', (e) => { if (e.target.id === 'buy-notes') { st.notes = e.target.value; save(); } });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update();
+    announce = true;
+    if (st.colour) { const b = $(`[data-colour="${st.colour}"]`, sw || document); if (b) b.setAttribute('aria-checked', 'true'); }
+    rows.open(st.branded && (!st.method || (positionsFor(st.method).length && !st.position)) ? (st.method ? 'position' : 'method') : m.colours.length ? 'colour' : null);
+    initSteps(STEPS.length);
+
+    placeInfo(m);
+  }
+
+  /* =====================================================================
+     Template 2: configurable made-to-order product
+     ===================================================================== */
+  function renderConfigurable(m) {
+    const Q = m.quantity;
+    const opts = m.options;
+    const optById = Object.fromEntries(opts.map((o) => [o.id, o]));
+    window.__cfgColours = Object.fromEntries(optById.colour.values.map((v) => [v.id, v]));
+    const valLabel = (oid, vid) => { const v = optById[oid].values.find((x) => x.id === vid); return v ? v.label : vid; };
+    const KEY = `hk-cfg-${m.sku}`;
+    const blank = () => ({
+      opt: Object.fromEntries(opts.map((o) => [o.id, o.type === 'multi' ? arr(o.def).slice() : (o.def || '')])),
+      mode: 'tier', tier: Q.def, custom: '', split: false, splitQty: {},
+      ok: {}, art: '', help: false, notes: '', emirate: '', ship: '', addr: { company: '', name: '', phone: '', line: '', area: '' },
+    });
+    let st = blank();
+    // Restore: shared estimate link (?cfg=) wins over this browser's saved state
+    try {
+      const shared = params.get('cfg');
+      const saved = shared ? JSON.parse(decodeURIComponent(escape(atob(shared)))) : session.get(KEY, null);
+      if (saved && saved.opt) st = { ...st, ...saved, opt: { ...st.opt, ...saved.opt }, addr: { ...st.addr, ...(saved.addr || {}) } };
+    } catch (e) { /* ignore a damaged link */ }
+    st.ok = st.ok || {};
+    const save = () => session.set(KEY, st);
+
+    // --- rules -----------------------------------------------------------
+    const has = (oid, vid) => { const v = st.opt[oid]; return Array.isArray(v) ? v.includes(vid) : v === vid; };
+    function blockedBy(oid, vid) {
+      return m.constraints.filter((c) => c.block[oid] && c.block[oid].includes(vid) && Object.entries(c.when).every(([k, v]) => k !== oid && has(k, v))).map((c) => c.why);
+    }
+    function conflicts() {
+      const out = [];
+      opts.forEach((o) => arr(st.opt[o.id]).forEach((vid) => { const why = blockedBy(o.id, vid); if (why.length) out.push({ oid: o.id, vid, msg: `${o.label}: ${valLabel(o.id, vid)} is not available. ${why[0]}` }); }));
+      return out;
+    }
+    const methodMin = () => (Q.methodMin && Q.methodMin[st.opt.method]) || 0;
+    const minQty = () => Math.max(Q.moq, methodMin());
+    const splitSizes = () => arr(st.opt.sizes);
+    const splitSum = () => splitSizes().reduce((s, k) => s + (Number(st.splitQty[k]) || 0), 0);
+    // The order quantity comes from the tier table or the custom field; the size split only allocates it.
+    const qty = () => (st.mode === 'custom' ? (/^\d+$/.test(String(st.custom).trim()) ? Number(st.custom) : 0) : st.tier);
+    const tierFor = (q) => Q.tiers.filter((t) => q >= t.min).pop() || null;
+    const priceOnRequest = () => !!Q.priceOnRequest || demo === 'price-request';
+    // Unit price only where the data supports it: a listed tier, or a custom quantity when customPricing is 'tier'.
+    function unitFor(q) {
+      if (priceOnRequest() || !q) return null;
+      if (st.mode === 'custom' && Q.customPricing !== 'tier' && !Q.tiers.some((t) => t.min === q)) return null;
+      const t = tierFor(q); return t ? t.unit : null;
+    }
+    // Why this configuration continues as a quotation rather than checkout (null = it can go to checkout)
+    function quoteReason() {
+      if (priceOnRequest()) return 'Prices for this product are confirmed in a quotation.';
+      if (st.mode === 'custom' && qty() >= minQty() && unitFor(qty()) == null) return `Custom quantities are priced in your quotation. The table shows the listed quantities.`;
+      if (st.help) return 'Design help is arranged with a quotation.';
+      return null;
+    }
+    const courierBlocked = () => st.ship === 'courier' && !!st.emirate && (demo === 'delivery-unavailable' ? R.delivery.emirates : (R.delivery.courierUnavailable || [])).includes(st.emirate);
+
+    function stage1() {
+      const missing = opts.filter((o) => !o.optional && !arr(st.opt[o.id]).length).map((o) => ({ msg: o.missing || `Choose ${o.type === 'multi' ? 'at least one option for ' : 'the '}${/^[A-Z]-/.test(o.label) ? o.label : o.label.toLowerCase()}.`, href: `#opt-${o.id}` }));
+      const conf = conflicts().map((c) => ({ msg: c.msg, href: `#opt-${c.oid}` }));
+      return { done: !missing.length && !conf.length, errors: conf, missing, touched: true };
+    }
+    function stage2() {
+      const q = qty(); const errs = [];
+      const miss = [];
+      if (st.mode === 'custom' && !String(st.custom).trim()) miss.push({ msg: 'Enter a custom quantity, or choose a quantity from the table.', href: '#cfg-custom-qty' });
+      else if (st.mode === 'custom' && q <= 0) errs.push({ msg: 'Enter the quantity as a whole number of pieces, for example 180.', href: '#cfg-custom-qty' });
+      else if (q < minQty()) errs.push({ msg: methodMin() > Q.moq && q >= Q.moq ? `${valLabel('method', st.opt.method)} starts at ${num(methodMin())} pieces.` : `The minimum order is ${plural(minQty(), 'piece', 'pieces')}.`, href: st.mode === 'custom' ? '#cfg-custom-qty' : '#cfg-tiers', fix: minQty() });
+      if (st.split) {
+        splitSizes().forEach((k) => { const v = st.splitQty[k]; if (v !== '' && v != null && !/^\d+$/.test(String(v))) errs.push({ msg: `Enter a whole number for size ${k}.`, href: `#split-${k}` }); });
+        Object.keys(st.splitQty).filter((k) => !splitSizes().includes(k) && Number(st.splitQty[k]) > 0).forEach((k) => errs.push({ msg: `Size ${k} is no longer selected in step 1, but has ${num(st.splitQty[k])} pieces. Select ${k} again or set it to 0.`, href: '#opt-sizes' }));
+        splitSizes().filter((k) => blockedBy('sizes', k).length && Number(st.splitQty[k]) > 0).forEach((k) => errs.push({ msg: `Size ${k} is not available with this style. Move its ${num(st.splitQty[k])} pieces to another size.`, href: `#split-${k}` }));
+        const sum = splitSum();
+        if (q > 0 && sum > q) errs.push({ msg: `The sizes add up to ${num(sum)} pieces, ${num(sum - q)} more than your order quantity of ${num(q)}. Reduce a size, or increase the quantity.`, href: '#cfg-split' });
+        else if (q > 0 && sum < q) miss.push({ msg: `Allocate ${plural(q - sum, 'more piece', 'more pieces')} across sizes (${num(sum)} of ${num(q)} allocated).`, href: '#cfg-split' });
+      }
+      return { done: !errs.length && !miss.length && q > 0, errors: errs, missing: miss };
+    }
+    function stage3() {
+      const s = upload ? upload.status() : 'empty';
+      if (s === 'uploading') return { done: false, errors: [], missing: [{ msg: 'Wait for your artwork to finish uploading.', href: '#cfg-art' }] };
+      if (s === 'done' || st.help) return { done: true, errors: [], missing: [] };
+      return { done: false, errors: [], missing: [{ msg: 'Upload your artwork, or ask for design help.', href: '#cfg-art' }] };
+    }
+    // Stage 4 asks only for the method and, for courier, the destination emirate.
+    // The full address and contact are collected once, at checkout (R.delivery.addressAt).
+    function stage4() {
+      const miss = [];
+      if (!st.ship) miss.push({ msg: 'Choose courier delivery or collection.', href: '#cfg-ship' });
+      const errs = [];
+      if (st.ship === 'courier' && !st.emirate) miss.push({ msg: 'Choose the emirate to deliver to.', href: '#cfg-emirate' });
+      if (courierBlocked()) errs.push({ msg: `Courier delivery to ${st.emirate} is not available at the moment. Choose collection from HAK Plus, or ask us to arrange delivery.`, href: '#cfg-ship' });
+      return { done: !miss.length && !errs.length, errors: errs, missing: miss };
+    }
+
+    // Every stage is always open (D-235), so a stage is complete as soon as it is valid.
+    function allStages() {
+      return [stage1(), stage2(), stage3(), stage4()].map((s) => ({ ...s, valid: s.done }));
+    }
+
+    // --- markup ----------------------------------------------------------
+    // Stage 1 option row (D-235): one line with the option name, the current choice and a status;
+    // it expands to the choices. One row open at a time.
+    const optionRow = (o) => {
+      const inputType = o.type === 'multi' ? 'checkbox' : 'radio';
+      const more = o.id === 'sizes' ? `<button type="button" class="hk-link--editorial hk-link--btn hk-opt-group__more" data-open-info="size-guide">Size guide${icon('arrow_forward', 'icon-dir')}</button>` : o.id === 'method' ? `<button type="button" class="hk-link--editorial hk-link--btn hk-opt-group__more" data-open-info="branding">About printing methods${icon('arrow_forward', 'icon-dir')}</button>` : '';
+      const controls = o.type === 'colour'
+        ? `<div class="hk-swatches" role="radiogroup" aria-label="${esc(o.label)}" data-hk-bound="1" data-opt-swatches>${o.values.map((v) => `<button type="button" class="hk-swatch" role="radio" aria-checked="false" aria-label="${esc(v.label)}" data-colour="${v.id}"${proto(v.src)}><span class="hk-swatch__dot" style="--swatch:${v.hex}"></span></button>`).join('')}</div>`
+        : `<div class="hk-opts">${o.values.map((v) => `<label class="hk-opt" data-opt="${o.id}:${v.id}"${proto(v.src)}><input type="${inputType}" name="opt-${o.id}" value="${v.id}" data-hk-bound="1"><span class="hk-opt__check material-symbols-rounded" aria-hidden="true">check</span><span class="hk-opt__label">${esc(v.label)}</span>${v.hint ? `<span class="hk-opt__hint">${esc(v.hint)}</span>` : ''}</label>`).join('')}</div>${o.help || more ? `<p class="hk-opt-group__help">${o.help ? esc(o.help) : ''}${more}</p>` : ''}`;
+      return `<div class="hk-cfg-opt" data-opt-row="${o.id}">
+        <h4 class="hk-cfg-opt__heading"><button type="button" class="hk-cfg-opt__trigger" id="opt-${o.id}-btn" aria-expanded="false" aria-controls="opt-${o.id}-panel" data-opt-toggle="${o.id}">
+          <span class="hk-cfg-opt__text"><span class="hk-cfg-opt__label">${esc(o.label)}${o.optional ? ' <span class="hk-cfg-opt__opt">(optional)</span>' : ''}</span><span class="hk-cfg-opt__value" data-opt-value="${o.id}"></span></span>
+          <span class="hk-cfg-opt__status" data-opt-status="${o.id}"></span>${icon('expand_more', 'hk-cfg-opt__chev')}
+        </button></h4>
+        <div class="hk-cfg-opt__panel" id="opt-${o.id}-panel" role="region" aria-labelledby="opt-${o.id}-btn" hidden>
+          <fieldset class="hk-opt-group" id="opt-${o.id}" tabindex="-1"><legend class="sr-only">${esc(o.label)}</legend>${controls}<div data-opt-note="${o.id}"></div></fieldset>
+        </div>
+      </div>`;
+    };
+    // Stage cards (D-235): all four stay open under sticky step tabs
+    const STAGES = ['Configure your product', 'Choose quantity', 'Customise your design', 'Delivery and shipping'];
+    const TABS = ['Product', 'Quantity', 'Design', 'Delivery'];
+    const LEAD = ['Open an option to change it. Required options are marked.', 'Choose a quantity from the table, or set your own.', 'Add your logo or artwork, or ask our design team to help.', 'Choose courier delivery or collection from HAK Plus.'];
+    const stage = (n, body) => `<section class="hk-cfg-stage" id="stage-${n}" data-stage="${n}" aria-labelledby="stage-${n}-title" tabindex="-1">
+        <div class="hk-cfg-stage__head"><h3 class="hk-cfg-stage__title" id="stage-${n}-title">${n}. ${STAGES[n - 1]}</h3><span class="hk-cfg-stage__status" data-stage-status="${n}"></span></div>
+        <p class="hk-cfg-stage__lead">${LEAD[n - 1]}</p>
+        <div class="hk-cfg-stage__body${n === 1 ? ' hk-cfg-stage__body--rows' : ''}">${body}</div>
+        <div data-stage-errors="${n}"></div>
+      </section>`;
+    const stepsNav = stepsNavHTML(TABS);
+    // Starting price (lowest published tier) with the quantity it needs, plus the live price of this configuration
+    function cfgPriceHTML() {
+      const best = Q.tiers.reduce((x, t) => (t.unit < x.unit ? t : x), Q.tiers[0]);
+      const inc = [Q.includes.printing ? `printing in ${Q.includes.printing}` : '', Q.includes.vat && !priceOnRequest() ? `${R.vat.rate * 100}% VAT` : ''].filter(Boolean);
+      const cond = [`Minimum order ${plural(Q.moq, 'piece', 'pieces')}`, inc.length ? `${inc.join(' and ')} included` : ''].filter(Boolean).join(' · ');
+      const head = priceOnRequest()
+        ? priceBlock({ request: true, cond: `${esc(cond)}. Prices are confirmed in a quotation.` })
+        : priceBlock({ from: true, amount: best.unit, unit: `per piece at ${num(best.min)}+ pieces`, cond: `${esc(cond)}.`, protoAttr: proto('proto') });
+      return head;
+    }
+
+    const slot = $('[data-pdp-slot]');
+    slot.innerHTML = shellHTML(m, 'mto', cfgPriceHTML(), `
+            <form class="hk-cfg" data-cfg novalidate aria-labelledby="cfg-title">
+              <div class="hk-cfg__head"><h2 class="hk-cfg__title" id="cfg-title">Configure and order</h2><p class="hk-cfg__count" data-cfg-count></p></div>
+              ${stepsNav}
+              <div class="hk-cfg__stages">
+              ${stage(1, opts.map(optionRow).join(''))}
+              ${stage(2, `
+                  <ul class="hk-includes" role="list" aria-label="What the unit price includes">
+                    <li class="is-yes">${icon('check')}${R.vat.rate * 100}% VAT included</li>
+                    <li class="is-yes"${proto('proto')}>${icon('check')}Printing in ${esc(Q.includes.printing)} included</li>
+                    <li class="is-no">${icon('remove')}Delivery not included</li>
+                  </ul>
+                  <div class="hk-tiers-wrap" id="cfg-tiers" tabindex="-1"><table class="hk-tiers" aria-describedby="cfg-tiers-note"${proto('proto')}><thead><tr><th scope="col">Quantity</th><th scope="col">Unit price</th><th scope="col">Product subtotal</th><th scope="col">Production</th><th scope="col">Delivery</th></tr></thead><tbody data-tier-body></tbody></table></div>
+                  <p class="hk-opt-group__help" id="cfg-tiers-note" style="margin-block-start:calc(-1 * var(--hk-space-3))">Illustrative prices per piece. Production and delivery times are in working days. Minimum order ${plural(Q.moq, 'piece', 'pieces')}.</p>
+                  <p class="hk-opt-group__note" data-tier-note hidden></p>
+                  <div class="hk-qty-custom">
+                    <label class="hk-check"><input type="checkbox" data-custom-toggle data-hk-bound="1"><span>Set a custom quantity</span></label>
+                    <div class="hk-qty-custom__row" data-custom-row hidden><div class="hk-field" style="margin:0"><label class="hk-label sr-only" for="cfg-custom-qty">Custom quantity</label><input class="hk-input" id="cfg-custom-qty" type="text" inputmode="numeric" autocomplete="off" aria-describedby="cfg-custom-hint" placeholder="e.g. 180"></div><span class="hk-qty__moq" id="cfg-custom-hint" data-custom-hint></span></div>
+                  </div>
+                  ${Q.sizeSplit && Q.sizeSplit.offered ? `<div class="hk-qty-custom">
+                    <button type="button" class="hk-switch" role="switch" aria-checked="false" data-split-toggle data-hk-bound="1" aria-describedby="cfg-split-help"><span class="hk-switch__track" aria-hidden="true"></span><span>Split the quantity by size</span></button>
+                    <p class="hk-opt-group__help" id="cfg-split-help" style="margin:0"${Q.sizeSplit.confirmed ? '' : ' data-proto'}>For mixed-size orders: allocate your order quantity across the sizes you chose.${Q.sizeSplit.confirmed ? '' : ' Our production team confirms mixed-size orders before production.'}</p>
+                    <div class="hk-size-split" id="cfg-split" data-split hidden tabindex="-1"></div>
+                  </div>` : ''}`)}
+              ${stage(3, `
+                  <div class="hk-opt-group" id="cfg-art" tabindex="-1"><div data-cfg-upload></div></div>
+                  <label class="hk-check"><input type="checkbox" data-help-toggle data-hk-bound="1"><span>I need help with my artwork. <span class="hk-text-muted">Our design team will contact you, and your order continues as a quotation.</span></span></label>
+                  <div class="hk-field" style="margin:0"><label class="hk-label" for="cfg-notes">Special instructions <span class="hk-label__opt">(optional)</span></label><textarea class="hk-textarea" id="cfg-notes" rows="3" maxlength="800" placeholder="Print colours, logo size, names or numbers, or anything we should know"></textarea></div>`)}
+              ${stage(4, `
+                  <fieldset class="hk-opt-group" id="cfg-ship" tabindex="-1"><legend class="hk-opt-group__head"><span class="hk-opt-group__label">Delivery method</span></legend>
+                    <div class="hk-rcards hk-rcards--2">
+                      <label class="hk-rcard"><input type="radio" name="cfg-ship" value="courier" data-hk-bound="1"><span class="hk-rcard__title">${icon('local_shipping')}Courier delivery</span><span class="hk-rcard__text" data-ship-courier-text>To your address in the UAE.</span></label>
+                      <label class="hk-rcard"><input type="radio" name="cfg-ship" value="collect" data-hk-bound="1"><span class="hk-rcard__title">${icon('storefront')}Collect from HAK Plus</span><span class="hk-rcard__text">From our Sharjah headquarters when production is complete.</span></label>
+                    </div></fieldset>
+                  <div class="hk-delivery__address" data-addr hidden>
+                    <div class="hk-field" style="margin:0"><label class="hk-label" for="cfg-emirate">Deliver to<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label><select class="hk-select" id="cfg-emirate" aria-describedby="cfg-addr-note"><option value="">Select an emirate</option>${R.delivery.emirates.map((e) => `<option>${esc(e)}</option>`).join('')}</select></div>
+                    <p class="hk-opt-group__help" id="cfg-addr-note" style="margin:0">${icon('info')} You add the delivery address and a contact number once, at checkout.</p>
+                  </div>
+                  <div class="hk-alert hk-alert--warning" data-ship-alert hidden></div>
+                  <div class="hk-collect" data-collect hidden>${icon('storefront')}<span class="hk-collect__label">HAK Plus collection point. This is our address, not yours.</span><address><strong>${esc(R.delivery.collection.name)}</strong><br>${R.delivery.collection.lines.map(esc).join('<br>')}</address><span>${esc(R.delivery.collection.hours)}</span><span class="hk-collect__note">We confirm the collection date with your order.</span></div>
+                  <dl class="hk-facts" data-ship-facts></dl>`)}
+              </div>
+
+              <section class="hk-order-sum" id="cfg-summary" aria-labelledby="cfg-sum-title" tabindex="-1">
+                <div class="hk-order-sum__head"><h3 class="hk-cost__title" id="cfg-sum-title">Order summary</h3><span class="hk-cfg-stage__status" data-sum-status></span></div>
+                <div class="hk-order">
+                  <div class="hk-order__product"><img src="${esc(m.gallery[0].src)}" alt="" width="64" height="64" loading="lazy"><p><strong>${esc(m.name)}</strong><span dir="ltr">SKU ${esc(m.sku)}</span></p></div>
+                  <dl class="hk-order__config" data-sum-config></dl>
+                  <div class="hk-cost hk-cost--flat" data-sum-cost></div>
+                  <div class="hk-missing" role="region" aria-labelledby="cfg-missing-title" tabindex="-1" data-missing hidden></div>
+                  <p class="hk-order__reason" data-quote-reason hidden></p>
+                  <div class="hk-pdp-cta">
+                  <div class="hk-pdp-actions">
+                    <button type="button" class="hk-btn hk-btn--secondary hk-btn--lg" data-mockup>${icon('draw')}<span data-label>Request mock-up</span></button>
+                    <button type="button" class="hk-btn hk-btn--accent hk-btn--lg" data-checkout><span data-label>Continue to checkout</span>${icon('arrow_forward', 'icon-dir')}</button>
+                    <button type="button" class="hk-btn hk-btn--accent hk-btn--lg" data-quote-primary hidden>${icon('request_quote')}<span data-label>Request a quote</span></button>
+                  </div>${toolsHTML(m)}</div>
+                  <p class="hk-order__hint" data-sum-hint hidden></p>
+                  <div class="hk-order__done" role="status" aria-live="polite" data-sum-done></div>
+                  <ul class="hk-order__links" role="list">
+                    <li><button type="button" class="hk-link--editorial hk-link--btn" data-estimate-open>Generate shareable quotation${icon('arrow_forward', 'icon-dir')}</button></li>
+                    <li data-sum-alt><button type="button" class="hk-link--editorial hk-link--btn" data-quote>Request a formal quote${icon('arrow_forward', 'icon-dir')}</button></li>
+                  </ul>
+                </div>
+              </section>
+            </form>`) + `
+      <div class="hk-cfg-bar" data-cfg-bar aria-hidden="true"><span class="hk-cfg-bar__total">Estimated total<strong data-bar-total></strong></span><button type="button" class="hk-btn hk-btn--accent" data-bar-review tabindex="-1">Review order</button></div>`;
+
+    const gallery = Gallery($('[data-pdp-gallery]'), m.gallery, { name: m.name, badge: m.badge });
+    bindTools($('.hk-pdp__buy'), m);
+    placeInfo(m);
+    const form = $('[data-cfg]');
+    let upload = null;
+    upload = Upload($('[data-cfg-upload]'), { id: 'cfg-art-file', onChange: () => { st.art = upload.name(); if (upload.status() === 'done') st.ok[3] = true; update(); } });
+    if (st.art) upload.restore(st.art);
+
+    // Fill inputs from state (also after a restore)
+    function fillInputs() {
+      opts.forEach((o) => {
+        if (o.type === 'colour') return;
+        $$(`input[name="opt-${o.id}"]`).forEach((i) => (i.checked = arr(st.opt[o.id]).includes(i.value)));
+      });
+      $('[data-custom-toggle]').checked = st.mode === 'custom';
+      $('#cfg-custom-qty').value = st.custom;
+      const sp = $('[data-split-toggle]'); if (sp) sp.setAttribute('aria-checked', String(st.split));
+      $('[data-help-toggle]').checked = st.help;
+      $('#cfg-notes').value = st.notes;
+      $('#cfg-emirate').value = st.emirate;
+      $$('input[name="cfg-ship"]').forEach((i) => (i.checked = i.value === st.ship));
+    }
+
+    function renderTiers() {
+      const q = qty(); const t = tierFor(q); const min = methodMin(); const por = priceOnRequest();
+      $('[data-tier-body]').innerHTML = Q.tiers.map((r) => {
+        const off = r.min < min;
+        const checked = st.mode === 'tier' && st.tier === r.min;
+        // Highlight the selected row only; a custom quantity highlights the tier it falls in only when that price applies
+        const sel = !off && (checked || (st.mode === 'custom' && q >= minQty() && t && t.min === r.min && unitFor(q) != null));
+        const last = r.min === Q.tiers[Q.tiers.length - 1].min;
+        return `<tr class="${sel ? 'is-selected' : ''}${off ? ' is-disabled' : ''}" data-tier="${r.min}"><td><label class="hk-tiers__qty"><input type="radio" name="cfg-tier" value="${r.min}"${checked ? ' checked' : ''}${off ? ' disabled' : ''} data-hk-bound="1">${num(r.min)}${last ? '+' : ''}<span class="sr-only"> pieces${off ? `, not available with ${esc(valLabel('method', st.opt.method))}` : ''}</span></label><span class="hk-tiers__lead"><span>${esc(r.production)} production</span><span>${esc(r.delivery)} delivery</span></span></td><td>${por ? '<span class="hk-tiers__req">On request</span>' : money(r.unit)}</td><td>${por ? '—' : money(r.unit * r.min)}</td><td>${esc(r.production)}</td><td>${esc(r.delivery)}</td></tr>`;
+      }).join('');
+      const note = $('[data-tier-note]');
+      const msgs = [];
+      if (por) msgs.push('Prices for this product are confirmed in a quotation. Quantities and lead times are shown as a guide.');
+      if (min > Q.moq) msgs.push(`${valLabel('method', st.opt.method)} starts at ${num(min)} pieces, so smaller quantities are unavailable.`);
+      if (!por && st.mode === 'custom' && q >= minQty()) {
+        if (unitFor(q) != null) msgs.push(t.min === q ? `${num(q)} pieces is a listed quantity: ${money(t.unit)} each.` : `${num(q)} pieces use the ${num(t.min)}+ price: ${money(t.unit)} each.`);
+        else msgs.push(`${num(q)} pieces is between the listed quantities, so the price is confirmed in your quotation. Choose a listed quantity to see the price now.`);
+      }
+      note.hidden = !msgs.length; note.innerHTML = msgs.length ? `${icon('info')}<span>${esc(msgs.join(' '))}</span>` : '';
+      $('[data-custom-hint]').textContent = `pieces · minimum ${num(minQty())}`;
+    }
+    function renderSplit() {
+      const box = $('[data-split]'); if (!box) return;
+      box.hidden = !st.split;
+      if (!st.split) return;
+      const sizes = splitSizes();
+      const stale = Object.keys(st.splitQty).filter((k) => !sizes.includes(k) && Number(st.splitQty[k]) > 0);
+      if (!sizes.length) { box.innerHTML = `<p class="hk-opt-group__note hk-opt-group__note--warning" style="margin:0">${icon('warning')}<span>Choose your sizes in step 1 first. <a class="hk-link" href="#opt-sizes">Choose sizes</a></span></p>`; return; }
+      const active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.split : null;
+      const cell = (k) => {
+        const blocked = blockedBy('sizes', k).length > 0; const isStale = stale.includes(k);
+        const v = st.splitQty[k] != null ? String(st.splitQty[k]) : '';
+        const bad = isStale || (blocked && Number(v) > 0) || (v !== '' && !/^\d+$/.test(v));
+        const note = isStale ? 'Not selected' : blocked ? 'Not available' : '';
+        return `<div class="hk-size-split__cell${blocked && !(Number(v) > 0) ? ' is-unavailable' : ''}"><label for="split-${k}">${esc(k)}${note ? `<small>${note}</small>` : ''}</label><input class="hk-input" id="split-${k}" type="text" inputmode="numeric" autocomplete="off" value="${esc(v)}" placeholder="0" data-split="${k}"${blocked && !(Number(v) > 0) ? ' disabled' : ''}${bad ? ' aria-invalid="true"' : ''}></div>`;
+      };
+      box.innerHTML = `<div class="hk-size-split__grid">${sizes.concat(stale).map(cell).join('')}</div>
+        <div class="hk-size-split__total" data-split-total></div>`;
+      renderSplitTotal();
+      if (active) { const el = $(`[data-split="${active}"]`); if (el) { el.focus(); const v = el.value; el.value = ''; el.value = v; } }
+    }
+    // Allocated vs order quantity, updated while typing without re-rendering the inputs
+    function renderSplitTotal() {
+      const box = $('[data-split-total]'); if (!box) return;
+      const q = qty(); const sum = splitSum(); const left = q - sum;
+      const cls = !q ? '' : left === 0 ? 'is-complete' : left < 0 ? 'is-over' : '';
+      box.className = `hk-size-split__total ${cls}`;
+      box.innerHTML = `<span>Allocated <strong>${num(sum)}</strong> of ${q ? num(q) : '—'} pieces</span><span>${!q ? 'Choose a quantity first' : left === 0 ? `${icon('check_circle')}All pieces allocated` : left > 0 ? `${num(left)} left to allocate` : `${num(-left)} over your quantity`}</span><span class="hk-size-split__meter" aria-hidden="true"><span style="inline-size:${q ? Math.min(100, Math.round((sum / q) * 100)) : 0}%"></span></span>`;
+    }
+    function renderOptions() {
+      opts.forEach((o) => {
+        const sel = arr(st.opt[o.id]);
+        const vEl = $(`[data-opt-value="${o.id}"]`);
+        vEl.textContent = sel.length ? sel.map((v) => valLabel(o.id, v)).join(', ') : (o.optional ? 'None' : 'Not selected');
+        const confRow = conflicts().some((c) => c.oid === o.id);
+        const missingRow = !o.optional && !sel.length;
+        const isDefault = sel.length && arr(o.def).slice().sort().join() === sel.slice().sort().join();
+        const [cls, ic, word] = confRow ? ['is-error', 'error', 'Not available'] : missingRow ? ['is-required', 'error_outline', 'Required'] : !sel.length ? ['', '', 'Optional'] : isDefault ? ['', '', 'Default'] : ['is-selected', 'check_circle', 'Selected'];
+        const sEl = $(`[data-opt-status="${o.id}"]`);
+        sEl.className = `hk-cfg-opt__status ${cls}`; sEl.innerHTML = `${ic ? icon(ic) : ''}${word}`;
+        const row = $(`[data-opt-row="${o.id}"]`);
+        row.classList.toggle('is-error', confRow); row.classList.toggle('is-missing', missingRow);
+        const reasons = new Set();
+        if (o.type === 'colour') {
+          $$('[data-opt-swatches] [role=radio]').forEach((b) => {
+            const why = blockedBy(o.id, b.dataset.colour); const on = sel.includes(b.dataset.colour);
+            b.setAttribute('aria-checked', String(on));
+            b.setAttribute('aria-disabled', String(!!why.length && !on));
+            b.setAttribute('aria-label', `${valLabel(o.id, b.dataset.colour)}${why.length ? ' (not available with this configuration)' : ''}`);
+            why.forEach((w) => reasons.add(w));
+          });
+          const all = $$('[data-opt-swatches] [role=radio]');
+          const cur = all.find((b) => b.getAttribute('aria-checked') === 'true') || all.find((b) => b.getAttribute('aria-disabled') !== 'true');
+          all.forEach((b) => (b.tabIndex = b === cur ? 0 : -1));
+        } else {
+          $$(`[data-opt^="${o.id}:"]`).forEach((lab) => {
+            const vid = lab.dataset.opt.split(':')[1]; const input = $('input', lab);
+            const why = blockedBy(o.id, vid);
+            lab.classList.toggle('is-blocked', !!why.length);
+            input.disabled = !!why.length && !input.checked;
+            why.forEach((w) => reasons.add(w));
+          });
+        }
+        const conf = conflicts().filter((c) => c.oid === o.id);
+        const note = $(`[data-opt-note="${o.id}"]`);
+        note.innerHTML = conf.length
+          ? conf.map((c) => `<p class="hk-opt-group__note hk-opt-group__note--error">${icon('error')}<span>${esc(c.msg)} Choose another option.</span></p>`).join('')
+          : reasons.size ? `<p class="hk-opt-group__note"${proto('proto')}>${icon('info')}<span>${esc([...reasons].join(' '))}</span></p>` : '';
+      });
+      const colour = st.opt.colour;
+      if (colour !== gallery.__c) { gallery.__c = colour; gallery.setColour(colour || null); }
+    }
+    const wd = (s) => esc(s.replace(' days', ' working days'));
+    function renderFacts() {
+      const t = tierFor(Math.max(qty(), Q.moq));
+      const ship = st.ship;
+      $('[data-ship-facts]').innerHTML = `<div${proto('proto')}><dt>Production</dt><dd>${t ? wd(t.production) : '—'}</dd></div>${ship === 'collect' ? `<div><dt>Collection</dt><dd>When production is complete</dd></div>` : `<div${proto('proto')}><dt>Courier delivery</dt><dd>${t ? `${wd(t.delivery)} after production` : '—'}</dd></div>`}<div><dt>Delivery charge</dt><dd>${ship === 'collect' ? 'No charge for collection' : esc(R.delivery.chargeNote)}</dd></div>`;
+    }
+    function renderDelivery() {
+      $('[data-addr]').hidden = st.ship !== 'courier';
+      $('[data-collect]').hidden = st.ship !== 'collect';
+      const a = $('[data-ship-alert]');
+      const blocked = courierBlocked();
+      a.hidden = !blocked;
+      if (blocked && a.dataset.for !== st.emirate) {
+        a.dataset.for = st.emirate;
+        a.innerHTML = `${icon('warning')}<div><p style="margin:0">Courier delivery to ${esc(st.emirate)} is not available at the moment. Choose collection from HAK Plus, or <button type="button" class="hk-link" data-hk-dialog-open="callback-dialog" style="background:none;border:0;padding:0;font:inherit;cursor:pointer">ask us to arrange delivery</button>.</p></div>`;
+        HK.init(a);
+      }
+      if (!blocked) a.dataset.for = '';
+    }
+    function stageErrors(n, s) {
+      const box = $(`[data-stage-errors="${n}"]`); if (!box) return;
+      const list = s.errors.concat(tried[n] ? s.missing : []);
+      box.innerHTML = list.length ? `<div class="hk-alert hk-alert--${s.errors.length ? 'error' : 'warning'}" role="alert">${icon(s.errors.length ? 'error' : 'warning')}<div><ul style="margin:0;padding-inline-start:var(--hk-space-5)">${list.map((e) => `<li>${esc(e.msg)}${e.fix ? ` <button type="button" class="hk-link hk-link--btn" data-set-qty="${e.fix}" style="color:inherit">Set to ${num(e.fix)}</button>` : ''}</li>`).join('')}</ul></div></div>` : '';
+    }
+    // One-line summary of a stage's choices, shown on its collapsed header and in the order summary
+    function stageSummary(n) {
+      if (n === 1) return opts.filter((o) => arr(st.opt[o.id]).length).map((o) => arr(st.opt[o.id]).map((v) => valLabel(o.id, v)).join(', ')).join(' · ');
+      if (n === 2) { const q = qty(); if (!q) return ''; const u = q >= minQty() ? unitFor(q) : null; return [plural(q, 'piece', 'pieces'), u != null ? `${money(u)} each` : priceOnRequest() || st.mode === 'custom' ? 'price confirmed in quotation' : '', st.split && splitSum() ? `sizes ${splitSizes().filter((k) => Number(st.splitQty[k]) > 0).map((k) => `${k} ${num(st.splitQty[k])}`).join(', ')}` : ''].filter(Boolean).join(' · '); }
+      if (n === 3) return [st.help ? 'Design help requested' : upload && upload.status() === 'done' ? upload.name() : '', st.notes.trim() ? 'Instructions added' : ''].filter(Boolean).join(' · ');
+      return st.ship === 'courier' ? `Courier delivery${st.emirate ? ` to ${st.emirate}` : ''}` : st.ship === 'collect' ? 'Collect from HAK Plus, Sharjah' : '';
+    }
+    // Stage cards and step tabs: status only (every stage stays open)
+    function renderStages(stages) {
+      stages.forEach((x, i) => {
+        const n = i + 1; const err = x.errors.length > 0;
+        const sec = $(`#stage-${n}`);
+        sec.classList.toggle('is-complete', x.done); sec.classList.toggle('is-error', err);
+        const label = x.done ? 'Complete' : err ? 'Needs attention' : stageSummary(n) ? 'In progress' : 'Not started';
+        const stEl = $(`[data-stage-status="${n}"]`);
+        stEl.className = `hk-cfg-stage__status${x.done ? ' is-complete' : err ? ' is-error' : ''}`;
+        stEl.innerHTML = `${x.done ? icon('check_circle') : err ? icon('error') : ''}${label}`;
+        const tab = $(`[data-step-tab="${n}"]`);
+        tab.classList.toggle('is-complete', x.done); tab.classList.toggle('is-error', err);
+        $(`[data-step-num="${n}"]`).innerHTML = x.done ? icon('check') : err ? icon('priority_high') : String(n);
+        $(`[data-step-sr="${n}"]`).textContent = `, ${label.toLowerCase()}`;
+      });
+      const doneN = stages.filter((x) => x.done).length;
+      $('[data-cfg-count]').textContent = `${doneN} of 4 steps complete`;
+    }
+    // Option rows: one open at a time
+    let openOpt = null;
+    function paintRows() {
+      opts.forEach((o) => {
+        const open = openOpt === o.id;
+        $(`[data-opt-row="${o.id}"]`).classList.toggle('is-open', open);
+        $(`#opt-${o.id}-panel`).hidden = !open;
+        $(`#opt-${o.id}-btn`).setAttribute('aria-expanded', String(open));
+      });
+    }
+    function renderSummary(stages) {
+      const q = qty(); const t = tierFor(q);
+      const qOK = q >= minQty() && !stages[1].errors.length;
+      const unit = qOK ? unitFor(q) : null;
+      const sub = unit != null ? unit * q : null;
+      // Concise review: one line per stage, taken from the stage summaries (not every field again)
+      const conf = [
+        ['Configuration', stages[0].valid ? stageSummary(1) : null],
+        ['Artwork', st.help ? 'Design help requested' : upload.status() === 'done' ? upload.name() : null],
+        ['Delivery', stages[3].valid ? stageSummary(4) : null],
+      ];
+      $('[data-sum-config]').innerHTML = conf.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${v ? '' : ' class="is-missing"'}>${v ? esc(v) : 'Not completed'}</dd></div>`).join('');
+      const extraPos = Math.max(0, arr(st.opt.position).length - 1);
+      const sizesLine = st.split ? splitSizes().filter((k) => Number(st.splitQty[k]) > 0).map((k) => `${k} ${num(st.splitQty[k])}`).join(' · ') : '';
+      const unitText = !qOK ? '—' : unit != null ? money(unit) : 'Confirmed in quotation';
+      const rows = [
+        ['Quantity', q ? plural(q, 'piece', 'pieces') : 'Not set', sizesLine, q ? '' : 'is-pending'],
+        ['Unit price', unitText, unit != null ? `Price for ${num(t.min)}${t.min === q ? '' : '+'} pieces` : '', unit == null && qOK ? 'is-pending' : ''],
+        ['Product subtotal', sub != null ? money(sub) : qOK ? 'Confirmed in quotation' : '—', '', sub == null && qOK ? 'is-pending' : ''],
+        ['Printing', extraPos ? `1 position included; ${extraPos} more quoted` : 'Included (1 position)', '', extraPos ? 'is-pending' : 'is-muted'],
+      ];
+      if (st.opt.method === 'screen') rows.push(['Screen setup', 'Quoted', '', 'is-pending']);
+      if (arr(st.opt.extras).length) rows.push(['Additional options', 'Quoted', arr(st.opt.extras).map((x) => valLabel('extras', x)).join(', '), 'is-pending']);
+      rows.push(['Delivery', st.ship === 'collect' ? 'No charge for collection' : R.delivery.chargeNote, st.ship === 'courier' && st.emirate ? `Courier to ${st.emirate}` : '', 'is-muted']);
+      rows.push([`VAT (${R.vat.rate * 100}%)`, sub != null ? `Included, ${money(vatOf(sub))}` : priceOnRequest() ? 'Confirmed in quotation' : 'Included in listed prices', '', 'is-muted']);
+      const pending = rows.filter((r) => r[3] === 'is-pending' && r[0] !== 'Quantity').length;
+      const quoted = pending > 0 || st.ship !== 'collect';
+      // Unknown charges are never counted as zero: the total is labelled with what it leaves out
+      $('[data-sum-cost]').innerHTML = `<dl class="hk-cost__rows" style="margin:0">${costRows(rows)}</dl><dl style="margin:0"><div class="hk-cost__total"><dt>${sub != null ? 'Estimated total' : 'Total'}<small>${sub == null ? (qOK ? 'Confirmed in your quotation' : 'Choose a quantity to see the total') : quoted ? `Product subtotal, before ${[pending ? 'quoted charges' : '', st.ship !== 'collect' ? 'delivery' : ''].filter(Boolean).join(' and ')}` : 'Including VAT'}</small></dt><dd${proto('proto')}>${sub != null ? money(sub) : '—'}</dd></div></dl><p class="hk-cost__note">This is an estimate. Charges marked as quoted, and the final total, are confirmed by HAK Plus before production.</p>`;
+      $('[data-bar-total]').textContent = sub != null ? money(sub) : qOK ? 'By quotation' : '—';
+      // Live price of this configuration, beside the starting price (announced politely)
+
+      // Gate: checkout when the order can be priced; otherwise a quotation path
+      const reason = quoteReason();
+      const missing = [];
+      stages.forEach((s, i) => s.errors.concat(s.missing).forEach((e) => missing.push({ ...e, stage: i + 1 })));
+      // A quote request needs a valid configuration and quantity; artwork and delivery can follow
+      const quoteMissing = missing.filter((e) => e.stage <= 2 || (e.stage === 4 && stages[3].errors.length));
+      const ready = !missing.length && !reason;
+      $('[data-checkout]').hidden = !!reason;
+      $('[data-checkout]').setAttribute('aria-disabled', String(!ready));
+      $('[data-quote-primary]').hidden = !reason;
+      $('[data-sum-alt]').hidden = !!reason;
+      const r = $('[data-quote-reason]'); r.hidden = !reason; r.innerHTML = reason ? `${icon('request_quote')}<span>${esc(reason)} Request a quote and our team replies with prices and dates.</span>` : '';
+      const left = reason ? quoteMissing.length : missing.length;
+      $('[data-sum-status]').innerHTML = !left ? `${icon('check_circle')}${reason ? 'Ready for a quotation' : 'Ready to order'}` : `${plural(left, 'item', 'items')} left`;
+      $('[data-sum-status]').className = `hk-cfg-stage__status${!left ? ' is-complete' : ''}`;
+      $('[data-bar-review]').textContent = reason ? 'Review quote' : 'Review order';
+      const hint = $('[data-sum-hint]'); const blocked = reason ? quoteMissing.length : missing.length;
+      hint.hidden = !blocked;
+      hint.innerHTML = blocked ? `${icon('info')}<span>${reason ? 'To request a quote' : 'To continue to checkout'}, complete ${plural(blocked, 'more item', 'more items')}. Press the button to see what is missing.</span>` : '';
+      return { missing, ready, reason, quoteMissing };
+    }
+    function showMissing(list, title) {
+      const box = $('[data-missing]');
+      if (!list.length) { box.hidden = true; return; }
+      box.hidden = false;
+      box.innerHTML = `<p class="hk-missing__title" id="cfg-missing-title">${esc(title)}</p><ul>${list.map((e) => `<li><a href="${e.href}" data-jump="${e.href}">Step ${e.stage}: ${esc(e.msg)}</a></li>`).join('')}</ul>`;
+      box.focus();
+    }
+
+    let lastGate = { missing: [], ready: false };
+    const tried = {};
+    function update() {
+      renderOptions();
+      renderTiers();
+      renderSplit();
+      renderFacts();
+      renderDelivery();
+      const stages = allStages();
+      renderStages(stages);
+      [1, 2, 3].forEach((n) => stageErrors(n, stages[n - 1])); // stage 4's only error (courier unavailable) shows as its own alert
+      lastGate = renderSummary(stages);
+      if (!$('[data-missing]').hidden) showMissingQuiet();
+      save();
+    }
+    function showMissingQuiet() {
+      const box = $('[data-missing]');
+      if (!lastGate.missing.length) { box.hidden = true; return; }
+      box.innerHTML = `<p class="hk-missing__title" id="cfg-missing-title">To continue to checkout</p><ul>${lastGate.missing.map((e) => `<li><a href="${e.href}" data-jump="${e.href}">Step ${e.stage}: ${esc(e.msg)}</a></li>`).join('')}</ul>`;
+    }
+
+    // --- events ------------------------------------------------------------
+    const touch = (el) => { const sec = el && el.closest && el.closest('[data-stage]'); if (sec) st.ok[sec.dataset.stage] = true; };
+    form.addEventListener('change', (e) => {
+      const t = e.target;
+      touch(t);
+      if (t.name && t.name.startsWith('opt-')) {
+        const oid = t.name.slice(4); const o = optById[oid];
+        if (o.type === 'multi') st.opt[oid] = $$(`input[name="${t.name}"]:checked`).map((i) => i.value);
+        else st.opt[oid] = t.value;
+        update(); return;
+      }
+      if (t.name === 'cfg-tier') { st.mode = 'tier'; st.tier = Number(t.value); $('[data-custom-toggle]').checked = false; $('[data-custom-row]').hidden = true; update(); return; }
+      if (t.matches('[data-custom-toggle]')) {
+        st.mode = t.checked ? 'custom' : 'tier';
+        $('[data-custom-row]').hidden = !t.checked;
+        if (t.checked) { if (!st.custom) st.custom = String(st.tier); $('#cfg-custom-qty').value = st.custom; $('#cfg-custom-qty').focus(); }
+        update(); return;
+      }
+      if (t.id === 'cfg-custom-qty') { st.custom = t.value; update(); return; }
+      if (t.matches('[data-help-toggle]')) { st.help = t.checked; update(); return; }
+      if (t.id === 'cfg-emirate') { st.emirate = t.value; update(); return; }
+      if (t.name === 'cfg-ship') { st.ship = t.value; update(); return; }
+    });
+    form.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.id === 'cfg-custom-qty') { st.custom = t.value.trim(); renderSummaryOnly(); }
+      if (t.dataset.split) { st.splitQty[t.dataset.split] = t.value.trim(); renderSummaryOnly(); }
+      if (t.id === 'cfg-notes') { st.notes = t.value; save(); }
+      touch(t);
+    });
+    // Re-validate when a field is left; the size grid re-renders only once focus leaves the grid
+    form.addEventListener('focusout', (e) => {
+      const t = e.target;
+      if (t.dataset.split) { setTimeout(() => { const box = $('[data-split]'); if (box && box.contains(document.activeElement)) renderSummaryOnly(); else update(); }, 0); return; }
+      if (t.id === 'cfg-custom-qty') update();
+    });
+    function renderSummaryOnly() {
+      const stages = allStages();
+      lastGate = renderSummary(stages); renderTiers(); renderFacts(); renderSplitTotal(); save();
+    }
+    form.addEventListener('click', (e) => {
+      const sw = e.target.closest('[data-opt-swatches] [role=radio]');
+      if (sw) {
+        if (sw.getAttribute('aria-disabled') === 'true') { HK.toast(`${valLabel('colour', sw.dataset.colour)} is not available with this configuration. ${blockedBy('colour', sw.dataset.colour)[0] || ''}`, { type: 'warning' }); return; }
+        touch(sw); st.opt.colour = sw.dataset.colour; update(); return;
+      }
+      const ot = e.target.closest('[data-opt-toggle]');
+      if (ot) { openOpt = openOpt === ot.dataset.optToggle ? null : ot.dataset.optToggle; paintRows(); return; }
+      const sp = e.target.closest('[data-split-toggle]');
+      if (sp) {
+        touch(sp); st.split = sp.getAttribute('aria-checked') !== 'true';
+        sp.setAttribute('aria-checked', String(st.split));
+        update();
+        if (st.split) { const f = $('[data-split] input:not([disabled])'); if (f) f.focus(); }
+        return;
+      }
+      const fix = e.target.closest('[data-set-qty]');
+      if (fix) { const v = Number(fix.dataset.setQty); const exact = Q.tiers.find((r) => r.min === v); if (exact) { st.mode = 'tier'; st.tier = v; } else { st.mode = 'custom'; st.custom = String(v); $('[data-custom-row]').hidden = false; } fillInputs(); update(); return; }
+      const row = e.target.closest('[data-tier]');
+      if (row && !row.classList.contains('is-disabled') && !e.target.closest('input, label')) { const r = $('input', row); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); return; }
+      const jump = e.target.closest('[data-jump]');
+      if (jump) {
+        e.preventDefault();
+        const el = $(jump.dataset.jump); if (!el) return;
+        const sec = el.closest('[data-stage]');
+        if (sec) { tried[sec.dataset.stage] = true; update(); }
+        const row = el.closest('[data-opt-row]');
+        if (row) { openOpt = row.dataset.optRow; paintRows(); }
+        el.scrollIntoView({ block: 'center' });
+        const f = el.matches('[data-stage]') ? el : el.matches('input,select,textarea') ? el : $('input:not([disabled]),[role=radio]:not([aria-disabled=true]),select,textarea,button', el) || el;
+        (f || el).focus({ preventScroll: true });
+        return;
+      }
+      if (e.target.closest('[data-estimate-open]')) { openEstimate(e.target.closest('[data-estimate-open]')); return; }
+      if (e.target.closest('[data-checkout]')) {
+        const btn = e.target.closest('[data-checkout]');
+        update();
+        if (!lastGate.ready) { [1, 2, 3, 4].forEach((n) => { tried[n] = true; }); update(); showMissing(lastGate.missing, 'To continue to checkout'); return; }
+        $('[data-missing]').hidden = true;
+        HK.setLoading(btn, true);
+        setTimeout(() => { HK.setLoading(btn, false); done('shopping_cart_checkout', 'Your configuration is saved in this browser. Checkout is not part of this prototype, so no order was placed.'); }, 700);
+        return;
+      }
+      if (e.target.closest('[data-mockup]')) {
+        const s1 = stage1(); const s3 = stage3();
+        const need = s1.errors.concat(s1.missing).map((x) => ({ ...x, stage: 1 })).concat(s3.missing.map((x) => ({ ...x, stage: 3 })));
+        if (need.length) { showMissing(need, 'To request a mock-up'); return; }
+        $('[data-missing]').hidden = true;
+        done('draw', `Mock-up request prepared for ${m.name} with ${st.help ? 'design help' : `your artwork, ${upload.name()}`}. Prototype: the request was not sent.`);
+        return;
+      }
+      if (e.target.closest('[data-quote], [data-quote-primary]')) {
+        update();
+        if (lastGate.quoteMissing.length) { showMissing(lastGate.quoteMissing, 'To request a quote'); return; }
+        $('[data-missing]').hidden = true;
+        done('request_quote', `Quote request prepared: ${m.name}, ${plural(qty(), 'piece', 'pieces')}, with this configuration. Prototype: the request was not sent.`);
+      }
+    });
+    // Outcome of an action, kept on screen next to the buttons (role=status)
+    function done(ic, msg) { const d = $('[data-sum-done]'); d.innerHTML = `${icon(ic)}<span>${esc(msg)}</span>`; d.classList.add('is-visible'); }
+    form.addEventListener('keydown', (e) => {
+      const sw = e.target.closest('[data-opt-swatches] [role=radio]'); if (!sw) return;
+      const all = $$('[data-opt-swatches] [role=radio]').filter((b) => b.getAttribute('aria-disabled') !== 'true');
+      const i = all.indexOf(sw); const rtl = document.dir === 'rtl';
+      const d = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[e.key];
+      if (d && i > -1) { e.preventDefault(); const n = all[(i + d + all.length) % all.length]; st.opt.colour = n.dataset.colour; update(); n.focus(); }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); sw.click(); }
+    });
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    // --- shareable estimate ----------------------------------------------
+    function openEstimate(opener) {
+      const dlg = $('#estimate-dialog');
+      const stages = allStages();
+      const share = { ...st, addr: undefined, art: '', notes: '' };
+      const link = `${location.origin}${location.pathname}?sku=${encodeURIComponent(m.sku)}&cfg=${btoa(unescape(encodeURIComponent(JSON.stringify(share))))}`;
+      const d = new Date();
+      const ref = `EST-${d.toISOString().slice(0, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      renderSummary(stages);
+      $('[data-estimate-body]', dlg).innerHTML = `<div class="hk-estimate">
+        <div class="hk-alert hk-alert--info">${icon('info')}<div><p style="margin:0"><strong>Estimated quotation, not a confirmed one.</strong> It was created in your browser from the options you chose. HAK Plus confirms prices, charges and dates in a formal quotation.</p></div></div>
+        <div class="hk-order__product"><img src="${esc(m.gallery[0].src)}" alt="" width="64" height="64"><p><strong>${esc(m.name)}</strong><span dir="ltr">SKU ${esc(m.sku)}</span></p></div>
+        <p class="hk-estimate__meta"><span>Reference <strong dir="ltr">${ref}</strong></span><span>Date <strong>${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</strong></span><span>Status <strong>Estimate</strong></span></p>
+        <dl class="hk-order__config">${$('[data-sum-config]').innerHTML}</dl>
+        <dl class="hk-facts">${$('[data-ship-facts]').innerHTML}</dl>
+        <div class="hk-cost">${$('[data-sum-cost]').innerHTML}</div>
+        <div class="hk-field"><label class="hk-label" for="est-link">Link to this configuration</label><div class="hk-estimate__link"><input class="hk-input" id="est-link" readonly value="${esc(link)}" dir="ltr"><button type="button" class="hk-btn hk-btn--secondary" data-estimate-copy>${icon('content_copy')}Copy link</button></div><p class="hk-help" style="margin-block-start:var(--hk-space-2)">The link keeps every option, the quantity, the size split and the delivery choice. Artwork files and instructions are not included.</p></div>
+      </div>`;
+      HK.openDialog(dlg, opener);
+    }
+    const dlg = $('#estimate-dialog');
+    if (dlg && !dlg.dataset.bound) {
+      dlg.dataset.bound = '1';
+      dlg.addEventListener('click', async (e) => {
+        if (e.target.closest('[data-estimate-copy]')) {
+          const v = $('#est-link').value;
+          try { await navigator.clipboard.writeText(v); HK.toast('Estimate link copied.', { type: 'success' }); } catch (err) { $('#est-link').select(); HK.toast('Press Ctrl+C to copy the selected link.'); }
+        }
+        if (e.target.closest('[data-estimate-print]')) { document.body.classList.add('hk-printing'); window.print(); setTimeout(() => document.body.classList.remove('hk-printing'), 300); }
+        if (e.target.closest('[data-estimate-quote]')) { HK.closeDialog(dlg); HK.toast('Quote request prepared with this configuration. Prototype: the request was not sent.', { type: 'success' }); }
+      });
+    }
+
+    // --- mobile sticky summary bar ----------------------------------------
+    const bar = $('[data-cfg-bar]');
+    $('[data-bar-review]').addEventListener('click', () => { const s = $('#cfg-summary'); s.scrollIntoView({ behavior: 'smooth', block: 'start' }); s.setAttribute('tabindex', '-1'); s.focus({ preventScroll: true }); });
+    if ('IntersectionObserver' in window) {
+      let inCfg = false; let inSum = false;
+      const sync = () => {
+        const on = inCfg && !inSum && innerWidth < 1024;
+        bar.classList.toggle('is-visible', on); bar.setAttribute('aria-hidden', String(!on));
+        $('[data-bar-review]').tabIndex = on ? 0 : -1;
+        document.body.classList.toggle('has-cfg-bar', on);
+      };
+      new IntersectionObserver(([en]) => { inCfg = en.isIntersecting; sync(); }, { rootMargin: '0px 0px -40% 0px' }).observe(form);
+      new IntersectionObserver(([en]) => { inSum = en.isIntersecting; sync(); }).observe($('#cfg-summary'));
+      addEventListener('resize', sync, { passive: true });
+    }
+
+    fillInputs();
+    $('[data-custom-row]').hidden = st.mode !== 'custom';
+    const firstMissing = opts.find((o) => !o.optional && !arr(st.opt[o.id]).length);
+    openOpt = firstMissing ? firstMissing.id : null;
+    paintRows();
+    update();
+    initSteps(4);
+  }
+
+  /* =====================================================================
+     Page states and start
+     ===================================================================== */
+  function renderEmpty(kind) {
+    const slot = $('[data-pdp-slot]');
+    const E = {
+      unavailable: ['inventory_2', 'This product is no longer available', 'It may have been discontinued or renamed. Browse similar products, or tell us what you need and we will source it.'],
+      error: ['cloud_off', 'We couldn’t load this product', 'Check your connection and try again. Your selections on other products are kept.'],
+    }[kind];
+    slot.innerHTML = `<div class="hk-pdp-empty">${icon(E[0])}<h1 id="pdp-title" tabindex="-1">${E[1]}</h1><p>${E[2]}</p><div class="hk-pdp-empty__actions">${kind === 'error' ? '<button type="button" class="hk-btn hk-btn--lg" data-pdp-retry>Try again</button>' : '<a class="hk-btn hk-btn--lg" href="products.html">Browse products</a>'}<a class="hk-btn hk-btn--secondary hk-btn--lg" href="#" data-route="request-a-quote">Request a quote</a></div></div>`;
+    const r = $('[data-pdp-retry]'); if (r) r.addEventListener('click', () => { const p = new URLSearchParams(location.search); p.delete('demo'); location.search = p.toString(); });
+    document.title = `${E[1]} | HAK Plus`;
+  }
+  function crumbs(m) {
+    const items = ['<li><a href="index.html">Home</a></li>', '<li><a href="products.html">Products</a></li>'];
+    if (m.catObj) items.push(`<li><a href="products.html?category=${m.cat}">${esc(m.catObj.label)}</a></li>`);
+    items.push(`<li><span aria-current="page">${esc(m.name)}</span></li>`);
+    $('[data-pdp-crumbs]').innerHTML = items.join('');
+  }
+
+  // Header category links and search lead to the listing page (same behaviour as products.html)
+  const SUB_ALIAS = { 'a5-notebooks': ['notebooks', 'a5'], 'a6-notebooks': ['notebooks'] };
+  $$('a[data-route^="category"], a[data-route="categories"], a[data-route="products"]').forEach((a) => {
+    const [, cat, sub] = a.dataset.route.split('/');
+    const p = new URLSearchParams();
+    if (cat && C.categories.some((c) => c.slug === cat)) p.set('category', cat);
+    if (sub) { const al = SUB_ALIAS[sub]; p.set('sub', al ? al[0] : sub); if (al && al[1]) p.set('size', al[1]); }
+    a.href = `products.html${p.toString() ? `?${p}` : ''}`;
+    a.removeAttribute('data-route');
+  });
+  $$('[data-hk-search] input[type="search"]').forEach((input) => input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !input.value.trim()) return;
+    if (input.getAttribute('aria-activedescendant')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    location.href = `products.html?q=${encodeURIComponent(input.value.trim())}`;
+  }, true));
+
+  const sku = (params.get('sku') || 'HK91').toUpperCase();
+  function start() {
+    root.setAttribute('aria-busy', 'false');
+    if (demo === 'error') { renderEmpty('error'); return; }
+    const m = demo === 'unavailable' ? null : resolve(sku);
+    if (!m) { renderEmpty('unavailable'); return; }
+    document.title = `${m.name} | HAK Plus`;
+    crumbs(m);
+    if (m.kind === 'configurable') renderConfigurable(m); else renderStandard(m);
+    renderRelated(m);
+  }
+  if (demo === 'loading') return; // keep the skeleton for review
+  setTimeout(start, 250); // simulated fetch, matching the listing page
+})();

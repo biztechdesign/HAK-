@@ -601,6 +601,22 @@
   /* Shop by category filter (D-140): the chosen group's tiles get the orange hexagon outline,
      the rest fade back (on phones the rest are hidden). "All" clears it. */
   const catGrid = $('[data-hk-cat-grid]');
+  /* A label that wraps keeps the full column width; shrink it to its text so the arrow stays beside it (D-215) */
+  if (catGrid && window.ResizeObserver) {
+    const fitName = (li) => {
+      const name = li.querySelector('.hk-cat-card__name');
+      if (!name || !name.getClientRects().length) return;
+      name.style.inlineSize = '';
+      const text = document.createRange();
+      text.selectNodeContents(name);
+      const width = Math.ceil(text.getBoundingClientRect().width);
+      if (width < name.getBoundingClientRect().width - 2) name.style.inlineSize = `${width + 1}px`;
+    };
+    const cards = $$('.hk-cat-card', catGrid);
+    const fit = new ResizeObserver((entries) => entries.forEach((e) => fitName(e.target)));
+    cards.forEach((li) => fit.observe(li));
+    if (document.fonts) document.fonts.ready.then(() => cards.forEach(fitName));
+  }
   const catChips = $$('[data-hk-cat-filter]');
   if (catGrid && catChips.length) {
     const status = document.createElement('p');

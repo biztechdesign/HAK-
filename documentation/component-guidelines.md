@@ -250,3 +250,43 @@ Separate pathways for corporate bulk buyers (primary) and resellers (accent butt
 - **Future-route links**: `a[data-route]` on the homepage show a notice naming the planned path until the page exists (home.js).
 
 - **Header v0.5.0:** `.hk-topbar` (with `.hk-ticker`: `[data-hk-ticker]`, `[data-hk-ticker-item]`, prev/next buttons; expired items skipped, single item hides arrows, empty hides the ticker), `.hk-topbar__links` (`.is-accent` for the registration link), `.hk-search__filter` + menu (sets `data-scope` on the search; `main.js` filters results), `.hk-header__tools` / `.hk-tool` (icon + label; `.hk-tool__badge`; labels visually hidden and desktop-only tools hidden below 1024 px), `.hk-nav--bar` with `.hk-nav__cat-btn` (mega trigger) and `.hk-nav__callback`.
+
+## v2.14.0 — Product detail components (`assets/css/product.css`, D-217)
+
+Details: `documentation/product-detail.md`. Showcase: design system → Product detail.
+
+- **Gallery — `.hk-gallery`:** scroll-snap track, thumbnails with `aria-current`, arrow keys (RTL aware), swipe, hover zoom on fine pointers, lightbox `dialog#pdp-lightbox`. Give every image an alt text naming the colour.
+- **Option pill — `.hk-opt`:** a native radio or checkbox inside a `fieldset` whose `legend.hk-opt-group__head` shows the current value. `is-blocked` = ruled out by another choice (disabled, reason in `.hk-opt-group__note`). A checked option that becomes blocked stays checked and turns red; never change the customer's choice silently.
+- **Radio card — `.hk-rcard`:** for choices that need a line of explanation (branding, printing method, delivery method).
+- **Quantity — `.hk-qty`:** stepper with MOQ and stock messages below; each error offers a one-click fix.
+- **Tier table — `.hk-tiers`:** native radios in rows; selected row soft indigo; rows below a minimum disabled with the reason; keep price, production and delivery in separate columns; the caption sits outside the scroll area.
+- **Progress — `.hk-cfg-progress`:** reflects real completion (`is-complete`, `is-error`, `aria-current="step"`), each item links to its stage. Not a wizard: all stages stay open.
+- **Upload — `.hk-upload`:** states empty, uploading, uploaded, error; compact variant for side panels. Container query wraps the actions below 26 rem. Announce changes through the built-in polite status.
+- **Delivery — `.hk-delivery`, `.hk-collect`:** keep the customer's address and the HAK Plus collection point in separate blocks.
+- **Estimate and summary — `.hk-cost`, `.hk-order`:** unknown charges read "Quoted" or "Calculated at checkout", never a guessed number. The conversion action stays `aria-disabled` until valid, and pressing it lists what is missing (`.hk-missing`).
+- **Single-column grids** in `product.css` use `grid-template-columns: minmax(0, 1fr)` so wide content (tables, long words) never widens the page at 320 px.
+
+### v2.15.0 additions (D-227)
+
+- **Starting price — `.hk-pdp-from`:** lowest published tier price with its conditions; "Price on request" when no prices are published.
+- **Size allocation — `.hk-size-split`:** allocates the order quantity; `__total` carries `is-complete` / `is-over` and a meter. Never sets the quantity itself.
+- **Quotation path — `.hk-order__reason`, `[data-quote-primary]`:** when an order cannot be priced, replace checkout with an orange Request a quote and state why.
+- **Action outcome — `.hk-order__done`:** role=status line under the actions; prototype outcomes must say nothing was sent.
+- **Summary panel — `.hk-cfg-stage--summary`:** neutral background; product thumbnail via `.hk-order__product`.
+- **Tier table:** container query (30 rem) hides the production and delivery columns and shows `.hk-tiers__lead` under the quantity.
+
+## v2.16.0 — Unified product detail architecture (D-232)
+
+- **Shell — `.hk-pdp__grid`:** areas `id`, `media`, `buy`. Mobile order: identity, gallery, purchase. Desktop (1024+): `media` column (2fr, about 40%) beside `id` and `buy` (3fr); `.hk-pdp__media` is sticky inside the grid and shows thumbnails when there is more than one image. Build every product page with `shellHTML()` in product.js; only the purchase module differs.
+- **Identity — `.hk-pdp__id` (D-239):** category link, H1, meta (SKU, availability), summary, price. No highlight chips or divider.
+- **Secondary product actions — `.hk-pdp-cta > .hk-pdp-acts` (D-241):** wishlist, compare, share as `.hk-btn--secondary.hk-btn--icon.hk-btn--lg.hk-pdp-act` (`aria-label`, `title`, `aria-pressed`) after the main action group in the same row; they wrap below it on narrow screens. Never under the gallery or beside the title.
+- **Order pattern for every product (D-243):** both purchase modules use `.hk-cfg-steps` (column count from `--steps`), `.hk-cfg-stage` cards, `.hk-cfg-opt` option rows (one open at a time) and the `.hk-order-sum` summary card. Build them with the shared helpers in `product.js` (`stepsNavHTML`, `stageHTML`, `rowHTML`, `setRow`, `setStage`, `Rows`, `initSteps`) rather than new markup. Catalogue products: Product, Quantity, Branding; branded rows (`method`, `position`) sit in `.hk-buy__brand-rows`, artwork and notes in `.hk-buy__brand-extra`.
+- **Price — `.hk-pdp-price`:** `__line` (`__from`, `__amount` with `<small>AED</small>`, `__unit`), `__cond` for conditions (never smaller than body-sm), `__live` for the current configuration. Always pair a starting price with the quantity it needs.
+- **Availability — `.hk-stock--in | --low | --mto | --sourced | --out`:** only from product data; made to order is indigo.
+- **Configurator — step tabs `.hk-cfg-steps` (D-235):** `nav` with an `ol` of four links (`.hk-cfg-steps__tab[href="#stage-n"]`, number `__num`, label, sr-only status). Sticky under the header; the stage in view gets `aria-current="step"`; `is-complete` / `is-error` change the number. Stages `.hk-cfg__stages > .hk-cfg-stage` are always-open cards: `__head` (h3 `__title`, `__status`), `__lead`, `__body`, `[data-stage-errors]`.
+- **Option rows — `.hk-cfg-opt` (D-235):** `h4 > button.hk-cfg-opt__trigger[aria-expanded][aria-controls]` with `__text` (`__label`, `__value`), `__status` (`is-selected | is-required | is-error`) and `__chev`; panel `.hk-cfg-opt__panel[role=region][hidden]` holding the `fieldset.hk-opt-group` (legend visually hidden). One row open at a time. Scroll margins add only the step-tab height; the root `scroll-padding` already clears the header.
+- **Summary — `.hk-cost--compact`** (catalogue) and **`.hk-order-sum`** (configurable, extended). Unknown charges never read zero.
+- **Actions — `.hk-pdp-actions`:** two equal buttons (secondary + primary/accent) or one full-width; text links for shareable quotation and formal quote in `.hk-order__links`; `.hk-order__hint` explains a disabled checkout.
+- **Information — `.hk-pdp-info.hk-tabs` (D-237):** full width under the product area, rendered by `placeInfo()`. Sr-only H2 `#pi-title` labels `.hk-tabs__list[role=tablist]`; tabs `#pi-<key>-tab`, panels `.hk-tabpanel.hk-pdp-info__panel#pi-<key>` (H3 inside). Keys: `description | specs | branding | size-guide | care | delivery | downloads`. Select one from a control with `data-open-info="<key>"`. Never use an accordion or open blocks for this section.
+- **Links:** a link with an icon is `.hk-link--editorial` (text, then a trailing 18 px `arrow_forward` with `icon-dir`; no underline at rest). Plain `.hk-link` is text only: never put an icon inside an underlined link. Add `.hk-link--btn` to either class when the element is a `<button>` (reset only).
+
