@@ -1549,7 +1549,7 @@
     location.href = `products.html?q=${encodeURIComponent(input.value.trim())}`;
   }, true));
 
-  const sku = (params.get('sku') || 'HK91').toUpperCase();
+  const sku = (params.get('sku') || document.body.dataset.pdpSku || 'HK91').toUpperCase(); // D-261: saved pages set data-pdp-sku
   function start() {
     root.setAttribute('aria-busy', 'false');
     if (demo === 'error') { renderEmpty('error'); return; }

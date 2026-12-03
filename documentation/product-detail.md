@@ -9,6 +9,8 @@ One page, one renderer and one layout. The product's `kind` chooses only the pur
 | Standard | [`product.html?sku=HK91`](../product.html?sku=HK91) (matte thermal bottle) | Catalogue products: pick colour and quantity, optionally add a logo, then add to cart or request a quote. No step flow. |
 | Configurable | [`product.html?sku=HAK-TS001`](../product.html?sku=HAK-TS001) (custom T-shirt, from the client's "T-Shirt Product Page — Editable Redesign 2026") | Made-to-order products with options that depend on each other, tiered quantities, artwork and delivery: four stages. |
 
+Saved copies for direct opening (D-261): [`product-standard.html`](../product-standard.html) and [`product-configurable.html`](../product-configurable.html). They are `product.html` with `data-pdp-sku` on the body; re-copy them whenever `product.html` changes.
+
 Every product in `catalogue.js` opens on the standard page; products without detail data fall back to what the catalogue holds (name, photo, colours, methods, price or "Price on request"). Listing cards now link here (`product.html?sku=…&colour=…`).
 
 ## Shared parts
