@@ -12,11 +12,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,200..300,0..1,0&display=block">
 
-  <link rel="stylesheet" href="assets/css/tokens.css?v=2.12.2">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=2.31.0">
   <link rel="stylesheet" href="assets/css/styles.css?v=2.12.2">
-  <link rel="stylesheet" href="assets/css/components.css?v=2.12.2">
+  <link rel="stylesheet" href="assets/css/components.css?v=2.53.0">
   <link rel="stylesheet" href="assets/css/home.css?v=2.12.2">
-  <link rel="stylesheet" href="assets/css/listing.css?v=2.14.4">
+  <link rel="stylesheet" href="assets/css/listing.css?v=2.38.0">
 
   <!-- Tailwind CSS v3 Play CDN for the prototype; replace with compiled CSS in production -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
@@ -206,6 +206,7 @@
           <form class="hk-plp-filters" id="plp-filters" data-plp-form aria-labelledby="plp-filters-title" novalidate>
             <div class="hk-accordion hk-accordion--compact" data-plp-groups></div>
           </form>
+          <div class="hk-plp-sidebar__assist" data-plp-assist></div>
         </aside>
 
         <div class="hk-plp-results" data-plp-results>
@@ -216,11 +217,11 @@
           <ul class="hk-plp-grid" role="list" data-plp-grid aria-busy="true" aria-labelledby="plp-results-title"></ul>
 
           <div class="hk-empty hk-plp-state" data-plp-empty hidden>
-            <span class="hk-empty__icon"><span class="material-symbols-rounded icon-32" aria-hidden="true">filter_alt_off</span></span>
-            <p class="hk-empty__title" data-plp-empty-title>No products match these filters</p>
-            <p class="hk-empty__text" data-plp-empty-text>Remove a filter or clear them all. Our team can also source products that aren’t in the catalogue.</p>
+            <img class="hk-giftmate hk-giftmate--empty hk-empty__giftmate" src="assets/images/giftmates/mrs-portrait.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
+            <p class="hk-empty__title" data-plp-empty-title>Couldn’t find the right gift?</p>
+            <p class="hk-empty__text" data-plp-empty-text>Try adjusting your filters, or let our team help you find what you need.</p>
             <div class="hk-plp-state__suggest" data-plp-empty-suggest></div>
-            <div class="hk-empty__actions"><button type="button" class="hk-btn" data-plp-clear>Clear all filters</button><a class="hk-btn hk-btn--secondary" href="#" data-route="request-a-quote">Ask us to source it</a></div>
+            <div class="hk-empty__actions"><button type="button" class="hk-btn" data-plp-clear>Clear all filters</button><a class="hk-btn hk-btn--secondary" href="https://wa.me/971521294390?text=Hello%20HAK%20Plus%2C%20I%27d%20like%20help%20finding%20corporate%20gifts." target="_blank" rel="noopener">Get gifting assistance<span class="sr-only"> on WhatsApp (opens in a new tab)</span></a></div>
           </div>
 
           <div class="hk-empty hk-plp-state" data-plp-error role="alert" hidden>
@@ -437,9 +438,9 @@
     </form>
   </dialog>
 
-  <script src="assets/js/main.js?v=2.12.2"></script>
-  <script src="assets/js/home.js?v=2.12.2"></script>
-  <script src="assets/js/catalogue.js?v=2.14.2"></script>
-  <script src="assets/js/listing.js?v=2.14.9"></script>
+  <script src="assets/js/main.js?v=2.38.0"></script>
+  <script src="assets/js/home.js?v=2.31.0"></script>
+  <script src="assets/js/catalogue.js?v=2.32.0"></script>
+  <script src="assets/js/listing.js?v=2.38.0"></script>
 </body>
 </html>

@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,200..300,0..1,0&display=block">
 
-  <link rel="stylesheet" href="assets/css/tokens.css?v=2.12.2">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=2.31.0">
   <link rel="stylesheet" href="assets/css/styles.css?v=2.12.2">
-  <link rel="stylesheet" href="assets/css/components.css?v=2.12.2">
+  <link rel="stylesheet" href="assets/css/components.css?v=2.53.0">
   <link rel="stylesheet" href="assets/css/home.css?v=2.12.2">
-  <link rel="stylesheet" href="assets/css/corporate.css?v=2.28.2">
-  <link rel="stylesheet" href="assets/css/listing.css?v=2.14.4">
+  <link rel="stylesheet" href="assets/css/corporate.css?v=2.54.1">
+  <link rel="stylesheet" href="assets/css/listing.css?v=2.38.0">
 
   <!-- Tailwind CSS v3 Play CDN for the prototype; replace with compiled CSS in production -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
@@ -153,12 +153,12 @@
 
   <main id="main" tabindex="-1" class="hk-co">
 
-    <!-- 01 · Intro: the listing page's photo banner (same component as Contact us and products.html) -->
+    <!-- 01 · Intro: the shared page banner (listing, Contact us) in its navy no-photo state (D-286). No CTAs. -->
     <section class="hk-plp-intro" aria-labelledby="about-title">
       <div class="hk-container">
         <nav class="hk-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><span aria-current="page">About us</span></li></ol></nav>
         <div class="hk-plp-banner">
-          <div class="hk-plp-banner__media"><img src="assets/images/events/conferences-and-seminars.webp" alt="" width="1200" height="800" fetchpriority="high"></div>
+          <div class="hk-plp-banner__media"><img src="assets/images/brand/about-hak-plus.webp" alt="" width="2000" height="667" fetchpriority="high"></div>
           <div class="hk-plp-banner__text">
             <h1 class="hk-plp-banner__title" id="about-title">Helping brands make a lasting impression.</h1>
             <p class="hk-plp-banner__lead">Branded merchandise for businesses across the UAE, with in-house printing and one point of contact from idea to delivery.</p>
@@ -167,7 +167,7 @@
       </div>
     </section>
 
-    <!-- 02 · Shared trust bar (same items as the homepage) -->
+    <!-- 02 · Shared trust bar (same items and markup as the homepage) -->
     <section class="hp-benefits" aria-labelledby="usp-title">
       <div class="hk-container">
         <h2 class="sr-only" id="usp-title">Why businesses choose HAK Plus</h2>
@@ -180,160 +180,181 @@
       </div>
     </section>
 
-    <!-- 03 · Story with certifications (client reference, D-250; marks are placeholders until HAK supplies certificates) -->
-    <section class="hk-section hk-co-story" id="certifications" aria-labelledby="story-title">
-      <div class="hk-container hk-co-story__grid">
-        <div class="hk-co-story__media"><img src="assets/images/gifting/welcome-kits.webp" alt="" width="900" height="675" loading="lazy"></div>
-        <div class="hk-co-story__body">
-          <p class="hk-eyebrow">Who we are</p>
-          <h2 class="hk-h2" id="story-title">More than corporate gifts</h2>
-          <p class="hk-co-story__lead">We are a one-stop shop for merchandise, from product to print. Teams come to us for welcome kits, client gifts, event giveaways and seasonal campaigns, and leave with products that carry their brand well.</p>
-          <p>Because printing, engraving and embroidery happen in-house, we advise on the right method for each material, share a digital mock-up before production and keep quality checks under one roof.</p>
-          <p>Resellers and promotional product companies also source corporate merchandise from us at wholesale.</p>
-          <div class="hk-co-story__certs" aria-labelledby="story-certs-title">
-            <p class="hk-co-story__certs-title" id="story-certs-title">Certified and accredited</p>
-            <p class="hk-co-story__certs-text">Our quality, environmental and safety management standards.</p>
-              <ul class="hk-about-certs" role="list">
+    <!-- 03 · Who we are (D-295): centred heading and lead, then one photo beside the supporting text and
+         certifications, then the figures on a contained navy card -->
+    <section class="hk-section hk-co-who" aria-labelledby="story-title">
+      <div class="hk-container">
+        <!-- D-307 (client reference): title with the certifications in one row beneath it, the intro and supporting text beside; no photo, no eyebrow -->
+        <div class="hk-co-story hk-co-story--split">
+          <div class="hk-co-story__aside">
+            <h2 class="hk-h2" id="story-title">More than corporate gifts</h2>
+            <div class="hk-co-story__certs" id="certifications">
+              <h3 class="hk-co-story__certs-title" id="certs-title">Certified and accredited</h3>
+              <ul class="hk-about-certs" role="list" aria-labelledby="certs-title">
                 <li class="hk-about-cert"><img src="assets/images/certifications/placeholder-iso-9001.svg?v=3" alt="ISO 9001:2015: Quality management" width="96" height="96" loading="lazy"></li>
                 <li class="hk-about-cert"><img src="assets/images/certifications/placeholder-iso-14001.svg?v=3" alt="ISO 14001:2015: Environmental management" width="96" height="96" loading="lazy"></li>
                 <li class="hk-about-cert"><img src="assets/images/certifications/placeholder-iso-45001.svg?v=3" alt="ISO 45001:2018: Health and safety" width="96" height="96" loading="lazy"></li>
                 <li class="hk-about-cert"><img src="assets/images/certifications/placeholder-chamber.svg?v=3" alt="Dubai Chamber: Registered member" width="96" height="96" loading="lazy"></li>
               </ul>
+            </div>
+          </div>
+          <div class="hk-co-story__body">
+            <p class="hk-co-story__lead">We are a one-stop shop for merchandise, from product to print. Teams come to us for welcome kits, client gifts, event giveaways and seasonal campaigns, and leave with products that carry their brand well.</p>
+            <p>We source drinkware, bags, tech accessories, stationery and gift sets for businesses across the UAE, and help each team choose products their people and clients will actually keep and use.</p>
+            <p>Because printing, engraving and embroidery happen in-house, we advise on the right method for each material, share a digital mock-up before production and keep quality checks under one roof. Resellers and promotional product companies also source corporate merchandise from us at wholesale.</p>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- 04 · Achievements (figures from the client design; to be verified by HAK Plus before launch, see design-decisions D-240) -->
-    <section class="hk-section hk-co-figures" aria-labelledby="stats-title">
-      <div class="hk-container">
-        <h2 class="sr-only" id="stats-title">HAK Plus in numbers</h2>
-        <ul class="hk-co-stats" role="list" data-co-stats>
-          <li class="hk-co-stat"><span class="hk-co-stat__value">10+</span><span class="hk-co-stat__label">Years in corporate gifting</span></li>
-          <li class="hk-co-stat"><span class="hk-co-stat__value">5,000+</span><span class="hk-co-stat__label">Business clients served</span></li>
-          <li class="hk-co-stat"><span class="hk-co-stat__value">10,000+</span><span class="hk-co-stat__label">Products in our range</span></li>
-          <li class="hk-co-stat"><span class="hk-co-stat__value">95%</span><span class="hk-co-stat__label">Client satisfaction</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 05 · Values: heading beside a ruled list (client reference, D-250) -->
-    <section class="hk-section hk-surface-alt hk-co-values" aria-labelledby="values-title">
-      <div class="hk-container hk-co-values__grid">
-        <div class="hk-co-values__head">
-          <h2 class="hk-h2" id="values-title">What we stand for</h2>
-          <p class="hk-co-values__text">The principles behind every order, from a single sample to a nationwide campaign.</p>
+        <!-- Figures from the client design; to be verified by HAK Plus before launch (D-240) -->
+        <div class="hk-co-figures hk-on-dark">
+          <h2 class="sr-only" id="stats-title">HAK Plus in numbers</h2>
+          <ul class="hk-co-stats" role="list" aria-labelledby="stats-title" data-co-stats>
+            <li class="hk-co-stat" data-proto><span class="hk-co-stat__value">10<span class="hk-co-stat__unit">+</span></span><span class="hk-co-stat__label">Years in corporate gifting</span></li>
+            <li class="hk-co-stat" data-proto><span class="hk-co-stat__value">5,000<span class="hk-co-stat__unit">+</span></span><span class="hk-co-stat__label">Business clients served</span></li>
+            <li class="hk-co-stat" data-proto><span class="hk-co-stat__value">10,000<span class="hk-co-stat__unit">+</span></span><span class="hk-co-stat__label">Products in our range</span></li>
+            <li class="hk-co-stat" data-proto><span class="hk-co-stat__value">95<span class="hk-co-stat__unit">%</span></span><span class="hk-co-stat__label">Client satisfaction</span></li>
+          </ul>
         </div>
-        <ul class="hk-co-values__list" role="list">
-          <li class="hk-co-value"><span class="hk-co-value__mark" aria-hidden="true"><span class="material-symbols-rounded">eco</span></span><h3 class="hk-co-value__title">Sustainable choices</h3><p class="hk-co-value__text">Recycled, reusable and natural-material options for teams that want gifts with a lighter footprint.</p></li>
-          <li class="hk-co-value"><span class="hk-co-value__mark" aria-hidden="true"><span class="material-symbols-rounded">workspace_premium</span></span><h3 class="hk-co-value__title">Premium quality</h3><p class="hk-co-value__text">Products and branding are checked before they are packed, so what arrives matches what you approved.</p></li>
-          <li class="hk-co-value"><span class="hk-co-value__mark" aria-hidden="true"><span class="material-symbols-rounded">lightbulb</span></span><h3 class="hk-co-value__title">Creative solutions</h3><p class="hk-co-value__text">Ideas for kits, packaging and print placement that make a brief feel considered, not generic.</p></li>
-          <li class="hk-co-value"><span class="hk-co-value__mark" aria-hidden="true"><span class="material-symbols-rounded">support_agent</span></span><h3 class="hk-co-value__title">Customer first</h3><p class="hk-co-value__text">Clear quotations, honest lead times and one contact who follows your order through.</p></li>
-        </ul>
       </div>
     </section>
 
-    <!-- 06 · Branding: the homepage "Your brand, brought to life" section -->
-    <section class="hk-section" aria-labelledby="brand-title">
-      <div class="hk-container">
-        <div class="hk-split-head hk-split-head--v2">
-          <div class="hk-split-head__title"><h2 class="hk-h2" id="brand-title">Your brand, brought to life</h2></div><div class="hk-split-head__aside"><a class="hk-btn-soft" href="index.html#printing">Explore customisation<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+    <!-- 04 · Founder (D-295): cool grey band, portrait beside the message. Message is dummy copy (data-proto)
+         until HAK Plus supplies its own; portrait and name come only from HAK Plus. -->
+    <section class="hk-section hk-co-founder" aria-labelledby="founder-title">
+      <div class="hk-container hk-co-founder__grid">
+        <figure class="hk-co-founder__portrait hk-co-photo"><img src="assets/images/brand/founder-portrait.webp" alt="Jaish Badlani, founder of HAK Plus" width="747" height="1000" loading="lazy" decoding="async"></figure>
+        <div class="hk-co-founder__body">
+          <h2 class="hk-h2" id="founder-title">The vision behind HAK Plus</h2>
+          <p class="hk-co-founder__statement" data-proto><span class="hk-co-tbc">We started HAK Plus to make corporate gifting simpler for the teams who order it, and more meaningful for the people who receive it.</span></p>
+          <p class="hk-co-founder__text" data-proto><span class="hk-co-tbc">Every order is a chance for a business to say something about itself. Our job is to help teams choose products people will keep, brand them with care and deliver them on time, with one dependable contact from the first idea to the final delivery.</span></p>
+          <p class="hk-co-founder__sign"><span class="hk-co-founder__name">Jaish Badlani</span><span class="hk-co-founder__role"><span class="hk-co-tbc">Founder, HAK Plus</span></span></p>
         </div>
-        <ol class="hk-steps4" aria-label="How branded orders work">
-            <li class="hk-steps4__item">
-              <span class="hk-steps4__num" aria-hidden="true">01</span>
-              <div class="hk-steps4__media"><img src="assets/images/process/step-1.webp" alt="" width="600" height="400" loading="lazy"></div>
-              <h3 class="hk-steps4__title">Choose products</h3>
-              <p class="hk-steps4__text">Pick from the catalogue or share your brief, and we shortlist the right items.</p>
-            </li>
-            <li class="hk-steps4__item">
-              <span class="hk-steps4__num" aria-hidden="true">02</span>
-              <div class="hk-steps4__media"><img src="assets/images/process/step-2.webp" alt="" width="600" height="400" loading="lazy"></div>
-              <h3 class="hk-steps4__title">Share your branding</h3>
-              <p class="hk-steps4__text">Send your logo, colours and placement; we advise on the best printing method.</p>
-            </li>
-            <li class="hk-steps4__item">
-              <span class="hk-steps4__num" aria-hidden="true">03</span>
-              <div class="hk-steps4__media"><img src="assets/images/process/step-3.webp" alt="" width="600" height="400" loading="lazy"></div>
-              <h3 class="hk-steps4__title">Approve artwork and quote</h3>
-              <p class="hk-steps4__text">Review the digital mock-up and written quotation before anything is produced.</p>
-            </li>
-            <li class="hk-steps4__item">
-              <span class="hk-steps4__num" aria-hidden="true">04</span>
-              <div class="hk-steps4__media"><img src="assets/images/process/step-4.webp" alt="" width="600" height="400" loading="lazy"></div>
-              <h3 class="hk-steps4__title">Production and delivery</h3>
-              <p class="hk-steps4__text">We brand, quality-check, pack and deliver your order across the UAE.</p>
-            </li>
+      </div>
+    </section>
+
+    <!-- 05 · Our journey (D-296): the shared carousel (as homepage occasions), one milestone per slide on a line.
+         Years and the 2017, 2021 and 2025 milestones are dummy (data-proto) until HAK Plus confirms them. -->
+    <section class="hk-section hk-surface-alt hk-co-history" aria-labelledby="history-title">
+      <div class="hk-container hk-carousel" data-hk-carousel role="region" aria-roledescription="carousel" aria-labelledby="history-title">
+        <div class="hk-co-head hk-co-head--nav">
+          <div class="hk-co-head__title">
+            <h2 class="hk-h2" id="history-title">Our journey so far</h2>
+            <p>The milestones that have shaped HAK Plus into the company it is today.</p>
+          </div>
+          <div class="hk-carousel__controls">
+            <button type="button" class="hk-carousel__btn" data-hk-carousel-prev aria-label="Previous milestones"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button>
+            <button type="button" class="hk-carousel__btn hk-carousel__btn--primary" data-hk-carousel-next aria-label="Next milestones"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
+          </div>
+        </div>
+        <ol class="hk-carousel__track hk-carousel__track--4 hk-co-timeline" role="list" data-hk-carousel-track>
+          <li class="hk-co-milestone" data-proto><p class="hk-co-milestone__year">2014</p><h3 class="hk-co-milestone__title">HAK Plus is established</h3><p class="hk-co-milestone__text">The company starts supplying corporate gifts and branded merchandise to businesses in the UAE.</p></li>
+          <li class="hk-co-milestone" data-proto><p class="hk-co-milestone__year">2016</p><h3 class="hk-co-milestone__title">Our first showroom opens</h3><p class="hk-co-milestone__text">Customers can see and handle products and branding samples before they order.</p></li>
+          <li class="hk-co-milestone" data-proto><p class="hk-co-milestone__year">2017</p><h3 class="hk-co-milestone__title">Wholesale for resellers</h3><p class="hk-co-milestone__text">Resellers and promotional product companies start sourcing corporate merchandise from us at wholesale.</p></li>
+          <li class="hk-co-milestone" data-proto><p class="hk-co-milestone__year">2019</p><h3 class="hk-co-milestone__title">Branding comes in-house</h3><p class="hk-co-milestone__text">Printing, engraving and embroidery move under one roof, with quality checks before packing.</p></li>
+          <li class="hk-co-milestone" data-proto><p class="hk-co-milestone__year">2021</p><h3 class="hk-co-milestone__title">Our range goes online</h3><p class="hk-co-milestone__text">Teams can browse the catalogue, compare options and request quotations online.</p></li>
+          <li class="hk-co-milestone" data-proto><p class="hk-co-milestone__year">2023</p><h3 class="hk-co-milestone__title">Warehouse expansion</h3><p class="hk-co-milestone__text">More space for stock, kitting and fulfilment of larger orders and campaigns.</p></li>
+          <li class="hk-co-milestone" data-proto><p class="hk-co-milestone__year">2025</p><h3 class="hk-co-milestone__title">A greener range</h3><p class="hk-co-milestone__text">More recycled, reusable and natural-material products for teams with sustainable briefs.</p></li>
         </ol>
       </div>
     </section>
 
-    <!-- 07 · Services and support (the page's only mascot) -->
-    <section class="hk-section" aria-labelledby="services-title">
+    <!-- 06 · Purpose (D-295) on cool grey: vision and mission in one white card (dummy copy, data-proto), then values -->
+    <section class="hk-section hk-co-purpose" aria-labelledby="values-title">
       <div class="hk-container">
-        <div class="hk-split-head hk-split-head--v2"><div class="hk-split-head__title"><h2 class="hk-h2" id="services-title">How we work with you</h2></div></div>
-        <div class="hk-biz-split hk-co-services">
-          <ul class="hk-co-services__list" role="list">
-            <li class="hk-co-service"><span class="material-symbols-rounded" aria-hidden="true">shopping_cart</span><div><h3>Easy online ordering</h3><p>Browse the catalogue, check stock and add items to your cart, or request a quote for larger orders.</p></div></li>
-            <li class="hk-co-service"><span class="material-symbols-rounded" aria-hidden="true">headset_mic</span><div><h3>Dedicated customer support</h3><p>Speak to our team by phone, email, WhatsApp or an online meeting during working hours.</p></div></li>
-            <li class="hk-co-service"><span class="material-symbols-rounded" aria-hidden="true">recycling</span><div><h3>Responsible gifting</h3><p>Help choosing products and quantities that people will actually keep and use.</p></div></li>
-            <li class="hk-co-service"><span class="material-symbols-rounded" aria-hidden="true">tune</span><div><h3>Tailored corporate solutions</h3><p>Custom kits, packaging and branding for onboarding, events, campaigns and reseller programmes.</p></div></li>
+        <div class="hk-co-purpose__card">
+          <div class="hk-co-purpose__item">
+            <h2 class="hk-co-purpose__label" id="vision-title"><span class="material-symbols-rounded" aria-hidden="true">visibility</span>Our vision</h2>
+            <p class="hk-co-purpose__statement" data-proto><span class="hk-co-tbc">To be the most trusted partner for branded merchandise in the UAE, known for products people keep and service teams can rely on.</span></p>
+          </div>
+          <div class="hk-co-purpose__item">
+            <h2 class="hk-co-purpose__label" id="mission-title"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Our mission</h2>
+            <p class="hk-co-purpose__statement" data-proto><span class="hk-co-tbc">To help every business find, brand and deliver the right gifts with ease, through honest advice and one dependable point of contact.</span></p>
+          </div>
+        </div>
+        <div class="hk-co-purpose__values">
+          <h2 class="hk-h2" id="values-title">What we stand for</h2>
+          <ul class="hk-co-value-list" role="list">
+            <li class="hk-co-value-item"><span class="material-symbols-rounded hk-co-value-item__icon" aria-hidden="true">eco</span><h3 class="hk-co-value__title">Sustainable choices</h3><p class="hk-co-value__text">Recycled, reusable and natural-material options for teams that want gifts with a lighter footprint.</p></li>
+            <li class="hk-co-value-item"><span class="material-symbols-rounded hk-co-value-item__icon" aria-hidden="true">workspace_premium</span><h3 class="hk-co-value__title">Premium quality</h3><p class="hk-co-value__text">Products and branding are checked before they are packed, so what arrives matches what you approved.</p></li>
+            <li class="hk-co-value-item"><span class="material-symbols-rounded hk-co-value-item__icon" aria-hidden="true">lightbulb</span><h3 class="hk-co-value__title">Creative solutions</h3><p class="hk-co-value__text">Ideas for kits, packaging and print placement that make a brief feel considered, not generic.</p></li>
+            <li class="hk-co-value-item"><span class="material-symbols-rounded hk-co-value-item__icon" aria-hidden="true">support_agent</span><h3 class="hk-co-value__title">Customer first</h3><p class="hk-co-value__text">Clear quotations, honest lead times and one contact who follows your order through.</p></li>
           </ul>
-          <div class="hk-bulk-card hk-bulk-card--v2 hk-bulk-card--mascot">
-            <picture class="hk-bulk-card__mascot-pic hk-co-mascot-thumbs"><source media="(prefers-reduced-motion: reduce)" srcset="assets/images/brand/giftmate-thumbs-up-still.webp?v=2"><img class="hk-bulk-card__mascot-img" src="assets/images/brand/giftmate-thumbs-up-animated.webp?v=2" alt="" width="326" height="389" loading="lazy"></picture>
-            <div class="hk-bulk-card__head">
-              <h3 class="hk-h3">Your gifting partner, every step of the way.</h3>
-            </div>
-            <p>From the first shortlist to delivery day, our team is here to help you get it right.</p>
-            <div class="hk-bulk-card__actions">
-              <a class="hk-btn hk-btn--accent hk-btn--lg" href="contact.html">Get in touch</a>
-            </div>
-          </div>
         </div>
       </div>
     </section>
 
-    <!-- 09 · Shop by category: homepage hexagon cards; "View all categories" beside the title (D-254) -->
-    <section class="hk-section" aria-labelledby="range-title">
+    <!-- 07 · Expertise (D-295) on white: one photo beside a numbered list. Only capabilities HAK Plus confirms. -->
+    <section class="hk-section hk-co-capabilities" aria-labelledby="caps-title">
+      <div class="hk-container hk-co-expertise">
+        <figure class="hk-co-expertise__media hk-co-photo"><img src="assets/images/blog/choose-printing-method.webp" alt="Branded polo shirt, cap, bottle and mug with print colour swatches" width="1000" height="1000" loading="lazy" decoding="async"></figure>
+        <div class="hk-co-expertise__body">
+          <h2 class="hk-h2" id="caps-title">The expertise behind every order</h2>
+          <p class="hk-co-expertise__lead">Sourcing, branding and fulfilment under one roof, so quality and timing stay in our hands.</p>
+          <ol class="hk-co-expertise__list" role="list">
+            <li class="hk-co-expertise__item"><span class="hk-co-expertise__num" aria-hidden="true">01</span><h3 class="hk-co-expertise__title">Sourcing and range</h3><p class="hk-co-expertise__text">Drinkware, bags, tech, stationery and gift sets, with help shortlisting products that suit your brief, budget and audience.</p></li>
+            <li class="hk-co-expertise__item"><span class="hk-co-expertise__num" aria-hidden="true">02</span><h3 class="hk-co-expertise__title">In-house printing and branding</h3><p class="hk-co-expertise__text">Printing, engraving and embroidery in our own facility, with a digital mock-up before production.</p></li>
+            <li class="hk-co-expertise__item"><span class="hk-co-expertise__num" aria-hidden="true">03</span><h3 class="hk-co-expertise__title">Quality checks</h3><p class="hk-co-expertise__text">Every order is checked before it is packed, so what arrives matches what you approved.</p></li>
+            <li class="hk-co-expertise__item"><span class="hk-co-expertise__num" aria-hidden="true">04</span><h3 class="hk-co-expertise__title">Warehousing and delivery</h3><p class="hk-co-expertise__text">Kitting, storage and delivery across the UAE, with lead times confirmed when you order.</p></li>
+          </ol>
+          <a class="hk-btn-soft" href="index.html#printing">Explore our services<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · People (D-295): heading beside the text and careers link, then the team photo across the container -->
+    <section class="hk-section hk-co-people" id="team" aria-labelledby="team-title">
       <div class="hk-container">
-        <div class="hk-split-head hk-split-head--v2"><div class="hk-split-head__title"><h2 class="hk-h2" id="range-title">Shop by category</h2></div><div class="hk-split-head__aside"><a class="hk-btn-soft" href="index.html#categories">View all categories<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
-        <ul class="hk-cat-cards" role="list">
-          <li class="hk-cat-card hk-cat-card--c6"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/bottles.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">water_bottle</span></span><a class="hk-cat-card__name" href="products.html?category=drinkware&amp;sub=bottles">Bottles</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
-          <li class="hk-cat-card hk-cat-card--c5"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/mugs.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">coffee</span></span><a class="hk-cat-card__name" href="products.html?category=drinkware&amp;sub=mugs">Mugs</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
-          <li class="hk-cat-card hk-cat-card--c5"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/notebooks.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span></span><a class="hk-cat-card__name" href="products.html?category=stationery&amp;sub=notebooks">Notebooks</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
-          <li class="hk-cat-card hk-cat-card--c1"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/power-banks.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">battery_charging_full</span></span><a class="hk-cat-card__name" href="products.html?category=gadgets&amp;sub=power-banks">Power banks</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
-          <li class="hk-cat-card hk-cat-card--c2"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/bags.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">backpack</span></span><a class="hk-cat-card__name" href="products.html?category=bags">Bags</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
-          <li class="hk-cat-card hk-cat-card--c5"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/lanyards.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">id_card</span></span><a class="hk-cat-card__name" href="products.html?category=lanyards">Lanyards</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
-        </ul>
+        <div class="hk-co-head">
+          <h2 class="hk-h2" id="team-title">The people behind HAK Plus</h2>
+          <div class="hk-co-head__text">
+            <p>Account managers, designers, print technicians and logistics specialists, working side by side so every client has one dependable point of contact.</p>
+            <a class="hk-link--editorial" href="careers.html">Explore careers<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+          </div>
+        </div>
+        <figure class="hk-co-people__media hk-co-photo"><img src="assets/images/brand/hak-plus-team.webp" alt="The HAK Plus team together in the showroom" width="1440" height="565" loading="lazy" decoding="async"></figure>
       </div>
     </section>
 
-    <!-- 10 · FAQ (answers to be confirmed by HAK Plus; see D-240) -->
-    <section class="hk-section" aria-labelledby="faq-title">
-      <div class="hk-container hk-co-faq">
-        <div class="hk-co-faq__aside">
-          <h2 class="hk-h2" id="faq-title">Frequently asked questions</h2>
-          <p>Quick answers about branding, quantities, delivery and quotations.</p>
-          <a class="hk-link--editorial" href="contact.html">Ask us something else<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+    <!-- 09 · Looking ahead (D-295): full-width navy band, four proposed themes numbered 01 to 04, no dates
+         (to be approved by HAK Plus) -->
+    <section class="hk-section hk-co-ahead hk-on-dark" aria-labelledby="ahead-title">
+      <div class="hk-container">
+        <div class="hk-co-head">
+          <h2 class="hk-h2" id="ahead-title">Building for tomorrow</h2>
+          <p class="hk-co-head__text">The areas we are working on so that ordering branded merchandise keeps getting simpler for our customers.</p>
         </div>
-        <div class="hk-accordion" data-hk-accordion-single>
-          <div class="hk-accordion__item">
-            <h3 class="hk-accordion__heading"><button type="button" class="hk-accordion__trigger" aria-expanded="true" aria-controls="faq-1" id="faq-1-t">Can you personalise products with our logo?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
-            <div class="hk-accordion__panel" id="faq-1" role="region" aria-labelledby="faq-1-t"><div><div class="hk-accordion__content"><p>Yes. We brand products in-house with printing, engraving and embroidery. The right method depends on the material and shape, and you approve a digital mock-up before production starts.</p></div></div></div>
-          </div>
-          <div class="hk-accordion__item">
-            <h3 class="hk-accordion__heading"><button type="button" class="hk-accordion__trigger" aria-expanded="false" aria-controls="faq-2" id="faq-2-t">Is there a minimum order quantity?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
-            <div class="hk-accordion__panel" id="faq-2" role="region" aria-labelledby="faq-2-t"><div><div class="hk-accordion__content"><p>Minimum quantities depend on the product and the branding method. Each product page shows its quantity options, and your quotation confirms the minimum for your order.</p></div></div></div>
-          </div>
-          <div class="hk-accordion__item">
-            <h3 class="hk-accordion__heading"><button type="button" class="hk-accordion__trigger" aria-expanded="false" aria-controls="faq-3" id="faq-3-t">Do you ship outside the UAE?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
-            <div class="hk-accordion__panel" id="faq-3" role="region" aria-labelledby="faq-3-t"><div><div class="hk-accordion__content"><p>We deliver across the UAE. For other destinations, tell us where the order needs to go when you request a quote and our team will confirm the options and lead time.</p></div></div></div>
-          </div>
-          <div class="hk-accordion__item">
-            <h3 class="hk-accordion__heading"><button type="button" class="hk-accordion__trigger" aria-expanded="false" aria-controls="faq-4" id="faq-4-t">How do I get a quotation?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
-            <div class="hk-accordion__panel" id="faq-4" role="region" aria-labelledby="faq-4-t"><div><div class="hk-accordion__content"><p>Use Request a quote on any product, or contact us with the products, quantities and branding you need. We send a written quotation and artwork mock-up for your approval before anything is produced.</p></div></div></div>
-          </div>
+        <ol class="hk-co-roadmap" role="list">
+          <li class="hk-co-priority" data-proto><span class="hk-co-priority__num" aria-hidden="true">01</span><h3 class="hk-co-priority__title">Expanding our reach</h3><p class="hk-co-priority__text">Serving more businesses and teams wherever their gifts need to go.</p></li>
+          <li class="hk-co-priority" data-proto><span class="hk-co-priority__num" aria-hidden="true">02</span><h3 class="hk-co-priority__title">Deeper sourcing partnerships</h3><p class="hk-co-priority__text">Working closely with suppliers to widen the range and keep quality consistent.</p></li>
+          <li class="hk-co-priority" data-proto><span class="hk-co-priority__num" aria-hidden="true">03</span><h3 class="hk-co-priority__title">Better digital experiences</h3><p class="hk-co-priority__text">Making it easier to find products, configure branding and request quotes online.</p></li>
+          <li class="hk-co-priority" data-proto><span class="hk-co-priority__num" aria-hidden="true">04</span><h3 class="hk-co-priority__title">Responsible gifting</h3><p class="hk-co-priority__text">Helping customers choose products and quantities that people keep and use.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 10 · Meet your Giftmates (D-297, client reference): heading and lead beside the two characters, each in a
+         light grey brand hexagon (registered artwork, cropped, never redrawn), the second set lower -->
+    <section class="hk-section hk-co-giftmates" aria-labelledby="giftmates-title" data-giftmates>
+      <div class="hk-container hk-co-gm">
+        <div class="hk-co-gm__intro">
+          <h2 class="hk-h2" id="giftmates-title">Meet your Giftmates</h2>
+          <p class="hk-co-gm__lead">Help with choosing, branding and ordering, whenever you need it.</p>
+          <p class="hk-co-gm__text-intro" data-proto><span class="hk-co-tbc">Not sure what to send or how to brand it? Ask Mrs Giftmate for ideas that fit your budget and audience, and the right printing method for each product.</span></p>
+          <p class="hk-co-gm__text-intro" data-proto><span class="hk-co-tbc">Ready to order? Mr Giftmate helps you set quantities, request a quotation and confirm delivery dates. You will find them on product pages and on WhatsApp.</span></p>
         </div>
+        <ul class="hk-co-gm__list" role="list">
+          <li class="hk-co-gm__item">
+            <div class="hk-co-gm__hex"><img class="hk-giftmate hk-co-gm__art" src="assets/images/giftmates/mrs-waist.webp" alt="" width="251" height="440" loading="lazy" decoding="async"></div>
+            <h3 class="hk-co-gm__name">Mrs Giftmate</h3>
+            <p class="hk-co-gm__role">Discover and personalise</p>
+            <p class="hk-co-gm__text">Product discovery, gifting ideas and personalisation, including on WhatsApp.</p>
+          </li>
+          <li class="hk-co-gm__item">
+            <div class="hk-co-gm__hex"><img class="hk-giftmate hk-co-gm__art" src="assets/images/giftmates/mr-phone.webp" alt="" width="257" height="440" loading="lazy" decoding="async"></div>
+            <h3 class="hk-co-gm__name">Mr Giftmate</h3>
+            <p class="hk-co-gm__role">Configure and order</p>
+            <p class="hk-co-gm__text">Configuration, quotations, bulk ordering and delivery.</p>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -500,8 +521,8 @@
     </form>
   </dialog>
 
-  <script src="assets/js/main.js?v=2.12.2"></script>
-  <script src="assets/js/home.js?v=2.12.2"></script>
-  <script src="assets/js/corporate.js?v=2.28.2"></script>
+  <script src="assets/js/main.js?v=2.38.0"></script>
+  <script src="assets/js/home.js?v=2.31.0"></script>
+  <script src="assets/js/corporate.js?v=2.33.0"></script>
 </body>
 </html>

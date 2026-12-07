@@ -1,6 +1,6 @@
 # Corporate pages: About us, Contact us, Careers
 
-Version 2.27.2 · 3 Dec 2026 · decisions D-240, D-242, D-244 to D-259
+Version 2.54.2 · 7 Dec 2026 · decisions D-240, D-242, D-244 to D-259, D-270, D-280, D-286 (About us redesign), D-287 (polish), D-288 (client references: no eyebrows, team, roadmap, Giftmates), D-289 (closing removed, certifications in the intro, plain photo slots, founder honeycomb, dummy years, vision and mission cards, roadmap value marks), D-290 (plain placeholder text, vision and mission moved into the founder band), D-291 (founder band rebalanced), D-293 (layouts after five client references, dummy founder, vision and mission copy), D-295 (full-page client reference), D-296 (timeline carousel, no closing CTA, dummy copy everywhere), D-297 (Giftmates in grey hexagons), D-298 (no decorative orange, balanced carousel head), D-299 (no image labels, no rule above the first expertise item), D-300 (founder on white under a hairline, journey on cool grey), D-301 (purpose on white, vision and mission card grey), D-302 (roadmap honeycomb, values 2 x 2, Giftmates copy), D-303 (photos placed, lighter honeycomb), D-304 (founder portrait), D-305 (signature hairline, portrait backdrop), D-306 (values in one row under the title), D-307 (story split without photo), D-308 (story balance), D-309 (banner photo)
 
 Pages: `about.html`, `contact.html`, `careers.html`. They are built from the homepage shell (top bar, header, menu, newsletter, footer, dialogs), so the shared parts match the other pages exactly. Page styles live in `assets/css/corporate.css` and behaviour in `assets/js/corporate.js`. Global tokens and the homepage design are unchanged. On `index.html`, `products.html` and `product.html` only link targets changed: "About us", "Contact us", "Careers" and "More about us" now open the new pages.
 
@@ -12,8 +12,8 @@ Icons are Material Symbols Rounded at weight 300, the weight the client approved
 
 | Page | Sections |
 |---|---|
-| About us | Breadcrumb · photo banner (H1 and one line, the listing-page component) · homepage trust bar · "Who we are" story beside a photo, with the certification marks (D-250, client reference) · achievements with a rule above each figure · values on cool grey as a ruled list beside the heading · the homepage "Your brand, brought to life" section, with "Explore customisation" as its head button · services beside the homepage bulk-order card style with the client's thumbs-up GiftMate mascot ("Get in touch") · "Shop by category" with six homepage category cards and "View all categories" beside the title · FAQ (four questions, white) · newsletter · footer |
-| Contact us | Breadcrumb · the listing page's photo banner with H1 "Let's connect." and one line · form (wider column) with "What can we help with?" topic chips that fill the Subject, and the contact details panel (fixed 22–24 rem, cool grey, sticky on desktop; "Book an online meeting" primary, "Request a callback" secondary) · "Visit us": headquarters and showroom cards with a dashed "Map or storefront photo" slot and directions · newsletter · footer. No mascot and no extra help banner. |
+| About us (D-286, D-295) | Breadcrumb · shared page banner (photo `brand/about-hak-plus.webp` under the shared overlay, D-309; H1 and one line) · homepage trust bar · "More than corporate gifts": centred H2 and lead, one showroom photo beside the supporting text and certifications, figures on a navy card · founder on cool grey (portrait, H2, dummy message, signature) · "Our journey so far": horizontal carousel of seven milestones (dummy years and three dummy milestones) · vision and mission card and "What we stand for" on cool grey · "The expertise behind every order" (photo beside a numbered list) · "The people behind HAK Plus" (head row, wide team photo) · "Building for tomorrow" on a navy band (01–04) · "Meet your Giftmates": heading beside the two characters in light grey brand hexagons, the second set lower (D-297) · newsletter · footer. No eyebrows. Removed: Shop by category, FAQ, steps sections. |
+| Contact us | Breadcrumb · the listing page's photo banner with H1 "Let's connect." and one line · "How can we help you?" card (wider column, D-270): three option pills (`.hk-opt`: Send a message, Book an online meeting, Request a callback) each show one panel. Message: "What is your enquiry about?" required topic chips (radios), first and last name, email, optional phone, message (0 / 2,000). Meeting: "Discuss your requirements with our team", a note, "Book an online meeting" and a "Request a callback" link. Callback: "Let us call you back" with first name, last name and phone. Deep links `contact.html#meeting` / `#callback`. Beside it the "Contact our team" panel (fixed 22–24 rem, deep navy, sticky on desktop): Call us, Email us, Working hours (UAE time, GST, UTC+4), then a white card with the Mrs Giftmate portrait (`giftmates/mrs-portrait.webp`, D-280), "Need help choosing the right gifts?" and "Chat with our team on WhatsApp" · "Visit us": headquarters and showroom cards with a dashed "Map or storefront photo" slot and directions · newsletter · footer. Mrs GiftMate appears once, small, in the help card (client mock-up, D-270). |
 | Careers | Breadcrumb · photo banner (H1 and one line) · "Why work with us" (five cool grey tiles) · current openings (expandable rows with a grey details panel) or the empty state, ending with the "Don't see a suitable position?" band on cool grey · one application form for every role and for general CVs, with three "what happens next" steps beside it · newsletter · footer |
 
 ## Components
@@ -22,12 +22,15 @@ Icons are Material Symbols Rounded at weight 300, the weight the client approved
 
 **Also reused without change:** breadcrumb, buttons (primary, secondary, ghost, loading), fields, select, textarea, required and optional labels, field errors, alerts, accordion (FAQ and job details), progress bar, the homepage trust bar markup, category cards (hexagon frame), certification marks, editorial links with a trailing arrow, the meeting and callback dialogs, newsletter, footer, WhatsApp button.
 
-**New, shown in the design system under "Corporate pages":**
+**New in D-286, shown in the design system under "Corporate storytelling" (`#co-story`):** photo slot (`.hk-co-slot`, `--dark`) and text placeholder (`.hk-co-tbc`), editorial intro (`.hk-co-editorial`), photo strip (`.hk-co-photos`, `.hk-co-photo`), founder band (`.hk-co-founder`, with `.hk-on-dark`), history timeline (`.hk-co-history`, `.hk-co-timeline`, `.hk-co-milestone`), vision and mission (`.hk-co-purpose`), value cards (`.hk-co-value-cards`, reusing `.hk-co-value__mark`), capabilities (`.hk-co-caps`, `.hk-co-cap`), roadmap (`.hk-co-ahead`, `.hk-co-roadmap`, `.hk-co-priority`); certifications sit in the editorial intro (`.hk-co-editorial__certs`, D-289). The team section is the homepage `.hk-about-band` with `.hk-about-card`, unchanged; a slot replaces its photo until the team photo exists.
+
+**Earlier components (some no longer on About us):**
 - Editorial page hero (`.hk-co-hero`), with a compact variant for Contact us
 - Achievement strip (`.hk-co-stats`)
 - Open icon composition (`.hk-co-icons`): icon in a tinted hexagon using the category tones, no card
-- Services list (`.hk-co-service`), shown beside the homepage bulk-order card (`.hk-bulk-card--mascot`)
-- Contact details panel (`.hk-co-info`) and location card (`.hk-co-place`)
+- Services list (`.hk-co-service`), shown beside the homepage bulk-order card (no mascot since D-280)
+- Giftmate introduction (`.hk-giftmates`, D-280; component-guidelines.md → Giftmate brand characters)
+- "How can we help you?" card (`.hk-co-help`, `.hk-co-modes`, `.hk-co-mode-panel`, `.hk-co-note`), "Contact our team" panel (`.hk-co-team`, D-270; replaces `.hk-co-info`) and location card (`.hk-co-place`)
 - Form card and result messages (`.hk-co-form`): error summary, loading, failure with "Try again", success
 - CV upload (`.hk-co-upload`): browse, drag and drop, check progress, file name and size, replace, remove, format and size errors, read failure with retry
 - Job opening row (`.hk-co-job`), empty state (`.hk-co-empty`), selected-role box (`.hk-co-role`), soft-orange band (`.hk-co-band`)
@@ -60,19 +63,44 @@ Design-review switches (not for customers):
 
 | Item | Where | Status |
 |---|---|---|
-| 10+ years, 5,000+ clients, 10,000+ products, 95% | About, achievements | Figures from the client design; not verified. The 95% label ("Client satisfaction") is a guess, and its source is needed. |
-| Team photography for the About hero and story | About | None available. Product scenes stand in (`events/conferences-and-seminars.webp` in the banner, `gifting/welcome-kits.webp` beside "Who we are"). |
+| 10+ years, 5,000+ clients, 10,000+ products, 95% | About, figures | Figures from the client design (`data-proto`); not verified. The 95% label ("Client satisfaction") is a guess, and its source is needed. |
+| Photographs | About | None supplied. Every photo is a labelled slot (`.hk-co-slot`, `data-photo-needed`) in its final ratio; see "Client photographs needed" below. No stock or generated images stand in for HAK Plus places or people. |
 | Workplace photography for Careers | Careers hero | None available. `events/corporate-meetings.webp` stands in. |
-| Certificates | About | Placeholder marks, the same as the homepage. Need the real certificates and their numbers, or remove the section. |
-| FAQ answers | About | Written from facts already on the site. Minimum order quantities and shipping outside the UAE still need HAK's actual policy. |
+| Certificates | About (beside the intro text) | Placeholder marks, the same as the homepage. Need the real certificate files, numbers and validity, or remove them. No "View certificates" link until files exist. |
+| Founder | About | Portrait, name, designation, message and supporting text all unknown; shown as placeholders (`.hk-co-tbc`). Nothing is attributed to the founder until HAK Plus approves the wording. |
+| Vision and mission | About | No official statements supplied; placeholders. |
+| Founder name, message, vision, mission | About | Dummy copy written for layout (D-293, D-296); the founder name "Jaish Badlani" is client-supplied (D-301) and no longer `data-proto`, not HAK Plus statements or people. Replace with the official name and wording before launch. |
+| Giftmates supporting paragraphs | About | Two dummy paragraphs under the Giftmates lead (D-302, `data-proto`). Replace with approved copy. |
+| Milestones | About | Seven illustrative milestones with dummy years (2014, 2016, 2017, 2019, 2021, 2023, 2025; `data-proto`); 2017 wholesale, 2021 online range and 2025 greener range are dummy additions (D-296, D-297). Confirm, correct or replace, and supply the real years. |
+| Roadmap | About | Four proposed themes from the reference (reach, sourcing partnerships, digital experiences, responsible gifting), worded without dates, targets or commitments. HAK Plus to approve or replace. |
+| Capabilities text | About | Written from facts already on the site (in-house printing, engraving, embroidery; checks before packing; UAE delivery). Confirm the range wording and any further capabilities. |
+| Team description | About | "Account managers, designers, print technicians and logistics specialists…" comes from the client reference (D-288); confirm the roles. |
+| "View certificates" | About | In the client reference but left out: no certificate files or page exist. Add the link (to the files or a certificates page) when they do. |
+| "Explore our services" | About | No services page exists; links to the homepage printing section until one does. |
 | Showroom address, hours and photo | Contact | Unknown. The card says to call for the address. |
 | Headquarters and showroom photos or map | Contact | None available. Each card shows a dashed "Map or storefront photo" slot (`data-co-place-media`); replace it with the real photo or map image. |
+| Online booking page | Contact | Unknown. Set `BOOKING_URL` in corporate.js: the button then opens the booking page in a new tab and the note reads "You will choose an available date and time on our booking page, which opens in a new tab." (the mock-up text). Until then it opens the meeting request form and says the team confirms by email. |
+| Callback endpoint | Contact | `ENDPOINTS.callback` in corporate.js. Until it exists a valid request shows an honest "wasn't sent" message with the phone number and email. |
 | Working days | Contact | The footer gives "9 AM to 6 PM" without days. |
 | Map | Contact | No embedded map. "Get directions" opens a Google Maps search for the footer address. Replace it with the exact pin link once HAK confirms it. |
 | Openings | Careers | The three roles and their details are illustrative, taken from the client design. Replace them with live vacancies, or leave the list empty to show the empty state. |
 | Benefits | Careers | No specific benefits are promised; the card says they are shared during hiring. |
 | Privacy wording | Contact, Careers | Short notes link to the privacy policy, which doesn't exist yet. Legal review is needed, especially for CV retention. |
 | Careers contact email | Careers | Unknown. The failure message points to the Contact page instead. |
+
+## Client photographs needed (About us)
+
+| Subject | Where | Ratio | Now |
+|---|---|---|---|
+| Showroom or headquarters | "More than corporate gifts", beside the text | 4:3 | Not placed since D-307 (client removed the photo from this section) |
+| In-house printing and branding (machinery or process) | "The expertise behind every order" | 4:5 (4:3 below 1024 px) | Stand-in since D-303: `blog/choose-printing-method.webp` |
+| Founder portrait | Founder section | 4:5 | Supplied by the client (D-304): `brand/founder-portrait.webp`, 747 × 1000, white backdrop multiplied onto an indigo 100 frame (D-305). The silhouette `placeholders/founder-portrait.svg` stays in the repo as a fallback |
+| Team photograph | "The people behind HAK Plus", across the container | 21:8 (16:9 below 1024 px) | Supplied by the client (D-303): `brand/hak-plus-team.webp`, 1440 × 565; a larger original would stay sharp above 1440 px |
+| Historical photos (optional) | Not placed (timeline is text only) | — | — |
+| Warehouse or fulfilment (optional) | Not placed since D-295 | — | — |
+| Certification logos or certificates | Beside the intro text | square marks |
+
+Registered Giftmate artwork is already in place (D-280).
 
 ## Backend dependencies
 
@@ -105,7 +133,7 @@ All 45 automated checks passed:
   - Failure keeps all data and the CV.
   - There is no newsletter tick box.
   - The empty state appears with only "General application" in the list.
-- **About:** the FAQ opens one answer at a time.
+- **About (D-286, 7 Dec 2026):** no horizontal scroll at 320, 375, 390, 768, 1024, 1280, 1440, 1920 and 2560 px, left-to-right and right-to-left; one H1; no duplicate IDs; every image has alt text; timeline intro sticky only from 1280 px; "Book an online meeting" opens the meeting dialog; no script errors. Heading and eyebrow colours on the homepage, Contact, Careers and listing pages are unchanged after the `.hk-on-dark` exemption.
 - **Homepage:** links to all three pages.
 - No script errors on any page.
 

@@ -107,45 +107,26 @@
   ];
 
   /* ---------------------------------------------------------------------
-     Product cards v4 (D-86): cool neutral image surface, open left-aligned
-     details: name, category, price, Add to quote.
-     Price fields (AED, all optional — only verified figures may be added):
-       price: 12.5            → AED 12.50
-       price + priceFrom:true → From AED 12.50
-       price + priceWas: 15   → AED 12.50 with AED 15.00 struck through
-       no price               → Price on request
+     Product cards: the shared component (HK.productCard in main.js, D-265),
+     standard variant. Price fields (AED, optional — only verified figures):
+       price: 12.5 → AED 12.50 · no price or sourced → Price on request.
+     Plain price only on the homepage (D-103): priceFrom and priceWas are
+     kept in the data but not shown here.
      --------------------------------------------------------------------- */
   let n = 0;
-  const aed = (v) => `AED ${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  // Plain price only (D-103): "AED 12" or "AED 9.50"; no "From" or struck-through price
-  const priceRow = (p) => {
-    if (p.price == null || p.stock === 'sourced') return '<p class="hk-price hk-price--request"><span class="hk-price__now">Price on request</span></p>';
-    const v = Number(p.price);
-    return `<p class="hk-price"><span class="hk-price__now">AED ${v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}</span></p>`;
-  };
+  const BADGE_KEY = { 'Best seller': 'best-seller', 'New arrival': 'new-arrival', Offer: 'sale' };
   const card = (p, badge) => {
-    const id = `hp-p${++n}`;
-    const name = esc(p.name);
     const sourced = p.stock === 'sourced';
-    const label = badge === 'Offer' ? 'Sale' : badge;
-    return `<li class="hk-shop-card hk-shop-card--v5"${label ? ` data-badge="${label.toLowerCase().replace(/\s+/g, '-')}"` : ''} aria-labelledby="${id}">
-      <div class="hk-shop-card__media">
-        ${label ? `<span class="hk-shop-card__badge">${label}</span>` : ''}
-        <img src="${IMG}${p.img}" alt="" width="413" height="488" loading="lazy">
-        <div class="hk-shop-card__actions">
-          <button type="button" class="hk-shop-card__action" data-hk-quickview data-name="${name}" aria-label="Quick view: ${name}"><span class="material-symbols-rounded" aria-hidden="true">center_focus_weak</span></button>
-          <button type="button" class="hk-shop-card__action" data-hk-wishlist data-name="${name}" aria-pressed="false"><span class="material-symbols-rounded" aria-hidden="true">favorite</span></button>
-          <button type="button" class="hk-shop-card__action" data-hk-compare data-name="${name}" aria-pressed="false" aria-label="Add ${name} to compare"><span class="material-symbols-rounded" aria-hidden="true">compare_arrows</span></button>
-        </div>
-      </div>
-      <div class="hk-shop-card__body">
-        <h3 class="hk-shop-card__name" id="${id}"><a href="#" data-route="product/${esc(p.sku.toLowerCase().replace(/\s+/g, '-'))}">${name}</a></h3>
-        <div class="hk-shop-card__row">${priceRow(p)}<span class="hk-stock hk-stock--${sourced ? 'sourced' : 'in'}">${sourced ? 'Sourced' : 'In stock'}</span></div>
-        ${sourced
-          ? `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote" data-hk-request-quote data-name="${name}" aria-pressed="false"><span data-label>Request a quote</span><span class="material-symbols-rounded" aria-hidden="true">request_quote</span></button>`
-          : `<button type="button" class="hk-shop-card__cta" data-hk-add-cart data-name="${name}" aria-pressed="false"><span data-label>Add to cart</span><span class="material-symbols-rounded" aria-hidden="true">add_shopping_cart</span></button>`}
-      </div>
-    </li>`;
+    return window.HK.productCard({
+      sku: p.sku, name: p.name, href: '#', img: IMG + p.img,
+      badges: BADGE_KEY[badge] ? [BADGE_KEY[badge]] : [], colours: p.colours || [],
+      price: p.price == null || sourced ? { type: 'request' } : { type: 'fixed', value: Number(p.price) },
+      stock: sourced ? 'sourced' : 'in', action: { kind: sourced ? 'quote' : 'cart' },
+    }, {
+      variant: 'standard', id: `hp-p${++n}`, quickview: true,
+      nameAttrs: `data-route="product/${esc(p.sku.toLowerCase().replace(/\s+/g, '-'))}"`,
+      compare: { pressed: false, attrs: `data-hk-compare data-name="${esc(p.name)}"` },
+    });
   };
   $$('[data-hk-products]').forEach((list) => {
     const key = list.dataset.hkProducts;
@@ -636,19 +617,46 @@
       status.textContent = key === 'all' ? 'Showing all categories' : `${count} ${chip.textContent} categories highlighted`;
     }));
   }
-  /* Gifts by need (D-141): six panels; one is open. Click or keyboard opens a panel; on devices with a
-     fine pointer, hovering a tab also opens it. */
+  /* Gifts by need (D-141, D-262): six panels, one always open. Desktop: each collapsed panel is a button
+     (aria-expanded). Below 1024 px a pill tablist drives the same panels. Click, tap or keyboard only:
+     hover never opens a panel and nothing rotates on its own. */
   $$('[data-hk-needs]').forEach((list) => {
     const items = $$('[data-hk-need]', list);
-    const open = (li) => items.forEach((it) => {
-      const on = it === li;
-      it.classList.toggle('is-open', on);
-      $('.hk-need__tab', it).setAttribute('aria-expanded', String(on));
-    });
-    items.forEach((li) => {
-      const tab = $('.hk-need__tab', li);
-      tab.addEventListener('click', () => open(li));
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) li.addEventListener('mouseenter', () => open(li));
+    const scope = list.closest('section') || document;
+    const pills = $$('[data-hk-need-pill]', scope);
+    const pillList = pills.length ? pills[0].parentElement : null;
+    const open = (index, focusPill) => {
+      items.forEach((it, n) => {
+        const on = n === index;
+        it.classList.toggle('is-open', on);
+        $('.hk-need__tab', it).setAttribute('aria-expanded', String(on));
+      });
+      pills.forEach((p, n) => {
+        const on = n === index;
+        p.setAttribute('aria-selected', String(on));
+        p.tabIndex = on ? 0 : -1;
+      });
+      const pill = pills[index];
+      if (pill && pillList && pillList.scrollWidth > pillList.clientWidth) {
+        pill.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+      if (focusPill && pill) pill.focus({ preventScroll: true });
+    };
+    items.forEach((li, i) => $('.hk-need__tab', li).addEventListener('click', () => open(i)));
+    pills.forEach((p, i) => {
+      p.addEventListener('click', () => open(i));
+      p.addEventListener('keydown', (e) => {
+        const rtl = document.documentElement.dir === 'rtl';
+        const last = pills.length - 1;
+        let to = null;
+        if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) to = i === last ? 0 : i + 1;
+        else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) to = i === 0 ? last : i - 1;
+        else if (e.key === 'Home') to = 0;
+        else if (e.key === 'End') to = last;
+        if (to === null) return;
+        e.preventDefault();
+        open(to, true);
+      });
     });
   });
   const mt = $('#meeting-form');

@@ -23,8 +23,10 @@ main.hk-pdp-page > section + section { margin-block-start: 0; }
   /* Sticky inside its grid area only: releases at the end of the purchase column; no nested scrolling (brief §6) */
   .hk-pdp__media { position: sticky; inset-block-start: calc(var(--hk-header-h) + 3rem + var(--hk-space-6)); align-self: start; }
 }
-/* Short viewports: the gallery would not fit beside the header, so it scrolls with the page */
-@media (min-width: 1024px) and (max-height: 760px) { .hk-pdp__media { position: static; } }
+/* Short desktop viewports (D-271): the gallery stays sticky but shrinks so the image and thumbnails fit under the
+   header (common laptops, 1280 x 720 and 1366 x 657). Only very short windows let it scroll with the page. */
+@media (min-width: 1024px) { .hk-pdp__gal { max-inline-size: max(20rem, calc(100dvh - var(--hk-header-h) - 3rem - 2 * var(--hk-space-6) - 7rem)); } }
+@media (min-width: 1024px) and (max-height: 560px) { .hk-pdp__media { position: static; } }
 @media (min-width: 1280px) { .hk-pdp__grid { column-gap: var(--hk-space-16); } }
 
 /* 02 Product identity --------------------------------------------------- */
@@ -64,7 +66,6 @@ main.hk-pdp-page > section + section { margin-block-start: 0; }
 .hk-gallery__count { position: absolute; inset-block-end: var(--hk-space-3); inset-inline-end: var(--hk-space-3); z-index: 2; padding: 2px var(--hk-space-2); border-radius: var(--hk-radius-full); background: var(--hk-color-surface); font-size: var(--hk-text-caption); font-variant-numeric: tabular-nums; color: var(--hk-color-text-secondary); }
 .hk-gallery__note { display: flex; align-items: center; gap: var(--hk-space-2); margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
 .hk-gallery__note[hidden] { display: none; }
-.hk-gallery__note .hk-swatch__dot { inline-size: 14px; block-size: 14px; }
 .hk-gallery__thumbs { display: flex; gap: var(--hk-space-2); margin: 0; padding: 2px; list-style: none; overflow-x: auto; scrollbar-width: thin; }
 .hk-gallery__thumb { position: relative; flex: none; inline-size: 4.5rem; block-size: 4.5rem; padding: 0; border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); background: var(--hk-neutral-50); overflow: hidden; cursor: pointer; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard); }
 .hk-gallery__thumb img { inline-size: 100%; block-size: 100%; object-fit: contain; padding: 8%; mix-blend-mode: multiply; }
@@ -110,25 +111,9 @@ main.hk-pdp-page > section + section { margin-block-start: 0; }
 .hk-opt-group__note--warning { color: var(--hk-color-warning-text); }
 .hk-opt-group__note--warning .material-symbols-rounded { color: var(--hk-color-warning-text); }
 
-/* Larger colour swatches on product pages (same component, 32 px dot) */
-.hk-pdp-page .hk-opt-group .hk-swatches { gap: var(--hk-space-2); }
-.hk-pdp-page .hk-opt-group .hk-swatch { --hk-swatch-size: 2rem; }
-.hk-pdp-page .hk-opt-group .hk-swatch__dot { inline-size: 2rem; block-size: 2rem; }
-.hk-swatch[data-stock='out'] .hk-swatch__dot { opacity: 0.45; }
+/* Product-page swatches use the global .hk-swatches--lg size (D-265); no page-specific swatch styles */
 
-/* Option pill: native radio or checkbox inside a label (selectable pill, D-197 look, soft selected) */
-.hk-opts { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); }
-.hk-opt { position: relative; display: inline-flex; align-items: center; gap: var(--hk-space-2); min-block-size: var(--hk-touch-target); padding: var(--hk-space-2) var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border-strong); border-radius: var(--hk-radius-base); background: var(--hk-color-surface); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); cursor: pointer; user-select: none; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard), background-color var(--hk-duration-fast) var(--hk-ease-standard); }
-.hk-opt input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
-.hk-opt__check { display: none; font-size: 18px; }
-.hk-opt:hover { border-color: var(--hk-color-border-interactive); background: var(--hk-color-bg-brand-soft); }
-.hk-opt:has(input:checked) { border-color: var(--hk-color-action-primary); background: var(--hk-color-bg-brand-soft); color: var(--hk-indigo-700); box-shadow: inset 0 0 0 1px var(--hk-color-action-primary); }
-.hk-opt:has(input:checked) .hk-opt__check { display: inline; }
-.hk-opt:has(input:focus-visible) { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
-.hk-opt.is-blocked { border-style: dashed; border-color: var(--hk-color-border); background: var(--hk-color-surface-sunken); color: var(--hk-color-text-muted); cursor: not-allowed; }
-.hk-opt.is-blocked .hk-opt__label { text-decoration: line-through; text-decoration-color: var(--hk-color-text-muted); }
-.hk-opt.is-blocked:has(input:checked) { border-style: solid; border-color: var(--hk-color-border-error); background: var(--hk-color-error-bg); color: var(--hk-color-error-text); box-shadow: inset 0 0 0 1px var(--hk-color-border-error); }
-.hk-opt__hint { font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); }
+/* Option pill (.hk-opts / .hk-opt): global since D-270, see components.css v2.33.0 */
 
 /* Radio card: native radio inside a bordered card (branding, methods, delivery) */
 .hk-rcards { display: grid; gap: var(--hk-space-3); grid-template-columns: minmax(0, 1fr); }
@@ -598,13 +583,8 @@ legend.hk-opt-group__head + * { clear: both; }
 .hk-pdp-info__panel--specs .hk-specs tr:first-child th, .hk-pdp-info__panel--specs .hk-specs tr:first-child td { border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
 .hk-pdp-info__panel .hk-methods__title, .hk-pdp-info__panel .hk-prose h3 { margin: var(--hk-space-3) 0 var(--hk-space-1); font-family: var(--hk-font-heading); font-size: var(--hk-text-h6); font-weight: var(--hk-weight-semibold); line-height: 1.35; color: var(--hk-color-text-primary); }
 
-/* Secondary product actions beside the main buttons (D-241): wishlist, compare, share as 48 px outlined icon buttons.
-   They sit on the same row as the main actions and wrap under them when the column is narrow. */
-.hk-pdp-cta { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--hk-space-3); }
-.hk-pdp-cta > .hk-pdp-actions, .hk-pdp-cta > .hk-buy__actions { flex: 1 1 18rem; min-inline-size: 0; }
-.hk-pdp-acts { display: flex; flex: none; gap: var(--hk-space-2); margin: 0; padding: 0; list-style: none; }
-.hk-pdp-act .material-symbols-rounded { font-size: 22px; }
-.hk-pdp-act[aria-pressed='true'] .material-symbols-rounded { font-variation-settings: 'FILL' 1, 'wght' var(--ms-wght, 300), 'GRAD' 0, 'opsz' 24; }
+/* Wishlist, compare and share: the global "Product utility actions" component (.hk-pdp-utils, components.css v2.35.0, D-272).
+   The D-241 icon buttons (.hk-pdp-cta, .hk-pdp-acts, .hk-pdp-act) and the D-271 title row (.hk-pdp-id__head) are retired. */
 
 /* Related and best sellers: same rhythm as the listing grid */
 .hk-pdp-related { padding-block: 0 var(--hk-section-y); }
@@ -612,3 +592,76 @@ legend.hk-opt-group__head + * { clear: both; }
 .hk-order__hint { display: flex; gap: var(--hk-space-2); margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
 .hk-order__hint[hidden] { display: none; }
 .hk-order__hint .material-symbols-rounded { flex: none; font-size: 18px; color: var(--hk-color-text-muted); }
+
+/* v2.30.1 — Review summary beside the SKU (D-264). Tokens only: amber-600 stars (the warning hue, ≥ 3:1 on white),
+   meta text size, plain .hk-link for the count. Empty state uses outline stars in the border colour. */
+.hk-pdp-rating { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-1) var(--hk-space-2); color: var(--hk-color-text-secondary); }
+.hk-pdp-rating__stars { display: inline-flex; color: var(--hk-amber-600); line-height: 1; }
+.hk-pdp-rating__stars .material-symbols-rounded { inline-size: 1em; overflow: hidden; font-size: 18px; --ms-opsz: 20; }
+/* Stars sit close together (D-268): the glyph's built-in side space is pulled in, leaving ~1 px between stars */
+.hk-pdp-rating__stars .material-symbols-rounded + .material-symbols-rounded { margin-inline-start: -3px; }
+.hk-pdp-rating--empty .hk-pdp-rating__stars { color: var(--hk-color-border-strong); }
+.hk-pdp-rating__value { font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
+.hk-pdp-rating__count { font-size: var(--hk-text-body-sm); }
+.hk-pdp-rating__stars .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; }
+.hk-pdp-rating__stars .material-symbols-rounded.icon-fill { font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 20; }
+
+/* v2.31.1 — Option tiles with pictograms (D-266): the approved .hk-opt control in a stacked layout for options
+   whose choices have a picture (T-shirt style, printing method, printing position). Same border, radius, colours,
+   hover, focus, blocked and checked states as .hk-opt; the check moves to the top corner as check_circle. */
+.hk-opts--tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--hk-space-2); }
+.hk-opt.hk-opt--tile { flex-direction: column; justify-content: center; gap: var(--hk-space-2); min-block-size: 6rem; padding: var(--hk-space-4) var(--hk-space-3) var(--hk-space-3); text-align: center; line-height: 1.3; }
+.hk-opt__pic { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; color: var(--hk-color-text-secondary); }
+.hk-opt__pic svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.hk-opt__pic .hk-opt__line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.hk-opt__pic .hk-opt__zone { fill: var(--hk-indigo-100); stroke: var(--hk-color-action-primary); stroke-width: 1.25; stroke-dasharray: 2.5 2; stroke-linejoin: round; }
+.hk-opt__pic .material-symbols-rounded { font-size: 32px; --ms-opsz: 40; }
+.hk-opt--tile:has(input:checked) .hk-opt__pic { color: var(--hk-indigo-700); }
+.hk-opt--tile:has(input:checked) .hk-opt__zone { fill: var(--hk-indigo-200); }
+.hk-opt--tile .hk-opt__check { position: absolute; inset-block-start: var(--hk-space-1); inset-inline-end: var(--hk-space-1); font-size: 20px; color: var(--hk-color-action-primary); }
+.hk-opt--tile.is-blocked .hk-opt__pic { opacity: 0.5; }
+@media (max-width: 379px) { .hk-opts--tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hk-opt__pic { inline-size: 3rem; block-size: 3rem; }
+.hk-opt--tile.is-blocked:has(input:checked) .hk-opt__check { color: var(--hk-color-error-text); }
+
+/* v2.34.0 — Configurable product refinement (D-271). Existing tokens and components only.
+   Stages 2-4 collapse to a recap with Edit;
+   the stepper adds an "incomplete" state (dashed ring, own word); the summary becomes "Your estimate" with a
+   collapsed "Review your configuration" (.hk-accordion--compact). */
+
+.hk-cfg-stage__main { display: grid; gap: var(--hk-space-3); min-inline-size: 0; }
+.hk-cfg-stage__main[hidden], .hk-cfg-stage__recap[hidden] { display: none; }
+.hk-cfg-stage__recap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hk-space-1) var(--hk-space-4); }
+.hk-cfg-stage__summary { flex: 1 1 14rem; min-inline-size: 0; margin: 0; font-size: var(--hk-text-body-sm); line-height: 1.5; color: var(--hk-color-text-secondary); overflow-wrap: anywhere; }
+.hk-cfg-stage__edit { display: inline-flex; align-items: center; min-block-size: 1.5rem; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); }
+.hk-cfg-stage.is-collapsed { gap: var(--hk-space-2); }
+.hk-cfg-stage__status.is-incomplete { color: var(--hk-color-warning-text); }
+.hk-cfg-steps__tab.is-incomplete .hk-cfg-steps__num { border-style: dashed; border-color: var(--hk-color-warning-text); background: var(--hk-color-surface); color: var(--hk-color-warning-text); }
+
+.hk-order-sum--estimate .hk-cost__total { flex-wrap: wrap; align-items: flex-end; row-gap: var(--hk-space-1); }
+.hk-order-sum--estimate .hk-cost__total dt { flex: 1 1 11rem; }
+.hk-order-sum--estimate .hk-cost__total dd { margin-inline-start: auto; }
+.hk-order-sum--estimate .hk-cost__total dd.is-request { font-size: var(--hk-text-h5); color: var(--hk-color-text-secondary); }
+.hk-order-sum--estimate .hk-cost__total dd { font-size: var(--hk-text-h3); line-height: 1.1; }
+.hk-cfg-review__label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--hk-space-2); }
+.hk-cfg-review__count { font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); color: var(--hk-color-warning-text); }
+.hk-cfg-review__count:empty { display: none; }
+.hk-cfg-review .hk-accordion__content { max-inline-size: none; padding: 2px 4px var(--hk-space-4); }
+.hk-cfg-review__list { display: grid; gap: var(--hk-space-2); margin: 0; }
+.hk-cfg-review__row { display: grid; grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr) auto; align-items: baseline; gap: var(--hk-space-1) var(--hk-space-3); font-size: var(--hk-text-body-sm); line-height: 1.45; }
+.hk-cfg-review__row dt { color: var(--hk-color-text-secondary); }
+.hk-cfg-review__row dd { margin: 0; min-inline-size: 0; color: var(--hk-color-text-primary); overflow-wrap: anywhere; }
+.hk-cfg-review__value .material-symbols-rounded { margin-inline-end: var(--hk-space-1); font-size: 16px; vertical-align: -3px; }
+.hk-cfg-review__row.is-missing .hk-cfg-review__value { color: var(--hk-color-warning-text); }
+.hk-cfg-review__row.is-error .hk-cfg-review__value { color: var(--hk-color-error-text); }
+.hk-cfg-review__edit { justify-self: end; }
+.hk-estimate .hk-cfg-review__row { grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr); }
+@media (max-width: 479px) {
+  .hk-cfg-review__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .hk-cfg-review__row dt { grid-column: 1; }
+  .hk-cfg-review__value { grid-column: 1; grid-row: 2; }
+  .hk-cfg-review__edit { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .hk-estimate .hk-cfg-review__row { grid-template-columns: minmax(0, 1fr); }
+}
+/* D-280: Giftmate assistance under "Your estimate" (Mrs on standard products, Mr on configurable ones) */
+.hk-pdp-assist { margin-block-start: var(--hk-space-4); }

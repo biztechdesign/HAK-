@@ -57,7 +57,9 @@ Gutter and container (client spec, D-51). Max width is the content width; the gu
 The nav row wraps rather than overflowing if labels get long (for example in Arabic).
 
 ## Components
-- **Product cards:** the same component in every context. The horizontal variant’s media shrinks to 28%, and the body has `min-inline-size: 0`, so text wraps instead of overflowing.
+- **Product cards (D-265):** one component (`HK.productCard`) in every context; cards are fluid and the grid sets the columns (2 up on phones, 3–4 from tablets). Below 640 px price and stock stack, the price drops to 18 px and the image padding to 10 %; below 480 px badges use 2 × 8 px padding. The listing's list view puts the image beside the details. `min-inline-size: 0` keeps long names wrapping.
+- **Colour swatches (D-265):** sizes never change with the viewport (sm 20 px on cards, lg 36 px on product pages); rows wrap, and "+n" follows the variant's limit. Hit areas stay 28–44 px at every width.
+- **Giftmates (D-280):** the listing sidebar assistance shows only with the sidebar (≥ 1024 px); the WhatsApp label is hidden below 640 px; the homepage Mr Giftmate scales 5 → 6 → 7.5 rem wide with a max height; the About composition stacks below 768 px with the artwork first.
 - **Filters:** sidebar at ≥ 1024 px; below that the same form moves into a start-side drawer with an Apply button.
 - **Split promo / hero:** stacked with text first below 768 px, side by side from 768 px.
 - **Bento:** 1 column, then 2 columns from 640 px, then 12-column asymmetric from 1024 px.

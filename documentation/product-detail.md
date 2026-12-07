@@ -19,7 +19,7 @@ Every product in `catalogue.js` opens on the standard page; products without det
 |---|---|
 | Header, newsletter, footer, dialogs | Copied from `products.html` without changes. |
 | Breadcrumb and identity | Home › Products › Category › Product. Identity in the right column on desktop, in this order: subcategory link, H1, SKU and availability, summary, highlights, shared price block. |
-| Secondary actions | Save to wishlist, Compare (shared with the listing, up to 4) and Share (system share sheet or copy link), once per page, under the gallery thumbnails. |
+| Product utility actions | Wishlist, Compare (shared with the listing, up to 4) and Share (system share sheet or copy link), once per page, as a light icon-and-text row after the price and before the order section (D-272). The product name uses the full column width and wraps naturally. |
 | Gallery | Scroll-snap track, previous/next, thumbnails (`aria-current`), arrow keys (reversed in RTL), swipe, hover zoom on fine pointers, full-screen lightbox (`#pdp-lightbox`) with swipe and Escape. Choosing a colour moves to that colour's photo; if none exists, a caption says which colour the photo shows. HK91 colour photos are crops of the real group photo. |
 | Product information | Full width under the product area. Description and specifications open, side by side on desktop; supplementary disclosures (approved `.hk-accordion`): branding and printing (printing instructions on configurable products), size guide (products sold in sizes), care information (only when supplied), delivery and returns, documents and downloads. No reviews section: no verified reviews exist. |
 | Related products | Same subcategory, then same category; when fewer than four, products that take the same branding methods (textiles first). Up to four cards in the listing grid; omitted when empty. Best sellers exclude the current product and anything already shown. Listing card v5 markup. |
@@ -30,7 +30,7 @@ Every product in `catalogue.js` opens on the standard page; products without det
 - **Colour** swatches with per-colour stock: in stock, limited (shows the number available), out of stock.
 - **Quantity** stepper with MOQ (unbranded 1, branded 25) and stock checks. Errors appear on the action, each with a one-click fix ("Set to 25").
 - **Branding:** Unbranded or Add your logo (radio cards). Then printing method (two-column cards with notes), position (depends on the method: 360° UV only allows wrap), compact artwork upload and instructions. If a method change rules out the chosen position, the choice is kept and the conflict explained.
-- **Estimate:** product subtotal; printing and setup shown as "Quoted"; delivery "Calculated at checkout"; VAT 5% included.
+- **Your estimate (D-273):** Quantity, Unit price, Delivery; Printing “On request” only when branded, with a “Before printing” product subtotal; an estimated total with “Including 5% VAT, excluding delivery”, or “On request” / “—” when it cannot be priced yet.
 - **Actions** (D-164 roles): unbranded with a published price → **Add to cart** (indigo) + **Request a quote** (outlined). Branded, price on request or out of stock → **Request a quote** (orange) only, with a line saying why. Plus Book an online meeting.
 - State is kept per product for the browser session; `?colour=` preselects a colour.
 
@@ -41,7 +41,7 @@ Every product in `catalogue.js` opens on the standard page; products without det
 - **Quantity:** tier table (soft indigo selected row) with unit price, product subtotal, production and delivery days in separate columns. Tiers below a method minimum (screen printing 50) are disabled. Custom quantities are quoted unless they equal a listed quantity. Size allocation (proposal). "What's included" list.
 - **Design:** artwork upload (empty, uploading with cancel, uploaded, replace, remove, error; an invalid replacement keeps the previous file), "I need help with my artwork" (continues as a quotation), special instructions.
 - **Delivery:** courier (customer address: emirate, area, street, phone) or collection from HAK Plus headquarters (address and hours shown separately, never as the customer's address). Courier unavailable state with a callback link.
-- **Order summary:** one line per stage (configuration, artwork, delivery), then quantity, unit price, subtotal, printing, setup, delivery, VAT, estimated total. **Request mock-up** (outlined indigo) and **Continue to checkout** (orange). Checkout is `aria-disabled` until every stage is complete, with a hint saying how many items remain; pressing it lists what is missing, each link opening its stage. Generate shareable quotation and Request a formal quote are text links under the actions (once each).
+- **Your estimate (D-271):** quantity, unit price, printing, delivery and a prominent estimated total (“Including 5% VAT, excluding delivery”), then a collapsed **Review your configuration** list with Edit links. **Continue to checkout** (orange) and **Request mock-up** (outlined). Checkout is `aria-disabled` until every stage is complete; a hint names the next missing item and links to it, and pressing the button lists everything missing. Generate shareable quotation and Request a formal quote are text links under the actions (once each).
 - **Mobile:** sticky bar with the estimated total and the next step; it hides when the summary is on screen.
 - State is kept for the session and in the share link (`?cfg=`).
 
@@ -233,6 +233,89 @@ Client request: bring the Matte thermal bottle page as close as possible to the 
 
 Tested: 320–2560 px on both pages (no overflow, no console errors); bottle flow at 1440 and 390 (rows, branded method and position, quote only when branded, cart when unbranded, step tabs), out of stock, limited stock and price on request (HK0432); the T-shirt flow is unchanged. The design system and screenshots were regenerated.
 
+## v2.34.0: configurable product refinement (D-271, 7 Dec 2026)
+
+Client brief “Configurable product detail page refinement” (Custom T-shirt, `product.html?sku=HAK-TS001`), plus the client's instruction to keep “Configure your product” open. Same design system: no new tokens, colours or radii; icons stay at weight 300 (D-158).
+
+### Audit of v2.33 (before)
+
+| Area | Finding |
+|---|---|
+| Order summary | Repeated the product thumbnail, name and SKU already at the top of the page, a status pill, a three-line configuration recap, seven cost rows (including subtotal and VAT rows that equal the total) and an explanatory paragraph. Long, and the total was not the first thing read. |
+| Actions | Request mock-up came before Continue to checkout, and the wishlist, compare and share buttons sat in the same row, so five buttons competed. The hint said “Press the button to see what is missing” without saying what. |
+| Stages | All four stages always open: after finishing quantity, design and delivery the page stayed very long. No way to see a finished step at a glance. |
+| Stepper | Complete, needs attention and upcoming only; a step the customer had tried to pass with items missing looked the same as one not yet reached. |
+| Gallery | Sticky only on screens at least 760 px tall, so on common laptops (1366 × 657, 1280 × 720) it scrolled away and left white space beside the configurator. |
+| Contextual help | Size guide and printing instructions links existed; nothing pointed to the artwork requirements near the upload. |
+
+### What changed
+
+| Area | Change |
+|---|---|
+| Your estimate | Replaces “Order summary”, after Delivery, on the neutral sunken surface. Rows: Quantity, Unit price (“Estimated, price for 100 pieces”), Printing (“Included, 1 position” or “1 position included, n on request”), Screen setup and Additional options only when chosen (“On request”), Delivery (“Calculated at checkout”, or “No charge” for collection). Estimated total at h3 size with one line: “Including 5% VAT, excluding delivery” (plus “and charges on request” when any apply). No subtotal row: the total already is the product subtotal, and the line says what it leaves out. Without a price the total reads “On request” at a smaller size. Removed: thumbnail, name, SKU, status, configuration recap, VAT row and the note paragraph. |
+| Review your configuration | Collapsed `.hk-accordion--compact` under the total, with “n to complete” on the trigger. Lists every applicable selection: style, fabric, weight, colour, sizes, method, position, extras, quantity, size quantities (when split), artwork (file, uploading, or design help), special instructions (when added), delivery. Incomplete and conflicting items carry an icon and words; each row has Edit, which opens the step (and the option row) and focuses the field. |
+| Actions | Continue to checkout (orange, D-164 conversion) first, Request mock-up (outlined) second; Request a quote replaces checkout, with the reason, when the order cannot be priced. The hint now reads, for example, “To continue to checkout, complete 4 more items. Next: step 1, choose a T-shirt colour.” with the link. Pressing a blocked action lists every missing item and marks those steps incomplete. Prototype outcomes still say nothing was sent. |
+| Product actions | Wishlist, compare and share moved from the summary to the right of the product name, once, on both product pages; labels, tooltips and pressed states unchanged. |
+| Collapsible steps | Step 1 stays open (client instruction). Steps 2–4 fold to a one-line recap (“100 pieces · AED 8.50 each”, “Design help requested”, “Courier delivery to Dubai”) with Edit once they are complete, the customer has changed something in them, and they move on to another step or the summary. Never while the customer is still in the step; the fold waits until a click has finished and keeps the scroll position. A folded step opens again when a change elsewhere makes it incomplete (for example a printing method with a higher minimum). A restored configuration opens with its finished steps folded. |
+| Stepper | New “incomplete” state (dashed warning ring, word “incomplete”) for a step the customer tried to pass with items missing. States: current, complete, needs attention, incomplete, upcoming; each has its own word and mark. |
+| Sticky gallery | From 1024 px the gallery narrows to fit under the header on short screens (min 20 rem) and stays sticky within the product section; static only below 560 px of height. Tablets and phones unchanged (not sticky). |
+| Contextual links | “Artwork requirements” under the upload opens the Printing instructions tab (its Artwork part), beside the existing Size guide and printing method links. |
+| Mobile bar | Kept: estimated total and “View estimate”, hidden while the estimate is on screen. |
+| Shareable estimate | The dialog lists the same review rows (without Edit). |
+
+Standard product: only the product actions moved (consistency, §13). Its compact summary is unchanged.
+
+### Tested (actually run)
+
+- Playwright at 320, 390, 768, 1024, 1280 × 720, 1366 × 657, 1440 × 900 and 2560 × 1440: no console errors, no page-level horizontal overflow (the gallery track, tier table and tab list scroll inside their own containers, as before).
+- Flow at 1366 and 390: choose quantity, then delivery, then design help → each finished step folds only after the customer moved on; Edit reopens and focuses the first field; the review opens and closes (`aria-expanded`, `inert`); the quote path lists missing items and marks step 1 incomplete; Edit on “T-shirt colour” focuses the first swatch.
+- Gallery stays sticky and inside the viewport at 1366 × 657 (bottom at 612 px) and 1280 × 720.
+- Standard page (HK91): tools beside the title, flow unchanged.
+
+### Screenshots (`screenshots/product-detail-v2340/`)
+
+`before-*` and `after-*` at desktop 1440, tablet 768 and mobile 390 (full page); `compare-desktop-1440.png` and `compare-mobile-390.png` side by side.
+
+### Backend dependencies added
+
+See items 17–19 below.
+
+## v2.35.0: Product utility actions (D-272, 7 Dec 2026)
+
+Client brief “Global PDP utility action refinement”. Supersedes the D-271 placement (icons beside the title) and the D-241 placement (icons beside the purchase buttons).
+
+| Area | Change |
+|---|---|
+| Product name | The H1 again uses the whole information column. It wraps naturally at the approved size; no truncation, clamping, size-by-length or manual breaks. |
+| Placement | Wishlist, Compare and Share form one row at the top of the purchase area: after the price and its conditions, directly before “Choose and order” / “Configure and order”. On phones it comes after the gallery, immediately before the order section. A subtle divider separates it from the order section. Nothing sits beside the purchase buttons. |
+| Look | Light icon-and-text buttons (`.hk-pdp-utils`, components.css): brand indigo, Inter body-sm medium, no borders, backgrounds or shadows, 44 px targets, underline on hover, focus ring. |
+| States | Unchanged behaviour (toasts, compare limit of 4, share sheet or copied link). Selected Wishlist = filled heart, selected Compare = check icon; both semibold. `aria-pressed` carries the state; the visible name stays “Wishlist” / “Compare”. |
+| Scope | One component for every product page (standard, configurable, made to order, sourced on request, future variants). The old `.hk-pdp-acts`, `.hk-pdp-act`, `.hk-pdp-cta` and `.hk-pdp-id__head` are removed from code and the showcase. Gallery, configuration, prices, stock, estimate and purchase actions are unchanged. |
+
+Tested with Playwright on both pages at 320, 390, 768, 1024, 1440 and 2560 px, with four names (Custom T-shirt; Matte thermal bottle 500 ml; MagSafe wireless charging notebook; Premium double-wall stainless steel insulated thermal bottle with bamboo lid 750 ml; the last two inserted into the heading for the test only). The H1 always spans the column (1 to 5 lines at the same size), the row sits between the price and the order heading, appears once, never inside the purchase actions, stays on one row down to 320 px, every target is 44 px high, and there is no page overflow and no console errors. Wishlist and Compare toggle (filled heart, check), toast, and show the focus ring on keyboard focus. Design system: new “Product utility actions” section with states, short and long names in context, and correct and incorrect placement.
+
+## v2.36.0: standard product “Your estimate” (D-273, 7 Dec 2026)
+
+Client brief “Standard product detail page pricing summary refinement”. The standard page's “Order summary” becomes the standard variant of the configurable page's **Your estimate** (same component, markup and CSS).
+
+| Before | After |
+|---|---|
+| “Order summary” with a “Ready to order” status, thumbnail, name, SKU, colour and branding recap, Product row, VAT row and “Estimated subtotal / Before delivery”. | “Your estimate”: Quantity, Unit price, Delivery, then **Estimated total** (h3) with “Including 5% VAT, excluding delivery”. No thumbnail, name, SKU, status or recap; colour and branding remain in the steps above and are still passed to cart and quote. |
+| Branded: Product, Printing “Quoted after artwork review”, Setup “Quoted if it applies”, and a “Product subtotal” in the total's place. | Branded: Printing “On request” (method, “quoted after artwork review”), Product subtotal “Before printing”, and the total “On request” — “Confirmed in your quotation, with printing”. The product-only amount is never presented as the branded total. |
+| Below the branded minimum, the product subtotal still showed (for example AED 320 for 10 of 25). | Quantity is marked with “Minimum 25 pieces for branded orders” and the total reads “—” with “Choose at least 25 pieces to see the total”. |
+| Price on request: an explanatory paragraph instead of rows. | Rows as usual with Unit price “On request” and Estimated total “On request” — “Price confirmed in your quotation”. |
+| Reason for a quote-only order as plain grey text under the buttons. | The shared `.hk-order__reason` line above the buttons, as on the configurable page. |
+
+Actions are unchanged in behaviour: Add to cart (primary indigo) and Request a quote (outlined) in two columns; quote-only orders show one orange Request a quote. No configuration review on the standard variant. Printing amounts would appear (and be added to the total) only if product data supplied `branding.printPrice[method]`; no product does, so printing always reads “On request”. Selection, MOQ, stock, gallery, utility actions and the configurable page are unchanged.
+
+Tested (Playwright): HK91 unbranded at 1 and 40 pieces, branded at 10 (below minimum) and 50 with a method and position, the limited-stock colour, and HK0432 (price on request), at 320, 390, 768, 1024, 1440 and 2560 px: no console errors, no page or summary overflow, no clipped amounts, buttons 48 px, one utility row and none of the removed details inside the estimate. Side by side with the configurable estimate at 1440 px: same heading, background, padding, rows, total and buttons. Design system: #pdp-summary is now “Your estimate: standard variant”, built from the live markup in four states.
+
+Screenshots (`screenshots/product-detail-v2360/`): `before-*` and `after-*` per scenario at 1440 (and 320 after), `compare-*` before/after pairs, full pages at 1440, 768 and 390, and `side-by-side-standard-configurable-1440.png`.
+
+## v2.37.0: all step 1 options open (D-274, 7 Dec 2026)
+
+Client request: on the configurable product, keep every option in “1. Configure your product” open. All eight rows (style, fabric, weight, colour, sizes, method, position, additional options) now start open, choosing a value keeps them open, and each row's chevron still opens and closes that row alone; links to a missing option reopen its row. The step 1 instruction now reads “Choose each option. Required options are marked.” The catalogue (standard) product keeps one row open at a time. Tested at 1440, 390 and 320 px: all rows open on arrival and after a choice, independent toggling, no overflow, no console errors; the configurator flow (collapsing steps 2–4, review, jump links) is unchanged.
+
 ## Backend and business-rule dependencies
 
 1. **Product API** with detail fields (description, specs, gallery per colour, downloads) per SKU.
@@ -252,9 +335,19 @@ Tested: 320–2560 px on both pages (no overflow, no console errors); bottle flo
 14. **Product statuses** from the product system (in stock, made to order, sourced on request, out of stock) instead of prototype values.
 15. **Recommendations:** confirm whether “same branding method” is an acceptable related-products rule, or supply curated related products.
 16. **Checkout and cart integration** to decide whether configured products can be paid directly or always continue as a quotation.
+17. **Pricing service (D-271):** which charges are confirmed, estimated, on request or calculated at checkout, per row; a response time target, so the estimate's loading and error states can be switched on (today prices are calculated in the browser).
+18. **Saved configurations (D-271):** server-side storage for a configuration and its review, so Edit links, the shareable estimate and a later quotation use one record; wishlist and compare persistence per account.
+19. **Artwork requirements content (D-271):** the definitive file rules, colour limits and print areas per method, for the Printing instructions tab that “Artwork requirements” opens.
+20. **Printing prices for catalogue products (D-273):** per method (and quantity, colours or position if they apply), as `branding.printPrice[method]`, before the standard estimate can show a branded total; until then printing stays “On request”. Also confirm whether catalogue prices include VAT for every product and how delivery is charged per emirate.
 
 ## Notes
 
 - Icons stay at weight 300 (client decision, D-158), although the brief asked for 200.
 - Global tokens are unchanged; all new styles are in `product.css`.
 - Mock-up request, quotation and checkout are front-end only in this prototype.
+
+## Global commerce components (D-265, v2.31.0, 7 Dec 2026)
+- Colour swatches in the purchase module and the configurator are the global hexagonal swatch at the large size (`HK.swatchesHTML(..., { size: 'lg' })`, `.hk-swatches--lg`); out-of-stock colours keep their swatch with a strike. The page-specific 32 px circle rules in product.css are gone.
+- The gallery colour note uses `HK.swatchDot()`; the gallery badge uses `HK.badgesHTML()`.
+- Related products and Best sellers use the global product card, compact variant (`HK.productCard`). Specification lines are not shown in the compact variant.
+- Rules: `component-guidelines.md` → Commerce components.

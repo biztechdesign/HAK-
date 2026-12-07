@@ -10,7 +10,7 @@
 
    URL: product.html?sku=HK91 · ?sku=HAK-TS001 · &colour=navy
    Prototype states: &demo=loading | error | unavailable | price-request |
-   out-of-stock | upload-error | delivery-unavailable · &review=1 outlines
+   out-of-stock | upload-error | delivery-unavailable | reviews · &review=1 outlines
    illustrative values. Nothing is sent to a server: cart, quote, mock-up and
    checkout are demonstrations, and they say so.
    ========================================================================== */
@@ -37,6 +37,26 @@
   const num = (v) => Number(v).toLocaleString('en-US');
   const icon = (n, cls = '') => `<span class="material-symbols-rounded${cls ? ` ${cls}` : ''}" aria-hidden="true">${n}</span>`;
   const proto = (src) => (src === 'proto' ? ' data-proto' : '');
+  /* Option pictograms (D-266). Garment shapes have no Material Symbol, so necklines and print positions are
+     small line drawings (48 grid, 1.5 stroke to match weight 300); the print area is a soft filled zone.
+     Printing methods use Material Symbols. Keys are "optionId:valueId"; an option shows tiles only when
+     its choices have pictures. */
+  const OPT_ICON = (() => {
+    const tee = (neck) => `M17 8 L8 12 L4 20 L10 24 L13 21 V42 H35 V21 L38 24 L44 20 L40 12 L31 8 ${neck} Z`;
+    const round = 'Q24 14 17 8'; const vneck = 'L24 17 L17 8'; const back = 'Q24 10.5 17 8';
+    const svg = (d, zone = '') => `<svg viewBox="0 0 48 48" width="40" height="40" focusable="false">${zone ? `<path class="hk-opt__zone" d="${zone}"/>` : ''}<path class="hk-opt__line" d="${d}"/></svg>`;
+    return {
+      'style:round': svg(tee(round)),
+      'style:vneck': svg(tee(vneck)),
+      'position:front': svg(tee(round), 'M18 19 H30 V30 H18 Z'),
+      'position:back': svg(tee(back), 'M17 14 H31 V25 H17 Z'),
+      'position:chest': svg(tee(round), 'M27 15.5 H32 V20.5 H27 Z'),
+      'position:sleeve': svg(tee(round), 'M35 14.5 L40 12 L44 20 L38 24 L35 21 Z'),
+      'method:dtf': icon('imagesmode'),
+      'method:screen': icon('format_paint'),
+      'method:embroidery': icon('gesture'),
+    };
+  })();
   const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
   const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
   const STOCK = { in: ['in', 'In stock'], low: ['low', 'Limited stock'], mto: ['mto', 'Made to order'], quote: ['sourced', 'Sourced on request'], out: ['out', 'Out of stock'] };
@@ -87,6 +107,7 @@
     if (!m.branding && m.method.length) m.branding = { optional: true, positions: null, methodPositions: null, pricing: null };
     if (demo === 'price-request') m.price = null;
     if (demo === 'out-of-stock') { m.stock = 'out'; m.variantStock = null; }
+    // Reviews (D-264): { rating: 0–5, count } from real review data only; no illustrative values (D-281)
     if (m.price === undefined) m.price = null;
     return m;
   }
@@ -101,7 +122,7 @@
     const lb = $('#pdp-lightbox');
     el.innerHTML = `
       <div class="hk-gallery__stage">
-        ${badge && BADGE[badge] ? `<span class="hk-shop-card__badge hk-shop-card__badge--${BADGE[badge][0]} hk-gallery__badge">${BADGE[badge][1]}</span>` : ''}
+        ${HK.badgesHTML(badge ? [].concat(badge) : [], 'hk-gallery__badge')}
         <div class="hk-gallery__track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${esc(name)} images. Use the arrow keys to change image." data-g-track></div>
         <div class="hk-gallery__tools"><button type="button" class="hk-gallery__btn" data-g-full aria-label="View images full screen">${icon('open_in_full')}</button></div>
         <button type="button" class="hk-gallery__btn hk-gallery__nav hk-gallery__nav--prev" data-g-prev aria-label="Previous image">${icon('chevron_left', 'icon-dir')}</button>
@@ -231,7 +252,7 @@
           const c = look(colour);
           const withColour = images.find((im) => im.colour);
           const pc = withColour && look(withColour.colour);
-          note = colour && c && pc ? `<span class="hk-swatch__dot" style="--swatch:${c.hex}" aria-hidden="true"></span>Photo shows ${esc(pc.label.toLowerCase())}. Your colour: ${esc(c.label)}.` : '';
+          note = colour && c && pc ? `${HK.swatchDot(c)}Photo shows ${esc(pc.label.toLowerCase())}. Your colour: ${esc(c.label)}.` : '';
         }
         idx = 0;
         render();
@@ -405,6 +426,20 @@
      The same order for every product: category, H1, SKU and availability,
      summary, highlights, price. Product type changes only the purchase module.
      ===================================================================== */
+  // Review summary beside the SKU (D-264): stars, average and count when real reviews exist; otherwise an
+  // honest "No reviews yet" with a link to write one. Stars are one image with a text name, never colour alone.
+  function reviewsHTML(m) {
+    const r = m.reviews;
+    const stars = (val) => Array.from({ length: 5 }, (_, i) => {
+      const full = val >= i + 1; const half = !full && val >= i + 0.5;
+      return `<span class="material-symbols-rounded${full || half ? ' icon-fill' : ''}" aria-hidden="true">${half ? 'star_half' : 'star'}</span>`;
+    }).join('');
+    if (r && r.count > 0) {
+      const v = Math.round(Number(r.rating) * 10) / 10;
+      return `<span class="hk-pdp-rating"><span class="hk-pdp-rating__stars" role="img" aria-label="Rated ${v} out of 5">${stars(v)}</span><span class="hk-pdp-rating__value" aria-hidden="true">${v.toFixed(1)}</span><a class="hk-link hk-pdp-rating__count" href="#" data-route="reviews">${r.count} ${r.count === 1 ? 'review' : 'reviews'}</a></span>`;
+    }
+    return `<span class="hk-pdp-rating hk-pdp-rating--empty"><span class="hk-pdp-rating__stars" aria-hidden="true">${stars(0)}</span><span>No reviews yet</span><a class="hk-link hk-pdp-rating__count" href="#" data-route="write-a-review">Write a review</a></span>`;
+  }
   function identityHTML(m, stockKey, priceHTML) {
     const [cls, txt] = STOCK[stockKey] || STOCK.in;
     const catHref = m.catObj ? `products.html?category=${m.cat}${m.sub && m.catObj.subs[m.sub] ? `&sub=${m.sub}` : ''}` : 'products.html';
@@ -412,7 +447,7 @@
     return `
       <a class="hk-pdp-id__cat" href="${catHref}">${esc(catLabel)}</a>
       <h1 class="hk-h1 hk-pdp-id__title" id="pdp-title">${esc(m.name)}</h1>
-      <p class="hk-pdp-id__meta"><span class="hk-pdp-id__sku">SKU: <span dir="ltr">${esc(m.sku)}</span></span><span class="hk-stock hk-stock--${cls}" data-pdp-stock${m.sources && m.sources.stock === 'proto' ? ' data-proto' : ''}>${txt}</span></p>
+      <p class="hk-pdp-id__meta"><span class="hk-pdp-id__sku">SKU: <span dir="ltr">${esc(m.sku)}</span></span>${reviewsHTML(m)}<span class="hk-stock hk-stock--${cls}" data-pdp-stock${m.sources && m.sources.stock === 'proto' ? ' data-proto' : ''}>${txt}</span></p>
       ${m.summary ? `<p class="hk-pdp-id__summary">${esc(m.summary)}</p>` : ''}
       <div class="hk-pdp-price" data-pdp-price>${priceHTML || ''}</div>`;
   }
@@ -425,37 +460,24 @@
         <div class="hk-pdp__grid">
           <div class="hk-pdp__id" data-pdp-id>${identityHTML(m, stockKey, priceHTML)}</div>
           <div class="hk-pdp__media"><div class="hk-pdp__gal hk-gallery" data-pdp-gallery></div></div>
-          <div class="hk-pdp__buy">${purchaseHTML}</div>
+          <div class="hk-pdp__buy">${toolsHTML(m)}${purchaseHTML}</div>
         </div>
       </div>`;
   }
-  const priceText = (p) => (p.price == null ? '<p class="hk-price hk-price--request"><span class="hk-price__value">Price on request</span></p>' : `<p class="hk-price"><span class="hk-price__now">AED ${p.price.toLocaleString('en-US', { minimumFractionDigits: p.price % 1 ? 2 : 0, maximumFractionDigits: 2 })}</span></p>`);
+  // Recommendation cards: the shared product card, compact variant (HK.productCard, D-265)
+  const STOCK_KEY = { in: 'in', low: 'low', mto: 'mto', quote: 'sourced', out: 'out' };
   function card(p) {
-    const id = `rel-${p.sku.toLowerCase()}`;
-    const name = esc(p.name);
-    const [cls, txt] = STOCK[p.stock === 'quote' ? 'quote' : p.stock] || STOCK.in;
     const href = `product.html?sku=${encodeURIComponent(p.sku)}`;
-    const src = p.img.startsWith('../') ? `assets/images/${p.img.slice(3)}` : C.imagePath + p.img;
     const quote = p.stock === 'out' || p.type === 'quote' || p.stock === 'quote' || p.price == null;
-    const cta = p.type === 'custom' ? `<a class="hk-shop-card__cta" href="${href}"><span data-label>Customise product</span></a>`
-      : quote ? `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote" data-hk-request-quote data-name="${name}" aria-pressed="false"><span data-label>Request a quote</span>${icon('request_quote')}</button>`
-        : p.type === 'variant' ? `<a class="hk-shop-card__cta hk-shop-card__cta--quote" href="${href}"><span data-label>Select options</span></a>`
-          : `<button type="button" class="hk-shop-card__cta" data-hk-add-cart data-name="${name}" aria-pressed="false"><span data-label>Add to cart</span>${icon('add_shopping_cart')}</button>`;
-    const attr = [p.size && C.labels.size[p.size], arr(p.material).slice(0, 2).map((x) => C.labels.material[x]).join(' and ')].filter(Boolean).join(' · ');
-    return `<li class="hk-shop-card hk-shop-card--v5 hk-plp-card"${p.badge ? ` data-badge="${p.badge}"` : ''} aria-labelledby="${id}">
-      <div class="hk-shop-card__media hk-plp-card__media">
-        ${p.badge && BADGE[p.badge] ? `<span class="hk-shop-card__badge">${BADGE[p.badge][1]}</span>` : ''}
-        <img class="hk-plp-card__img" src="${src}" alt="" width="413" height="488" loading="lazy" decoding="async">
-        <span class="hk-plp-card__fallback" aria-hidden="true">${icon('image_not_supported')}Image unavailable</span>
-        <div class="hk-shop-card__actions hk-plp-card__actions"><button type="button" class="hk-shop-card__action" data-hk-wishlist data-name="${name}" aria-pressed="false" aria-label="Save ${name} to wishlist">${icon('favorite')}</button></div>
-      </div>
-      <div class="hk-shop-card__body">
-        <h3 class="hk-shop-card__name" id="${id}"><a href="${href}">${name}</a></h3>
-        ${attr ? `<p class="hk-plp-card__attr">${esc(attr)}</p>` : ''}
-        <div class="hk-shop-card__row">${p.type === 'custom' && p.price == null ? '<p class="hk-price hk-price--request"><span class="hk-price__value">Configure for price</span></p>' : priceText(p)}<span class="hk-stock hk-stock--${cls}">${txt}</span></div>
-        <div class="hk-plp-card__cta">${cta}</div>
-      </div>
-    </li>`;
+    const kind = p.type === 'custom' ? 'customise' : quote ? 'quote' : p.type === 'variant' ? 'select' : 'cart';
+    return HK.productCard({
+      sku: p.sku, brand: p.brand, name: p.name, href,
+      img: p.img.startsWith('../') ? `assets/images/${p.img.slice(3)}` : C.imagePath + p.img,
+      badges: p.badges || (p.badge ? [p.badge] : []),
+      colours: arr(p.colours).map((c) => ({ value: c, label: C.colours[c].label, hex: C.colours[c].hex })),
+      price: p.type === 'custom' && p.price == null ? { type: 'configure' } : p.price == null ? { type: 'request' } : { type: 'fixed', value: p.price },
+      stock: STOCK_KEY[p.stock] || 'in', action: { kind, href },
+    }, { variant: 'compact', id: `rel-${p.sku.toLowerCase()}` });
   }
   function renderRelated(m) {
     // Related: same subcategory first, then the same category (catalogue data only, no invented logic)
@@ -479,26 +501,25 @@
     }
     const best = C.products.filter((p) => p.badge === 'best-seller' && p.sku !== m.sku && !related.some((r) => r.sku === p.sku)).slice(0, 5);
     if (best.length) { $('[data-pdp-best-grid]').innerHTML = best.map(card).join(''); $('[data-pdp-best]').hidden = false; }
-    $$('.hk-plp-card__img').forEach((img) => img.addEventListener('error', () => img.closest('.hk-plp-card__media').classList.add('is-broken'), { once: true }));
     HK.init($('[data-pdp-related]')); HK.init($('[data-pdp-best]'));
     // Customer assistance: product enquiry carries the product name and SKU
   }
 
-  /* Shared: wishlist / compare / share tools under the actions -------- */
+  /* Product utility actions (D-272): the one wishlist / compare / share component for every product page.
+     A light icon-and-text row at the top of the order section (after the price, before "Configure and order" /
+     "Choose and order"); never beside the title or the purchase buttons. Toggles use aria-pressed with a constant
+     visible name; the selected state changes the icon shape (filled heart, check), not only its colour. */
   function toolsHTML(m) {
     const inCompare = session.get('hk-plp-compare', []).includes(m.sku);
-    return `<ul class="hk-pdp-acts" role="list" aria-label="More actions">
-      <li><button type="button" class="hk-btn hk-btn--secondary hk-btn--icon hk-btn--lg hk-pdp-act" data-tool="wish" aria-pressed="false" aria-label="Save to wishlist" title="Save to wishlist">${icon('favorite')}</button></li>
-      <li><button type="button" class="hk-btn hk-btn--secondary hk-btn--icon hk-btn--lg hk-pdp-act" data-tool="compare" aria-pressed="${inCompare}" aria-label="${inCompare ? 'Added to compare' : 'Add to compare'}" title="${inCompare ? 'Added to compare' : 'Add to compare'}">${icon('compare_arrows')}</button></li>
-      <li><button type="button" class="hk-btn hk-btn--secondary hk-btn--icon hk-btn--lg hk-pdp-act" data-tool="share" aria-label="Share this product" title="Share">${icon('share')}</button></li>
-    </ul>`;
+    const b = (tool, ic, label, pressed) => `<li><button type="button" class="hk-pdp-util" data-tool="${tool}"${pressed == null ? '' : ` aria-pressed="${pressed}"`}>${icon(ic, 'hk-pdp-util__icon')}<span class="hk-pdp-util__label">${label}</span></button></li>`;
+    return `<ul class="hk-pdp-utils" role="list" aria-label="Product actions">${b('wish', 'favorite', 'Wishlist', false)}${b('compare', inCompare ? 'check' : 'compare_arrows', 'Compare', inCompare)}${b('share', 'share', 'Share', null)}</ul>`;
   }
   function bindTools(scope, m) {
     scope.addEventListener('click', async (e) => {
       const t = e.target.closest('[data-tool]'); if (!t) return;
       if (t.dataset.tool === 'wish') {
         const on = t.getAttribute('aria-pressed') !== 'true';
-        t.setAttribute('aria-pressed', String(on)); t.setAttribute('aria-label', on ? 'Saved to wishlist' : 'Save to wishlist'); t.title = t.getAttribute('aria-label');
+        t.setAttribute('aria-pressed', String(on));
         HK.toast(on ? `${m.name} saved to wishlist (demonstration — not stored).` : `${m.name} removed from wishlist.`, { type: on ? 'success' : 'info' });
       }
       if (t.dataset.tool === 'compare') {
@@ -506,7 +527,7 @@
         const on = !list.includes(m.sku);
         if (on && list.length >= 4) { HK.toast('You can compare up to 4 products. Remove one on the products page first.', { type: 'warning' }); return; }
         session.set('hk-plp-compare', on ? list.concat(m.sku) : list.filter((s) => s !== m.sku));
-        t.setAttribute('aria-pressed', String(on)); t.setAttribute('aria-label', on ? 'Added to compare' : 'Add to compare'); t.title = t.getAttribute('aria-label');
+        t.setAttribute('aria-pressed', String(on)); $('.hk-pdp-util__icon', t).textContent = on ? 'check' : 'compare_arrows';
         HK.toast(on ? `${m.name} added to compare. Open the products page to compare.` : `${m.name} removed from compare.`, { type: on ? 'success' : 'info' });
       }
       if (t.dataset.tool === 'share') {
@@ -626,7 +647,7 @@
     // D-243: the same order pattern as configurable products (step tabs, stage cards, option rows, order summary)
     const STEPS = canBrand ? ['Product', 'Quantity', 'Branding'] : ['Product', 'Quantity'];
     const swatches = `<fieldset class="hk-opt-group"><legend class="sr-only">Colour</legend>
-                <div class="hk-swatches" role="radiogroup" aria-label="Colour" data-hk-bound="1" data-buy-swatches>${m.colours.map((c) => `<button type="button" class="hk-swatch" role="radio" aria-checked="${c === st.colour}" aria-label="${esc(C.colours[c].label)}${vs(c).status === 'out' ? ' (out of stock)' : ''}" data-colour="${c}" data-stock="${vs(c).status}" tabindex="${c === st.colour ? 0 : -1}"><span class="hk-swatch__dot" style="--swatch:${C.colours[c].hex}"></span></button>`).join('')}</div>
+                ${HK.swatchesHTML(m.colours.map((c) => ({ value: c, label: C.colours[c].label, hex: C.colours[c].hex, stock: vs(c).status })), { size: 'lg', label: 'Colour', selected: st.colour, attrs: 'data-hk-bound="1" data-buy-swatches' })}
                 <p class="hk-opt-group__note" data-buy-variant-note hidden></p></fieldset>`;
     const qtyBody = `<div class="hk-opt-group" role="group" aria-labelledby="buy-qty-label">
                 <div class="hk-opt-group__head"><label class="hk-opt-group__label" id="buy-qty-label" for="buy-qty">Quantity</label><span class="hk-opt-group__aside" data-buy-moq${m.moq.src === 'proto' ? ' data-proto' : ''}></span></div>
@@ -661,21 +682,18 @@
                 ${stageHTML(2, 'Choose quantity', '', qtyBody)}
                 ${canBrand ? stageHTML(3, 'Branding', 'Order it plain, or add your logo and we quote the printing.', brandBody, true) : ''}
               </div>
-              <section class="hk-order-sum" id="buy-summary" aria-labelledby="buy-sum-title" tabindex="-1">
-                <div class="hk-order-sum__head"><h3 class="hk-cost__title" id="buy-sum-title">Order summary</h3><span class="hk-cfg-stage__status" data-sum-status></span></div>
-                <div class="hk-order">
-                  <div class="hk-order__product"><img src="${esc(m.gallery[0].src)}" alt="" width="64" height="64" loading="lazy"><p><strong>${esc(m.name)}</strong><span dir="ltr">SKU ${esc(m.sku)}</span></p></div>
-                  <dl class="hk-order__config" data-buy-config></dl>
-                  <div class="hk-cost hk-cost--flat" data-buy-cost></div>
-                  <div class="hk-alert hk-alert--warning" role="alert" data-buy-alert hidden></div>
-                  <div class="hk-pdp-cta"><div class="hk-buy__actions" data-buy-actions></div>${toolsHTML(m)}</div>
-                  <p class="hk-buy__help" data-buy-help></p>
-                </div>
+              <section class="hk-order-sum hk-order-sum--estimate" id="buy-summary" aria-labelledby="buy-sum-title" tabindex="-1">
+                <h3 class="hk-cost__title" id="buy-sum-title">Your estimate</h3>
+                <div class="hk-cost hk-cost--flat" data-buy-cost></div>
+                <div class="hk-alert hk-alert--warning" role="alert" data-buy-alert hidden></div>
+                <p class="hk-order__reason" data-buy-help hidden></p>
+                <div class="hk-pdp-actions" data-buy-actions></div>
               </section>
+              ${HK.assistHTML ? HK.assistHTML({ cls: 'hk-pdp-assist', pose: 'mrs-portrait', title: canBrand ? 'Need help with branding?' : 'Need help choosing?', text: canBrand ? 'Our team can help you choose the right personalisation options.' : 'Our team can help you choose the right product and quantity.', cta: 'Chat with our team', message: `Hello HAK Plus, I'd like help with ${m.name} (${m.sku}).` }) : ''}
             </form>
             <p class="sr-only" role="status" aria-live="polite" data-pdp-live></p>`);
     const gallery = Gallery($('[data-pdp-gallery]'), m.gallery, { name: m.name, badge: m.badge });
-    bindTools($('.hk-pdp__buy'), m);
+    bindTools($('.hk-pdp-utils'), m);
     if (st.colour && m.colours.length > 1) gallery.setColour(st.colour);
     const form = $('[data-buy]');
     const qtyIn = $('#buy-qty');
@@ -730,30 +748,40 @@
         }
         if (m.branding.methodPositions) pg.setAttribute('data-proto', '');
       }
-      // Cost summary
+      // Your estimate, standard variant (D-273): the shared .hk-order-sum--estimate with quantity, unit price,
+      // printing only when branded, delivery and one total line. Unknown charges are never counted; the total
+      // is labelled by what it covers (a product subtotal is never shown as the full branded order total).
       const cost = $('[data-buy-cost]');
-      if (m.price == null) {
-        cost.innerHTML = `<p class="hk-cost__note" style="font-size:var(--hk-text-body-sm)">This product is priced by quotation. Tell us the quantity${canBrand ? ' and branding' : ''} you need and we will reply with a price.</p>`;
-      } else {
-        const sub = m.price * st.qty;
-        const rows = [[`Product`, money(sub), `${num(st.qty)} × ${money(m.price)}`]];
-        if (st.branded) {
-          rows.push(['Printing', 'Quoted after artwork review', st.method ? (D.methods[st.method] || {}).label : 'Method not chosen yet', 'is-pending']);
-          rows.push(['Setup', 'Quoted if it applies', '', 'is-pending']);
-        }
-        rows.push(['Delivery', R.delivery.chargeNote, '', 'is-muted']);
-        rows.push([`VAT (${R.vat.rate * 100}%)`, `Included, ${money(vatOf(sub))}`, '', 'is-muted']);
-        cost.innerHTML = `<dl class="hk-cost__rows" style="margin:0">${costRows(rows)}</dl><dl style="margin:0"><div class="hk-cost__total"><dt>${st.branded ? 'Product subtotal' : 'Estimated subtotal'}<small>${st.branded ? 'Printing and setup are added in your quotation' : 'Before delivery'}</small></dt><dd>${money(sub)}</dd></div></dl>`;
-      }
+      const qOK = st.qty >= moq();
+      const sub = m.price != null && qOK ? m.price * st.qty : null;
+      const methodName = st.method ? (D.methods[st.method] || {}).label : '';
+      // Printing price per piece only where product data supplies it (none does yet: printing is quoted)
+      const printUnit = st.branded && st.method && m.branding && m.branding.printPrice ? m.branding.printPrice[st.method] : null;
+      const printTotal = printUnit != null && sub != null ? printUnit * st.qty : null;
+      const rows = [
+        ['Quantity', plural(st.qty, 'piece', 'pieces'), qOK ? '' : `Minimum ${plural(moq(), 'piece', 'pieces')}${st.branded ? ' for branded orders' : ''}`, qOK ? '' : 'is-pending'],
+        ['Unit price', m.price == null ? 'On request' : money(m.price), '', m.price == null ? 'is-pending' : ''],
+      ];
+      if (st.branded) rows.push(['Printing', printTotal != null ? money(printTotal) : 'On request', printTotal != null ? `${methodName}, ${money(printUnit)} each` : methodName ? `${methodName}, quoted after artwork review` : 'Quoted after artwork review', printTotal != null ? '' : 'is-pending']);
+      if (st.branded && printTotal == null && sub != null) rows.push(['Product subtotal', money(sub), 'Before printing', '']);
+      rows.push(['Delivery', R.delivery.chargeNote, '', 'is-muted']);
+      const vatTxt = `Including ${R.vat.rate * 100}% VAT`;
+      const tot = m.price == null ? { label: 'Estimated total', val: 'On request', note: 'Price confirmed in your quotation' }
+        : !qOK ? { label: 'Estimated total', val: '—', note: `Choose at least ${plural(moq(), 'piece', 'pieces')} to see the total` }
+        : st.branded && printTotal == null ? { label: 'Estimated total', val: 'On request', note: 'Confirmed in your quotation, with printing' }
+        : { label: 'Estimated total', val: money(sub + (printTotal || 0)), note: `${vatTxt}, excluding delivery` };
+      const isAmount = /^AED/.test(tot.val);
+      cost.innerHTML = `<dl class="hk-cost__rows" style="margin:0">${costRows(rows)}</dl><dl style="margin:0"><div class="hk-cost__total"><dt>${tot.label}<small>${tot.note}</small></dt><dd${isAmount ? (C.demoPrices ? ' data-proto' : '') : ' class="is-request"'}>${tot.val}</dd></div></dl>`;
       // Actions: orange for the conversion that applies; indigo for Add to cart (D-164)
       const quoteOnly = m.price == null || ['quote', 'out'].includes(v.status) || m.type === 'quote';
       const actions = $('[data-buy-actions]');
       const quoteBtn = (accent) => `<button type="button" class="hk-btn hk-btn--lg ${accent ? 'hk-btn--accent' : 'hk-btn--secondary'}" data-buy-quote><span data-label>Request a quote</span></button>`;
+      // D-273: Add to cart primary (indigo), Request a quote secondary (outlined); quote-only orders keep the orange quote (D-164)
       if (quoteOnly || st.branded) actions.innerHTML = quoteBtn(true);
       else actions.innerHTML = `<button type="button" class="hk-btn hk-btn--lg" data-buy-cart>${icon('add_shopping_cart')}<span data-label>Add to cart</span></button>${quoteBtn(false)}`;
       const help = st.branded && !quoteOnly ? 'Branded orders are confirmed by quotation, because printing is priced after artwork review.' : quoteOnly && v.status === 'out' ? 'This product is out of stock in the chosen colour. Request a quote and we confirm availability and a date.' : quoteOnly && m.price != null ? 'This item is supplied on request, so we confirm price and availability in a quotation.' : '';
-      $('[data-buy-help]').textContent = help; $('[data-buy-help]').hidden = !help;
-      if (announce) $('[data-pdp-live]').textContent = m.price == null ? '' : `Product subtotal ${money(m.price * st.qty)} for ${plural(st.qty, 'piece', 'pieces')}.`;
+      $('[data-buy-help]').innerHTML = help ? `${icon('request_quote')}<span>${esc(help)}</span>` : ''; $('[data-buy-help]').hidden = !help;
+      if (announce) $('[data-pdp-live]').textContent = `Estimated total ${tot.val === '—' ? 'not available yet' : tot.val.toLowerCase() === 'on request' ? 'on request' : tot.val} for ${plural(st.qty, 'piece', 'pieces')}.`;
       // Inline messages (never clear the customer's values)
       const probs = problems();
       const qm = $('[data-buy-qty-msg]');
@@ -781,14 +809,6 @@
       if (canBrand) setStage(3, { done: !brandMissing && !posBad, error: posBad, label: posBad ? 'Needs attention' : brandMissing ? 'In progress' : 'Complete' });
       const nSteps = STEPS.length;
       $('[data-cfg-count]').textContent = `${$$('.hk-cfg-stage.is-complete', form).length} of ${nSteps} steps complete`;
-      $('[data-buy-config]').innerHTML = [
-        m.colours.length ? ['Colour', cName] : null,
-        canBrand ? ['Branding', st.branded ? ([methodLabel, st.position && !posBad ? m.branding.positions[st.position] : ''].filter(Boolean).join(', ') || 'Logo, method not chosen yet') : 'Unbranded'] : null,
-      ].filter(Boolean).map(([k, val]) => `<div><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join('');
-      const left = probs.length + (posBad ? 1 : 0);
-      const sumSt = $('[data-sum-status]');
-      sumSt.className = `hk-cfg-stage__status${left ? '' : ' is-complete'}`;
-      sumSt.innerHTML = left ? `${plural(left, 'item', 'items')} to check` : `${icon('check_circle')}${quoteOnly || st.branded ? 'Ready for a quotation' : 'Ready to order'}`;
       // An open alert follows the fixes: fixed items drop off, and it closes when nothing is left
       const al = $('[data-buy-alert]');
       if (!al.hidden) {
@@ -980,13 +1000,15 @@
 
     // --- markup ----------------------------------------------------------
     // Stage 1 option row (D-235): one line with the option name, the current choice and a status;
-    // it expands to the choices. One row open at a time.
+    // it shows its choices below. All rows start open (D-274).
     const optionRow = (o) => {
       const inputType = o.type === 'multi' ? 'checkbox' : 'radio';
+      const tiles = o.values.some((v) => OPT_ICON[`${o.id}:${v.id}`]); // D-266: pictogram tiles where every choice has a picture
+      const tileIcon = (v) => { const ic = OPT_ICON[`${o.id}:${v.id}`]; return ic ? `<span class="hk-opt__pic" aria-hidden="true">${ic}</span>` : ''; };
       const more = o.id === 'sizes' ? `<button type="button" class="hk-link--editorial hk-link--btn hk-opt-group__more" data-open-info="size-guide">Size guide${icon('arrow_forward', 'icon-dir')}</button>` : o.id === 'method' ? `<button type="button" class="hk-link--editorial hk-link--btn hk-opt-group__more" data-open-info="branding">About printing methods${icon('arrow_forward', 'icon-dir')}</button>` : '';
       const controls = o.type === 'colour'
-        ? `<div class="hk-swatches" role="radiogroup" aria-label="${esc(o.label)}" data-hk-bound="1" data-opt-swatches>${o.values.map((v) => `<button type="button" class="hk-swatch" role="radio" aria-checked="false" aria-label="${esc(v.label)}" data-colour="${v.id}"${proto(v.src)}><span class="hk-swatch__dot" style="--swatch:${v.hex}"></span></button>`).join('')}</div>`
-        : `<div class="hk-opts">${o.values.map((v) => `<label class="hk-opt" data-opt="${o.id}:${v.id}"${proto(v.src)}><input type="${inputType}" name="opt-${o.id}" value="${v.id}" data-hk-bound="1"><span class="hk-opt__check material-symbols-rounded" aria-hidden="true">check</span><span class="hk-opt__label">${esc(v.label)}</span>${v.hint ? `<span class="hk-opt__hint">${esc(v.hint)}</span>` : ''}</label>`).join('')}</div>${o.help || more ? `<p class="hk-opt-group__help">${o.help ? esc(o.help) : ''}${more}</p>` : ''}`;
+        ? `<div class="hk-swatches hk-swatches--lg" role="radiogroup" aria-label="${esc(o.label)}" data-hk-bound="1" data-opt-swatches>${o.values.map((v) => `<button type="button" class="hk-swatch" role="radio" aria-checked="false" aria-label="${esc(v.label)}" data-colour="${v.id}"${proto(v.src)}><span class="hk-swatch__dot" style="--swatch:${v.hex}"></span></button>`).join('')}</div>`
+        : `<div class="hk-opts${tiles ? ' hk-opts--tiles' : ''}">${o.values.map((v) => `<label class="hk-opt${tiles ? ' hk-opt--tile' : ''}" data-opt="${o.id}:${v.id}"${proto(v.src)}><input type="${inputType}" name="opt-${o.id}" value="${v.id}" data-hk-bound="1"><span class="hk-opt__check material-symbols-rounded" aria-hidden="true">${tiles ? 'check_circle' : 'check'}</span>${tiles ? tileIcon(v) : ''}<span class="hk-opt__label">${esc(v.label)}</span>${v.hint ? `<span class="hk-opt__hint">${esc(v.hint)}</span>` : ''}</label>`).join('')}</div>${o.help || more ? `<p class="hk-opt-group__help">${o.help ? esc(o.help) : ''}${more}</p>` : ''}`;
       return `<div class="hk-cfg-opt" data-opt-row="${o.id}">
         <h4 class="hk-cfg-opt__heading"><button type="button" class="hk-cfg-opt__trigger" id="opt-${o.id}-btn" aria-expanded="false" aria-controls="opt-${o.id}-panel" data-opt-toggle="${o.id}">
           <span class="hk-cfg-opt__text"><span class="hk-cfg-opt__label">${esc(o.label)}${o.optional ? ' <span class="hk-cfg-opt__opt">(optional)</span>' : ''}</span><span class="hk-cfg-opt__value" data-opt-value="${o.id}"></span></span>
@@ -1000,12 +1022,16 @@
     // Stage cards (D-235): all four stay open under sticky step tabs
     const STAGES = ['Configure your product', 'Choose quantity', 'Customise your design', 'Delivery and shipping'];
     const TABS = ['Product', 'Quantity', 'Design', 'Delivery'];
-    const LEAD = ['Open an option to change it. Required options are marked.', 'Choose a quantity from the table, or set your own.', 'Add your logo or artwork, or ask our design team to help.', 'Choose courier delivery or collection from HAK Plus.'];
+    const LEAD = ['Choose each option. Required options are marked.', 'Choose a quantity from the table, or set your own.', 'Add your logo or artwork, or ask our design team to help.', 'Choose courier delivery or collection from HAK Plus.'];
+    // Stage 1 always stays open; stages 2-4 collapse to a one-line recap with Edit once complete and left (D-271)
     const stage = (n, body) => `<section class="hk-cfg-stage" id="stage-${n}" data-stage="${n}" aria-labelledby="stage-${n}-title" tabindex="-1">
         <div class="hk-cfg-stage__head"><h3 class="hk-cfg-stage__title" id="stage-${n}-title">${n}. ${STAGES[n - 1]}</h3><span class="hk-cfg-stage__status" data-stage-status="${n}"></span></div>
-        <p class="hk-cfg-stage__lead">${LEAD[n - 1]}</p>
-        <div class="hk-cfg-stage__body${n === 1 ? ' hk-cfg-stage__body--rows' : ''}">${body}</div>
-        <div data-stage-errors="${n}"></div>
+        ${n > 1 ? `<div class="hk-cfg-stage__recap" data-stage-recap="${n}" hidden><p class="hk-cfg-stage__summary" data-stage-sum="${n}"></p><button type="button" class="hk-link hk-link--btn hk-cfg-stage__edit" data-stage-edit="${n}" aria-controls="stage-${n}-main">Edit<span class="sr-only"> ${STAGES[n - 1].toLowerCase()}</span></button></div>` : ''}
+        <div class="hk-cfg-stage__main" id="stage-${n}-main">
+          <p class="hk-cfg-stage__lead">${LEAD[n - 1]}</p>
+          <div class="hk-cfg-stage__body${n === 1 ? ' hk-cfg-stage__body--rows' : ''}">${body}</div>
+          <div data-stage-errors="${n}"></div>
+        </div>
       </section>`;
     const stepsNav = stepsNavHTML(TABS);
     // Starting price (lowest published tier) with the quantity it needs, plus the live price of this configuration
@@ -1045,7 +1071,7 @@
                     <div class="hk-size-split" id="cfg-split" data-split hidden tabindex="-1"></div>
                   </div>` : ''}`)}
               ${stage(3, `
-                  <div class="hk-opt-group" id="cfg-art" tabindex="-1"><div data-cfg-upload></div></div>
+                  <div class="hk-opt-group" id="cfg-art" tabindex="-1"><div data-cfg-upload></div><p class="hk-opt-group__help"><button type="button" class="hk-link--editorial hk-link--btn hk-opt-group__more" data-open-info="branding">Artwork requirements${icon('arrow_forward', 'icon-dir')}</button></p></div>
                   <label class="hk-check"><input type="checkbox" data-help-toggle data-hk-bound="1"><span>I need help with my artwork. <span class="hk-text-muted">Our design team will contact you, and your order continues as a quotation.</span></span></label>
                   <div class="hk-field" style="margin:0"><label class="hk-label" for="cfg-notes">Special instructions <span class="hk-label__opt">(optional)</span></label><textarea class="hk-textarea" id="cfg-notes" rows="3" maxlength="800" placeholder="Print colours, logo size, names or numbers, or anything we should know"></textarea></div>`)}
               ${stage(4, `
@@ -1063,33 +1089,35 @@
                   <dl class="hk-facts" data-ship-facts></dl>`)}
               </div>
 
-              <section class="hk-order-sum" id="cfg-summary" aria-labelledby="cfg-sum-title" tabindex="-1">
-                <div class="hk-order-sum__head"><h3 class="hk-cost__title" id="cfg-sum-title">Order summary</h3><span class="hk-cfg-stage__status" data-sum-status></span></div>
-                <div class="hk-order">
-                  <div class="hk-order__product"><img src="${esc(m.gallery[0].src)}" alt="" width="64" height="64" loading="lazy"><p><strong>${esc(m.name)}</strong><span dir="ltr">SKU ${esc(m.sku)}</span></p></div>
-                  <dl class="hk-order__config" data-sum-config></dl>
-                  <div class="hk-cost hk-cost--flat" data-sum-cost></div>
-                  <div class="hk-missing" role="region" aria-labelledby="cfg-missing-title" tabindex="-1" data-missing hidden></div>
-                  <p class="hk-order__reason" data-quote-reason hidden></p>
-                  <div class="hk-pdp-cta">
-                  <div class="hk-pdp-actions">
-                    <button type="button" class="hk-btn hk-btn--secondary hk-btn--lg" data-mockup>${icon('draw')}<span data-label>Request mock-up</span></button>
-                    <button type="button" class="hk-btn hk-btn--accent hk-btn--lg" data-checkout><span data-label>Continue to checkout</span>${icon('arrow_forward', 'icon-dir')}</button>
-                    <button type="button" class="hk-btn hk-btn--accent hk-btn--lg" data-quote-primary hidden>${icon('request_quote')}<span data-label>Request a quote</span></button>
-                  </div>${toolsHTML(m)}</div>
-                  <p class="hk-order__hint" data-sum-hint hidden></p>
-                  <div class="hk-order__done" role="status" aria-live="polite" data-sum-done></div>
-                  <ul class="hk-order__links" role="list">
-                    <li><button type="button" class="hk-link--editorial hk-link--btn" data-estimate-open>Generate shareable quotation${icon('arrow_forward', 'icon-dir')}</button></li>
-                    <li data-sum-alt><button type="button" class="hk-link--editorial hk-link--btn" data-quote>Request a formal quote${icon('arrow_forward', 'icon-dir')}</button></li>
-                  </ul>
+              <section class="hk-order-sum hk-order-sum--estimate" id="cfg-summary" aria-labelledby="cfg-sum-title" tabindex="-1">
+                <h3 class="hk-cost__title" id="cfg-sum-title">Your estimate</h3>
+                <div class="hk-cost hk-cost--flat" data-sum-cost></div>
+                <div class="hk-accordion hk-accordion--compact hk-cfg-review">
+                  <div class="hk-accordion__item">
+                    <h4 class="hk-accordion__heading"><button type="button" class="hk-accordion__trigger" id="cfg-review-btn" aria-expanded="false" aria-controls="cfg-review" data-hk-bound="1"><span class="hk-cfg-review__label">Review your configuration<span class="hk-cfg-review__count" data-review-count></span></span>${icon('expand_more')}</button></h4>
+                    <div class="hk-accordion__panel" id="cfg-review" role="region" aria-labelledby="cfg-review-btn" data-open="false" inert><div><div class="hk-accordion__content"><dl class="hk-cfg-review__list" data-sum-config></dl></div></div></div>
+                  </div>
                 </div>
+                <div class="hk-missing" role="region" aria-labelledby="cfg-missing-title" tabindex="-1" data-missing hidden></div>
+                <p class="hk-order__reason" data-quote-reason hidden></p>
+                <div class="hk-pdp-actions">
+                  <button type="button" class="hk-btn hk-btn--accent hk-btn--lg" data-checkout><span data-label>Continue to checkout</span>${icon('arrow_forward', 'icon-dir')}</button>
+                  <button type="button" class="hk-btn hk-btn--accent hk-btn--lg" data-quote-primary hidden>${icon('request_quote')}<span data-label>Request a quote</span></button>
+                  <button type="button" class="hk-btn hk-btn--secondary hk-btn--lg" data-mockup>${icon('draw')}<span data-label>Request mock-up</span></button>
+                </div>
+                <p class="hk-order__hint" data-sum-hint hidden></p>
+                <div class="hk-order__done" role="status" aria-live="polite" data-sum-done></div>
+                <ul class="hk-order__links" role="list">
+                  <li><button type="button" class="hk-link--editorial hk-link--btn" data-estimate-open>Generate shareable quotation${icon('arrow_forward', 'icon-dir')}</button></li>
+                  <li data-sum-alt><button type="button" class="hk-link--editorial hk-link--btn" data-quote>Request a formal quote${icon('arrow_forward', 'icon-dir')}</button></li>
+                </ul>
               </section>
+              ${HK.assistHTML ? HK.assistHTML({ cls: 'hk-pdp-assist', pose: 'mr-portrait', title: 'Need help configuring your product?', text: 'Our team can assist with quantities, printing and customisation.', cta: 'Talk to our team', message: `Hello HAK Plus, I'd like help configuring ${m.name} (${m.sku}).`, titleAttrs: 'data-cfg-assist-title', textAttrs: 'data-cfg-assist-text' }) : ''}
             </form>`) + `
-      <div class="hk-cfg-bar" data-cfg-bar aria-hidden="true"><span class="hk-cfg-bar__total">Estimated total<strong data-bar-total></strong></span><button type="button" class="hk-btn hk-btn--accent" data-bar-review tabindex="-1">Review order</button></div>`;
+      <div class="hk-cfg-bar" data-cfg-bar aria-hidden="true"><span class="hk-cfg-bar__total">Estimated total<strong data-bar-total></strong></span><button type="button" class="hk-btn hk-btn--accent" data-bar-review tabindex="-1">View estimate</button></div>`;
 
     const gallery = Gallery($('[data-pdp-gallery]'), m.gallery, { name: m.name, badge: m.badge });
-    bindTools($('.hk-pdp__buy'), m);
+    bindTools($('.hk-pdp-utils'), m);
     placeInfo(m);
     const form = $('[data-cfg]');
     let upload = null;
@@ -1234,65 +1262,108 @@
       if (n === 3) return [st.help ? 'Design help requested' : upload && upload.status() === 'done' ? upload.name() : '', st.notes.trim() ? 'Instructions added' : ''].filter(Boolean).join(' · ');
       return st.ship === 'courier' ? `Courier delivery${st.emirate ? ` to ${st.emirate}` : ''}` : st.ship === 'collect' ? 'Collect from HAK Plus, Sharjah' : '';
     }
-    // Stage cards and step tabs: status only (every stage stays open)
+    // Stage cards and step tabs (D-271): complete, needs attention, incomplete (attempted but missing items)
+    // or not started; the current step is marked by the scroll spy. Each state has its own word and icon.
     function renderStages(stages) {
       stages.forEach((x, i) => {
-        const n = i + 1; const err = x.errors.length > 0;
+        const n = i + 1; const err = x.errors.length > 0; const inc = !x.done && !err && !!tried[n];
         const sec = $(`#stage-${n}`);
         sec.classList.toggle('is-complete', x.done); sec.classList.toggle('is-error', err);
-        const label = x.done ? 'Complete' : err ? 'Needs attention' : stageSummary(n) ? 'In progress' : 'Not started';
+        const label = x.done ? 'Complete' : err ? 'Needs attention' : inc ? 'Incomplete' : stageSummary(n) ? 'In progress' : 'Not started';
         const stEl = $(`[data-stage-status="${n}"]`);
-        stEl.className = `hk-cfg-stage__status${x.done ? ' is-complete' : err ? ' is-error' : ''}`;
-        stEl.innerHTML = `${x.done ? icon('check_circle') : err ? icon('error') : ''}${label}`;
+        stEl.className = `hk-cfg-stage__status${x.done ? ' is-complete' : err ? ' is-error' : inc ? ' is-incomplete' : ''}`;
+        stEl.innerHTML = `${x.done ? icon('check_circle') : err ? icon('error') : inc ? icon('error_outline') : ''}${label}`;
         const tab = $(`[data-step-tab="${n}"]`);
-        tab.classList.toggle('is-complete', x.done); tab.classList.toggle('is-error', err);
+        tab.classList.toggle('is-complete', x.done); tab.classList.toggle('is-error', err); tab.classList.toggle('is-incomplete', inc);
         $(`[data-step-num="${n}"]`).innerHTML = x.done ? icon('check') : err ? icon('priority_high') : String(n);
         $(`[data-step-sr="${n}"]`).textContent = `, ${label.toLowerCase()}`;
+        if (n > 1) {
+          $(`[data-stage-sum="${n}"]`).textContent = stageSummary(n);
+          if (collapsed[n] && !x.done) setCollapsed(n, false); // a change elsewhere made it incomplete: show it again
+        }
       });
       const doneN = stages.filter((x) => x.done).length;
       $('[data-cfg-count]').textContent = `${doneN} of 4 steps complete`;
     }
-    // Option rows: one open at a time
-    let openOpt = null;
+    // Collapsible stages 2-4 (D-271). A stage collapses only when it is complete, the customer has worked in it,
+    // and they then move to another part of the configurator. Never while they are still choosing in it.
+    const collapsed = {};
+    function setCollapsed(n, on) {
+      const sec = $(`#stage-${n}`); if (!sec || n === 1) return;
+      collapsed[n] = on;
+      sec.classList.toggle('is-collapsed', on);
+      $(`#stage-${n}-main`).hidden = on;
+      $(`[data-stage-recap="${n}"]`).hidden = !on;
+    }
+    function leaveStages(target) {
+      if (!target || !target.closest || !form.contains(target)) return;
+      const here = target.closest('[data-stage]'); const cur = here ? Number(here.dataset.stage) : 0;
+      const stages = allStages();
+      const todo = [2, 3, 4].filter((n) => n !== cur && !collapsed[n] && st.ok[n] && stages[n - 1].done);
+      if (!todo.length) return;
+      const before = target.getBoundingClientRect().top;
+      todo.forEach((n) => setCollapsed(n, true));
+      const shift = target.getBoundingClientRect().top - before; // keep what the customer is pointing at in place
+      if (Math.abs(shift) > 1) scrollBy(0, shift);
+    }
+    // Option rows in step 1 (D-274): all open by default, each opens and closes on its own; nothing closes them automatically
+    const openOpts = new Set(opts.map((o) => o.id));
     function paintRows() {
       opts.forEach((o) => {
-        const open = openOpt === o.id;
+        const open = openOpts.has(o.id);
         $(`[data-opt-row="${o.id}"]`).classList.toggle('is-open', open);
         $(`#opt-${o.id}-panel`).hidden = !open;
         $(`#opt-${o.id}-btn`).setAttribute('aria-expanded', String(open));
       });
     }
+    // Review list (D-271): every applicable selection, its state and an Edit link back to its step
+    function reviewItems(stages) {
+      const conf = conflicts();
+      const items = opts.map((o) => {
+        const sel = arr(st.opt[o.id]);
+        const v = sel.length ? sel.map((x) => valLabel(o.id, x)).join(', ') : o.optional ? 'None' : '';
+        return { k: o.label, v, href: `#opt-${o.id}`, miss: !v, err: conf.some((c) => c.oid === o.id), step: 1 };
+      });
+      const q = qty(); const e2 = stages[1].errors.map((e) => e.href);
+      items.push({ k: 'Quantity', v: q > 0 ? plural(q, 'piece', 'pieces') : '', href: st.mode === 'custom' ? '#cfg-custom-qty' : '#cfg-tiers', miss: !(q > 0), err: e2.some((h) => h === '#cfg-custom-qty' || h === '#cfg-tiers'), step: 2 });
+      if (st.split) items.push({ k: 'Size quantities', v: splitSizes().filter((k) => Number(st.splitQty[k]) > 0).map((k) => `${k} ${num(st.splitQty[k])}`).join(', '), href: '#cfg-split', miss: !q || splitSum() !== q, err: e2.some((h) => h === '#cfg-split' || h === '#opt-sizes' || h.startsWith('#split-')), step: 2 });
+      const s3 = upload ? upload.status() : 'empty';
+      items.push({ k: 'Artwork', v: st.help ? 'Design help requested' : s3 === 'done' ? upload.name() : s3 === 'uploading' ? 'Uploading' : '', href: '#cfg-art', miss: !stages[2].done, step: 3 });
+      if (st.notes.trim()) items.push({ k: 'Special instructions', v: 'Added', href: '#cfg-notes', step: 3 });
+      items.push({ k: 'Delivery', v: stageSummary(4), href: '#cfg-ship', miss: !stages[3].done, err: stages[3].errors.length > 0, step: 4 });
+      return items;
+    }
+    const reviewValue = (x) => (x.err ? `${icon('error')}<span>${x.v ? `${esc(x.v)}: ` : ''}needs attention</span>`
+      : x.miss ? `${icon('error_outline')}<span>${x.v ? `${esc(x.v)}, incomplete` : x.step === 1 ? 'Not selected' : 'Not completed'}</span>` : esc(x.v));
+    const reviewHTML = (items, edit) => items.map((x) => `<div class="hk-cfg-review__row${x.err ? ' is-error' : x.miss ? ' is-missing' : ''}"><dt>${esc(x.k)}</dt><dd class="hk-cfg-review__value">${reviewValue(x)}</dd>${edit ? `<dd class="hk-cfg-review__edit"><a class="hk-link" href="${x.href}" data-jump="${x.href}">Edit<span class="sr-only"> ${esc(x.k.toLowerCase())}, step ${x.step}</span></a></dd>` : ''}</div>`).join('');
+
+    // Your estimate (D-271): quantity, unit price, printing, delivery and a prominent estimated total.
+    // Each charge says whether it is included, estimated, on request or calculated at checkout; unknown charges are never counted as zero.
     function renderSummary(stages) {
       const q = qty(); const t = tierFor(q);
       const qOK = q >= minQty() && !stages[1].errors.length;
       const unit = qOK ? unitFor(q) : null;
       const sub = unit != null ? unit * q : null;
-      // Concise review: one line per stage, taken from the stage summaries (not every field again)
-      const conf = [
-        ['Configuration', stages[0].valid ? stageSummary(1) : null],
-        ['Artwork', st.help ? 'Design help requested' : upload.status() === 'done' ? upload.name() : null],
-        ['Delivery', stages[3].valid ? stageSummary(4) : null],
-      ];
-      $('[data-sum-config]').innerHTML = conf.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${v ? '' : ' class="is-missing"'}>${v ? esc(v) : 'Not completed'}</dd></div>`).join('');
+      const items = reviewItems(stages);
+      $('[data-sum-config]').innerHTML = reviewHTML(items, true);
+      const open = items.filter((x) => x.miss || x.err).length;
+      $('[data-review-count]').textContent = open ? `${open} to complete` : '';
       const extraPos = Math.max(0, arr(st.opt.position).length - 1);
-      const sizesLine = st.split ? splitSizes().filter((k) => Number(st.splitQty[k]) > 0).map((k) => `${k} ${num(st.splitQty[k])}`).join(' · ') : '';
-      const unitText = !qOK ? '—' : unit != null ? money(unit) : 'Confirmed in quotation';
+      const unitText = !qOK ? '—' : unit != null ? money(unit) : 'On request';
       const rows = [
-        ['Quantity', q ? plural(q, 'piece', 'pieces') : 'Not set', sizesLine, q ? '' : 'is-pending'],
-        ['Unit price', unitText, unit != null ? `Price for ${num(t.min)}${t.min === q ? '' : '+'} pieces` : '', unit == null && qOK ? 'is-pending' : ''],
-        ['Product subtotal', sub != null ? money(sub) : qOK ? 'Confirmed in quotation' : '—', '', sub == null && qOK ? 'is-pending' : ''],
-        ['Printing', extraPos ? `1 position included; ${extraPos} more quoted` : 'Included (1 position)', '', extraPos ? 'is-pending' : 'is-muted'],
+        ['Quantity', q ? plural(q, 'piece', 'pieces') : 'Not set', '', q ? '' : 'is-muted'],
+        ['Unit price', unitText, unit != null ? `Estimated, price for ${num(t.min)}${t.min === q ? '' : '+'} pieces` : '', unit == null && qOK ? 'is-pending' : ''],
+        ['Printing', extraPos ? `1 position included, ${extraPos} on request` : 'Included, 1 position', '', extraPos ? 'is-pending' : 'is-muted'],
       ];
-      if (st.opt.method === 'screen') rows.push(['Screen setup', 'Quoted', '', 'is-pending']);
-      if (arr(st.opt.extras).length) rows.push(['Additional options', 'Quoted', arr(st.opt.extras).map((x) => valLabel('extras', x)).join(', '), 'is-pending']);
-      rows.push(['Delivery', st.ship === 'collect' ? 'No charge for collection' : R.delivery.chargeNote, st.ship === 'courier' && st.emirate ? `Courier to ${st.emirate}` : '', 'is-muted']);
-      rows.push([`VAT (${R.vat.rate * 100}%)`, sub != null ? `Included, ${money(vatOf(sub))}` : priceOnRequest() ? 'Confirmed in quotation' : 'Included in listed prices', '', 'is-muted']);
-      const pending = rows.filter((r) => r[3] === 'is-pending' && r[0] !== 'Quantity').length;
-      const quoted = pending > 0 || st.ship !== 'collect';
-      // Unknown charges are never counted as zero: the total is labelled with what it leaves out
-      $('[data-sum-cost]').innerHTML = `<dl class="hk-cost__rows" style="margin:0">${costRows(rows)}</dl><dl style="margin:0"><div class="hk-cost__total"><dt>${sub != null ? 'Estimated total' : 'Total'}<small>${sub == null ? (qOK ? 'Confirmed in your quotation' : 'Choose a quantity to see the total') : quoted ? `Product subtotal, before ${[pending ? 'quoted charges' : '', st.ship !== 'collect' ? 'delivery' : ''].filter(Boolean).join(' and ')}` : 'Including VAT'}</small></dt><dd${proto('proto')}>${sub != null ? money(sub) : '—'}</dd></div></dl><p class="hk-cost__note">This is an estimate. Charges marked as quoted, and the final total, are confirmed by HAK Plus before production.</p>`;
-      $('[data-bar-total]').textContent = sub != null ? money(sub) : qOK ? 'By quotation' : '—';
-      // Live price of this configuration, beside the starting price (announced politely)
+      if (st.opt.method === 'screen') rows.push(['Screen setup', 'On request', '', 'is-pending']);
+      if (arr(st.opt.extras).length) rows.push(['Additional options', 'On request', arr(st.opt.extras).map((x) => valLabel('extras', x)).join(', '), 'is-pending']);
+      rows.push(['Delivery', st.ship === 'collect' ? 'No charge' : R.delivery.chargeNote, st.ship === 'courier' && st.emirate ? `Courier to ${st.emirate}` : st.ship === 'collect' ? 'Collect from HAK Plus' : '', 'is-muted']);
+      const pending = rows.filter((r) => r[3] === 'is-pending').length;
+      const excl = [st.ship !== 'collect' ? 'delivery' : '', pending ? 'charges on request' : ''].filter(Boolean);
+      const note = sub == null ? (qOK ? 'Confirmed in your quotation' : 'Choose a quantity to see the total')
+        : `Including ${R.vat.rate * 100}% VAT${excl.length ? `, excluding ${excl.join(' and ')}` : ''}`;
+      $('[data-sum-cost]').innerHTML = `<dl class="hk-cost__rows" style="margin:0">${costRows(rows)}</dl><dl style="margin:0"><div class="hk-cost__total"><dt>Estimated total<small>${note}</small></dt><dd${sub != null ? proto('proto') : ' class="is-request"'}>${sub != null ? money(sub) : qOK ? 'On request' : '—'}</dd></div></dl>`;
+      $('[data-bar-total]').textContent = sub != null ? money(sub) : qOK ? 'On request' : '—';
 
       // Gate: checkout when the order can be priced; otherwise a quotation path
       const reason = quoteReason();
@@ -1306,13 +1377,10 @@
       $('[data-quote-primary]').hidden = !reason;
       $('[data-sum-alt]').hidden = !!reason;
       const r = $('[data-quote-reason]'); r.hidden = !reason; r.innerHTML = reason ? `${icon('request_quote')}<span>${esc(reason)} Request a quote and our team replies with prices and dates.</span>` : '';
-      const left = reason ? quoteMissing.length : missing.length;
-      $('[data-sum-status]').innerHTML = !left ? `${icon('check_circle')}${reason ? 'Ready for a quotation' : 'Ready to order'}` : `${plural(left, 'item', 'items')} left`;
-      $('[data-sum-status]').className = `hk-cfg-stage__status${!left ? ' is-complete' : ''}`;
-      $('[data-bar-review]').textContent = reason ? 'Review quote' : 'Review order';
-      const hint = $('[data-sum-hint]'); const blocked = reason ? quoteMissing.length : missing.length;
-      hint.hidden = !blocked;
-      hint.innerHTML = blocked ? `${icon('info')}<span>${reason ? 'To request a quote' : 'To continue to checkout'}, complete ${plural(blocked, 'more item', 'more items')}. Press the button to see what is missing.</span>` : '';
+      // What is still needed, with a link to the first incomplete step (the button never pretends to work)
+      const hint = $('[data-sum-hint]'); const list = reason ? quoteMissing : missing;
+      hint.hidden = !list.length;
+      hint.innerHTML = list.length ? `${icon('info')}<span>${reason ? 'To request a quote' : 'To continue to checkout'}, complete ${plural(list.length, 'more item', 'more items')}. Next: <a class="hk-link" href="${list[0].href}" data-jump="${list[0].href}">step ${list[0].stage}, ${esc(list[0].msg.replace(/\.$/, '').replace(/^./, (c) => c.toLowerCase()))}</a>.</span>` : '';
       return { missing, ready, reason, quoteMissing };
     }
     function showMissing(list, title) {
@@ -1335,8 +1403,23 @@
       renderStages(stages);
       [1, 2, 3].forEach((n) => stageErrors(n, stages[n - 1])); // stage 4's only error (courier unavailable) shows as its own alert
       lastGate = renderSummary(stages);
+      assistContext(stages);
       if (!$('[data-missing]').hidden) showMissingQuiet();
       save();
+    }
+    // Mr Giftmate assistance (D-280): one block, its line follows the first unfinished step, or the estimate once all are done
+    const ASSIST_COPY = [
+      ['Need help choosing the right fabric or printing method?', 'Our team can recommend options for your use and budget.'],
+      ['Need assistance with bulk quantities or size distribution?', 'Our team can help plan quantities and sizes for your order.'],
+      ['Not sure if your artwork is print-ready?', 'Our team can check your file and advise on placement and colours.'],
+      ['Planning for a specific event date?', 'Our team can confirm production and delivery timing with you.'],
+      ['Need a quotation for internal approval?', 'Our team can prepare a formal quotation for your configuration.'],
+    ];
+    function assistContext(stages) {
+      const t = $('[data-cfg-assist-title]'); const x = $('[data-cfg-assist-text]'); if (!t || !x) return;
+      const i = stages.findIndex((st) => !st.valid);
+      const [a, b] = ASSIST_COPY[i < 0 ? 4 : Math.min(i, 3)];
+      if (t.textContent !== a) { t.textContent = a; x.textContent = b; }
     }
     function showMissingQuiet() {
       const box = $('[data-missing]');
@@ -1390,8 +1473,21 @@
         if (sw.getAttribute('aria-disabled') === 'true') { HK.toast(`${valLabel('colour', sw.dataset.colour)} is not available with this configuration. ${blockedBy('colour', sw.dataset.colour)[0] || ''}`, { type: 'warning' }); return; }
         touch(sw); st.opt.colour = sw.dataset.colour; update(); return;
       }
+      const ed = e.target.closest('[data-stage-edit]');
+      if (ed) {
+        const n = Number(ed.dataset.stageEdit); setCollapsed(n, false);
+        const f = $(`#stage-${n}-main input:not([disabled]), #stage-${n}-main select, #stage-${n}-main textarea, #stage-${n}-main button`);
+        (f || $(`#stage-${n}`)).focus();
+        return;
+      }
+      const rv = e.target.closest('#cfg-review-btn');
+      if (rv) {
+        const on = rv.getAttribute('aria-expanded') !== 'true'; const p = $('#cfg-review');
+        rv.setAttribute('aria-expanded', String(on)); p.dataset.open = String(on); p.toggleAttribute('inert', !on);
+        return;
+      }
       const ot = e.target.closest('[data-opt-toggle]');
-      if (ot) { openOpt = openOpt === ot.dataset.optToggle ? null : ot.dataset.optToggle; paintRows(); return; }
+      if (ot) { const id = ot.dataset.optToggle; if (openOpts.has(id)) openOpts.delete(id); else openOpts.add(id); paintRows(); return; }
       const sp = e.target.closest('[data-split-toggle]');
       if (sp) {
         touch(sp); st.split = sp.getAttribute('aria-checked') !== 'true';
@@ -1409,9 +1505,10 @@
         e.preventDefault();
         const el = $(jump.dataset.jump); if (!el) return;
         const sec = el.closest('[data-stage]');
+        if (sec && collapsed[sec.dataset.stage]) setCollapsed(Number(sec.dataset.stage), false);
         if (sec) { tried[sec.dataset.stage] = true; update(); }
         const row = el.closest('[data-opt-row]');
-        if (row) { openOpt = row.dataset.optRow; paintRows(); }
+        if (row) { openOpts.add(row.dataset.optRow); paintRows(); }
         el.scrollIntoView({ block: 'center' });
         const f = el.matches('[data-stage]') ? el : el.matches('input,select,textarea') ? el : $('input:not([disabled]),[role=radio]:not([aria-disabled=true]),select,textarea,button', el) || el;
         (f || el).focus({ preventScroll: true });
@@ -1430,14 +1527,14 @@
       if (e.target.closest('[data-mockup]')) {
         const s1 = stage1(); const s3 = stage3();
         const need = s1.errors.concat(s1.missing).map((x) => ({ ...x, stage: 1 })).concat(s3.missing.map((x) => ({ ...x, stage: 3 })));
-        if (need.length) { showMissing(need, 'To request a mock-up'); return; }
+        if (need.length) { need.forEach((x) => { tried[x.stage] = true; }); update(); showMissing(need, 'To request a mock-up'); return; }
         $('[data-missing]').hidden = true;
         done('draw', `Mock-up request prepared for ${m.name} with ${st.help ? 'design help' : `your artwork, ${upload.name()}`}. Prototype: the request was not sent.`);
         return;
       }
       if (e.target.closest('[data-quote], [data-quote-primary]')) {
         update();
-        if (lastGate.quoteMissing.length) { showMissing(lastGate.quoteMissing, 'To request a quote'); return; }
+        if (lastGate.quoteMissing.length) { lastGate.quoteMissing.forEach((x) => { tried[x.stage] = true; }); update(); showMissing(lastGate.quoteMissing, 'To request a quote'); return; }
         $('[data-missing]').hidden = true;
         done('request_quote', `Quote request prepared: ${m.name}, ${plural(qty(), 'piece', 'pieces')}, with this configuration. Prototype: the request was not sent.`);
       }
@@ -1467,7 +1564,7 @@
         <div class="hk-alert hk-alert--info">${icon('info')}<div><p style="margin:0"><strong>Estimated quotation, not a confirmed one.</strong> It was created in your browser from the options you chose. HAK Plus confirms prices, charges and dates in a formal quotation.</p></div></div>
         <div class="hk-order__product"><img src="${esc(m.gallery[0].src)}" alt="" width="64" height="64"><p><strong>${esc(m.name)}</strong><span dir="ltr">SKU ${esc(m.sku)}</span></p></div>
         <p class="hk-estimate__meta"><span>Reference <strong dir="ltr">${ref}</strong></span><span>Date <strong>${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</strong></span><span>Status <strong>Estimate</strong></span></p>
-        <dl class="hk-order__config">${$('[data-sum-config]').innerHTML}</dl>
+        <dl class="hk-cfg-review__list">${reviewHTML(reviewItems(stages), false)}</dl>
         <dl class="hk-facts">${$('[data-ship-facts]').innerHTML}</dl>
         <div class="hk-cost">${$('[data-sum-cost]').innerHTML}</div>
         <div class="hk-field"><label class="hk-label" for="est-link">Link to this configuration</label><div class="hk-estimate__link"><input class="hk-input" id="est-link" readonly value="${esc(link)}" dir="ltr"><button type="button" class="hk-btn hk-btn--secondary" data-estimate-copy>${icon('content_copy')}Copy link</button></div><p class="hk-help" style="margin-block-start:var(--hk-space-2)">The link keeps every option, the quantity, the size split and the delivery choice. Artwork files and instructions are not included.</p></div>
@@ -1505,10 +1602,16 @@
 
     fillInputs();
     $('[data-custom-row]').hidden = st.mode !== 'custom';
-    const firstMissing = opts.find((o) => !o.optional && !arr(st.opt[o.id]).length);
-    openOpt = firstMissing ? firstMissing.id : null;
     paintRows();
     update();
+    { const sg = allStages(); [2, 3, 4].forEach((n) => { if (st.ok[n] && sg[n - 1].done) setCollapsed(n, true); }); }
+    // Pointer: wait until the click has finished, so nothing moves under the customer's finger mid-press.
+    // Keyboard: collapse when focus enters another stage.
+    let pressing = false;
+    document.addEventListener('pointerdown', () => { pressing = true; }, true);
+    document.addEventListener('pointerup', (e) => { pressing = false; setTimeout(() => leaveStages(e.target), 0); }, true);
+    document.addEventListener('pointercancel', () => { pressing = false; }, true);
+    document.addEventListener('focusin', (e) => { if (!pressing) leaveStages(e.target); });
     initSteps(4);
   }
 

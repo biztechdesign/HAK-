@@ -348,25 +348,63 @@
 .hk-chip__remove:hover { background: var(--hk-indigo-100); }
 .hk-chip__remove .material-symbols-rounded { font-size: 18px; --ms-opsz: 20; }
 
-/* Colour swatches (radio group) */
-.hk-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+/* --------------------------------------------------------------------------
+   Colour swatches — hexagonal (D-265). The only colour-selection component.
+   Markup: .hk-swatches[role=radiogroup] > button.hk-swatch[role=radio][aria-label] > .hk-swatch__dot[style=--swatch]
+   Size: .hk-swatches--sm | (md default) | --lg on the group, or .hk-swatch__dot--xs alone as an indicator.
+   States: aria-checked=true (selected), data-stock=out (unavailable, still selectable),
+   aria-disabled=true (disabled, skipped by the keyboard). Built by HK.swatchesHTML() in main.js.
+   -------------------------------------------------------------------------- */
+.hk-swatches {
+  --hk-swatch-size: var(--hk-swatch-md); --_hit: var(--hk-swatch-hit-md);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-1);
+}
+.hk-swatches--sm { --hk-swatch-size: var(--hk-swatch-sm); --_hit: var(--hk-swatch-hit-sm); gap: 0; }
+.hk-swatches--lg { --hk-swatch-size: var(--hk-swatch-lg); --_hit: var(--hk-swatch-hit-lg); gap: var(--hk-space-2); }
 .hk-swatch {
-  position: relative; display: grid; place-items: center;
-  inline-size: 2rem; block-size: 2rem; border-radius: 50%; cursor: pointer;
+  position: relative; display: grid; place-items: center; flex-shrink: 0;
+  inline-size: var(--_hit, var(--hk-swatch-hit-md)); block-size: var(--_hit, var(--hk-swatch-hit-md));
+  padding: 0; border: 0; border-radius: var(--hk-radius-sm); background: none; cursor: pointer;
 }
+/* Ring layers: ::before = outer ring (hover neutral, selected indigo), ::after = surface-coloured gap */
+.hk-swatch::before, .hk-swatch::after {
+  content: ''; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%);
+  -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat;
+  opacity: 0; transition: opacity var(--hk-duration-fast) var(--hk-ease-standard);
+}
+.hk-swatch::before { block-size: calc(var(--hk-swatch-size) + 9px); inline-size: calc((var(--hk-swatch-size) + 9px) * var(--hk-hex-ratio)); background: var(--hk-color-border-strong); }
+.hk-swatch::after { block-size: calc(var(--hk-swatch-size) + 4px); inline-size: calc((var(--hk-swatch-size) + 4px) * var(--hk-hex-ratio)); background: var(--hk-swatch-gap, var(--hk-color-surface)); }
+[dir='rtl'] .hk-swatch::before, [dir='rtl'] .hk-swatch::after { transform: translate(50%, -50%); }
 .hk-swatch__dot {
-  inline-size: var(--hk-swatch-size); block-size: var(--hk-swatch-size); border-radius: 50%;
-  background: var(--swatch, #ccc); box-shadow: inset 0 0 0 1px rgba(16, 19, 47, 0.16);
-  transition: box-shadow var(--hk-duration-fast) var(--hk-ease-standard), transform var(--hk-duration-fast) var(--hk-ease-standard);
+  position: relative; z-index: 1; display: block; flex-shrink: 0;
+  block-size: var(--hk-swatch-size); inline-size: calc(var(--hk-swatch-size) * var(--hk-hex-ratio));
+  background: var(--hk-swatch-edge);
+  -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat;
 }
-.hk-swatch:hover .hk-swatch__dot { transform: scale(1.08); }
-.hk-swatch[aria-checked='true'] .hk-swatch__dot { box-shadow: inset 0 0 0 1px rgba(16, 19, 47, 0.16), 0 0 0 2px var(--hk-neutral-0), 0 0 0 3.5px var(--hk-color-border-selected); }
-.hk-swatch:focus-visible { outline-offset: 0; border-radius: 50%; }
+.hk-swatch__dot::before {
+  content: ''; position: absolute; inset: 1px; background: var(--swatch, var(--hk-neutral-300));
+  -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat;
+}
+.hk-swatch__dot--xs { --hk-swatch-size: var(--hk-swatch-xs); }
+/* Hover (fine pointers): neutral ring */
+@media (hover: hover) { .hk-swatch:hover::before, .hk-swatch:hover::after { opacity: 1; } }
+/* Selected: indigo ring + gap (shape change, not colour alone) and aria-checked */
+.hk-swatch[aria-checked='true']::before, .hk-swatch[aria-checked='true']::after { opacity: 1; }
+.hk-swatch[aria-checked='true']::before { background: var(--hk-color-border-selected); }
+/* Keyboard focus: the standard 2 px focus ring around the hit area */
+.hk-swatch:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 0; }
+/* Unavailable (out of stock / not in this combination, still selectable): diagonal strike, colour kept readable */
+.hk-swatch__dot::after {
+  content: ''; position: absolute; inset-block-start: 50%; inset-inline-start: -20%; inline-size: 140%; block-size: 1.5px;
+  background: var(--hk-neutral-0); box-shadow: 0 0 0 0.75px var(--hk-neutral-800); transform: rotate(-56deg); display: none;
+}
+.hk-swatch[data-stock='out'] .hk-swatch__dot::after, .hk-swatch[aria-disabled='true'] .hk-swatch__dot::after { display: block; }
+/* Disabled (cannot be chosen): faded, not focusable through arrow keys, no hover ring */
 .hk-swatch[aria-disabled='true'] { cursor: not-allowed; }
-.hk-swatch[aria-disabled='true'] .hk-swatch__dot { opacity: 0.45; }
-.hk-swatch[aria-disabled='true']::after {
-  content: ''; position: absolute; inline-size: 1.5rem; block-size: 1.5px; background: var(--hk-neutral-700); transform: rotate(-45deg);
-}
+.hk-swatch[aria-disabled='true'] .hk-swatch__dot { opacity: 0.4; }
+.hk-swatch[aria-disabled='true']:hover::before, .hk-swatch[aria-disabled='true']:hover::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .hk-swatch::before, .hk-swatch::after { transition: none; } }
+@media (forced-colors: active) { .hk-swatch[aria-checked='true'] { outline: 2px solid Highlight; outline-offset: 0; } }
 .hk-swatches__more { font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); padding-inline: var(--hk-space-1); }
 .hk-swatches__label { font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); margin-block-start: 2px; }
 
@@ -936,7 +974,7 @@
   border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary);
 }
 .hk-filter__colour[aria-pressed='true'] { border-color: var(--hk-color-border-selected); color: var(--hk-color-selected-text); background: var(--hk-color-selected); box-shadow: inset 0 0 0 1px var(--hk-color-border-selected); }
-.hk-filter__colour .hk-swatch__dot { inline-size: 1rem; block-size: 1rem; }
+.hk-filter__colour .hk-swatch__dot { --hk-swatch-size: var(--hk-swatch-xs); }
 .hk-filter__range { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--hk-space-2); padding-block-end: var(--hk-space-4); }
 
 .hk-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-3); padding-block: var(--hk-space-3); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
@@ -1942,8 +1980,6 @@
 .hk-shop-card:has(.hk-shop-card__name a:focus-visible) .hk-shop-card__media { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
 .hk-shop-card:hover .hk-shop-card__name { color: var(--hk-color-text-brand); }
 .hk-shop-card__meta { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--hk-space-2) var(--hk-space-3); font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
-.hk-shop-card__dots { display: inline-flex; gap: var(--hk-space-1); }
-.hk-shop-card__dot { inline-size: 0.75rem; block-size: 0.75rem; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
 @media (max-width: 639px) { .hk-shop-card__name { font-size: var(--hk-text-body-sm); } .hk-shop-card__media img { padding: var(--hk-space-4); } .hk-shop-card__action { inline-size: 2.5rem; block-size: 2.5rem; } }
 
 /* v0.14.0 — offer badge uses the accent (ink text on orange, per contrast rule) */
@@ -3790,11 +3826,11 @@ main .hk-section-head, .hk-split-head { margin-block-end: var(--hk-space-8); }
   .hk-nav--bar .hk-link--nav::after { inset-block-end: 0; block-size: 3px; border-radius: 3px 3px 0 0; }
   .hk-nav__pill { min-block-size: var(--hk-btn-h-sm); }
 }
-/* Main header bar a little taller: 72 px (--hk-header-h), search pill 48 px (D-139) */
+/* Main header bar a little taller: 72 px (--hk-header-h), search pill 40 px (D-139; height changed 7 Dec 2026) */
 @media (min-width: 1024px) {
   .hk-header__bar { min-block-size: var(--hk-header-h); padding-block: var(--hk-space-3); }
-  .hk-header__search .hk-input-group { min-block-size: 3rem; }
-  .hk-header__search .hk-input-group .hk-input { min-block-size: calc(3rem - 2px); }
+  .hk-header__search .hk-input-group { min-block-size: 2.5rem; }
+  .hk-header__search .hk-input-group .hk-input { min-block-size: calc(2.5rem - 2px); }
 }
 
 /* ==========================================================================
@@ -3841,7 +3877,7 @@ main .hk-section-head, .hk-split-head { margin-block-end: var(--hk-space-8); }
    ========================================================================== */
 /* Shared: uppercase orange eyebrow, navy section headings, split head with text + link on the right */
 main .hk-eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-accent); }
-main .hk-section .hk-h2 { color: var(--hk-indigo-700); }
+main .hk-section .hk-h2:not(:where(.hk-on-dark *)) { color: var(--hk-indigo-700); } /* D-295: never on dark bands */
 .hk-nowrap { white-space: nowrap; }
 .hk-split-head--v2 { align-items: end; margin-block-end: var(--hk-space-8); }
 .hk-split-head--v2 .hk-split-head__aside { gap: var(--hk-space-3); align-items: flex-start; }
@@ -4684,11 +4720,7 @@ footer .hk-footer__tagline { font-size: var(--hk-text-body-sm); }
 .hk-need__label.hk-overlay-card { padding: var(--hk-space-5) var(--hk-space-6); }
 
 /* 03 Product cards */
-:root {
-  --hk-badge-bestseller-bg: var(--hk-indigo-500); --hk-badge-bestseller-text: var(--hk-neutral-0);
-  --hk-badge-new-bg: var(--hk-green-800);         --hk-badge-new-text: var(--hk-neutral-0);
-  --hk-badge-sale-bg: var(--hk-amber-600);        --hk-badge-sale-text: var(--hk-neutral-0);
-}
+/* Badge colours now live in tokens.css (dark semantic set, D-265) */
 .hk-shop-card__badge, .hk-shop-card[data-badge] .hk-shop-card__badge { border-radius: var(--hk-radius-md); padding: var(--hk-space-1) 0.625rem; font-weight: var(--hk-weight-semibold); }
 .hk-shop-card--v5 .hk-shop-card__name, .hk-shop-card--v5 .hk-shop-card__name a { font-size: var(--hk-text-body); font-weight: var(--hk-weight-medium); line-height: 1.4; color: var(--hk-color-text-primary); }
 .hk-shop-card--v5 .hk-shop-card__name { min-block-size: calc(2 * 1.4em); overflow-wrap: anywhere; }
@@ -4715,7 +4747,7 @@ footer .hk-footer__tagline { font-size: var(--hk-text-body-sm); }
    royal indigo (indigo-500) = interactive only. Inverse white on dark surfaces is unchanged.
    ========================================================================== */
 /* Headings on light surfaces */
-main :is(h2.hk-h2, h2.hk-h3, .hk-showcase__title, .hk-post--lead .hk-post__title.hk-h3), #events .hk-split-head h2 { color: var(--hk-indigo-800); }
+main :is(h2.hk-h2, h2.hk-h3, .hk-showcase__title, .hk-post--lead .hk-post__title.hk-h3):not(:where(.hk-on-dark *)), #events .hk-split-head h2 { color: var(--hk-indigo-800); } /* D-286: never on dark bands */
 main :is(.hk-catalogue-full, .hk-reseller-card, .hk-newsletter--dark, .hk-hero2) :is(h1, h2, h3, .hk-h3) { color: var(--hk-neutral-0); }
 .hk-footer--light .hk-footer__title, .hk-footer--light .hk-footer__title.hk-footer__follow { color: var(--hk-indigo-800); }
 
@@ -4726,7 +4758,7 @@ main :is(.hk-catalogue-full, .hk-reseller-card, .hk-newsletter--dark, .hk-hero2)
 .hk-post--lead .hk-post__title, .hk-post--lead .hk-post__title a { color: var(--hk-color-text-primary); }
 
 /* Body, metadata */
-main .hk-eyebrow:not(.hk-reseller-card .hk-eyebrow, .hk-newsletter--dark .hk-eyebrow), .hk-post__meta, .hk-stock--sourced { color: var(--hk-neutral-500); }
+main .hk-eyebrow:not(.hk-reseller-card .hk-eyebrow, .hk-newsletter--dark .hk-eyebrow, .hk-on-dark .hk-eyebrow), .hk-post__meta, .hk-stock--sourced { color: var(--hk-neutral-500); }
 
 /* Footer: slate links and contact, muted metadata, royal-indigo hover */
 .hk-footer--light .hk-link--footer, .hk-footer--light .hk-footer__links button.hk-link--footer,
@@ -4882,17 +4914,17 @@ main > .hk-catalogue-full {
 /* v1.3.3 — Catalogue band pattern: fine outline hexagons (echo of the category hexagons), fading in towards the cover (D-174) */
 main > .hk-catalogue-full { position: relative; isolation: isolate;
   background-image: radial-gradient(60% 120% at 85% 50%, color-mix(in srgb, var(--hk-indigo-500) 55%, transparent) 0%, transparent 70%); background-size: auto; }
-main > .hk-catalogue-full::before {
+main > .hk-catalogue-full::before, main > .hk-co-ahead::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1'%3E%3Cpath d='M28 1 L54 16 L54 46 L28 61 L2 46 L2 16 Z'/%3E%3Cpath d='M0 64 L0 94 M56 64 L56 94 M28 61 L28 64'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 56px 97px;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 30%, #000 75%); mask-image: linear-gradient(90deg, transparent 0%, transparent 30%, #000 75%);
 }
-[dir='rtl'] main > .hk-catalogue-full::before { -webkit-mask-image: linear-gradient(270deg, transparent 0%, transparent 30%, #000 75%); mask-image: linear-gradient(270deg, transparent 0%, transparent 30%, #000 75%); }
-@media (max-width: 767px) { main > .hk-catalogue-full::before { -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 35%, #000 80%); mask-image: linear-gradient(180deg, transparent 0%, transparent 35%, #000 80%); } }
+[dir='rtl'] main > .hk-catalogue-full::before, [dir='rtl'] main > .hk-co-ahead::before { -webkit-mask-image: linear-gradient(270deg, transparent 0%, transparent 30%, #000 75%); mask-image: linear-gradient(270deg, transparent 0%, transparent 30%, #000 75%); }
+@media (max-width: 767px) { main > .hk-catalogue-full::before, main > .hk-co-ahead::before { -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 35%, #000 80%); mask-image: linear-gradient(180deg, transparent 0%, transparent 35%, #000 80%); } }
 
-/* v1.3.4 — Catalogue pattern: a true honeycomb (pointy-top hexagons sharing edges, 30 px side), replacing the broken tile of v1.3.3 (D-174) */
-main > .hk-catalogue-full::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='51.9615' height='90' viewBox='0 0 51.9615 90'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1' opacity='.09'%3E%3Cpath d='M25.981 0.000 L51.962 15.000 L51.962 45.000 L25.981 60.000 L0.000 45.000 L0.000 15.000 Z'/%3E%3Cpath d='M0.000 45.000 L25.981 60.000 L25.981 90.000 L0.000 105.000 L-25.981 90.000 L-25.981 60.000 Z'/%3E%3Cpath d='M51.962 45.000 L77.942 60.000 L77.942 90.000 L51.962 105.000 L25.981 90.000 L25.981 60.000 Z'/%3E%3Cpath d='M0.000 -45.000 L25.981 -30.000 L25.981 0.000 L0.000 15.000 L-25.981 0.000 L-25.981 -30.000 Z'/%3E%3Cpath d='M51.962 -45.000 L77.942 -30.000 L77.942 0.000 L51.962 15.000 L25.981 0.000 L25.981 -30.000 Z'/%3E%3C/g%3E%3C/svg%3E"); background-size: 51.9615px 90px; }
+/* v1.3.4 — Catalogue pattern (shared with the About us "Building for tomorrow" band, D-302): a true honeycomb (pointy-top hexagons sharing edges, 30 px side), replacing the broken tile of v1.3.3 (D-174) */
+main > .hk-catalogue-full::before, main > .hk-co-ahead::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='51.9615' height='90' viewBox='0 0 51.9615 90'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1' opacity='.09'%3E%3Cpath d='M25.981 0.000 L51.962 15.000 L51.962 45.000 L25.981 60.000 L0.000 45.000 L0.000 15.000 Z'/%3E%3Cpath d='M0.000 45.000 L25.981 60.000 L25.981 90.000 L0.000 105.000 L-25.981 90.000 L-25.981 60.000 Z'/%3E%3Cpath d='M51.962 45.000 L77.942 60.000 L77.942 90.000 L51.962 105.000 L25.981 90.000 L25.981 60.000 Z'/%3E%3Cpath d='M0.000 -45.000 L25.981 -30.000 L25.981 0.000 L0.000 15.000 L-25.981 0.000 L-25.981 -30.000 Z'/%3E%3Cpath d='M51.962 -45.000 L77.942 -30.000 L77.942 0.000 L51.962 15.000 L25.981 0.000 L25.981 -30.000 Z'/%3E%3C/g%3E%3C/svg%3E"); background-size: 51.9615px 90px; }
 
 /* v1.3.5 — wider open-and-closed catalogue artwork gets a wider art column (D-175) */
 .hk-catalogue-full__img { inline-size: min(100%, 38rem); }
@@ -5118,10 +5150,10 @@ main[tabindex="-1"]:focus, main[tabindex="-1"]:focus-visible, [tabindex="-1"]:no
 /* ==========================================================================
    v1.8.0 — Client round, 2 Dec 2026 (D-190). Tokens only.
    ========================================================================== */
-/* Header logo 60 px on desktop inside the 72 px bar */
+/* Header logo 65 px on desktop inside the 72 px bar (60 px until D-305) */
 @media (min-width: 1024px) {
-  .hk-header__bar { padding-block: calc((var(--hk-header-h) - 3.75rem) / 2); }
-  .hk-header__brand .hk-logo-img { block-size: 3.75rem; }
+  .hk-header__bar { padding-block: calc((var(--hk-header-h) - 4.0625rem) / 2); }
+  .hk-header__brand .hk-logo-img { block-size: 4.0625rem; }
 }
 
 /* Trust strip with ribbons, then the four benefits without a box */
@@ -5315,12 +5347,12 @@ ul.hk-trust-strip[role='list'] { padding: var(--hk-space-3) 13rem; }
   font-family: var(--hk-font-body); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); line-height: 1; white-space: nowrap;
 }
 .hk-filter-chip:hover, .hk-event-pill:hover { border-color: var(--hk-color-border-interactive); background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand); }
-.hk-filter-chip[aria-pressed='true'], .hk-event-pill[aria-selected='true'] { border-color: var(--hk-color-action-primary); background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); font-weight: var(--hk-weight-medium); }
-.hk-filter-chip[aria-pressed='true']::before, .hk-event-pill[aria-selected='true']::before {
+.hk-filter-chip[aria-pressed='true'], .hk-filter-chip:has(> input:checked), .hk-event-pill[aria-selected='true'] { border-color: var(--hk-color-action-primary); background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); font-weight: var(--hk-weight-medium); }
+.hk-filter-chip[aria-pressed='true']::before, .hk-filter-chip:has(> input:checked)::before, .hk-event-pill[aria-selected='true']::before {
   content: 'check_circle'; content: 'check_circle' / ''; inline-size: 1em; overflow: hidden; font: 400 20px/1 'Material Symbols Rounded'; font-feature-settings: 'liga';
   font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; -webkit-font-smoothing: antialiased;
 }
-.hk-filter-chip:focus-visible, .hk-event-pill:focus-visible, .hk-event-pills__more:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-filter-chip:focus-visible, .hk-filter-chip:has(> input:focus-visible), .hk-event-pill:focus-visible, .hk-event-pills__more:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
 .hk-filter-chips { gap: var(--hk-space-2); }
 /* Event row: pills that fit, then "+N more"; phones swipe */
 .hk-event-pills, .hk-event-pills.is-scrollable { align-items: flex-start; flex-wrap: nowrap; gap: var(--hk-space-2); }
@@ -5543,3 +5575,322 @@ ul.hk-trust-strip[role='list'] { padding: var(--hk-space-3) 13rem; }
 #categories .hk-cat-more { margin-block-start: calc(var(--hk-space-8) + var(--hk-space-5)); }
 .hk-cat-cards { isolation: isolate; }
 .hk-cat-cards > .hk-cat-card:is(:hover, .is-match, :has(.hk-cat-card__name:focus-visible)):nth-child(n) { z-index: 20; }
+
+/* ==========================================================================
+   v2.29.0 — Employee and partner gifts: discoverable accordion (client, D-262). Tokens only.
+   Desktop (≥ 1024): open panel ≈ 64 %, the five collapsed panels share the rest equally (flex-grow ratio,
+   so widths animate without jumps). Collapsed panels carry a larger Gabarito label and a circular "add"
+   indicator (Material Symbols, ::after like the pill check); the whole panel is the button. Hover only
+   lightens the wash and brightens the photo; it never opens a panel. Below 1024 the strips give way to a
+   swipeable pill selector (the approved selectable pill) above one image and its card.
+   ========================================================================== */
+.hk-need-pills { display: none; }
+.hk-need, .hk-need.is-open { flex: 1 1 0; min-inline-size: 0; transition: flex-grow var(--hk-duration-slow) var(--hk-ease-standard); }
+.hk-need.is-open { flex-grow: 8.9; } /* 64 % open, 7.2 % per collapsed panel */
+.hk-need__img { transition: filter var(--hk-duration-standard) var(--hk-ease-standard); }
+
+/* Collapsed panel = one full-size button: wash + bottom gradient, label, then the indicator */
+.hk-need__tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--hk-space-4);
+  padding: var(--hk-space-6) 0 var(--hk-space-5); isolation: isolate; opacity: 1;
+  background: linear-gradient(to top, color-mix(in srgb, var(--hk-indigo-900) 90%, transparent) 0%, color-mix(in srgb, var(--hk-indigo-900) 70%, transparent) 50%, color-mix(in srgb, var(--hk-indigo-900) 0%, transparent) 88%);
+  transition: opacity var(--hk-duration-standard) var(--hk-ease-standard) var(--hk-duration-standard);
+}
+.hk-need__tab::before { /* even wash over the whole strip so all five read as one set; lifts on hover */
+  content: ''; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--hk-indigo-900) 22%, transparent);
+  transition: opacity var(--hk-duration-standard) var(--hk-ease-standard);
+}
+.hk-need__tab .hk-need__name, .hk-need__tab:hover .hk-need__name {
+  writing-mode: vertical-rl; transform: rotate(180deg); padding: 0; border-radius: 0; background: none;
+  color: var(--hk-neutral-0); font-family: var(--hk-font-heading); font-size: var(--hk-text-h5); font-weight: var(--hk-weight-semibold);
+  line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: nowrap; text-shadow: 0 1px 2px color-mix(in srgb, var(--hk-indigo-900) 60%, transparent);
+}
+.hk-need__tab::after {
+  content: 'add'; content: 'add' / ''; flex: none; display: grid; place-items: center; inline-size: var(--hk-touch-target); block-size: var(--hk-touch-target); overflow: hidden;
+  border: var(--hk-border-1) solid color-mix(in srgb, var(--hk-neutral-0) 72%, transparent); border-radius: var(--hk-radius-full);
+  background: color-mix(in srgb, var(--hk-neutral-0) 14%, transparent); color: var(--hk-neutral-0);
+  font: 400 24px/1 'Material Symbols Rounded'; font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'FILL' 0, 'wght' var(--ms-wght, 300), 'GRAD' 0, 'opsz' 24;
+  transition: background-color var(--hk-duration-fast) var(--hk-ease-standard), border-color var(--hk-duration-fast) var(--hk-ease-standard), color var(--hk-duration-fast) var(--hk-ease-standard);
+}
+@media (hover: hover) {
+  .hk-need:not(.is-open):hover .hk-need__tab { background: linear-gradient(to top, color-mix(in srgb, var(--hk-indigo-900) 88%, transparent) 0%, color-mix(in srgb, var(--hk-indigo-900) 66%, transparent) 50%, color-mix(in srgb, var(--hk-indigo-900) 0%, transparent) 85%); }
+  .hk-need:not(.is-open):hover .hk-need__tab::before { opacity: 0; }
+  .hk-need:not(.is-open):hover .hk-need__img { filter: brightness(1.08); }
+}
+.hk-need:not(.is-open):hover .hk-need__tab::after, .hk-need__tab:focus-visible::after { border-color: var(--hk-neutral-0); background: var(--hk-neutral-0); color: var(--hk-indigo-800); }
+
+/* Open panel: the button stays in place for focus but shows nothing; the card appears once the width settles */
+.hk-need.is-open .hk-need__tab { opacity: 1; background: none; cursor: default; transition: none; }
+.hk-need.is-open .hk-need__tab::before, .hk-need.is-open .hk-need__tab::after, .hk-need.is-open .hk-need__name { visibility: hidden; }
+.hk-need:not(.is-open) .hk-need__tab { opacity: 1; }
+.hk-need.is-open .hk-need__label { transition: opacity var(--hk-duration-standard) var(--hk-ease-standard) var(--hk-duration-moderate); }
+.hk-need__tab:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--hk-neutral-0), inset 0 0 0 5px var(--hk-color-focus-ring); }
+
+/* The open panel is narrower than before, so its card goes side by side from 700 px of panel width */
+@container (min-width: 700px) {
+  .hk-need__label.hk-overlay-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--hk-space-8); align-items: center; }
+  .hk-need__label.hk-overlay-card .hk-overlay-card__actions { grid-column: 2; grid-row: 1 / span 3; margin: 0; justify-content: flex-end; }
+}
+
+/* Below 1024: pill selector + one image with its card (no narrow strips) */
+.hk-need-pills__list { display: flex; gap: var(--hk-space-2); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin: -4px calc(var(--hk-page-gutter) * -1); padding: 4px var(--hk-page-gutter); scroll-padding-inline: var(--hk-page-gutter); }
+.hk-need-pills__list::-webkit-scrollbar { display: none; }
+@media (max-width: 1023px) {
+  .hk-need-pills { display: block; margin-block-end: var(--hk-space-5); }
+  .hk-needs { display: block; block-size: auto; overflow: hidden; background: none; }
+  .hk-need, .hk-need.is-open { display: none; transition: none; }
+  .hk-need.is-open { display: block; }
+  .hk-need + .hk-need { border: 0; }
+  .hk-need__tab { display: none; }
+  .hk-need__panel { position: relative; inset: auto; aspect-ratio: 16 / 9; }
+  .hk-need.is-open .hk-need__label { transition: none; }
+}
+@media (max-width: 639px) { /* phones: photo on top, the same white card below it (as Corporate events stacks) */
+  .hk-needs { border: var(--hk-border-1) solid var(--hk-color-border); background: var(--hk-color-surface); }
+  .hk-need, .hk-need.is-open { background: var(--hk-color-surface); }
+  .hk-need__panel { aspect-ratio: auto; }
+  .hk-need__img { position: relative; inset: auto; display: block; block-size: auto; aspect-ratio: 16 / 10; }
+  .hk-need__label.hk-overlay-card { position: static; inset: auto; border-radius: 0; padding: var(--hk-space-5) var(--hk-space-5) var(--hk-space-6); }
+  .hk-need__label .hk-overlay-card__text { min-block-size: calc(2 * 1.55em); }
+}
+@media (prefers-reduced-motion: reduce) { .hk-need, .hk-need__img, .hk-need__tab, .hk-need__tab::before, .hk-need__tab::after, .hk-need.is-open .hk-need__label { transition: none; } }
+/* Collapsed labels and indicators fade back in once a closing panel has narrowed, so nothing overlaps mid-move */
+.hk-need:not(.is-open) .hk-need__name, .hk-need:not(.is-open) .hk-need__tab::after { opacity: 1; transition: opacity var(--hk-duration-standard) var(--hk-ease-standard) var(--hk-duration-moderate), background-color var(--hk-duration-fast) var(--hk-ease-standard), border-color var(--hk-duration-fast) var(--hk-ease-standard), color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-need.is-open .hk-need__name, .hk-need.is-open .hk-need__tab::after { opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { .hk-need:not(.is-open) .hk-need__name, .hk-need:not(.is-open) .hk-need__tab::after { transition: none; } }
+
+/* ==========================================================================
+   v2.31.0 — Commerce components (D-265). The global product card, badges,
+   price, stock and image treatment. One component on every page: markup comes
+   only from HK.productCard() and its helpers in main.js. Variants:
+   --compact (recommendations), --standard (homepage rows), --expanded (listing).
+   Variants show fewer parts; they never restyle or reorder them.
+   Documented in documentation/component-guidelines.md § Commerce components.
+   ========================================================================== */
+.hk-shop-card--v5 { min-inline-size: 0; text-align: start; }
+.hk-shop-card--v5 .hk-shop-card__body { flex: 1; align-items: stretch; gap: var(--hk-space-2); padding: var(--hk-space-3) var(--hk-space-2) var(--hk-space-1); text-align: start; }
+
+/* 1. Image: light neutral surface, square, product optically centred at 12 % padding */
+.hk-shop-card--v5 .hk-shop-card__media { position: relative; aspect-ratio: 1; border: 0; border-radius: var(--hk-radius-md); background: var(--hk-neutral-50); overflow: hidden; }
+.hk-shop-card__img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; padding: 12%; mix-blend-mode: multiply; transition: opacity var(--hk-duration-moderate) var(--hk-ease-standard), transform var(--hk-duration-moderate) var(--hk-ease-standard); }
+.hk-shop-card--compact .hk-shop-card__img { padding: 10%; }
+@media (hover: hover) { .hk-shop-card--v5:hover .hk-shop-card__img { transform: scale(1.04); } }
+.hk-shop-card__img--alt { opacity: 0; }
+@media (hover: hover) { .hk-shop-card--v5:hover .has-alt .hk-shop-card__img--alt { opacity: 1; } .hk-shop-card--v5:hover .has-alt .hk-shop-card__img:not(.hk-shop-card__img--alt) { opacity: 0; } }
+.hk-shop-card--v5.is-focused .has-alt .hk-shop-card__img--alt { opacity: 1; }
+.hk-shop-card--v5.is-focused .has-alt .hk-shop-card__img:not(.hk-shop-card__img--alt) { opacity: 0; }
+.hk-shop-card__fallback { display: none; }
+.hk-shop-card__media.is-broken .hk-shop-card__img { visibility: hidden; }
+.hk-shop-card__media.is-broken .hk-shop-card__fallback { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--hk-space-2); color: var(--hk-color-text-secondary); font-size: var(--hk-text-caption); }
+.hk-shop-card__fallback .material-symbols-rounded { font-size: 32px; }
+@media (max-width: 639px) { .hk-shop-card__img { padding: 10%; } }
+
+/* 2. Badges: stacked top-left, two at most, dark semantic fills (tokens.css) */
+.hk-shop-card__badges { position: absolute; inset-block-start: var(--hk-space-3); inset-inline-start: var(--hk-space-3); z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--hk-space-1); max-inline-size: calc(100% - 4.5rem); pointer-events: none; }
+.hk-shop-card__badges .hk-shop-card__badge, .hk-shop-card__badge {
+  position: static; display: inline-block; padding: var(--hk-space-1) 0.625rem; border: 0; border-radius: 6px; box-shadow: none;
+  font-family: var(--hk-font-body); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); line-height: 1.4; letter-spacing: 0; text-transform: none; white-space: nowrap;
+  background: var(--hk-badge-bestseller-bg); color: var(--hk-badge-bestseller-text);
+}
+.hk-shop-card__badges .hk-shop-card__badge--bestseller, .hk-shop-card__badge--bestseller { background: var(--hk-badge-bestseller-bg); color: var(--hk-badge-bestseller-text); }
+.hk-shop-card__badges .hk-shop-card__badge--new, .hk-shop-card__badge--new { background: var(--hk-badge-new-bg); color: var(--hk-badge-new-text); }
+.hk-shop-card__badges .hk-shop-card__badge--sale, .hk-shop-card__badge--sale { background: var(--hk-badge-sale-bg); color: var(--hk-badge-sale-text); }
+.hk-shop-card__badges .hk-shop-card__badge--limited, .hk-shop-card__badge--limited { background: var(--hk-badge-limited-bg); color: var(--hk-badge-limited-text); }
+.hk-shop-card__badges .hk-shop-card__badge--out, .hk-shop-card__badge--out { background: var(--hk-badge-out-bg); color: var(--hk-badge-out-text); }
+.hk-shop-card__badges .hk-shop-card__badge--exclusive, .hk-shop-card__badge--exclusive { background: var(--hk-badge-exclusive-bg); color: var(--hk-badge-exclusive-text); }
+@media (max-width: 479px) { .hk-shop-card__badges { inset-block-start: var(--hk-space-2); inset-inline-start: var(--hk-space-2); } .hk-shop-card__badges .hk-shop-card__badge { padding: 2px var(--hk-space-2); } }
+/* Product attribute tags (eco, recycled, made in UAE…): never on the image; filters and product details only */
+.hk-tag { display: inline-flex; align-items: center; gap: var(--hk-space-1); min-block-size: 1.5rem; padding: 0 var(--hk-space-2); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: 6px; background: var(--hk-color-surface); color: var(--hk-color-text-secondary); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); line-height: 1.4; }
+.hk-tag .material-symbols-rounded { font-size: 16px; }
+
+/* 3. Wishlist, compare (and quick view): top-right column on the image; chosen ones stay visible */
+.hk-shop-card--v5 .hk-shop-card__actions { inset-block: var(--hk-space-2) auto; inset-inline: auto var(--hk-space-2); flex-direction: column; justify-content: flex-start; gap: var(--hk-space-2); }
+.hk-shop-card--v5 .hk-shop-card__action { inline-size: 2.5rem; block-size: 2.5rem; box-shadow: var(--hk-shadow-1); }
+.hk-shop-card--v5 .hk-shop-card__action .material-symbols-rounded { font-size: 20px; }
+.hk-shop-card--v5:has(.hk-shop-card__action[aria-pressed='true']) .hk-shop-card__actions { opacity: 1; transform: none; }
+@media (hover: hover) { .hk-shop-card--v5:not(:hover):not(:focus-within) .hk-shop-card__action:not([aria-pressed='true']) { opacity: 0; } }
+.hk-shop-card--v5 .hk-shop-card__action:not([aria-pressed='true']) { transition: opacity var(--hk-duration-fast) var(--hk-ease-standard), background-color var(--hk-duration-fast) var(--hk-ease-standard); }
+
+/* 4–6. Code (and brand), name, specifications */
+.hk-shop-card__code { margin: 0; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); line-height: 1.4; letter-spacing: 0.02em; color: var(--hk-color-text-secondary); font-variant-numeric: tabular-nums; }
+.hk-shop-card__brand { font-weight: var(--hk-weight-regular); letter-spacing: 0; }
+.hk-shop-card--v5 .hk-shop-card__code + .hk-shop-card__name { margin-block-start: calc(var(--hk-space-1) * -1); }
+.hk-shop-card--v5 .hk-shop-card__name, .hk-shop-card--v5 .hk-shop-card__name a { font-family: var(--hk-font-body); font-size: var(--hk-text-body); font-weight: var(--hk-weight-medium); line-height: 1.4; color: var(--hk-color-text-primary); }
+.hk-shop-card--v5 .hk-shop-card__name { min-block-size: calc(2 * 1.4em); overflow-wrap: anywhere; }
+.hk-shop-card--expanded .hk-shop-card__name { min-block-size: 0; }
+.hk-shop-card__specs { margin: 0; font-size: var(--hk-text-body-sm); line-height: 1.4; color: var(--hk-color-text-secondary); }
+
+/* 7. Swatches: small hexagons, aligned to the text edge (hit area overhangs into the padding) */
+.hk-shop-card__swatches { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-1); margin-inline-start: calc((var(--hk-swatch-hit-sm) - var(--hk-swatch-sm) * var(--hk-hex-ratio)) / -2); }
+
+/* 8–9. Price and stock on one row (stacked on narrow cards) */
+.hk-shop-card--v5 .hk-shop-card__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--hk-space-3); margin-block-start: auto; padding-block-start: var(--hk-space-1); }
+@media (max-width: 639px) { .hk-shop-card--v5 .hk-shop-card__row { flex-direction: column; align-items: flex-start; } }
+
+/* 10. Context-sensitive action */
+.hk-shop-card__cta-wrap { position: relative; z-index: 2; margin-block-start: var(--hk-space-2); }
+.hk-shop-card__cta-wrap .hk-shop-card__cta { inline-size: 100%; text-decoration: none; }
+
+/* Price: one presentation for fixed, from, promotional, quantity-based and on-request prices */
+.hk-shop-card .hk-price, .hk-price--inline { margin: 0; display: flex; flex-flow: row wrap; align-items: baseline; gap: 0 var(--hk-space-1); font-variant-numeric: tabular-nums lining-nums; }
+.hk-shop-card .hk-price__now, .hk-price--inline .hk-price__now { font-family: var(--hk-font-body); font-size: 1.25rem; font-weight: var(--hk-weight-semibold); line-height: 1.3; color: var(--hk-color-text-primary); white-space: nowrap; }
+.hk-price__from, .hk-price__unit { font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-regular); color: var(--hk-color-text-secondary); }
+.hk-price__was { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); text-decoration: line-through; white-space: nowrap; }
+.hk-price__note { flex-basis: 100%; font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
+.hk-price--request .hk-price__now, .hk-shop-card--v5 .hk-price--request .hk-price__now { font-size: var(--hk-text-body); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); white-space: normal; }
+@media (max-width: 639px) { .hk-shop-card--v5 .hk-price__now { font-size: 1.125rem; } }
+
+/* Stock: one semantic set. Family-level on cards; variant-level ("Black: in stock") where data exists */
+.hk-stock { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 0.8125rem; font-weight: var(--hk-weight-regular); line-height: 1.5; }
+.hk-stock::before { content: ''; inline-size: 6px; block-size: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.hk-stock--in { color: var(--hk-color-success-text); }
+.hk-stock--low { color: var(--hk-color-warning-text); }
+.hk-stock--mto { color: var(--hk-color-text-brand); }
+.hk-stock--sourced { color: var(--hk-color-text-secondary); }
+.hk-stock--sourced::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+.hk-stock--out { color: var(--hk-color-error-text); }
+.hk-stock__variant { font-weight: var(--hk-weight-medium); }
+.hk-stock__qty { color: var(--hk-color-text-secondary); }
+/* Price and stock always share one line on cards from 640 px (D-267); a narrow row drops "on request" from
+   "Sourced on request" instead of pushing the stock onto its own line */
+@media (min-width: 640px) {
+  .hk-shop-card--v5 .hk-shop-card__row { flex-wrap: nowrap; align-items: baseline; container-type: inline-size; }
+  .hk-shop-card--v5 .hk-shop-card__row .hk-price { min-inline-size: 0; }
+  .hk-shop-card--v5 .hk-shop-card__row .hk-stock { white-space: nowrap; }
+}
+@container (max-width: 17.5rem) { .hk-stock__more { display: none; } }
+
+@media (prefers-reduced-motion: reduce) { .hk-shop-card__img, .hk-shop-card--v5 .hk-shop-card__action { transition: none; } .hk-shop-card--v5:hover .hk-shop-card__img { transform: none; } }
+
+/* ==========================================================================
+   v2.33.0 — Option pill, global (D-270). Moved unchanged from product.css (configurator, D-235/D-266)
+   so any page can use it: native radio or checkbox inside a bordered 8 px label; checked = soft indigo
+   fill, indigo border and a check icon (never colour alone). Product-page layouts (tiles, groups) stay in product.css.
+   Radio inside a pill chip: .hk-filter-chip > input (visually hidden) uses the chip's selected state above.
+   ========================================================================== */
+.hk-opts { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); }
+.hk-opt { position: relative; display: inline-flex; align-items: center; gap: var(--hk-space-2); min-block-size: var(--hk-touch-target); padding: var(--hk-space-2) var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border-strong); border-radius: var(--hk-radius-base); background: var(--hk-color-surface); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); cursor: pointer; user-select: none; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard), background-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-opt input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.hk-opt__check { display: none; font-size: 18px; }
+.hk-opt:hover { border-color: var(--hk-color-border-interactive); background: var(--hk-color-bg-brand-soft); }
+.hk-opt:has(input:checked) { border-color: var(--hk-color-action-primary); background: var(--hk-color-bg-brand-soft); color: var(--hk-indigo-700); box-shadow: inset 0 0 0 1px var(--hk-color-action-primary); }
+.hk-opt:has(input:checked) .hk-opt__check { display: inline; }
+.hk-opt:has(input:focus-visible) { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-opt.is-blocked { border-style: dashed; border-color: var(--hk-color-border); background: var(--hk-color-surface-sunken); color: var(--hk-color-text-muted); cursor: not-allowed; }
+.hk-opt.is-blocked .hk-opt__label { text-decoration: line-through; text-decoration-color: var(--hk-color-text-muted); }
+.hk-opt.is-blocked:has(input:checked) { border-style: solid; border-color: var(--hk-color-border-error); background: var(--hk-color-error-bg); color: var(--hk-color-error-text); box-shadow: inset 0 0 0 1px var(--hk-color-border-error); }
+.hk-opt__hint { font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); }
+
+.hk-filter-chip > input { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hk-filter-chip:has(> input) { position: relative; }
+
+/* ==========================================================================
+   v2.35.0 — Product utility actions (D-272)
+   Wishlist, Compare and Share on every product detail page: one light row of icon-and-text buttons at the top of
+   the order section (after the price and its conditions, before "Configure and order" / "Choose and order").
+   Brand indigo text-link colour, no borders, backgrounds or shadows; 44 px targets; underline on hover; focus ring.
+   Selected (aria-pressed): filled heart or check icon and a semibold label, never colour alone.
+   A subtle divider separates the row from the order section. Wraps naturally on narrow screens.
+   ========================================================================== */
+.hk-pdp-utils { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--hk-space-6); margin: 0 0 var(--hk-space-6); padding: 0 0 var(--hk-space-2); border-block-end: var(--hk-border-1) solid var(--hk-color-border-subtle); list-style: none; }
+.hk-pdp-util { display: inline-flex; align-items: center; gap: var(--hk-space-2); min-block-size: var(--hk-touch-target); margin-inline: calc(-1 * var(--hk-space-1)); padding: 0 var(--hk-space-1); border: 0; border-radius: var(--hk-radius-xs); background: none; font-family: var(--hk-font-body); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); line-height: 1.3; color: var(--hk-color-text-link); cursor: pointer; transition: color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-pdp-util__icon { flex: none; font-size: 20px; }
+.hk-pdp-util:hover { color: var(--hk-color-text-link-hover); }
+.hk-pdp-util:hover .hk-pdp-util__label { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.hk-pdp-util:active { color: var(--hk-indigo-800); }
+.hk-pdp-util:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-pdp-util[aria-pressed='true'] { font-weight: var(--hk-weight-semibold); }
+.hk-pdp-util[aria-pressed='true'] .hk-pdp-util__icon { font-variation-settings: 'FILL' 1, 'wght' var(--ms-wght, 300), 'GRAD' 0, 'opsz' 20; }
+@media (prefers-reduced-motion: reduce) { .hk-pdp-util { transition: none; } }
+
+
+/* ==========================================================================
+   v2.38.0 — Giftmate brand characters (D-280). Registered artwork only (assets/images/giftmates/),
+   never recoloured or redrawn. Sizes: avatar 56 px (portrait crop in a warm-ivory circle), sidebar 120 px
+   tall, empty 88 px circle, story 208–288 px tall. Surfaces: the cool neutral --hk-color-bg-alt for assistance blocks (D-294), warm ivory or white elsewhere; no
+   red or yellow backgrounds, no shadows, no speech bubbles, no animation.
+   .hk-assist--inline / --sidebar: the compact assistance block (HK.assistHTML): figure, title, one line,
+   one text link. The large .hk-assist panel above is unchanged.
+   ========================================================================== */
+.hk-giftmate { display: block; max-inline-size: none; block-size: auto; }
+.hk-giftmate--avatar, .hk-giftmate--empty { inline-size: 3.5rem; block-size: 3.5rem; border-radius: var(--hk-radius-full); background: var(--hk-color-surface); object-fit: cover; }
+.hk-giftmate--empty { inline-size: 5.5rem; block-size: 5.5rem; background: var(--hk-color-surface); }
+.hk-giftmate--sidebar { inline-size: auto; block-size: 7.5rem; }
+.hk-giftmate--story { inline-size: auto; block-size: clamp(13rem, 10.5rem + 6vw, 18rem); }
+
+/* D-294: one global assistance surface: the cool neutral of "Your estimate" (--hk-color-bg-alt), no border, no shadow, card radius */
+.hk-assist.hk-assist--inline, .hk-assist.hk-assist--sidebar {
+  display: flex; align-items: center; gap: var(--hk-space-4); padding: var(--hk-space-4) var(--hk-space-5); grid-template-columns: none;
+  border: 0; border-radius: var(--hk-card-radius); background: var(--hk-color-bg-alt); box-shadow: none;
+}
+.hk-assist--inline .hk-giftmate--avatar { inline-size: 4rem; block-size: 4rem; }
+.hk-assist__figure { flex: none; display: block; }
+.hk-assist__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--hk-space-1); min-inline-size: 0; }
+.hk-assist__title { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h6); font-weight: var(--hk-weight-semibold); line-height: var(--hk-leading-ui); color: var(--hk-color-text-primary); }
+.hk-assist__text { margin: 0; font-size: var(--hk-text-body-sm); line-height: var(--hk-leading-body); color: var(--hk-color-text-secondary); }
+.hk-assist__cta { margin-block-start: var(--hk-space-1); color: var(--hk-color-text-link); }
+/* Sidebar: text first, the waist-up figure standing on the bottom edge */
+.hk-assist.hk-assist--sidebar { flex-direction: row-reverse; align-items: flex-end; justify-content: space-between; gap: var(--hk-space-2); padding: var(--hk-space-5) var(--hk-space-3) 0 var(--hk-space-5); overflow: hidden; }
+.hk-assist--sidebar .hk-assist__body { padding-block-end: var(--hk-space-5); }
+.hk-assist--sidebar .hk-assist__figure { margin-inline-end: calc(var(--hk-space-1) * -1); }
+
+/* Empty states with a Giftmate: the portrait replaces the icon circle */
+.hk-empty__giftmate { display: block; margin-inline: auto; }
+
+/* WhatsApp: the button stays the official icon and goes straight to WhatsApp; on hover and keyboard focus a label
+   with Mrs Giftmate names who answers. Decorative for assistive tech (the link has its own name). */
+.hk-whatsapp__label {
+  position: absolute; inset-block-start: 50%; inset-inline-end: calc(100% + var(--hk-space-3)); display: flex; align-items: center; gap: var(--hk-space-2);
+  padding: var(--hk-space-1) var(--hk-space-4) var(--hk-space-1) var(--hk-space-1); border: var(--hk-border-1) solid var(--hk-color-border-subtle); border-radius: var(--hk-radius-full);
+  background: var(--hk-color-surface); color: var(--hk-color-text-primary); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); white-space: nowrap;
+  opacity: 0; visibility: hidden; transform: translateY(-50%); pointer-events: none; transition: opacity var(--hk-duration-standard) var(--hk-ease-standard), visibility 0s linear var(--hk-duration-standard);
+}
+.hk-whatsapp__label .hk-giftmate { inline-size: 2.25rem; block-size: 2.25rem; }
+[dir='rtl'] .hk-whatsapp__label { padding: var(--hk-space-1) var(--hk-space-1) var(--hk-space-1) var(--hk-space-4); }
+@media (hover: hover) { .hk-whatsapp:hover .hk-whatsapp__label { opacity: 1; visibility: visible; transition-delay: 0s; } }
+.hk-whatsapp:focus-visible .hk-whatsapp__label { opacity: 1; visibility: visible; transition-delay: 0s; }
+@media (max-width: 639px) { .hk-whatsapp__label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hk-whatsapp__label { transition: none; } }
+/* Homepage bulk-order card: registered Mr Giftmate (standing) replaces the rendered pair (D-280). A tall, narrow
+   figure standing on the card's bottom edge; never mirrored in RTL (his shirt carries lettering). */
+.hk-bulk-card--mascot.hk-bulk-card--giftmate { --mascot-w: 5rem; padding-inline-end: calc(var(--mascot-w) + var(--hk-space-8)); }
+.hk-bulk-card--mascot.hk-bulk-card--giftmate .hk-bulk-card__head, .hk-bulk-card--mascot.hk-bulk-card--giftmate > p { padding-inline-end: 0; }
+.hk-bulk-card--mascot.hk-bulk-card--giftmate .hk-bulk-card__mascot-img {
+  inset-block: auto 0; inset-inline-end: var(--hk-space-5); inline-size: auto; block-size: calc(100% - var(--hk-space-5)); max-block-size: 15rem;
+  aspect-ratio: 173 / 560; object-fit: contain; object-position: 50% 100%; transform: none;
+}
+[dir='rtl'] .hk-bulk-card--mascot.hk-bulk-card--giftmate .hk-bulk-card__mascot-img { transform: none; }
+@media (min-width: 640px) { .hk-bulk-card--mascot.hk-bulk-card--giftmate { --mascot-w: 6rem; } .hk-bulk-card--mascot.hk-bulk-card--giftmate .hk-bulk-card__mascot-img { max-block-size: 19rem; } }
+@media (min-width: 1280px) {
+  .hk-bulk-card--mascot.hk-bulk-card--giftmate { --mascot-w: 7.5rem; padding-inline-end: calc(var(--mascot-w) + var(--hk-space-12)); }
+  .hk-bulk-card--mascot.hk-bulk-card--giftmate .hk-bulk-card__mascot-img { inset-inline-end: var(--hk-space-10); block-size: calc(100% - var(--hk-space-6)); max-block-size: 24rem; }
+}
+/* Meet your Giftmates (About, D-280): one balanced composition on warm ivory. The pair stands in the middle; each
+   character's role sits on their own side. Phones: art first, the two roles below. No CTAs, no shadows. */
+.hk-giftmates {
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--hk-space-6);
+  padding: var(--hk-space-8) var(--hk-space-6) 0; border-radius: var(--hk-banner-radius); background: var(--hk-color-bg-warm); overflow: hidden; text-align: center;
+}
+.hk-giftmates__lead { margin: 0; max-inline-size: 36rem; font-size: var(--hk-text-body-lg); line-height: 1.5; color: var(--hk-color-text-secondary); }
+.hk-giftmates__char { max-inline-size: 22rem; }
+.hk-giftmates__role { margin: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-brand); }
+.hk-giftmates__name { margin: var(--hk-space-1) 0 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h4); font-weight: var(--hk-weight-semibold); line-height: 1.25; color: var(--hk-color-text-primary); }
+.hk-giftmates__text { margin: var(--hk-space-2) 0 0; font-size: 0.9375rem; line-height: 1.55; color: var(--hk-color-text-secondary); }
+.hk-giftmates__art { order: -1; grid-row: auto; align-self: end; }
+@media (max-width: 767px) { .hk-giftmates { padding-block-end: var(--hk-space-8); } .hk-giftmates__art { block-size: 15rem; } }
+@media (min-width: 768px) {
+  .hk-giftmates { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: var(--hk-space-10); padding: var(--hk-space-10) var(--hk-space-10) 0; }
+  .hk-giftmates__lead { grid-column: 1 / -1; }
+  .hk-giftmates__art { order: 0; grid-column: 2; grid-row: 2; }
+  .hk-giftmates__char--mrs { grid-column: 1; grid-row: 2; justify-self: end; text-align: end; }
+  .hk-giftmates__char--mr { grid-column: 3; grid-row: 2; justify-self: start; text-align: start; }
+}
+.hk-assist__cta { display: inline-flex; inline-size: fit-content; align-items: center; gap: var(--hk-space-1); text-wrap: balance; }
+.hk-assist--sidebar .hk-giftmate--sidebar { block-size: 7rem; }
+/* A wrapped CTA keeps its arrow after the last word */
+.hk-assist--sidebar .hk-assist__cta { display: inline; }
+.hk-assist--sidebar .hk-assist__cta .material-symbols-rounded { vertical-align: -4px; margin-inline-start: var(--hk-space-1); }
+.hk-assist--sidebar .hk-assist__body { display: block; }
+.hk-assist--sidebar .hk-assist__text { margin-block-start: var(--hk-space-1); }
+.hk-assist--sidebar .hk-assist__cta { display: inline-block; margin-block-start: var(--hk-space-2); }

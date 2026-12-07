@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,200..300,0..1,0&display=block">
 
-  <link rel="stylesheet" href="assets/css/tokens.css?v=2.12.2">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=2.31.0">
   <link rel="stylesheet" href="assets/css/styles.css?v=2.12.2">
-  <link rel="stylesheet" href="assets/css/components.css?v=2.12.2">
+  <link rel="stylesheet" href="assets/css/components.css?v=2.53.0">
   <link rel="stylesheet" href="assets/css/home.css?v=2.12.2">
-  <link rel="stylesheet" href="assets/css/corporate.css?v=2.28.2">
-  <link rel="stylesheet" href="assets/css/listing.css?v=2.14.4">
+  <link rel="stylesheet" href="assets/css/corporate.css?v=2.54.1">
+  <link rel="stylesheet" href="assets/css/listing.css?v=2.38.0">
 
   <!-- Tailwind CSS v3 Play CDN for the prototype; replace with compiled CSS in production -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
@@ -167,40 +167,88 @@
       </div>
     </section>
 
-    <!-- 02 · Form (60) and contact details (40). Only verified details from the site footer are shown. -->
-    <section class="hk-section hk-section--compact" aria-label="Send a message and contact details">
+    <!-- 02 · How can we help you? (D-270, client mock-up): one card with three ways to connect (option pills switch the panel),
+         and the dark "Contact our team" panel. Only verified details from the site footer are shown. -->
+    <section class="hk-section hk-section--compact" aria-label="Ways to contact us">
       <div class="hk-container hk-co-contact">
-        <form class="hk-co-form" id="contact-form" data-co-form="contact" novalidate aria-labelledby="cf-title">
-          <h2 class="hk-h3 hk-co-form__title" id="cf-title">Send us a message</h2>
-          <p class="hk-co-form__intro">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
-          <div class="hk-co-form__summary" data-co-summary tabindex="-1" hidden></div>
-          <div class="hk-co-topics"><p class="hk-label" id="cf-topics-label">What can we help with?</p><div class="hk-filter-chips" role="group" aria-labelledby="cf-topics-label" aria-describedby="cf-topics-hint"><button type="button" class="hk-filter-chip" aria-pressed="false" data-co-topic="Product question">Product question</button><button type="button" class="hk-filter-chip" aria-pressed="false" data-co-topic="Branding and printing">Branding and printing</button><button type="button" class="hk-filter-chip" aria-pressed="false" data-co-topic="Bulk order">Bulk order</button><button type="button" class="hk-filter-chip" aria-pressed="false" data-co-topic="Quotation">Quotation</button><button type="button" class="hk-filter-chip" aria-pressed="false" data-co-topic="Reseller enquiry">Reseller enquiry</button><button type="button" class="hk-filter-chip" aria-pressed="false" data-co-topic="Something else">Something else</button></div><p class="sr-only" id="cf-topics-hint">Choosing a topic fills in the subject.</p></div>
-          <div class="hk-form-grid">
-            <div class="hk-field hk-field--float"><input class="hk-input" id="cf-first" placeholder=" " name="firstName" required autocomplete="given-name" data-co-name="your first name"><label class="hk-label" for="cf-first">First name<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
-            <div class="hk-field hk-field--float"><input class="hk-input" id="cf-last" placeholder=" " name="lastName" required autocomplete="family-name" data-co-name="your last name"><label class="hk-label" for="cf-last">Last name<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
-            <div class="hk-field hk-field--float"><input class="hk-input" id="cf-email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="name@company.com" data-co-name="your email"><label class="hk-label" for="cf-email">Email<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
-            <div class="hk-field hk-field--float"><input class="hk-input" id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="+971 50 123 4567" pattern="^\+?[0-9][0-9\s\-]{6,17}$" data-co-name="your phone number" data-co-pattern-msg="Enter a phone number with 7–15 digits."><label class="hk-label" for="cf-phone">Phone <span class="hk-label__opt">(optional)</span></label></div>
-            <div class="hk-field hk-field--float hk-field--float-select hk-span-full"><select class="hk-select" id="cf-subject" name="subject" required data-co-name="a subject" data-co-verb="Choose"><option value="">Choose a subject</option><option>Product question</option><option>Branding and printing</option><option>Bulk order</option><option>Quotation</option><option>Reseller enquiry</option><option>Existing order</option><option>Something else</option></select><label class="hk-label" for="cf-subject">Subject<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
-            <div class="hk-field hk-field--float hk-field--float-textarea hk-span-full"><textarea class="hk-textarea" id="cf-message" placeholder=" " name="message" required minlength="10" maxlength="2000" rows="6" data-co-name="your message" aria-describedby="cf-message-count"></textarea><label class="hk-label" for="cf-message">Message<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label><p class="hk-co-count" id="cf-message-count" data-co-count>0 / 2000</p></div>
-          </div>
-          <div class="hk-co-form__footer">
-            <button type="submit" class="hk-btn hk-btn--lg"><span>Send message</span></button>
-            <p class="hk-co-form__note">We use your details only to reply to your message. Read our <a href="#" data-route="privacy-policy">privacy policy</a>.</p>
-          </div>
-          <div class="hk-co-form__status" data-co-status tabindex="-1" hidden></div>
-        </form>
+        <div class="hk-co-form hk-co-help" data-co-modes>
+          <h2 class="hk-h3 hk-co-form__title" id="help-title">How can we help you?</h2>
+          <fieldset class="hk-co-modes">
+            <legend class="hk-co-form__intro">Choose how you would like to connect with our team.</legend>
+            <div class="hk-opts hk-co-modes__list">
+              <label class="hk-opt hk-co-mode"><input type="radio" name="contact-mode" value="message" aria-controls="mode-message" checked><span class="material-symbols-rounded hk-co-mode__icon" aria-hidden="true">mail</span><span class="hk-opt__label">Send a message</span><span class="material-symbols-rounded hk-opt__check" aria-hidden="true">check_circle</span></label>
+              <label class="hk-opt hk-co-mode"><input type="radio" name="contact-mode" value="meeting" aria-controls="mode-meeting"><span class="material-symbols-rounded hk-co-mode__icon" aria-hidden="true">video_call</span><span class="hk-opt__label">Book an online meeting</span><span class="material-symbols-rounded hk-opt__check" aria-hidden="true">check_circle</span></label>
+              <label class="hk-opt hk-co-mode"><input type="radio" name="contact-mode" value="callback" aria-controls="mode-callback"><span class="material-symbols-rounded hk-co-mode__icon" aria-hidden="true">phone_callback</span><span class="hk-opt__label">Request a callback</span><span class="material-symbols-rounded hk-opt__check" aria-hidden="true">check_circle</span></label>
+            </div>
+          </fieldset>
 
-        <aside class="hk-co-info" aria-labelledby="ci-title">
-          <h2 class="hk-h4 hk-co-info__title" id="ci-title">Contact details</h2>
-          <ul class="hk-co-info__list" role="list">
-            <li class="hk-co-info__item"><span class="material-symbols-rounded" aria-hidden="true">call</span><div><span class="hk-co-info__label">Phone</span><a class="hk-co-info__value" href="tel:+971521294390" dir="ltr">+971 52 129 4390</a></div></li>
-            <li class="hk-co-info__item"><span class="material-symbols-rounded" aria-hidden="true">chat</span><div><span class="hk-co-info__label">WhatsApp</span><a class="hk-co-info__value" href="https://wa.me/971521294390?text=Hello%20HAK%20Plus%2C%20I%27d%20like%20help%20with%20corporate%20gifts." target="_blank" rel="noopener">Chat with us<span class="sr-only"> on WhatsApp (opens in a new tab)</span></a></div></li>
-            <li class="hk-co-info__item"><span class="material-symbols-rounded" aria-hidden="true">mail</span><div><span class="hk-co-info__label">Email</span><a class="hk-co-info__value" href="mailto:enquiries@hakplus.com">enquiries@hakplus.com</a></div></li>
-            <li class="hk-co-info__item"><span class="material-symbols-rounded" aria-hidden="true">schedule</span><div><span class="hk-co-info__label">Working hours</span><span class="hk-co-info__value">9 AM to 6 PM</span></div></li>
+          <!-- Send a message -->
+          <form class="hk-co-mode-panel" id="mode-message" data-co-mode="message" data-co-form="contact" novalidate aria-label="Send a message">
+            <p class="hk-co-form__intro">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+            <div class="hk-co-form__summary" data-co-summary tabindex="-1" hidden></div>
+            <fieldset class="hk-co-topics" data-co-choice>
+              <legend class="hk-label">What is your enquiry about?<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></legend>
+              <div class="hk-filter-chips"><label class="hk-filter-chip"><input type="radio" name="subject" value="Product enquiry" id="cf-topic-0" required data-co-name="what your enquiry is about" data-co-verb="Choose"><span>Product enquiry</span></label><label class="hk-filter-chip"><input type="radio" name="subject" value="Branding and printing" id="cf-topic-1"><span>Branding and printing</span></label><label class="hk-filter-chip"><input type="radio" name="subject" value="Bulk order" id="cf-topic-2"><span>Bulk order</span></label><label class="hk-filter-chip"><input type="radio" name="subject" value="Quotation" id="cf-topic-3"><span>Quotation</span></label><label class="hk-filter-chip"><input type="radio" name="subject" value="Reseller enquiry" id="cf-topic-4"><span>Reseller enquiry</span></label><label class="hk-filter-chip"><input type="radio" name="subject" value="Other" id="cf-topic-5"><span>Other</span></label></div>
+            </fieldset>
+            <div class="hk-form-grid">
+              <div class="hk-field hk-field--float"><input class="hk-input" id="cf-first" placeholder=" " name="firstName" required autocomplete="given-name" data-co-name="your first name"><label class="hk-label" for="cf-first">First name<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
+              <div class="hk-field hk-field--float"><input class="hk-input" id="cf-last" placeholder=" " name="lastName" required autocomplete="family-name" data-co-name="your last name"><label class="hk-label" for="cf-last">Last name<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
+              <div class="hk-field hk-field--float"><input class="hk-input" id="cf-email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder=" " data-co-name="your email address"><label class="hk-label" for="cf-email">Email address<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
+              <div class="hk-field hk-field--float"><input class="hk-input" id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder=" " pattern="^\+?[0-9][0-9\s\-]{6,17}$" data-co-name="your phone number" data-co-pattern-msg="Enter a phone number with 7–15 digits."><label class="hk-label" for="cf-phone">Phone number <span class="hk-label__opt">(optional)</span></label></div>
+              <div class="hk-field hk-field--float hk-field--float-textarea hk-span-full"><textarea class="hk-textarea" id="cf-message" placeholder=" " name="message" required minlength="10" maxlength="2000" rows="6" data-co-name="your message" aria-describedby="cf-message-count"></textarea><label class="hk-label" for="cf-message">Message<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label><p class="hk-co-count" id="cf-message-count" data-co-count>0 / 2,000</p></div>
+            </div>
+            <div class="hk-co-form__footer">
+              <button type="submit" class="hk-btn hk-btn--lg"><span>Send message</span><span class="material-symbols-rounded icon-dir" aria-hidden="true">send</span></button>
+              <p class="hk-co-form__note">We use your details only to respond to your enquiry. Read our <a href="#" data-route="privacy-policy">privacy policy</a>.</p>
+            </div>
+            <div class="hk-co-form__status" data-co-status tabindex="-1" hidden></div>
+          </form>
+
+          <!-- Book an online meeting: the booking page address goes in BOOKING_URL (corporate.js); until then the button opens the meeting request form -->
+          <div class="hk-co-mode-panel" id="mode-meeting" data-co-mode="meeting" role="group" aria-labelledby="meeting-panel-title" hidden>
+            <h3 class="hk-h4 hk-co-mode-panel__title" id="meeting-panel-title">Discuss your requirements with our team</h3>
+            <p class="hk-co-mode-panel__lead">Connect with our team to discuss corporate gifting, branding, product sourcing or bulk-order requirements.</p>
+            <p class="hk-co-note"><span class="material-symbols-rounded" aria-hidden="true">calendar_month</span><span data-co-booking-note>Choose a preferred date and time, and our team will confirm the meeting by email.</span></p>
+            <div class="hk-co-form__footer">
+              <a class="hk-btn hk-btn--lg" href="#" data-co-booking hidden><span>Book an online meeting</span><span class="sr-only"> (opens in a new tab)</span><span class="material-symbols-rounded" aria-hidden="true">open_in_new</span></a>
+              <button type="button" class="hk-btn hk-btn--lg" data-hk-dialog-open="meeting-dialog" data-co-booking-fallback><span>Book an online meeting</span><span class="material-symbols-rounded" aria-hidden="true">video_call</span></button>
+              <p class="hk-co-form__note">Prefer a phone call? <button type="button" class="hk-link" data-co-mode-go="callback">Request a callback</button></p>
+            </div>
+          </div>
+
+          <!-- Request a callback -->
+          <form class="hk-co-mode-panel" id="mode-callback" data-co-mode="callback" data-co-form="callback" novalidate aria-labelledby="callback-panel-title" hidden>
+            <h3 class="hk-h4 hk-co-mode-panel__title" id="callback-panel-title">Let us call you back</h3>
+            <p class="hk-co-mode-panel__lead">Share your contact details and our team will get in touch to discuss your requirements.</p>
+            <div class="hk-co-form__summary" data-co-summary tabindex="-1" hidden></div>
+            <div class="hk-form-grid">
+              <div class="hk-field hk-field--float"><input class="hk-input" id="cb2-first" placeholder=" " name="firstName" required autocomplete="given-name" data-co-name="your first name"><label class="hk-label" for="cb2-first">First name<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
+              <div class="hk-field hk-field--float"><input class="hk-input" id="cb2-last" placeholder=" " name="lastName" required autocomplete="family-name" data-co-name="your last name"><label class="hk-label" for="cb2-last">Last name<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
+              <div class="hk-field hk-field--float hk-span-full"><input class="hk-input" id="cb2-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" dir="ltr" placeholder=" " pattern="^\+?[0-9][0-9\s\-]{6,17}$" data-co-name="your phone number" data-co-pattern-msg="Enter a phone number with 7–15 digits."><label class="hk-label" for="cb2-phone">Phone number<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
+            </div>
+            <div class="hk-co-form__footer">
+              <button type="submit" class="hk-btn hk-btn--lg"><span>Request a callback</span><span class="material-symbols-rounded" aria-hidden="true">phone_callback</span></button>
+              <p class="hk-co-form__note">We use your details only to respond to your request. Read our <a href="#" data-route="privacy-policy">privacy policy</a>.</p>
+            </div>
+            <div class="hk-co-form__status" data-co-status tabindex="-1" hidden></div>
+          </form>
+        </div>
+
+        <aside class="hk-co-team" aria-labelledby="ci-title">
+          <h2 class="hk-h4 hk-co-team__title" id="ci-title">Contact our team</h2>
+          <p class="hk-co-team__lead">Prefer to connect with us directly? Choose the contact option that works best for you.</p>
+          <ul class="hk-co-team__list" role="list">
+            <li class="hk-co-team__item"><span class="material-symbols-rounded" aria-hidden="true">call</span><div><span class="hk-co-team__label">Call us</span><a class="hk-co-team__value" href="tel:+971521294390" dir="ltr">+971 52 129 4390</a></div></li>
+            <li class="hk-co-team__item"><span class="material-symbols-rounded" aria-hidden="true">mail</span><div><span class="hk-co-team__label">Email us</span><a class="hk-co-team__value" href="mailto:enquiries@hakplus.com">enquiries@hakplus.com</a></div></li>
+            <li class="hk-co-team__item"><span class="material-symbols-rounded" aria-hidden="true">schedule</span><div><span class="hk-co-team__label">Working hours</span><span class="hk-co-team__value">9 AM to 6 PM</span><span class="hk-co-team__meta">UAE time (GST, UTC+4)</span></div></li>
           </ul>
-          <div class="hk-co-info__actions">
-            <button type="button" class="hk-btn" data-hk-dialog-open="meeting-dialog"><span class="material-symbols-rounded" aria-hidden="true">video_call</span>Book an online meeting</button>
-            <button type="button" class="hk-btn hk-btn--secondary" data-hk-dialog-open="callback-dialog"><span class="material-symbols-rounded" aria-hidden="true">phone_callback</span>Request a callback</button>
+          <div class="hk-co-team__help">
+            <img class="hk-co-team__mascot hk-giftmate" src="assets/images/giftmates/mrs-portrait.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
+            <div class="hk-co-team__help-body">
+              <h3 class="hk-co-team__help-title">Need help choosing the right gifts?</h3>
+              <p class="hk-co-team__help-text">Our team can help you explore products, branding options and special sourcing requirements.</p>
+            </div>
+            <a class="hk-btn hk-btn--block hk-co-team__wa" href="https://wa.me/971521294390?text=Hello%20HAK%20Plus%2C%20I%27d%20like%20help%20with%20corporate%20gifts." target="_blank" rel="noopener"><span class="hk-co-team__wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.44-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.48.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35ZM12.04 21.8h-.01a9.8 9.8 0 0 1-4.99-1.37l-.36-.21-3.71.97.99-3.62-.23-.37a9.78 9.78 0 0 1-1.5-5.22c0-5.41 4.4-9.81 9.82-9.81 2.62 0 5.08 1.02 6.93 2.88a9.75 9.75 0 0 1 2.87 6.94c0 5.41-4.4 9.81-9.81 9.81Zm8.35-18.16A11.73 11.73 0 0 0 12.04.18C5.54.18.24 5.47.24 11.98c0 2.08.54 4.11 1.58 5.9L.14 24l6.26-1.64a11.77 11.77 0 0 0 5.64 1.43h.01c6.5 0 11.8-5.29 11.8-11.8 0-3.15-1.23-6.11-3.46-8.35Z"/></svg></span><span>Chat with our team on WhatsApp</span><span class="sr-only"> (opens in a new tab)</span></a>
           </div>
         </aside>
       </div>
@@ -396,8 +444,8 @@
     </form>
   </dialog>
 
-  <script src="assets/js/main.js?v=2.12.2"></script>
-  <script src="assets/js/home.js?v=2.12.2"></script>
-  <script src="assets/js/corporate.js?v=2.28.2"></script>
+  <script src="assets/js/main.js?v=2.38.0"></script>
+  <script src="assets/js/home.js?v=2.31.0"></script>
+  <script src="assets/js/corporate.js?v=2.33.0"></script>
 </body>
 </html>

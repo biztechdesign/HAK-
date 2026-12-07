@@ -58,11 +58,14 @@
 - Icon-only buttons have `aria-label`, and their icons are `aria-hidden`.
 - “+3 colours” and “opens in a new tab” have screen-reader text.
 - Stock, selection and price states are text, not colour alone.
+- Colour swatches (D-265): a radiogroup named for the product ("Colour for …"); every swatch's name includes its state ("Red (out of stock)", "Khaki (unavailable)"); the selected swatch also changes shape (indigo ring with a gap) and forced-colours mode adds an outline; `xs` indicators are `aria-hidden` and always sit beside the colour name.
+- Product cards (D-265): the product code reads "Product code HK91"; promotional prices read "Now AED 27.50 Was AED 32"; badges are white on dark fills at 5:1 or better.
+- Giftmates (D-280): character images are decorative (`alt=""`) when the text beside them carries the meaning; the About composition has descriptive alt text. Assistance links name WhatsApp and “opens in a new tab” in sr-only text; the WhatsApp hover label is `aria-hidden` because the button has its own name. Configurable assistance text updates silently (no live region, no focus move).
 - Toasts live in a polite live region and never carry the only copy of critical errors.
 
 ## Touch targets
 - 44 × 44 px for common actions: buttons, nav items, stepper buttons, pagination, icon buttons.
-- The WCAG 2.5.8 minimum is 24 × 24 px with spacing. Small buttons (36 px) and swatches (32 px hit area) meet it.
+- The WCAG 2.5.8 minimum is 24 × 24 px with spacing. Small buttons (36 px) and swatches meet it: hexagonal swatch hit areas are 28 px on cards, 32 px by default and 44 px on product pages, whatever the visible size (D-265).
 
 ## Motion
 - `prefers-reduced-motion: reduce` disables transitions, animations and smooth scrolling.

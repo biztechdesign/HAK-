@@ -96,3 +96,10 @@
 - Business rules (pricing visibility, ordering model, MOQ, stock, VAT, delivery, reseller portal).
 - Compile Tailwind CSS (remove the Play CDN).
 - Screen-reader and device testing.
+
+## D-265 audit — global commerce components (v2.31.0, 7 Dec 2026)
+Scripted in the browser at 320, 375, 768, 1024, 1440 and 2560 px on index, products, product (HK91 and HAK-TS001), product-standard, product-configurable, about, contact, careers and design-system:
+- **Website pages:** no horizontal overflow on any page or width; no legacy cards (`--v3`, `--v4`, `.hk-product` card, `.hk-plp-card__img`, `.hk-shop-card__dot`); no circular swatches; every visible swatch hit area ≥ 24 px (28 on cards, 44 on product pages); no card with more than two badges. Cards rendered by `HK.productCard`: 12 on the homepage, 24 per listing page, 10 per product page.
+- **Showcase:** the only card with three badges is the intentional "incorrect usage" example; the remaining `.hk-product--search` rows are search results, not product cards. At 320–375 px several older showcase sections (from `refinement-v090` on) overflow the showcase column. This predates D-265 and affects the showcase only, not the site.
+- **Checked by eye:** hexagon swatches at every size and state (default, hover, selected, focus, unavailable, disabled), white swatch edge, badge colours (sale #B45309, new #166534, best seller #2D3487), listing colour selection changing the card, product-page purchase and configurator swatches.
+- **Not yet done:** screen-reader pass (NVDA/VoiceOver) on the new swatch names; the client's visual approval.

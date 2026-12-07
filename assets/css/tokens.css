@@ -76,12 +76,13 @@
   --hk-color-whatsapp: #25D366;
   --hk-color-whatsapp-hover: #1EBE5A;
 
-  /* Product badge variants (D-151): semantic aliases of palette tokens, no new colours */
-  --hk-badge-bestseller-bg: var(--hk-indigo-50);  --hk-badge-bestseller-text: var(--hk-indigo-500);
-  --hk-badge-new-bg: var(--hk-green-50);          --hk-badge-new-text: var(--hk-green-800);
-  --hk-badge-sale-bg: var(--hk-orange-50);        --hk-badge-sale-text: var(--hk-orange-700);
-  --hk-badge-limited-bg: var(--hk-amber-50);      --hk-badge-limited-text: var(--hk-amber-800);
-  --hk-badge-out-bg: var(--hk-neutral-100);       --hk-badge-out-text: var(--hk-neutral-600);
+  /* Product badges (D-151, dark semantic set since D-265): white text on dark fills, every pair ≥ 4.5:1.
+     Aliases of palette tokens, no new colours. Do not add page-specific badge colours. */
+  --hk-badge-bestseller-bg: var(--hk-indigo-500); --hk-badge-bestseller-text: var(--hk-neutral-0);
+  --hk-badge-new-bg: var(--hk-green-800);         --hk-badge-new-text: var(--hk-neutral-0);
+  --hk-badge-sale-bg: var(--hk-amber-600);        --hk-badge-sale-text: var(--hk-neutral-0);
+  --hk-badge-limited-bg: var(--hk-amber-800);     --hk-badge-limited-text: var(--hk-neutral-0);
+  --hk-badge-out-bg: var(--hk-neutral-700);       --hk-badge-out-text: var(--hk-neutral-0);
   --hk-badge-exclusive-bg: var(--hk-indigo-800);  --hk-badge-exclusive-text: var(--hk-neutral-0);
 
   /* Functional */
@@ -369,7 +370,21 @@
   --hk-dialog-radius: var(--hk-radius-xl);
 
   --hk-touch-target: 2.75rem;     /* 44 */
-  --hk-swatch-size: 1.25rem;      /* 20 visual; hit area padded to 32 */
+  /* Hexagonal identity (D-265). One geometry for the whole site: regular hexagon,
+     pointy-top, width = height × 0.866, softly rounded corners. Category tiles,
+     occasion tiles and colour swatches all use this mask. */
+  --hk-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47' preserveAspectRatio='none'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='24' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --hk-hex-ratio: 0.866;
+  /* Colour swatch sizes: visible hexagon height / interactive hit area (D-265) */
+  --hk-swatch-xs: 0.875rem;  /* 14 · indicator only (gallery note, cart line, filter chip) */
+  --hk-swatch-sm: 1.25rem;   /* 20 · product cards, compact interfaces */
+  --hk-swatch-md: 1.5rem;    /* 24 · default: quick view, comparison, wishlist, cart editing */
+  --hk-swatch-lg: 2.25rem;   /* 36 · product detail and customisation */
+  --hk-swatch-hit-sm: 1.75rem;  /* 28 hit area, 4 px apart: ≥ 24 px target (WCAG 2.5.8) */
+  --hk-swatch-hit-md: 2rem;     /* 32 */
+  --hk-swatch-hit-lg: 2.75rem;  /* 44 (touch target) */
+  --hk-swatch-size: var(--hk-swatch-md);
+  --hk-swatch-edge: rgba(16, 19, 47, 0.24);   /* 1 px edge so white and pale colours stay visible */
 }
 
 /* Responsive container system (client spec, D-51)

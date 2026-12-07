@@ -6,9 +6,28 @@ Brand colours, the logo and all imagery are **provisional** until official asset
 
 ---
 
-## 0. Current approved rules (v2.13.0, 3 Dec 2026)
+## 0. Current approved rules (v2.31.0, 7 Dec 2026)
 
 These rules describe the homepage as approved through the client reviews of 1 Dec 2026 (D-128 to D-148). **Where any later section of this file, or an older entry in `design-decisions.md`, disagrees, this section wins.**
+
+### Before any task (mandatory, D-265)
+Every new page, component, feature or interface follows this file and the live showcase. Before starting:
+1. Read section 0 here, `component-guidelines.md` (above all "Commerce components"), `accessibility-guidelines.md` and `responsive-guidelines.md`.
+2. Open `design-system.html` and find the components the task needs.
+3. Reuse the approved components and variants (`.hk-*` classes, `HK.*` functions in main.js, tokens). Never copy their markup into a page script.
+4. Keep the typography, colour, spacing, radius and icon rules below; responsive from 320 px to 2560 px and wider.
+5. Check the result against the approved pages (homepage, listing, product detail, corporate pages).
+6. If a genuinely new reusable component is needed, add it to the showcase and the guidelines first, and log it in `design-decisions.md`.
+Do not reintroduce retired styles (listed under "Commerce components") or create a variant without a real functional or visual need.
+
+### Global commerce components and hexagonal identity (D-265, 7 Dec 2026)
+- **One product card** for every product interface: `HK.productCard()`, variants compact (recommendations), standard (homepage) and expanded (listing). Anatomy: image → badges → wishlist/compare → code (and brand) → name → specifications → hexagonal swatches → price → stock → action.
+- **Hexagonal colour swatches** are the only colour-selection control (cards, filters, product detail, configurator, and future quick view, comparison, cart, wishlist, reseller, customisation and catalogue tools). Sizes xs 14 / sm 20 / md 24 / lg 36 px; 1 px edge for light colours; selected = indigo hexagon ring.
+- **Badges:** five commercial badges in dark semantic fills, two at most per product, priority sale → limited stock → new arrival → best seller → exclusive. Attribute tags (`.hk-tag`) never on images.
+- **Price and stock:** one presentation (`HK.priceHTML`, `HK.stockHTML`): fixed, from, promotional, quantity-based, on request; in stock, limited, made to order, sourced on request, out of stock. Cards show family-level stock; product pages show variant-level stock.
+- **Product images:** 1:1 on `--hk-neutral-50`, white information area, 12 % padding, `contain`, multiply blend.
+- **Hexagonal identity:** one geometry (`--hk-hex`: regular, pointy top, 0.866 : 1, rounded corners). Use it for category and occasion tiles, colour swatches, collection discovery where appropriate, brand illustrations, decorative graphics and selected promotional compositions. **Not** for checkboxes (rounded square), radios (circle), inputs, dropdowns, switches, buttons, pagination or quantity selectors; extending it to a functional control needs its own evaluation and approval.
+- Full specification: `component-guidelines.md` → "Commerce components"; live: `design-system.html` → Hexagonal identity, Product card, Product badges, Colour swatches, Pricing and stock.
 
 ### Foundations (unchanged)
 - **Fonts:** Gabarito for display and section headings (600/700); Inter for body, navigation, product names, buttons, forms and metadata. No other families.
@@ -23,7 +42,7 @@ These rules describe the homepage as approved through the client reviews of 1 De
 ### Shape
 - **Pills (`--hk-radius-full`), functional only (D-186):** filter chips, status badges where appropriate, the language toggle, counters and circular icon controls (carousel arrows, back-to-top, social). **No standard CTA is a pill.**
 - **Rounded rectangles (`--hk-radius-base`, 8 px):** every standard button (header actions, hero, product, catalogue, bulk order, reseller, About, newsletter, dialogs) and every input, header search included (D-186).
-- **Cards** use `--hk-card-radius` (12 px). **Banners, panels and large media** use `--hk-banner-radius` (16 px). **Category tiles** are hexagons.
+- **Cards** use `--hk-card-radius` (12 px). **Banners, panels and large media** use `--hk-banner-radius` (16 px). **Category tiles, occasion tiles and colour swatches** are hexagons (one `--hk-hex` geometry, D-265).
 
 ### Page structure
 - **Canvas:** white, with **two full-width deep-navy bands**: the hero (directly under the header) and the catalogue band. Every other section sits in the container.
@@ -106,12 +125,34 @@ These rules describe the homepage as approved through the client reviews of 1 De
 - **Product cards:** a flex column; the price row has one fixed height, so prices and CTAs line up across a row whatever the name length.
 - **Kept, reconciled with the approved tokens:** the heading scale stays at H2 36/28 (the brief suggested 48/40/36/28), section spacing stays 64/40 px (the brief suggested 80/48), and icons stay at weight 300 (D-158, the client's direct instruction; the brief says 200). Each needs a client decision to change.
 
+### Product detail pages (D-271, D-272)
+- **Product name (H1):** uses the whole width of the information column; wraps naturally at the approved `.hk-h1` size, weight and line height, left-aligned. Never truncated, clamped to a number of lines, resized by name length or broken by hand, and nothing sits beside it.
+- **Product utility actions (D-272):** Wishlist, Compare and Share as one light row of icon-and-text buttons (`.hk-pdp-utils`), once per page, after the price and its conditions and directly before “Choose and order” / “Configure and order” (on phones after the gallery), with a subtle divider below. Never beside the product name or the purchase buttons; the purchase area holds only conversion actions.
+- **Your estimate (D-271, D-273):** the one pricing summary on every product page, in two variants of `.hk-order-sum--estimate`. Standard: Quantity, Unit price, Delivery; Printing only when branded; Product subtotal only when printing is quoted; Add to cart (primary) and Request a quote (outlined), or only Request a quote (orange) when the order is quote-only. Configurable: adds tier and printing details, the collapsed Review your configuration, Continue to checkout and Request mock-up. Both: the estimated total is the most prominent value (h3) with one line of VAT and delivery (“Including 5% VAT, excluding delivery”); unknown charges read “On request” or “Calculated at checkout”, never zero; no amount when pricing is incomplete (“On request”, or “—” below the minimum); no thumbnail, name, SKU, status or recap.
+- Built for every variant (standard, configurable, made to order, sourced on request, future) by the shared `shellHTML()` / `identityHTML()` / `toolsHTML()` in product.js; details in component-guidelines.md and product-detail.md.
+
 ### Product listing (D-216)
 - **Page:** white canvas; breadcrumb, then a rounded photo banner with the H1 and one line centred in white over a brand-indigo shade (plain indigo for search; D-224); "Shop by occasion" (no visible title) is a single scrolling row of fixed-size small hexagons with round arrows from 768 px (D-226), in the homepage category style (icon chip, name and product count; chosen = filled brand indigo with white text; scrolls sideways below 1024 px, D-220, D-221); sidebar from 1024 px, drawer below.
 - **Filters:** shown only when products in view have the attribute; counts on every option, empty options disabled, price as a two-handle slider plus AED Min and Max boxes (D-223), 6 options then "Show N more", Reset per group, Clear all. One state for pills, sidebar, chips, drawer and URL.
 - **Listing card:** homepage card v5 + attribute line + the product's own swatches (max 5, then "+N"). One badge at most. Action by product type: Add to cart, Select options, Customise product or Request a quote; never Add to cart before a required choice.
 - **Toolbar:** one full-width row above the filters and the grid: "Filters" over the sidebar; "Showing 1–24 of N products", sort and view over the grid; no divider (D-228, D-230).
 - **Grid:** columns follow the results width (1 → 2 → 3 → 4), never more than 4 per row; 24 per page; numbered pagination.
+
+### Giftmate brand characters (D-280)
+- **Source:** the registered Mr and Mrs Giftmate sheets only, cropped into `assets/images/giftmates/`. Never redrawn, recoloured, restyled, AI-generated or given new poses; missing poses are requested from the client.
+- **Roles:** Mrs Giftmate for discovery, product help, branding help and WhatsApp; Mr Giftmate for configuration, quotations, bulk orders, checkout and delivery; both together for the brand introduction (About us) and, later, order confirmation.
+- **Placement:** one primary Giftmate per page (homepage bulk card, which keeps its original animated pair and must not be changed (D-292), listing sidebar, standard product assistance, configurable product assistance, About “Meet your Giftmates”, Contact team panel). The listing empty state and the WhatsApp label are separate supporting placements. Never in product cards, navigation, filters, forms, payment fields, tables or near prices.
+- **Assistance surface (D-294):** every assistance block (product pages, listing sidebar) is the one global `.hk-assist` component on the cool neutral `--hk-color-bg-alt`, with no border, shadow or gradient, Gabarito h6 title, Inter body-sm text and an indigo `.hk-link--editorial`; it stays secondary to the purchase actions.
+- **Copy:** helpful and plain (“Need help choosing?”, “Get gifting assistance”). Never presented as an AI assistant or chatbot; never shown before an order is truly confirmed.
+- **Built by** `HK.giftmateHTML(pose, size)` and `HK.assistHTML({...})` in main.js; images are decorative (`alt=""`) beside text that carries the meaning, except the About composition, which has descriptive alt text. Showcase: design-system.html#giftmates.
+
+### Corporate pages and storytelling (D-286)
+- About us, Contact us and Careers open with the shared page banner (`.hk-plp-banner`): navy with no photo, or a shaded photo; H1 and one line, no CTAs. Content stays on the global `.hk-container`; full-width bands (navy founder band, cool grey sections) extend only their background.
+- Section backgrounds: white, cool grey (`--hk-color-bg-alt`) and navy (`--hk-color-bg-brand-deep`). A navy band takes `.hk-on-dark`, so headings are white and eyebrows orange 300; global heading and eyebrow colours skip it.
+- No eyebrows on corporate pages, as on the homepage (client, D-288): section headings stand alone, even where a reference shows them. H1 once, H2 per section, H3 for items. Sentence case. Vision and mission use small labelled H2s inside one card (D-295).
+- Reuse first: trust bar, `.hk-co-stats`, `.hk-co-value__mark`, `.hk-split-head--v2`, Giftmate artwork. Image-with-card compositions are contained in the global container with the banner radius (D-288), not full-bleed bands. New storytelling components are listed in `component-guidelines.md` → "Corporate storytelling" and shown at `design-system.html#co-story`.
+- Never invent founder details, quotations, official statements, milestone years, roadmap dates or targets, figures or company photos. Missing photos are plain `.hk-co-slot` panels in the final ratio (no graphic or label, D-289), named by the caption beside them; missing official text is plain text marked `.hk-co-tbc` (no highlight, D-290). Both are listed in `corporate-pages.md` until replaced.
+- No product-selling sections on corporate pages (categories, product cards, purchase steps, product FAQs). About us has no closing call-to-action block (client, D-289 and D-296); certifications sit beside the intro text.
 
 ### Motion
 - **Auto-advance** is allowed for the hero, event tabs, featured products and the top-bar announcement. It must pause on hover and keyboard focus, stop when the section is off screen, and never run with reduced motion. This replaces the earlier "no autoplay" rule.

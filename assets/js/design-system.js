@@ -10,6 +10,101 @@
   const IMG = 'assets/images/placeholders/';
 
   /* ---------------------------------------------------------------------
+     D-265 commerce components, rendered by the live HK.* functions
+     (runs before the snippet capture so the HTML panels show real output)
+     --------------------------------------------------------------------- */
+  (function commerceDemos() {
+    const H = window.HK;
+    if (!H || !H.productCard) return;
+    const P = 'assets/images/products/';
+    const fill = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+    const base = {
+      sku: 'HK91', name: 'Matte thermal bottle 500 ml', href: '#product-cards', img: `${P}hk91-atsali-bottle.webp`,
+      badges: ['best-seller'], specs: '500 ml · stainless steel', colours: ['black', 'navy', 'red'], selected: 'navy',
+      price: { type: 'fixed', value: 32 }, stock: 'in', action: { kind: 'cart' },
+    };
+    const labelled = (label, card) => card.replace('<li class="hk-shop-card', `<li data-ds-label="${label}" class="hk-shop-card`);
+    fill('ds-card-anatomy-demo', H.productCard(base, { variant: 'standard', id: 'ds-anat' }));
+    fill('ds-card-variants', [
+      H.productCard({ ...base, sku: 'HK296', name: 'Tumbler with cork bottom', img: `${P}hk296-dentro-tumblers.webp`, badges: ['new-arrival'], colours: ['black', 'white'], selected: '', price: { type: 'fixed', value: 28 } }, { variant: 'compact', id: 'ds-v1' }),
+      H.productCard(base, { variant: 'standard', id: 'ds-v2', quickview: true, compare: { pressed: false } }),
+      H.productCard({ ...base, alt: `${P}hk467-brawny-bottles.webp`, badges: ['sale', 'best-seller', 'new-arrival'], price: { type: 'promo', value: 27.5, was: 32 } }, { variant: 'expanded', id: 'ds-v3', compare: { pressed: true } }),
+    ].map((c, i) => labelled(['Compact', 'Standard', 'Expanded'][i], c)).join(''));
+    fill('ds-card-actions', [
+      H.productCard({ ...base, sku: 'HK0449', name: 'MagSafe power bank', img: `${P}hk0449-cogent-power-bank.webp`, badges: [], colours: ['black'], specs: 'Plastic', price: { type: 'fixed', value: 65 } }, { variant: 'compact', id: 'ds-a1' }),
+      H.productCard({ ...base, selected: '', badges: [], action: { kind: 'select' } }, { variant: 'compact', id: 'ds-a2' }),
+      H.productCard({ sku: 'HAK-TS001', name: 'Custom T-shirt', href: '#product-cards', img: 'assets/images/printing/screen-printing-tshirt.webp', colours: ['black', 'white', 'navy', 'blue', 'red'], price: { type: 'tiered', value: 5.5, unit: 'per piece', note: 'at 1,000+ pieces' }, stock: 'mto', action: { kind: 'customise', href: '#product-cards' } }, { variant: 'compact', id: 'ds-a3' }),
+      H.productCard({ sku: 'HK494', name: 'MagSafe wireless charging notebook', href: '#product-cards', img: `${P}hk494-arduous-notebook.webp`, colours: ['navy', 'black'], price: { type: 'request' }, stock: 'sourced', action: { kind: 'quote' } }, { variant: 'compact', id: 'ds-a4' }),
+    ].join(''));
+    fill('ds-card-images', [
+      H.productCard({ ...base, sku: 'HK295', name: 'Ceramic mug with cork base', img: `${P}hk295-fysis-mugs.webp`, badges: [], colours: ['navy', 'white', 'black'], selected: '' }, { variant: 'compact', id: 'ds-i1' }),
+      H.productCard({ ...base, sku: 'HK0406', name: 'Cork wireless charger', img: `${P}hk0406-cosmo-charger.webp`, badges: [], colours: ['cork'], specs: 'Cork' }, { variant: 'compact', id: 'ds-i2' }),
+      H.productCard({ ...base, sku: 'HK-DEMO-1', name: 'Product with a missing photo', img: `${P}missing-photo.webp`, badges: [], colours: [] }, { variant: 'compact', id: 'ds-i3' }),
+    ].join(''));
+    fill('ds-plp-states', [
+      H.productCard({ ...base, selected: '' , action: { kind: 'select', attrs: 'data-ds-demo="Choose a colour first."' } }, { variant: 'expanded', id: 'ds-p1', compare: { pressed: false } }),
+      H.productCard({ ...base, sku: 'HK0422', name: 'Reusable coffee cup with silicone band', img: `${P}hk0422-chalice-tumblers.webp`, badges: [], colours: ['black', 'red', 'blue'], specs: 'Plastic and silicone', selected: '', stock: { key: 'in', detail: 'Red' }, price: { type: 'fixed', value: 18 } }, { variant: 'expanded', id: 'ds-p2', compare: { pressed: false } }),
+      H.productCard({ ...base, sku: 'HK467', name: 'Stainless steel sports bottle with spout lid', img: `${P}hk467-brawny-bottles.webp`, badges: ['limited-stock'], colours: ['black', 'white'], specs: 'Stainless steel', selected: '', stock: 'out', action: { kind: 'quote' } }, { variant: 'expanded', id: 'ds-p3', compare: { pressed: true } }),
+    ].join(''));
+    fill('ds-shop-cards', [
+      H.productCard(base, { variant: 'standard', id: 'ds-s1', quickview: true, compare: { pressed: false } }),
+      H.productCard({ ...base, sku: 'HK494', name: 'MagSafe wireless charging notebook', img: `${P}hk494-arduous-notebook.webp`, badges: ['new-arrival'], colours: ['navy', 'black'], specs: '', price: { type: 'request' }, stock: 'sourced', action: { kind: 'quote' } }, { variant: 'standard', id: 'ds-s2', quickview: true, compare: { pressed: false } }),
+    ].join(''));
+
+    // RTL: the same component inside dir="rtl" (Arabic strings swapped in for the demo only)
+    const ar = H.productCard({ ...base, name: 'زجاجة حرارية مطفأة سعة ٥٠٠ مل', specs: '٥٠٠ مل · فولاذ مقاوم للصدأ', badges: ['new-arrival'], href: '#rtl' }, { variant: 'compact', id: 'ds-ar1' })
+      .replace('>New arrival<', '>وصل حديثاً<').replace('In stock', 'متوفر').replace('<span data-label>Add to cart</span>', '<span data-label>أضف إلى السلة</span>');
+    fill('ds-rtl-card', ar);
+
+    // Badges
+    fill('ds-badge-demo', ['sale', 'limited-stock', 'new-arrival', 'best-seller', 'exclusive'].map((k) => H.badgesHTML([k])).join('')
+      + '<span class="hk-shop-card__badges"><span class="hk-shop-card__badge hk-shop-card__badge--out">Out of stock</span></span>'
+      + '<span class="hk-tag"><span class="material-symbols-rounded" aria-hidden="true">eco</span>Recycled material</span><span class="hk-tag">Made in the UAE</span>');
+
+    // Swatches
+    const sw = (list, o) => H.swatchesHTML(list, o);
+    const fig = (cap, html, cls = '') => `<figure${cls ? ` class="${cls}"` : ''}>${html}<figcaption>${cap}</figcaption></figure>`;
+    fill('ds-sw-sizes', [
+      fig('xs 14 px · indicator, not interactive', `<span style="display:flex;gap:6px;align-items:center">${H.swatchDot('navy')}<span class="hk-body-sm">Navy</span></span>`),
+      fig('sm 20 px, 28 px target · product cards', sw(['black', 'navy', 'red', 'white'], { size: 'sm', label: 'Small swatches', selected: 'navy' })),
+      fig('md 24 px, 32 px target · default', sw(['black', 'navy', 'red', 'white'], { label: 'Medium swatches', selected: 'navy' })),
+      fig('lg 36 px, 44 px target · product detail', sw(['black', 'navy', 'red'], { size: 'lg', label: 'Large swatches', selected: 'navy' })),
+    ].join(''));
+    fill('ds-sw-states', [
+      fig('Default', sw(['green'], { size: 'lg', label: 'Default' })),
+      fig('Hover (fine pointers)', sw(['green'], { size: 'lg', label: 'Hover' }), 'ds-sw-hover'),
+      fig('Selected', sw(['green'], { size: 'lg', label: 'Selected', selected: 'green' })),
+      fig('Keyboard focus', sw(['green'], { size: 'lg', label: 'Focus' }), 'ds-sw-focus'),
+      fig('Unavailable (out of stock), still selectable', sw([{ value: 'red', label: 'Red', hex: '#B3261E', stock: 'out' }], { size: 'lg', label: 'Unavailable' })),
+      fig('Disabled (cannot be chosen)', sw([{ value: 'red', label: 'Red', hex: '#B3261E', disabled: true }], { size: 'lg', label: 'Disabled' })),
+    ].join(''));
+    fill('swatch-demo', `<p class="hk-label" id="sw-label">Colour</p><div style="margin-block-start:var(--hk-space-2)">${sw(['white', 'natural', 'yellow', 'sky', 'pink', 'black', 'grey', { value: 'maroon', label: 'Maroon', hex: '#6E2140', stock: 'out' }], { size: 'md', label: 'Colour', selected: 'white' })}</div><p class="hk-swatches__label" data-hk-swatch-label aria-live="polite">Colour: White</p>`);
+    fill('ds-sw-filter', ['black', 'white', 'navy', 'red', 'natural'].map((c, i) => `<button type="button" class="hk-filter__colour hk-plp-colour" aria-pressed="${i === 2}">${H.swatchDot(c)}<span>${H.colours[c].label}</span><span class="hk-plp-option__count"><span class="sr-only">, </span>${[12, 9, 7, 4, 3][i]}<span class="sr-only"> products</span></span></button>`).join(''));
+    document.querySelectorAll('#ds-sw-filter button').forEach((b) => b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'))));
+    const dont = (cap, html) => `<figure class="ds-dont"><div class="ds-preview" style="margin:0">${html}</div><figcaption class="ds-dont__label"><span class="material-symbols-rounded icon-16" aria-hidden="true">close</span>${cap}</figcaption></figure>`;
+    const circle = (hex, extra = '') => `<span style="display:inline-block;inline-size:24px;block-size:24px;border-radius:50%;background:${hex};margin-inline-end:6px;${extra}"></span>`;
+    fill('ds-sw-donts', [
+      dont('No circular colour swatches', circle('#1F2228') + circle('#1E2A4A') + circle('#B3261E')),
+      dont('No white swatch without its edge', circle('#FFFFFF') + '<span class="hk-caption"> (invisible on white)</span>'),
+      dont('No flat-top, stretched or squared hexagons', '<span style="display:inline-block;inline-size:36px;block-size:22px;background:#1E2A4A;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)"></span>'),
+      dont('Selection never by colour change alone', '<span style="display:flex;gap:8px">' + circle('#1E2A4A', 'opacity:.4') + circle('#1E2A4A') + '</span>'),
+    ].join(''));
+    const hs = document.querySelector('[data-ds-hex-swatches]');
+    if (hs) hs.outerHTML = sw(['black', 'navy', 'red', 'white'], { size: 'lg', label: 'Colour (sample)', selected: 'navy' });
+
+    // Prices and stock
+    fill('price-demo', [
+      ['Fixed unit price', { type: 'fixed', value: 32 }], ['Starting price', { type: 'from', value: 24.5 }],
+      ['Promotional price', { type: 'promo', value: 27.5, was: 32 }], ['Quantity-based', { type: 'tiered', value: 5.5, unit: 'per piece', note: 'at 1,000+ pieces; more for smaller runs' }],
+      ['Price on request', { type: 'request' }], ['Configurable product', { type: 'configure' }],
+    ].map(([cap, pr]) => `<div class="hk-shop-card"><span class="ds-card-caption">${cap}</span>${H.priceHTML(pr)}</div>`).join(''));
+    fill('stock-demo', [
+      ['Family level', 'in'], ['Made to order', 'mto'], ['Sourced on request', 'sourced'], ['Out of stock', 'out'], ['Limited stock', 'low'],
+      ['Variant level (product page)', { key: 'low', detail: 'Red', qty: 120 }], ['Variant level, colour filter on', { key: 'in', detail: 'Black' }],
+    ].map(([cap, s]) => `<div><span class="ds-card-caption">${cap}</span>${H.stockHTML(s)}</div>`).join(''));
+  }());
+
+  /* ---------------------------------------------------------------------
      0. Capture component HTML snippets BEFORE main.js mutates the DOM
      --------------------------------------------------------------------- */
   function dedent(html) {
@@ -55,31 +150,17 @@
   /* ---------------------------------------------------------------------
      2. Product card renderer (mirrors the static HTML pattern in the showcase)
      --------------------------------------------------------------------- */
+  // The showcase uses the global product card (HK.productCard, D-265); the legacy .hk-product card is retired.
   let pc = 0;
   function productCard(p, opts = {}) {
-    const n = ++pc;
-    const variant = opts.variant ? ` hk-product--${opts.variant}` : '';
-    const shown = p.colours.slice(0, 4);
-    const extra = p.colours.length - shown.length;
-    const stock = { in: ['hk-stock--in', 'In stock'], low: ['hk-stock--low', 'Low stock'], out: ['hk-stock--out', 'Out of stock'] }[p.stock];
-    const badges = [p.isNew && '<span class="hk-badge hk-badge--brand">New</span>', p.best && '<span class="hk-badge">Best seller</span>', p.eco && '<span class="hk-badge hk-badge--eco"><span class="material-symbols-rounded" aria-hidden="true">eco</span>Eco</span>'].filter(Boolean).join('');
-    const price = p.price == null
-      ? '<div class="hk-price hk-price--request"><span class="hk-price__label">Pricing</span><span class="hk-price__value">Price on request</span></div>'
-      : `<div class="hk-price"><span class="hk-price__label">From</span><span class="hk-price__value"><span class="hk-price__cur">AED</span>${p.price.toFixed(2)}</span></div>`;
-    return `<article class="hk-product${variant}${p.stock === 'out' ? ' is-unavailable' : ''}" aria-labelledby="dp-${n}">
-      <div class="hk-product__media">
-        <div class="hk-media"><img src="${IMG}${p.img}" alt="" width="400" height="400" loading="lazy"></div>
-        ${badges ? `<div class="hk-product__badges">${badges}</div>` : ''}
-        <div class="hk-product__wish"><button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-btn--sm" aria-pressed="false" data-hk-wishlist data-name="${esc(p.name)}"><span class="material-symbols-rounded" aria-hidden="true">favorite</span></button></div>
-      </div>
-      <div class="hk-product__body">
-        <p class="hk-product__eyebrow"><span>${esc(p.category)}</span><span class="hk-product__sku">${esc(p.sku)}</span></p>
-        <h3 class="hk-product__title" id="dp-${n}"><a class="hk-product__link" href="#product-demo">${esc(p.name)}</a></h3>
-        <div class="hk-product__swatches"><div class="hk-swatches" role="radiogroup" aria-label="Colour for ${esc(p.name)}">${shown.map((c, i) => `<span class="hk-swatch" role="radio" aria-checked="${i === 0}" aria-label="${c}"><span class="hk-swatch__dot" style="--swatch:${colourHex[c]}"></span></span>`).join('')}${extra > 0 ? `<span class="hk-swatches__more">+${extra}<span class="sr-only"> more colours</span></span>` : ''}</div></div>
-        <div class="hk-product__specs"><span class="hk-product__spec"><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>MOQ <strong>${p.moq}</strong></span><span class="hk-stock ${stock[0]}">${stock[1]}</span></div>
-        <div class="hk-product__footer">${price}</div>
-      </div>
-    </article>`;
+    const stock = { in: 'in', low: 'low', out: 'out' }[p.stock] || 'in';
+    return window.HK.productCard({
+      sku: p.sku, name: p.name, href: '#product-cards', img: IMG + p.img,
+      badges: [p.isNew && 'new-arrival', p.best && 'best-seller'].filter(Boolean), specs: p.category,
+      colours: p.colours.map((c) => ({ value: c.toLowerCase().replace(/\s+/g, '-'), label: c, hex: colourHex[c] || '#9AA0A6' })),
+      price: p.price == null ? { type: 'request' } : { type: 'from', value: p.price },
+      stock, action: { kind: p.price == null || p.stock === 'out' ? 'quote' : 'cart' },
+    }, { variant: opts.variant === 'compact' ? 'compact' : 'expanded', id: `dp-${++pc}` });
   }
   window.HK.dsProductCard = productCard;
 
@@ -87,7 +168,7 @@
   const tabsets = { 'ds-tp-best': products.filter((p) => p.best).concat(products.slice(2, 4)), 'ds-tp-new': products.filter((p) => p.isNew).concat(products.slice(4, 6)), 'ds-tp-featured': products.slice(6, 10) };
   Object.entries(tabsets).forEach(([idd, list]) => {
     const el = document.getElementById(idd);
-    if (el) el.querySelector('.hk-auto-grid').innerHTML = list.slice(0, 4).map((p) => productCard(p, { variant: 'compact' })).join('');
+    if (el) { el.querySelector('.hk-auto-grid').setAttribute('role', 'list'); el.querySelector('.hk-auto-grid').innerHTML = list.slice(0, 4).map((p) => productCard(p, { variant: 'compact' })).join(''); }
   });
 
   /* ---------------------------------------------------------------------
@@ -128,7 +209,8 @@
       if (sort === 'name') list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
       if (sort === 'new') list = list.slice().sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
       results.className = view === 'grid' ? 'hk-auto-grid hk-auto-grid--products' : 'ds-layout-demo';
-      results.innerHTML = list.map((p) => productCard(p, { variant: view === 'list' ? 'horizontal' : '' })).join('');
+      results.setAttribute('role', 'list');
+      results.innerHTML = list.map((p) => productCard(p)).join('');
       empty.hidden = list.length > 0;
       results.hidden = list.length === 0;
       count.innerHTML = `<strong>${list.length}</strong> of ${products.length} products <span class="hk-provisional">Demo data</span>`;
@@ -480,6 +562,16 @@
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.hasAttribute('data-ds-demo')) { window.HK.toast(b.dataset.dsDemo); return; }
+    // Product utility actions demo (D-272): toggle the pressed state the way product.js does; Share only confirms
+    if (b.matches('.hk-pdp-util[data-ds-util]')) {
+      if (b.hasAttribute('aria-pressed')) {
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', String(on));
+        if (b.dataset.dsUtil === 'compare') b.querySelector('.hk-pdp-util__icon').textContent = on ? 'check' : 'compare_arrows';
+        window.HK.toast(`${b.textContent.replace(/favorite|compare_arrows|check/, '').trim()}: ${on ? 'added' : 'removed'} (demo, not stored).`, { type: on ? 'success' : 'info' });
+      } else window.HK.toast('Share: opens the share sheet or copies the product link (demo).');
+      return;
+    }
     const hasBehaviour = b.type === 'submit' || b.type === 'reset' || b.closest('form[method="dialog"]')
       || Array.from(b.attributes).some((a) => /^(data-hk|data-ds|data-lb|data-vp|data-view|data-fill|data-k|data-clear|data-value|aria-controls|aria-haspopup|aria-pressed|aria-expanded)/.test(a.name))
       || /^(tab|switch|menuitem|menuitemradio|radio)$/.test(b.getAttribute('role') || '')

@@ -753,7 +753,171 @@
     initSearch(root); initImages(root); initButtons(root); initTickers(root); initCarousels(root);
   }
 
-  window.HK = Object.assign(window.HK || {}, { init, toast, openDialog, closeDialog, setLoading, setDisclosure, store, escapeHTML });
+  /* =====================================================================
+     Commerce components (D-265) — the one source of product-card, colour
+     swatch, badge, price, stock and action markup for every page. Pages pass
+     data in; they never build these pieces themselves. Documented in
+     documentation/component-guidelines.md § "Commerce components".
+     ===================================================================== */
+  // Colour names → display hex. Preserve the real product colour; add new colours here only.
+  const COLOURS = {
+    black: { label: 'Black', hex: '#1F2228' }, white: { label: 'White', hex: '#FFFFFF' }, grey: { label: 'Grey', hex: '#8A8F98' },
+    navy: { label: 'Navy', hex: '#1E2A4A' }, blue: { label: 'Blue', hex: '#2F55B5' }, sky: { label: 'Light blue', hex: '#8FB7E8' },
+    red: { label: 'Red', hex: '#B3261E' }, orange: { label: 'Orange', hex: '#E8743B' }, yellow: { label: 'Yellow', hex: '#E9C84A' },
+    green: { label: 'Green', hex: '#2F6B3E' }, purple: { label: 'Purple', hex: '#5B3A9E' }, pink: { label: 'Pink', hex: '#E79BB5' },
+    maroon: { label: 'Maroon', hex: '#6E2140' }, natural: { label: 'Natural', hex: '#D9C7A3' }, cork: { label: 'Cork', hex: '#B88A5A' },
+  };
+  // Accepts a key ('navy'), a label ('Navy') or an object { value|id, label, hex }
+  const colourOf = (c) => {
+    if (c && typeof c === 'object') return { value: c.value || c.id || String(c.label).toLowerCase(), label: c.label, hex: c.hex, stock: c.stock, disabled: c.disabled };
+    const key = String(c).toLowerCase().replace(/\s+/g, '-');
+    const hit = COLOURS[key] || Object.values(COLOURS).find((x) => x.label.toLowerCase() === String(c).toLowerCase());
+    return hit ? { value: Object.keys(COLOURS).find((k) => COLOURS[k] === hit), label: hit.label, hex: hit.hex } : null;
+  };
+  const SWATCH_SIZE = { sm: ' hk-swatches--sm', md: '', lg: ' hk-swatches--lg' };
+  /* Hexagonal colour swatches. o: { size sm|md|lg, label (group name), selected, max, attrs, moreText } */
+  function swatchesHTML(list, o = {}) {
+    const cols = (list || []).map(colourOf).filter(Boolean);
+    if (!cols.length) return '';
+    const shown = o.max ? cols.slice(0, o.max) : cols;
+    const extra = cols.length - shown.length;
+    const sel = o.selected;
+    const focusable = shown.find((c) => c.value === sel && !c.disabled) || shown.find((c) => !c.disabled);
+    const btn = (c) => {
+      const note = c.disabled ? ' (unavailable)' : c.stock === 'out' ? ' (out of stock)' : '';
+      return `<button type="button" class="hk-swatch" role="radio" aria-checked="${c.value === sel}" aria-label="${escapeHTML(c.label + note)}" data-colour="${escapeHTML(c.value)}"${c.stock ? ` data-stock="${c.stock}"` : ''}${c.disabled ? ' aria-disabled="true"' : ''} tabindex="${c === focusable ? 0 : -1}"><span class="hk-swatch__dot" style="--swatch:${c.hex}"></span></button>`;
+    };
+    return `<div class="hk-swatches${SWATCH_SIZE[o.size || 'md']}" role="radiogroup" aria-label="${escapeHTML(o.label || 'Colour')}"${o.attrs ? ` ${o.attrs}` : ''}>${shown.map(btn).join('')}</div>${extra ? `<span class="hk-swatches__more">+${extra}<span class="sr-only"> ${o.moreText || 'more colours on the product page'}</span></span>` : ''}`;
+  }
+  /* A single colour indicator (not interactive): cart lines, gallery notes, filter chips, summaries */
+  const swatchDot = (c, size = 'xs') => { const x = colourOf(c); return x ? `<span class="hk-swatch__dot${size === 'xs' ? ' hk-swatch__dot--xs' : ''}" style="--swatch:${x.hex}" aria-hidden="true"></span>` : ''; };
+
+  /* Badges: commercial badges only, highest priority first, two at most (D-265) */
+  const BADGES = {
+    sale: ['sale', 'Sale'], offer: ['sale', 'Sale'], 'limited-stock': ['limited', 'Limited stock'], 'new-arrival': ['new', 'New arrival'], new: ['new', 'New arrival'],
+    'best-seller': ['bestseller', 'Best seller'], exclusive: ['exclusive', 'Exclusive'],
+  };
+  const BADGE_ORDER = ['sale', 'offer', 'limited-stock', 'new-arrival', 'new', 'best-seller', 'exclusive'];
+  const BADGE_MAX = 2;
+  function badgesHTML(keys, cls = '') {
+    const list = [...new Set([].concat(keys || []).filter((k) => BADGES[k]).map((k) => (k === 'offer' ? 'sale' : k === 'new' ? 'new-arrival' : k)))]
+      .sort((a, b) => BADGE_ORDER.indexOf(a) - BADGE_ORDER.indexOf(b)).slice(0, BADGE_MAX);
+    if (!list.length) return '';
+    return `<div class="hk-shop-card__badges${cls ? ` ${cls}` : ''}">${list.map((k) => `<span class="hk-shop-card__badge hk-shop-card__badge--${BADGES[k][0]}">${BADGES[k][1]}</span>`).join('')}</div>`;
+  }
+
+  /* Prices. pr: { type fixed|from|promo|tiered|request|configure, value, was, unit, note } */
+  const aed = (v) => `AED ${Number(v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+  function priceHTML(pr) {
+    const p = pr || { type: 'request' };
+    if (p.type === 'request' || p.value == null && p.type !== 'configure') return '<p class="hk-price hk-price--request"><span class="hk-price__now">Price on request</span></p>';
+    if (p.type === 'configure') return '<p class="hk-price hk-price--request"><span class="hk-price__now">Configure for price</span></p>';
+    const from = p.type === 'from' || p.type === 'tiered' ? '<span class="hk-price__from">From</span> ' : '';
+    const was = p.type === 'promo' && p.was ? ` <s class="hk-price__was"><span class="sr-only">Was </span>${aed(p.was)}</s>` : '';
+    const unit = p.unit ? ` <span class="hk-price__unit">${escapeHTML(p.unit)}</span>` : '';
+    const note = p.type === 'tiered' && p.note ? `<span class="hk-price__note">${escapeHTML(p.note)}</span>` : '';
+    return `<p class="hk-price hk-price--${p.type || 'fixed'}">${from}<span class="hk-price__now">${p.type === 'promo' ? '<span class="sr-only">Now </span>' : ''}${aed(p.value)}</span>${was}${unit}${note}</p>`;
+  }
+
+  /* Stock: one semantic set. s: key or { key, detail } — detail names the variant ("Black: …") when known */
+  const STOCK = { in: ['in', 'In stock'], low: ['low', 'Limited stock'], mto: ['mto', 'Made to order'], quote: ['sourced', 'Sourced on request'], sourced: ['sourced', 'Sourced on request'], out: ['out', 'Out of stock'] };
+  function stockHTML(s) {
+    const o = typeof s === 'object' && s ? s : { key: s };
+    const [cls, txt] = STOCK[o.key] || STOCK.in;
+    // "on request" is dropped when the price row is too narrow (CSS container query), so the label stays beside the price
+    return `<span class="hk-stock hk-stock--${cls}">${o.detail ? `<span class="hk-stock__variant">${escapeHTML(o.detail)}:</span> ` : ''}${cls === 'sourced' && !o.detail ? 'Sourced<span class="hk-stock__more"> on request</span>' : o.detail ? txt.charAt(0).toLowerCase() + txt.slice(1) : txt}${o.qty ? ` <span class="hk-stock__qty">(${Number(o.qty).toLocaleString('en-US')} available)</span>` : ''}</span>`;
+  }
+
+  /* The product action follows real purchasing eligibility:
+     cart = priced, in stock, no choice left · select = a colour must be chosen first ·
+     customise = configurable product · quote = sourced, out of stock, or no price. */
+  const icon = (n) => `<span class="material-symbols-rounded" aria-hidden="true">${n}</span>`;
+  function actionHTML(a, name) {
+    const n = escapeHTML(name);
+    if (a.kind === 'customise') return `<a class="hk-shop-card__cta" href="${a.href}"><span data-label>Customise product</span></a>`;
+    if (a.kind === 'select') return a.href ? `<a class="hk-shop-card__cta hk-shop-card__cta--quote" href="${a.href}"><span data-label>Select options</span></a>` : `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote"${a.attrs ? ` ${a.attrs}` : ''}><span data-label>Select options</span></button>`;
+    if (a.kind === 'quote') return `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote" data-hk-request-quote data-name="${n}" aria-pressed="false"><span data-label>Request a quote</span>${icon('request_quote')}</button>`;
+    return `<button type="button" class="hk-shop-card__cta" data-hk-add-cart data-name="${n}" aria-pressed="false"><span data-label>Add to cart</span>${icon('add_shopping_cart')}</button>`;
+  }
+
+  /* Product card. variant: compact (recommendations) | standard (homepage rows) | expanded (listing)
+     Anatomy, top to bottom: image · badges · wishlist/compare · code (and brand) · name · specifications ·
+     swatches · price · stock · action. Variants hide parts; they never reorder or restyle them. */
+  const CARD_SWATCH_MAX = { compact: 4, standard: 5, expanded: 6 };
+  function productCard(p, o = {}) {
+    const v = o.variant || 'standard';
+    const id = o.id || `pc-${String(p.sku).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    const name = escapeHTML(p.name);
+    const showSpecs = v !== 'compact' && p.specs;
+    const sw = p.colours && p.colours.length > 1
+      ? `<div class="hk-shop-card__swatches">${swatchesHTML(p.colours, { size: 'sm', label: `Colour for ${p.name}`, selected: p.selected, max: o.swatchMax || CARD_SWATCH_MAX[v], attrs: o.swatchAttrs })}</div>` : '';
+    const wish = o.wishlist === false ? '' : `<button type="button" class="hk-shop-card__action" data-hk-wishlist data-name="${name}" aria-pressed="${!!(o.wishlist && o.wishlist.pressed)}" aria-label="Save ${name} to wishlist"${o.wishlist && o.wishlist.attrs ? ` ${o.wishlist.attrs}` : ''}>${icon('favorite')}</button>`;
+    const cmp = o.compare ? `<button type="button" class="hk-shop-card__action" aria-pressed="${!!o.compare.pressed}" aria-label="${o.compare.pressed ? 'Remove' : 'Add'} ${name} ${o.compare.pressed ? 'from' : 'to'} compare"${o.compare.attrs ? ` ${o.compare.attrs}` : ''}>${icon('compare_arrows')}</button>` : '';
+    const qv = o.quickview ? `<button type="button" class="hk-shop-card__action" data-hk-quickview data-name="${name}" aria-label="Quick view: ${name}">${icon('center_focus_weak')}</button>` : '';
+    const img = (src, alt) => `<img class="hk-shop-card__img${alt ? ' hk-shop-card__img--alt' : ''}" src="${src}" alt="" width="413" height="488" loading="lazy" decoding="async">`;
+    return `<li class="hk-shop-card hk-shop-card--v5 hk-shop-card--${v}${o.cls ? ` ${o.cls}` : ''}" data-sku="${escapeHTML(p.sku)}" aria-labelledby="${id}"${o.attrs ? ` ${o.attrs}` : ''}>
+      <div class="hk-shop-card__media${p.alt ? ' has-alt' : ''}${o.mediaCls ? ` ${o.mediaCls}` : ''}">
+        ${badgesHTML(p.badges)}
+        ${img(p.img)}${p.alt ? img(p.alt, true) : ''}
+        <span class="hk-shop-card__fallback" aria-hidden="true">${icon('image_not_supported')}Image unavailable</span>
+        ${wish || cmp || qv ? `<div class="hk-shop-card__actions">${qv}${wish}${cmp}</div>` : ''}
+      </div>
+      <div class="hk-shop-card__body">
+        ${p.sku ? `<p class="hk-shop-card__code"><span class="sr-only">Product code </span>${escapeHTML(p.sku)}${p.brand ? ` <span class="hk-shop-card__brand">· ${escapeHTML(p.brand)}</span>` : ''}</p>` : ''}
+        <h3 class="hk-shop-card__name" id="${id}"><a href="${p.href || '#'}"${o.nameAttrs ? ` ${o.nameAttrs}` : ''}>${name}</a></h3>
+        ${showSpecs ? `<p class="hk-shop-card__specs">${escapeHTML(p.specs)}</p>` : ''}
+        ${sw}
+        <div class="hk-shop-card__row">${priceHTML(p.price)}${stockHTML(p.stock)}</div>
+        <div class="hk-shop-card__cta-wrap"${o.ctaAttrs ? ` ${o.ctaAttrs}` : ''}>${actionHTML(p.action || { kind: 'cart' }, p.actionName || p.name)}</div>
+      </div>
+    </li>`;
+  }
+  // Broken product photos show the fallback instead of an empty square
+  document.addEventListener('error', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('hk-shop-card__img')) t.closest('.hk-shop-card__media').classList.add('is-broken'); }, true);
+
+  /* ---------------------------------------------------------------------
+     Giftmates (D-280): the registered Mr and Mrs Giftmate artwork, cropped from the client's source sheets
+     (assets/images/giftmates/). Mrs Giftmate = discovery, gifting help and WhatsApp; Mr Giftmate =
+     configuration, quotes, bulk orders, checkout and delivery. One primary placement per page.
+     giftmateHTML(pose, size): size avatar (56) | inline (64) | sidebar | empty | story; images are
+     decorative (alt="") because the text beside them carries the meaning.
+     assistHTML(): the compact assistance block (.hk-assist--inline / --sidebar) with one text link.
+     waHref(text): the verified WhatsApp number with a prefilled, non-personal message.
+     --------------------------------------------------------------------- */
+  const GIFTMATES = {
+    'mrs-portrait': [192, 192], 'mr-portrait': [192, 192], 'mrs-waist': [251, 440], 'mrs-standing': [178, 560],
+    'mr-standing': [173, 560], 'mr-computer': [600, 567], 'mr-phone': [257, 440], 'couple-standing': [375, 640],
+  };
+  const WA_NUMBER = '971521294390';
+  const waHref = (text = 'Hello HAK Plus, I\'d like help with corporate gifts.') => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+  function giftmateHTML(pose, size = 'avatar', o = {}) {
+    const d = GIFTMATES[pose]; if (!d) return '';
+    return `<img class="hk-giftmate hk-giftmate--${size}${o.cls ? ` ${o.cls}` : ''}" src="assets/images/giftmates/${pose}.webp" alt="${escapeHTML(o.alt || '')}" width="${d[0]}" height="${d[1]}" loading="${o.eager ? 'eager' : 'lazy'}" decoding="async">`;
+  }
+  let assistSeq = 0;
+  function assistHTML(o) {
+    const id = `hk-assist-${++assistSeq}`;
+    const wa = !o.href;
+    const href = o.href || waHref(o.message);
+    return `<div class="hk-assist hk-assist--${o.variant || 'inline'}${o.cls ? ` ${o.cls}` : ''}" role="group" aria-labelledby="${id}"${o.attrs ? ` ${o.attrs}` : ''}>
+      <span class="hk-assist__figure">${giftmateHTML(o.pose || 'mrs-portrait', o.variant === 'sidebar' ? 'sidebar' : 'avatar')}</span>
+      <div class="hk-assist__body">
+        <p class="hk-assist__title" id="${id}"${o.titleAttrs ? ` ${o.titleAttrs}` : ''}>${escapeHTML(o.title)}</p>
+        ${o.text ? `<p class="hk-assist__text"${o.textAttrs ? ` ${o.textAttrs}` : ''}>${escapeHTML(o.text)}</p>` : ''}
+        <a class="hk-link--editorial hk-assist__cta" href="${escapeHTML(href)}"${wa ? ' target="_blank" rel="noopener"' : ''}${o.ctaAttrs ? ` ${o.ctaAttrs}` : ''}>${escapeHTML(o.cta || 'Chat with our team')}${wa ? '<span class="sr-only"> on WhatsApp (opens in a new tab)</span>' : ''}<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+      </div>
+    </div>`;
+  }
+
+  window.HK = Object.assign(window.HK || {}, { init, toast, openDialog, closeDialog, setLoading, setDisclosure, store, escapeHTML,
+    colours: COLOURS, colourOf, swatchesHTML, swatchDot, badgesHTML, priceHTML, stockHTML, actionHTML, productCard, aed,
+    giftmates: GIFTMATES, giftmateHTML, assistHTML, waHref });
+  // WhatsApp button (D-280): one click still opens WhatsApp; hover/focus shows who answers (Mrs Giftmate, the HAK Plus team)
+  const labelWhatsApp = () => document.querySelectorAll('.hk-whatsapp').forEach((a) => {
+    if (a.querySelector('.hk-whatsapp__label')) return;
+    a.insertAdjacentHTML('beforeend', `<span class="hk-whatsapp__label" aria-hidden="true">${giftmateHTML('mrs-portrait', 'avatar')}Chat with our team</span>`);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', labelWhatsApp); else labelWhatsApp();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
   else init();
 })();

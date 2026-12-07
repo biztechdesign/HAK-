@@ -10,7 +10,8 @@
      prices (the homepage's DUMMY design-review prices, D-98), stock and
      product type, gift level, festival and purpose tags, printing techniques
      (except HK91), materials not stated in the name, grammage, sustainability
-     tags, badges (homepage selection, not confirmed). Brand is not supplied,
+     tags, badges (homepage selection, not confirmed), units in stock
+     (SAMPLE_QTY below, D-269). Brand is not supplied,
      so the Brand filter stays hidden until real data exists.
 
    Shape: one object per product, every attribute optional. The listing page
@@ -19,13 +20,8 @@
 (function () {
   'use strict';
 
-  const colours = {
-    black: { label: 'Black', hex: '#1F2228' }, white: { label: 'White', hex: '#FFFFFF' }, grey: { label: 'Grey', hex: '#8A8F98' },
-    navy: { label: 'Navy', hex: '#1E2A4A' }, blue: { label: 'Blue', hex: '#2F55B5' }, sky: { label: 'Light blue', hex: '#8FB7E8' },
-    red: { label: 'Red', hex: '#B3261E' }, orange: { label: 'Orange', hex: '#E8743B' }, yellow: { label: 'Yellow', hex: '#E9C84A' },
-    green: { label: 'Green', hex: '#2F6B3E' }, purple: { label: 'Purple', hex: '#5B3A9E' }, pink: { label: 'Pink', hex: '#E79BB5' },
-    maroon: { label: 'Maroon', hex: '#6E2140' }, natural: { label: 'Natural', hex: '#D9C7A3' }, cork: { label: 'Cork', hex: '#B88A5A' },
-  };
+  // One colour map for the whole site: HK.colours in main.js (D-265)
+  const colours = window.HK.colours;
 
   const categories = [
     { slug: 'drinkware', banner: 'assets/images/banners/hero-slide-1.webp', label: 'Drinkware', text: 'Bottles, tumblers and mugs for teams, clients and events, ready for your logo.', img: 'assets/images/categories/groups/bottles.webp?v=3', fit: 'contain',
@@ -117,6 +113,17 @@
   // Newest order: the hakplus.com new-products list (25 Nov 2026); the rest keep catalogue order
   const newest = ['HK538', 'HK540', 'HK530', 'HK542', 'HK539', 'HK533', 'HK536', 'HK0514'];
   products.forEach((p, i) => { p.order = i; p.newRank = newest.includes(p.sku) ? newest.indexOf(p.sku) : 99; });
+
+  // PROTOTYPE units in stock (D-269) for the "Units available" slider: not HAK Plus data.
+  // Only in-stock products carry a count; out of stock counts as 0; made-to-order and
+  // sourced products have none (the listing hides them while a units range is set).
+  const SAMPLE_QTY = {
+    HK91: 1250, HK0432: 340, HK467: 820, HK296: 2400, HK295: 560, HK0449: 180, HK0406: 95, HK0443: 410,
+    HK0506: 1500, HK538: 650, HK540: 300, HK0107: 3200, HK0446: 720, HK0471: 260, HK0472: 120, HK0459: 5000,
+    HK394: 2750, HK0356: 1800, HK466: 230, HK0052: 4200, HK0049: 900, HK0426: 150, HK530: 480, HK0514: 210,
+    HK539: 640, HK317: 3600, HK0516: 2100, HK474: 75, HK0511: 60, HK536: 380,
+  };
+  products.forEach((p) => { if (p.stock === 'out') p.qty = 0; else if (p.stock === 'in' && SAMPLE_QTY[p.sku] != null) p.qty = SAMPLE_QTY[p.sku]; });
 
   // Occasion pills (configurable): each maps to one festival or purpose value
   const occasions = [

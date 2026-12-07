@@ -32,6 +32,7 @@
   const FACETS = [
     { key: 'sub', title: 'Category', open: true, get: (p, s) => arr(s.cat ? p.sub : p.cat) },
     { key: 'stock', title: 'Availability', open: true, get: (p) => arr(p.stock) },
+    { key: 'units', title: 'Units available', open: true, range: true },
     { key: 'price', title: 'Price (AED)', open: true, range: true },
     { key: 'colour', title: 'Colour', open: true, colour: true, get: (p) => arr(p.colours) },
     { key: 'level', title: 'Gift level', get: (p) => arr(p.level) },
@@ -46,6 +47,19 @@
     { key: 'brand', title: 'Brand', get: (p) => arr(p.brand) },
   ];
   const LIST_KEYS = FACETS.filter((f) => !f.range).map((f) => f.key);
+  const RANGE_KEYS = FACETS.filter((f) => f.range).map((f) => f.key);
+  /* Range filters (price D-223, units available D-269): one slider + min/max boxes each.
+     value(p) returns null when the product has no figure; those products are hidden while that range is set. */
+  const fmt = (n) => Number(n).toLocaleString('en-US');
+  const RANGES = {
+    price: { q: ['min', 'max'], noun: 'price', pre: 'AED', unitText: ' in AED', value: (p) => priceOf(p), text: (v) => `AED ${fmt(v)}`,
+      chip: (a, b) => (a != null && b != null ? `AED ${fmt(a)}–${fmt(b)}` : a != null ? `From AED ${fmt(a)}` : `Up to AED ${fmt(b)}`),
+      help: 'Products with a price on request are hidden while a price range is set.' },
+    units: { q: ['units_min', 'units_max'], noun: 'units available', pre: '', unitText: '', value: (p) => (p.qty == null ? null : p.qty), text: (v) => `${fmt(v)} units`,
+      chip: (a, b) => (a != null && b != null ? `${fmt(a)}–${fmt(b)} units` : a != null ? `${fmt(a)}+ units available` : `Up to ${fmt(b)} units`),
+      help: 'Made-to-order and sourced products have no stock count, so they are hidden while a units range is set.' },
+  };
+  const rangeOn = (s, k) => s.r[k].min != null || s.r[k].max != null;
   const SORTS = [
     ['recommended', 'Recommended'], ['best', 'Best sellers first'], ['newest', 'Newest'],
     ['price-asc', 'Price: low to high'], ['price-desc', 'Price: high to low'], ['name', 'Name: A to Z'],
@@ -64,8 +78,8 @@
   /* ---------------------------------------------------------------------
      State <-> URL
      --------------------------------------------------------------------- */
-  const blank = () => ({ cat: '', q: '', f: Object.fromEntries(LIST_KEYS.map((k) => [k, new Set()])), min: null, max: null, sort: 'recommended', page: 1, view: 'grid' });
-  const clone = (s) => ({ ...s, f: Object.fromEntries(LIST_KEYS.map((k) => [k, new Set(s.f[k])])) });
+  const blank = () => ({ cat: '', q: '', f: Object.fromEntries(LIST_KEYS.map((k) => [k, new Set()])), r: Object.fromEntries(RANGE_KEYS.map((k) => [k, { min: null, max: null }])), sort: 'recommended', page: 1, view: 'grid' });
+  const clone = (s) => ({ ...s, f: Object.fromEntries(LIST_KEYS.map((k) => [k, new Set(s.f[k])])), r: Object.fromEntries(RANGE_KEYS.map((k) => [k, { ...s.r[k] }])) });
   const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Math.max(0, Number(v)));
   function fromURL() {
     const p = new URLSearchParams(location.search);
@@ -74,7 +88,7 @@
     s.cat = catBySlug[cat] ? cat : '';
     s.q = (p.get('q') || '').trim().slice(0, 80);
     LIST_KEYS.forEach((k) => (p.get(k) || '').split(',').filter(Boolean).forEach((v) => s.f[k].add(v)));
-    s.min = num(p.get('min')); s.max = num(p.get('max'));
+    RANGE_KEYS.forEach((k) => { const [a, b] = RANGES[k].q; s.r[k] = { min: num(p.get(a)), max: num(p.get(b)) }; });
     s.sort = SORTS.some(([v]) => v === p.get('sort')) ? p.get('sort') : 'recommended';
     s.page = Math.max(1, parseInt(p.get('page'), 10) || 1);
     s.view = p.get('view') === 'list' ? 'list' : 'grid';
@@ -85,8 +99,7 @@
     if (s.cat) p.set('category', s.cat);
     if (s.q) p.set('q', s.q);
     LIST_KEYS.forEach((k) => { if (s.f[k].size) p.set(k, [...s.f[k]].join(',')); });
-    if (s.min != null) p.set('min', s.min);
-    if (s.max != null) p.set('max', s.max);
+    RANGE_KEYS.forEach((k) => { const [a, b] = RANGES[k].q; if (s.r[k].min != null) p.set(a, s.r[k].min); if (s.r[k].max != null) p.set(b, s.r[k].max); });
     if (s.sort !== 'recommended') p.set('sort', s.sort);
     if (s.view === 'list') p.set('view', 'list');
     if (page > 1) p.set('page', page);
@@ -106,9 +119,10 @@
     for (const f of FACETS) {
       if (f.key === skip) continue;
       if (f.range) {
-        if (s.min == null && s.max == null) continue;
-        const v = priceOf(p);
-        if (v == null || (s.min != null && v < s.min) || (s.max != null && v > s.max)) return false;
+        const { min, max } = s.r[f.key];
+        if (min == null && max == null) continue;
+        const v = RANGES[f.key].value(p);
+        if (v == null || (min != null && v < min) || (max != null && v > max)) return false;
         continue;
       }
       const sel = s.f[f.key];
@@ -126,7 +140,7 @@
     'price-desc': (a, b) => (priceOf(b) ?? -Infinity) - (priceOf(a) ?? -Infinity) || a.order - b.order,
     name: (a, b) => a.name.localeCompare(b.name, 'en'),
   };
-  const selectedCount = (s) => LIST_KEYS.reduce((n, k) => n + s.f[k].size, 0) + (s.min != null || s.max != null ? 1 : 0);
+  const selectedCount = (s) => LIST_KEYS.reduce((n, k) => n + s.f[k].size, 0) + RANGE_KEYS.filter((k) => rangeOn(s, k)).length;
 
   /* ---------------------------------------------------------------------
      Elements
@@ -186,19 +200,22 @@
       const id = `pf-${f.key}`;
       let body = '';
       if (f.range) {
-        const prices = pool.map(priceOf).filter((v) => v != null);
-        if (!prices.length) return '';
-        // Slider bounds: the cheapest and dearest priced product in this category or search (D-223)
-        const lo = Math.floor(Math.min(...prices)); const hi = Math.max(lo + 1, Math.ceil(Math.max(...prices)));
-        body = `<div class="hk-plp-range">
+        const R = RANGES[f.key];
+        const vals = pool.map(R.value).filter((v) => v != null);
+        if (!vals.length) return '';
+        // Slider bounds: the lowest and highest figure in this category or search (D-223)
+        const lo = Math.floor(Math.min(...vals)); const hi = Math.max(lo + 1, Math.ceil(Math.max(...vals)));
+        const pre = R.pre ? `<span class="hk-plp-range__cur" aria-hidden="true">${R.pre}</span>` : '';
+        const box = (end, ph) => `${pre}<label class="sr-only" for="${id}-${end}">${end === 'min' ? 'Minimum' : 'Maximum'} ${R.noun}${R.unitText}</label><input class="hk-input hk-input--sm hk-num" id="${id}-${end}" name="${R.q[end === 'min' ? 0 : 1]}" type="number" inputmode="numeric" min="0" step="1" placeholder="${ph}" data-plp-range-box="${end}">`;
+        body = `<div class="hk-plp-range" data-plp-range="${f.key}">
             <div class="hk-plp-slider" data-plp-slider-wrap>
               <span class="hk-plp-slider__track" aria-hidden="true"><span class="hk-plp-slider__fill"></span></span>
-              <input class="hk-plp-slider__input" type="range" min="${lo}" max="${hi}" step="1" value="${lo}" aria-label="Minimum price" data-plp-slider="min">
-              <input class="hk-plp-slider__input" type="range" min="${lo}" max="${hi}" step="1" value="${hi}" aria-label="Maximum price" data-plp-slider="max">
+              <input class="hk-plp-slider__input" type="range" min="${lo}" max="${hi}" step="1" value="${lo}" aria-label="Minimum ${R.noun}" data-plp-slider="min">
+              <input class="hk-plp-slider__input" type="range" min="${lo}" max="${hi}" step="1" value="${hi}" aria-label="Maximum ${R.noun}" data-plp-slider="max">
             </div>
-            <div class="hk-filter__range hk-plp-range__inputs"><span class="hk-plp-range__cur" aria-hidden="true">AED</span><label class="sr-only" for="pf-min">Minimum price in AED</label><input class="hk-input hk-input--sm hk-num" id="pf-min" name="min" type="number" inputmode="decimal" min="0" step="1" placeholder="${lo}" data-plp-price="min"><span aria-hidden="true">–</span><span class="hk-plp-range__cur" aria-hidden="true">AED</span><label class="sr-only" for="pf-max">Maximum price in AED</label><input class="hk-input hk-input--sm hk-num" id="pf-max" name="max" type="number" inputmode="decimal" min="0" step="1" placeholder="${hi}" data-plp-price="max"></div>
-            <p class="hk-plp-range__msg" data-plp-price-msg aria-live="polite"></p>
-            <p class="hk-help">Products with a price on request are hidden while a price range is set.</p></div>`;
+            <div class="hk-filter__range hk-plp-range__inputs">${box('min', lo)}<span aria-hidden="true">–</span>${box('max', hi)}</div>
+            <p class="hk-plp-range__msg" data-plp-range-msg aria-live="polite"></p>
+            <p class="hk-help">${R.help}</p></div>`;
       } else {
         const present = new Set(pool.flatMap((p) => f.get(p, s)));
         const values = valueOrder(f.key, s).filter((v) => present.has(v));
@@ -237,10 +254,11 @@
       if (!group) return;
       let active = 0;
       if (f.range) {
-        $('[data-plp-price="min"]', group).value = s.min ?? '';
-        $('[data-plp-price="max"]', group).value = s.max ?? '';
-        setSlider(group, s.min, s.max);
-        active = s.min != null || s.max != null ? 1 : 0;
+        const { min, max } = s.r[f.key];
+        $('[data-plp-range-box="min"]', group).value = min ?? '';
+        $('[data-plp-range-box="max"]', group).value = max ?? '';
+        setSlider(group, min, max);
+        active = rangeOn(s, f.key) ? 1 : 0;
       } else {
         const base = pool.filter((p) => matches(p, s, f.key));
         const counts = {};
@@ -295,13 +313,17 @@
      Product cards (homepage card v5 + listing variant)
      --------------------------------------------------------------------- */
   const IMG = C.imagePath;
-  const SW_MAX = 5;
-  const price = (p) => {
-    const v = priceOf(p);
-    if (v == null) return '<p class="hk-price hk-price--request"><span class="hk-price__now">Price on request</span></p>';
-    return `<p class="hk-price"><span class="hk-price__now">AED ${v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}</span></p>`;
+  const SW_MAX = 6;
+  // Shared commerce components (main.js, D-265): this page passes data, HK builds the markup
+  const priceSpec = (p) => { const v = priceOf(p); return v == null ? { type: 'request' } : { type: 'fixed', value: v }; };
+  const STOCK_KEY = { in: 'in', mto: 'mto', quote: 'sourced', out: 'out' };
+  // Family-level stock by default; with a colour filter on, the matching variant's stock where the data has it
+  const stockSpec = (p) => {
+    const key = STOCK_KEY[p.stock] || 'in';
+    const want = [...state.f.colour].filter((c) => arr(p.colours).includes(c));
+    if (want.length === 1 && p.colourStock && p.colourStock[want[0]]) return { key: STOCK_KEY[p.colourStock[want[0]]] || p.colourStock[want[0]], detail: C.colours[want[0]].label };
+    return { key };
   };
-  const STOCK = { in: ['in', 'In stock'], mto: ['mto', 'Made to order'], quote: ['sourced', 'Sourced'], out: ['out', 'Out of stock'] };
   const attrLine = (p) => {
     const parts = [];
     if (p.size) parts.push(C.labels.size[p.size]);
@@ -312,52 +334,34 @@
   };
   // Product detail page (v2.14.0, D-217): product.html?sku=…&colour=…
   const pdpHref = (p, pick) => `product.html?sku=${encodeURIComponent(p.sku)}${pick ? `&colour=${pick}` : ''}`;
-  function action(p) {
-    const name = esc(p.name);
+  // Context-sensitive action from real purchasing eligibility
+  function actionSpec(p) {
     const pick = chosen[p.sku];
-    const full = pick ? `${name}, ${esc(C.colours[pick].label)}` : name;
-    if (p.stock === 'out' || p.type === 'quote' || p.stock === 'quote') return `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote" data-hk-request-quote data-name="${full}" aria-pressed="false"><span data-label>Request a quote</span><span class="material-symbols-rounded" aria-hidden="true">request_quote</span></button>`;
-    if (p.type === 'custom') return `<a class="hk-shop-card__cta" href="${pdpHref(p)}"><span data-label>Customise product</span></a>`;
-    if (priceOf(p) == null) return `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote" data-hk-request-quote data-name="${full}" aria-pressed="false"><span data-label>Request a quote</span><span class="material-symbols-rounded" aria-hidden="true">request_quote</span></button>`;
-    if (p.type === 'variant' && !pick) return `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote" data-plp-select="${p.sku}"><span data-label>Select options</span></button>`;
-    return `<button type="button" class="hk-shop-card__cta" data-hk-add-cart data-name="${full}" aria-pressed="false"><span data-label>Add to cart</span><span class="material-symbols-rounded" aria-hidden="true">add_shopping_cart</span></button>`;
+    if (p.stock === 'out' || p.type === 'quote' || p.stock === 'quote') return { kind: 'quote' };
+    if (p.type === 'custom') return { kind: 'customise', href: pdpHref(p) };
+    if (priceOf(p) == null) return { kind: 'quote' };
+    if (p.type === 'variant' && !pick) return { kind: 'select', attrs: `data-plp-select="${p.sku}"` };
+    return { kind: 'cart' };
   }
-  function swatches(p) {
-    const cols = arr(p.colours);
-    if (cols.length < 2) return '';
-    const shown = cols.slice(0, SW_MAX);
-    const extra = cols.length - shown.length;
-    return `<div class="hk-plp-card__swatches"><div class="hk-swatches" role="radiogroup" aria-label="Colour for ${esc(p.name)}" data-plp-swatches="${p.sku}">${shown.map((c) => `<button type="button" class="hk-swatch" role="radio" aria-checked="${chosen[p.sku] === c}" aria-label="${esc(C.colours[c].label)}" data-colour="${c}"><span class="hk-swatch__dot" style="--swatch:${C.colours[c].hex}"></span></button>`).join('')}</div>${extra ? `<span class="hk-swatches__more">+${extra}<span class="sr-only"> more colours on the product page</span></span>` : ''}</div>`;
-  }
+  const actionName = (p) => (chosen[p.sku] ? `${p.name}, ${C.colours[chosen[p.sku]].label}` : p.name);
+  const action = (p) => HK.actionHTML(actionSpec(p), actionName(p));
   const wish = () => new Set(session.get('hk-plp-wishlist', []));
   const compareList = () => session.get('hk-plp-compare', []);
   function card(p) {
-    const id = `plp-${p.sku.toLowerCase()}`;
-    const name = esc(p.name);
-    const [cls, txt] = STOCK[p.stock] || STOCK.in;
-    const badge = p.badge ? C.labels.badge[p.badge] : '';
     const pick = chosen[p.sku];
-    const src = IMG + ((pick && p.colourImg && p.colourImg[pick]) || p.img);
     const inCompare = compareList().includes(p.sku);
-    return `<li class="hk-shop-card hk-shop-card--v5 hk-plp-card${inCompare ? ' is-compared' : ''}"${p.badge ? ` data-badge="${p.badge}"` : ''} data-sku="${p.sku}" aria-labelledby="${id}">
-      <div class="hk-shop-card__media hk-plp-card__media${p.alt ? ' has-alt' : ''}">
-        ${badge ? `<span class="hk-shop-card__badge">${badge}</span>` : ''}
-        <img class="hk-plp-card__img" src="${src}" alt="" width="413" height="488" loading="lazy" decoding="async">
-        ${p.alt ? `<img class="hk-plp-card__img hk-plp-card__img--alt" src="${IMG}${p.alt}" alt="" width="413" height="488" loading="lazy" decoding="async">` : ''}
-        <span class="hk-plp-card__fallback" aria-hidden="true"><span class="material-symbols-rounded">image_not_supported</span>Image unavailable</span>
-        <div class="hk-shop-card__actions hk-plp-card__actions">
-          <button type="button" class="hk-shop-card__action" data-hk-wishlist data-plp-wish="${p.sku}" data-name="${name}" aria-pressed="${wish().has(p.sku)}"><span class="material-symbols-rounded" aria-hidden="true">favorite</span></button>
-          <button type="button" class="hk-shop-card__action" data-plp-compare-toggle="${p.sku}" aria-pressed="${inCompare}" aria-label="${inCompare ? 'Remove' : 'Add'} ${name} ${inCompare ? 'from' : 'to'} compare"><span class="material-symbols-rounded" aria-hidden="true">compare_arrows</span></button>
-        </div>
-      </div>
-      <div class="hk-shop-card__body">
-        <h3 class="hk-shop-card__name" id="${id}"><a href="${pdpHref(p, pick)}" data-plp-product>${name}</a></h3>
-        ${attrLine(p) ? `<p class="hk-plp-card__attr">${esc(attrLine(p))}</p>` : ''}
-        ${swatches(p)}
-        <div class="hk-shop-card__row">${price(p)}<span class="hk-stock hk-stock--${cls}">${txt}</span></div>
-        <div class="hk-plp-card__cta" data-plp-cta>${action(p)}</div>
-      </div>
-    </li>`;
+    return HK.productCard({
+      sku: p.sku, brand: p.brand, name: p.name, href: pdpHref(p, pick),
+      img: IMG + ((pick && p.colourImg && p.colourImg[pick]) || p.img), alt: p.alt ? IMG + p.alt : '',
+      badges: p.badges || (p.badge ? [p.badge] : []), specs: attrLine(p),
+      colours: arr(p.colours).map((c) => ({ value: c, label: C.colours[c].label, hex: C.colours[c].hex })), selected: pick,
+      price: priceSpec(p), stock: stockSpec(p), action: actionSpec(p), actionName: actionName(p),
+    }, {
+      variant: 'expanded', id: `plp-${p.sku.toLowerCase()}`, cls: `hk-plp-card${inCompare ? ' is-compared' : ''}`,
+      swatchMax: SW_MAX, swatchAttrs: `data-plp-swatches="${p.sku}"`, nameAttrs: 'data-plp-product', ctaAttrs: 'data-plp-cta',
+      wishlist: { pressed: wish().has(p.sku), attrs: `data-plp-wish="${p.sku}"` },
+      compare: { pressed: inCompare, attrs: `data-plp-compare-toggle="${p.sku}"` },
+    });
   }
   const skeleton = (n) => Array.from({ length: n }, () => '<li class="hk-plp-skel" aria-hidden="true"><div class="hk-skeleton hk-skeleton--media"></div><div class="hk-skeleton hk-skeleton--text" style="inline-size:85%"></div><div class="hk-skeleton hk-skeleton--text" style="inline-size:55%"></div><div class="hk-skeleton hk-skeleton--text" style="inline-size:40%;block-size:1.25rem"></div><div class="hk-skeleton hk-plp-skel__btn"></div></li>').join('');
 
@@ -368,9 +372,9 @@
     const s = state;
     const chips = [];
     LIST_KEYS.forEach((k) => s.f[k].forEach((v) => chips.push({ k, v, label: `${k === 'colour' ? 'Colour: ' : ''}${valueLabel(k, v, s)}` })));
-    if (s.min != null || s.max != null) chips.push({ k: 'price', v: '', label: s.min != null && s.max != null ? `AED ${s.min}–${s.max}` : s.min != null ? `From AED ${s.min}` : `Up to AED ${s.max}` });
+    RANGE_KEYS.forEach((k) => { if (rangeOn(s, k)) chips.push({ k, v: '', label: RANGES[k].chip(s.r[k].min, s.r[k].max) }); });
     el.chips.hidden = !chips.length;
-    el.chips.innerHTML = chips.map((c) => `<span class="hk-chip">${esc(c.label)}<button type="button" class="hk-chip__remove" data-plp-chip="${c.k}" data-value="${esc(c.v)}" aria-label="Remove filter: ${esc(c.label)}"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></span>`).join('')
+    el.chips.innerHTML = chips.map((c) => `<span class="hk-chip">${c.k === 'colour' ? HK.swatchDot(c.v) : ''}${esc(c.label)}<button type="button" class="hk-chip__remove" data-plp-chip="${c.k}" data-value="${esc(c.v)}" aria-label="Remove filter: ${esc(c.label)}"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></span>`).join('')
       + (chips.length > 1 ? '<button type="button" class="hk-btn--link hk-plp-chips__clear" data-plp-clear>Clear all</button>' : '');
     el.clears.forEach((b) => { if (b.closest('[data-plp-sidebar], .hk-plp-bar')) b.hidden = !chips.length; });
     const n = selectedCount(s);
@@ -434,10 +438,11 @@
   function renderEmpty() {
     const s = state;
     const hasFilters = selectedCount(s) > 0;
-    $('[data-plp-empty-title]').textContent = s.q && !hasFilters ? `No results for “${s.q}”` : 'No products match these filters';
+    // D-280: Mrs Giftmate empty state; the copy follows the context (search or filters)
+    $('[data-plp-empty-title]').textContent = s.q && !hasFilters ? `No results for “${s.q}”` : 'Couldn’t find the right gift?';
     $('[data-plp-empty-text]').textContent = s.q && !hasFilters
-      ? 'Check the spelling, try a shorter word, or browse a category. Our team can also source products that aren’t in the catalogue.'
-      : 'Remove a filter or clear them all. Our team can also source products that aren’t in the catalogue.';
+      ? 'Check the spelling, try a shorter word or browse a category, or let our team help you find what you need.'
+      : 'Try adjusting your filters, or let our team help you find what you need.';
     $$('[data-plp-clear]', el.empty).forEach((b) => { b.hidden = !hasFilters; });
     // Recovery: the filters whose removal would bring results back
     const tips = [];
@@ -446,7 +451,7 @@
       const n = results(t).length;
       if (n) tips.push(`<button type="button" class="hk-filter-chip" data-plp-chip="${k}" data-value="${esc(v)}">Remove “${esc(valueLabel(k, v, s))}” (${n})</button>`);
     }));
-    if (s.min != null || s.max != null) { const t = clone(s); t.min = null; t.max = null; const n = results(t).length; if (n) tips.push(`<button type="button" class="hk-filter-chip" data-plp-chip="price" data-value="">Remove price range (${n})</button>`); }
+    RANGE_KEYS.forEach((k) => { if (!rangeOn(s, k)) return; const t = clone(s); t.r[k] = { min: null, max: null }; const n = results(t).length; if (n) tips.push(`<button type="button" class="hk-filter-chip" data-plp-chip="${k}" data-value="">Remove ${RANGES[k].noun} range (${n})</button>`); });
     if (!hasFilters && s.q) tips.push(...C.categories.slice(0, 4).map((c) => `<a class="hk-filter-chip" href="products.html?category=${c.slug}">${esc(c.label)}</a>`));
     $('[data-plp-empty-suggest]').innerHTML = tips.length ? `<div class="hk-filter-chips">${tips.slice(0, 5).join('')}</div>` : '';
   }
@@ -471,7 +476,7 @@
     if (draft) { draft = next; updateFilters(); updateDrawer(); } else commit(next);
   };
 
-  /* Price slider: two native range inputs over one track; the fill shows the chosen span (D-223) */
+  /* Range slider (price, units available): two native range inputs over one track; the fill shows the chosen span (D-223) */
   function setSlider(scopeEl, min, max) {
     const wrap = $('[data-plp-slider-wrap]', scopeEl);
     if (!wrap) return;
@@ -482,7 +487,8 @@
     if (max !== undefined) b.value = clamp(max, hi);
     const pct = (v) => `${((Number(v) - lo) / (hi - lo)) * 100}%`;
     wrap.style.setProperty('--_a', pct(a.value)); wrap.style.setProperty('--_b', pct(b.value));
-    a.setAttribute('aria-valuetext', `AED ${a.value}`); b.setAttribute('aria-valuetext', `AED ${b.value}`);
+    const R = RANGES[wrap.closest('[data-plp-range]').dataset.plpRange];
+    a.setAttribute('aria-valuetext', R.text(a.value)); b.setAttribute('aria-valuetext', R.text(b.value));
     // keep the minimum handle reachable when both handles meet at the top end
     a.classList.toggle('is-top', Number(a.value) > (lo + hi) / 2);
   }
@@ -493,8 +499,9 @@
     const a = $('[data-plp-slider="min"]', wrap); const b = $('[data-plp-slider="max"]', wrap);
     if (Number(a.value) > Number(b.value)) { if (t === a) a.value = b.value; else b.value = a.value; }
     setSlider(wrap.parentElement);
-    $('[data-plp-price="min"]', el.form).value = a.value === a.min ? '' : a.value;
-    $('[data-plp-price="max"]', el.form).value = b.value === b.max ? '' : b.value;
+    const range = wrap.closest('[data-plp-range]');
+    $('[data-plp-range-box="min"]', range).value = a.value === a.min ? '' : a.value;
+    $('[data-plp-range-box="max"]', range).value = b.value === b.max ? '' : b.value;
   });
 
   /* ---------------------------------------------------------------------
@@ -506,16 +513,18 @@
     if (t.matches('[data-plp-slider]')) {
       const wrap = t.closest('[data-plp-slider-wrap]');
       const a = $('[data-plp-slider="min"]', wrap); const b = $('[data-plp-slider="max"]', wrap);
-      withFilter((s) => { s.min = a.value === a.min ? null : Number(a.value); s.max = b.value === b.max ? null : Number(b.value); });
+      const k = wrap.closest('[data-plp-range]').dataset.plpRange;
+      withFilter((s) => { s.r[k] = { min: a.value === a.min ? null : Number(a.value), max: b.value === b.max ? null : Number(b.value) }; });
       return;
     }
-    if (t.matches('[data-plp-price]')) {
-      const min = num($('[data-plp-price="min"]', el.form).value);
-      const max = num($('[data-plp-price="max"]', el.form).value);
-      const msg = $('[data-plp-price-msg]', el.form);
+    if (t.matches('[data-plp-range-box]')) {
+      const range = t.closest('[data-plp-range]'); const k = range.dataset.plpRange;
+      const min = num($('[data-plp-range-box="min"]', range).value);
+      const max = num($('[data-plp-range-box="max"]', range).value);
+      const msg = $('[data-plp-range-msg]', range);
       if (min != null && max != null && min > max) { msg.textContent = 'The minimum is higher than the maximum.'; t.setAttribute('aria-invalid', 'true'); return; }
-      msg.textContent = ''; $$('[data-plp-price]', el.form).forEach((i) => i.removeAttribute('aria-invalid'));
-      withFilter((s) => { s.min = min; s.max = max; });
+      msg.textContent = ''; $$('[data-plp-range-box]', range).forEach((i) => i.removeAttribute('aria-invalid'));
+      withFilter((s) => { s.r[k] = { min, max }; });
     }
   });
   el.form.addEventListener('submit', (e) => e.preventDefault());
@@ -525,7 +534,7 @@
     const reset = e.target.closest('[data-plp-reset]');
     if (reset) {
       const k = reset.dataset.plpReset;
-      withFilter((s) => { if (k === 'price') { s.min = null; s.max = null; } else s.f[k].clear(); });
+      withFilter((s) => { if (RANGES[k]) s.r[k] = { min: null, max: null }; else s.f[k].clear(); });
       const trigger = $(`#pf-${k}-t`); if (trigger) trigger.focus();
       return;
     }
@@ -566,7 +575,7 @@
     if (chip && root.contains(chip)) {
       const k = chip.dataset.plpChip; const v = chip.dataset.value;
       const next = clone(state);
-      if (k === 'price') { next.min = null; next.max = null; } else next.f[k].delete(v);
+      if (RANGES[k]) next.r[k] = { min: null, max: null }; else next.f[k].delete(v);
       next.page = 1;
       const wasInChips = el.chips.contains(chip);
       commit(next);
@@ -591,7 +600,7 @@
   const updateCard = (li, p) => {
     const pick = chosen[p.sku];
     $('[data-plp-cta]', li).innerHTML = action(p);
-    const img = $('.hk-plp-card__img', li);
+    const img = $('.hk-shop-card__img:not(.hk-shop-card__img--alt)', li);
     const src = IMG + ((pick && p.colourImg && p.colourImg[pick]) || p.img);
     if (img.getAttribute('src') !== src) img.src = src;
     const a = $('[data-plp-product]', li);
@@ -625,7 +634,7 @@
     if (prod) session.set('hk-plp-return', { url: location.search, y: window.scrollY });
   });
   el.grid.addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter'].includes(e.key)) onSwatch(e); });
-  el.grid.addEventListener('error', (e) => { if (e.target.matches && e.target.matches('.hk-plp-card__img')) e.target.closest('.hk-plp-card__media').classList.add('is-broken'); }, true);
+  // Broken photos: handled for every product card in main.js (D-265)
   // Secondary photo for touch and keyboard: tapping the image area cycles it (hover shows it on desktop)
   el.grid.addEventListener('focusin', (e) => { const li = e.target.closest('.hk-plp-card'); if (li) li.classList.add('is-focused'); });
   el.grid.addEventListener('focusout', (e) => { const li = e.target.closest('.hk-plp-card'); if (li && !li.contains(e.relatedTarget)) li.classList.remove('is-focused'); });
@@ -679,8 +688,11 @@
      Drawer edits are a draft until "Show N products"; closing discards them.
      --------------------------------------------------------------------- */
   const desktop = window.matchMedia('(min-width: 1024px)');
+  // Gifting assistance under the filters (D-280): desktop sidebar only; phones use the WhatsApp button and the empty state
+  const assistSlot = $('[data-plp-assist]');
+  if (assistSlot && window.HK && window.HK.assistHTML) assistSlot.innerHTML = window.HK.assistHTML({ variant: 'sidebar', pose: 'mrs-waist', title: 'Need help finding the right gift?', text: 'Our team can suggest products that suit your requirements.', cta: 'Get gifting assistance', message: 'Hello HAK Plus, I\'d like help finding corporate gifts.' });
   const placeForm = () => {
-    if (desktop.matches) { if (el.drawer.open) el.drawer.close(); if (el.form.parentElement !== el.sidebar) el.sidebar.appendChild(el.form); } else if (el.form.parentElement !== el.drawerBody) el.drawerBody.appendChild(el.form);
+    if (desktop.matches) { if (el.drawer.open) el.drawer.close(); if (el.form.parentElement !== el.sidebar) el.sidebar.insertBefore(el.form, assistSlot && assistSlot.parentElement === el.sidebar ? assistSlot : null); } else if (el.form.parentElement !== el.drawerBody) el.drawerBody.appendChild(el.form);
   };
   function updateDrawer() {
     const s = live();

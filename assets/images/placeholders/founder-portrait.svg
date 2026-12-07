@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-label="Placeholder portrait">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEF0FA"/><stop offset="1" stop-color="#DDE0F4"/></linearGradient>
+    <linearGradient id="suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D3487"/><stop offset="1" stop-color="#151943"/></linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect x="356" y="470" width="88" height="200" rx="36" fill="#B8BEE5"/>
+  <ellipse cx="400" cy="380" rx="118" ry="138" fill="#B8BEE5"/>
+  <path d="M120 1000 C125 770 230 660 352 640 L400 700 L448 640 C570 660 675 770 680 1000 Z" fill="url(#suit)"/>
+  <path d="M352 640 L400 700 L448 640 L432 630 L400 668 L368 630 Z" fill="#F5F6FA"/>
+  <path d="M392 700 L408 700 L420 820 L400 850 L380 820 Z" fill="#535DAE"/>
+</svg>

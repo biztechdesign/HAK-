@@ -19,7 +19,10 @@
   const params = new URLSearchParams(location.search);
   const DEMO = params.get('demo') || '';
   // Set to the real endpoints when the backend exists (see documentation/corporate-pages.md).
-  const ENDPOINTS = { contact: null, apply: null };
+  const ENDPOINTS = { contact: null, callback: null, apply: null };
+  // Contact us, "Book an online meeting" (D-270): the external booking page. While null, the button opens
+  // the meeting request form (#meeting-dialog) and the note says the team confirms by email.
+  const BOOKING_URL = null;
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const icon = (n) => `<span class="material-symbols-rounded" aria-hidden="true">${n}</span>`;
 
@@ -112,7 +115,7 @@
   function show(f, text) {
     const id = `${f.id}-error`;
     let err = document.getElementById(id);
-    const anchor = f.matches('[data-co-cv]') ? f.closest('[data-co-upload]') : (f.parentElement.querySelector('[data-co-count]') || (f.closest('.hk-field--float') ? f.parentElement.lastElementChild : f));
+    const anchor = f.type === 'radio' ? $('.hk-filter-chips, .hk-opts', f.closest('fieldset')) : f.matches('[data-co-cv]') ? f.closest('[data-co-upload]') : (f.parentElement.querySelector('[data-co-count]') || (f.closest('.hk-field--float') ? f.parentElement.lastElementChild : f));
     if (!err) { err = document.createElement('p'); err.id = id; err.className = 'hk-field-msg hk-field-msg--error'; anchor.insertAdjacentElement(f.matches('[data-co-cv]') ? 'beforeend' : 'afterend', err); }
     const ids = new Set((f.getAttribute('aria-describedby') || '').split(' ').filter(Boolean));
     if (text) {
@@ -124,11 +127,13 @@
   }
   function validateField(f, force) {
     const form = f.form || f.closest('form');
-    if (!force && !(form && form._coTried) && !f.value && !f.matches('[data-co-cv]')) return '';
+    if (!force && !(form && form._coTried) && (!f.value || f.type === 'radio') && !f.matches('[data-co-cv]')) return '';
     if (f.matches('[data-co-cv]') && !force && !(form && form._coTried) && !(f._co && f._co.error)) { show(f, ''); return ''; }
     const m = message(f); show(f, m); return m;
   }
-  const fieldsOf = (form) => $$('input, select, textarea', form).filter((f) => f.type !== 'hidden' && !f.disabled && f.name);
+  // One entry per radio group (its first radio carries the required message and the error)
+  const fieldsOf = (form) => $$('input, select, textarea', form).filter((f, i, all) => f.type !== 'hidden' && !f.disabled && f.name
+    && (f.type !== 'radio' || all.findIndex((g) => g.type === 'radio' && g.name === f.name) === i));
 
   /* ---------------- Submit flow (no backend: never fakes success) ---------------- */
   function initForm(form) {
@@ -141,10 +146,11 @@
       f.addEventListener('blur', () => validateField(f));
       f.addEventListener('input', () => { if (f.getAttribute('aria-invalid') === 'true') validateField(f, true); });
       f.addEventListener('change', () => { if (form._coTried) validateField(f, true); });
+      if (f.type === 'radio') $$(`input[type="radio"][name="${f.name}"]`, form).forEach((r) => r.addEventListener('change', () => { if (form._coTried || f.getAttribute('aria-invalid') === 'true') validateField(f, true); }));
     });
     $$('[data-co-count]', form).forEach((c) => {
       const t = c.parentElement.querySelector('textarea');
-      const upd = () => { c.textContent = `${t.value.length} / ${t.maxLength}`; };
+      const upd = () => { c.textContent = `${t.value.length.toLocaleString('en-US')} / ${t.maxLength.toLocaleString('en-US')}`; };
       t.addEventListener('input', upd); upd();
     });
     const busy = (on) => {
@@ -169,11 +175,13 @@
         const first = esc(($('[name="firstName"]', form) || {}).value || '');
         if (ok) {
           if (kind === 'apply') report('success', 'Application sent', `Thank you${first ? `, ${first}` : ''}. We have received your application and will contact you if your experience matches the role.`);
+          else if (kind === 'callback') report('success', 'Request sent', `Thank you${first ? `, ${first}` : ''}. Our team will call you back during working hours.`);
           else report('success', 'Message sent', `Thank you${first ? `, ${first}` : ''}. Our team will reply by email during working hours.`);
           return;
         }
         const retry = '<button type="button" class="hk-btn hk-btn--sm" data-co-retry>Try again</button>';
         if (kind === 'apply') report('error', 'Your application wasn’t sent', 'Online applications aren’t connected yet, so nothing has been sent or stored. Your details and CV are still in the form.', `${retry}<a class="hk-btn hk-btn--sm hk-btn--secondary" href="contact.html">Contact us</a>`);
+        else if (kind === 'callback') report('error', 'Your request wasn’t sent', 'Online callback requests aren’t connected yet, so nothing has been sent. Your details are still in the form. You can also call <a class="hk-link" href="tel:+971521294390" dir="ltr">+971 52 129 4390</a> or email <a class="hk-link" href="mailto:enquiries@hakplus.com">enquiries@hakplus.com</a>.', retry);
         else report('error', 'Your message wasn’t sent', 'Online messages aren’t connected yet, so nothing has been sent. Your details are still in the form. You can also email <a class="hk-link" href="mailto:enquiries@hakplus.com">enquiries@hakplus.com</a> or call <a class="hk-link" href="tel:+971521294390" dir="ltr">+971 52 129 4390</a>.', retry);
         const r = $('[data-co-retry]', status); if (r) r.addEventListener('click', () => form.requestSubmit ? form.requestSubmit() : submit.click());
       };
@@ -205,17 +213,30 @@
   }
   $$('form[data-co-form]').forEach(initForm);
 
-  /* Contact topics (D-244): chips and the Subject list stay in step; one topic at a time */
-  const subject = $('#cf-subject');
-  const topics = $$('[data-co-topic]');
-  if (subject && topics.length) {
-    const syncChips = () => topics.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.coTopic === subject.value)));
-    topics.forEach((b) => b.addEventListener('click', () => {
-      subject.value = b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.coTopic;
-      subject.dispatchEvent(new Event('change', { bubbles: true }));
+  /* Contact us ways to connect (D-270): the option pills show one panel at a time.
+     Deep links: contact.html#meeting, #callback (or ?mode=meeting). */
+  const modes = $('[data-co-modes]');
+  if (modes) {
+    const radios = $$('input[name="contact-mode"]', modes);
+    const panels = $$('[data-co-mode]', modes);
+    const showMode = (v) => {
+      if (!panels.some((p) => p.dataset.coMode === v)) return;
+      radios.forEach((r) => { r.checked = r.value === v; });
+      panels.forEach((p) => { p.hidden = p.dataset.coMode !== v; });
+    };
+    radios.forEach((r) => r.addEventListener('change', () => showMode(r.value)));
+    $$('[data-co-mode-go]', modes).forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.coModeGo; showMode(v);
+      const r = radios.find((x) => x.value === v); if (r) r.focus();
     }));
-    subject.addEventListener('change', syncChips);
-    syncChips();
+    showMode(params.get('mode') || location.hash.slice(1) || 'message');
+    window.addEventListener('hashchange', () => showMode(location.hash.slice(1)));
+    if (BOOKING_URL) {
+      const a = $('[data-co-booking]', modes);
+      a.href = BOOKING_URL; a.target = '_blank'; a.rel = 'noopener'; a.hidden = false;
+      $('[data-co-booking-fallback]', modes).hidden = true;
+      $('[data-co-booking-note]', modes).textContent = 'You will choose an available date and time on our booking page, which opens in a new tab.';
+    }
   }
 
   /* ---------------- Careers: openings, role preselection ---------------- */
