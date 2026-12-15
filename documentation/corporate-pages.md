@@ -79,7 +79,7 @@ Design-review switches (not for customers):
 | "Explore our services" | About | No services page exists; links to the homepage printing section until one does. |
 | Showroom address, hours and photo | Contact | Unknown. The card says to call for the address. |
 | Headquarters and showroom photos or map | Contact | None available. Each card shows a dashed "Map or storefront photo" slot (`data-co-place-media`); replace it with the real photo or map image. |
-| Online booking page | Contact | Unknown. Set `BOOKING_URL` in corporate.js: the button then opens the booking page in a new tab and the note reads "You will choose an available date and time on our booking page, which opens in a new tab." (the mock-up text). Until then it opens the meeting request form and says the team confirms by email. |
+| HAK's calendar | Contact, meeting popup | Not connected. `CALENDAR` in booking.js stands in (made-up free times). Needed: calendar connection, meeting days and notice, City Centre address, confirmation e-mail. |
 | Working days | Contact | The footer gives "9 AM to 6 PM" without days. |
 | Map | Contact | No embedded map. "Get directions" opens a Google Maps search for the footer address. Replace it with the exact pin link once HAK confirms it. |
 | Openings | Careers | The three roles and their details are illustrative, taken from the client design. Replace them with live vacancies, or leave the list empty to show the empty state. |

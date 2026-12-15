@@ -271,10 +271,6 @@
 .hk-gs-pdp-brand__text { margin: 0; color: var(--hk-color-text-secondary); font-size: 0.9375rem; }
 
 /* Cart: included products of a gift set line */
-.hk-gs-cart__list { display: grid; gap: var(--hk-space-3); margin: var(--hk-space-2) 0; padding: 0; list-style: none; }
-.hk-gs-cart__item { padding-block-end: var(--hk-space-2); border-block-end: 1px dashed var(--hk-color-border-subtle); }
-.hk-gs-cart__name { margin: 0 0 var(--hk-space-1); font-weight: 600; font-size: 0.875rem; }
-.hk-gs-cart__sku { font-weight: 400; color: var(--hk-color-text-secondary); }
 
 @media (prefers-reduced-motion: reduce) {
   .hk-gs-nav__item, .hk-gs-artopt, .hk-gs-alloc__bar > span, .hk-gs-rv__chev, .hk-gs-incl__chev { transition: none; }

@@ -863,10 +863,8 @@
 .hk-mega__quick-list { list-style: none; margin: 0 0 var(--hk-space-3); padding: 0; display: grid; }
 .hk-mega__quick-list li + li { border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
 .hk-mega__quick-link { display: flex; align-items: center; gap: var(--hk-space-3); min-block-size: 2.5rem; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); text-decoration: none; transition: color var(--hk-duration-fast) var(--hk-ease-standard); }
-.hk-mega__quick-link > .material-symbols-rounded:first-child { flex: none; display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--hk-radius-base); background: var(--hk-color-bg-brand-soft); font-size: 18px; color: var(--hk-color-text-brand); transition: background-color var(--hk-duration-fast) var(--hk-ease-standard), color var(--hk-duration-fast) var(--hk-ease-standard); }
 .hk-mega__quick-link > .icon-dir { margin-inline-start: auto; font-size: 18px; color: var(--hk-color-text-muted); }
 .hk-mega__quick-link:hover { color: var(--hk-color-text-brand); }
-.hk-mega__quick-link:hover > .material-symbols-rounded:first-child { background: var(--hk-color-action-primary); color: var(--hk-color-text-inverse); }
 /* Sample kit: the dark card of the menu, with the brand honeycomb (shared ::before rule further down) */
 .hk-mega__kit { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: space-between; gap: var(--hk-space-2); flex: 1 1 auto; padding: var(--hk-space-4); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-brand-deep); color: var(--hk-color-text-inverse); }
 .hk-mega__kit p, .hk-mega__kit ol { margin: 0; }
@@ -6339,7 +6337,7 @@ html body .hk-buy__amount, html body .hk-buy__amount *, html body .hk-pdp-price_
    ========================================================================== */
 /* --hk-hex stretches to its box; this copy keeps the hexagon's proportions inside a square holder */
 :root { --hk-hex-fit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='24' stroke-linejoin='round'/%3E%3C/svg%3E"); --hk-hex-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='18' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); --hk-hex-line-sm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='12' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); --hk-hex-line-focus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); }
-:is(.hk-mega__quick-link, .hk-resource, .hk-co-service, .hk-co-info__item, .hk-co-upload__file) > .material-symbols-rounded:first-child,
+:is(.hk-resource, .hk-co-service, .hk-co-info__item, .hk-co-upload__file) > .material-symbols-rounded:first-child,
 :is(.hk-mega__tile-pic, .hk-upload__thumb, .hk-cart-line__media, .hk-bw-product__media, .hk-bwd__media, .hk-acct-thumb, .hk-concept-line__media):has(> .material-symbols-rounded:only-child),
 .hk-upload__icon, .hk-empty__icon, .hk-print-card__icon, .hk-occ-card__go, .hk-event-row__icon, .hk-newsletter__icon,
 .hk-cat-card > .hk-cat-card__icon, .hk-plp-occ__icon, .hk-attr-tag, .hk-timeline__mark, .hk-co-perk__icon, .hk-co-team__wa-icon,
@@ -6367,3 +6365,81 @@ html body .hk-buy__amount, html body .hk-buy__amount *, html body .hk-pdp-price_
 .hk-whatsapp, .hk-whatsapp:hover { background: none; box-shadow: none; filter: drop-shadow(0 4px 8px rgba(16, 19, 47, 0.22)); }
 .hk-whatsapp::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--hk-color-whatsapp); -webkit-mask: var(--hk-hex-fit) center / 100% 100% no-repeat; mask: var(--hk-hex-fit) center / 100% 100% no-repeat; }
 .hk-whatsapp:hover::before { background: var(--hk-color-whatsapp-hover); }
+
+/* ==========================================================================
+   D-531: Requirements summary (.hk-attrs, HK.attrsHTML). Label above value; whitespace separates the attributes.
+   The number of columns follows the width of the component (one to four), not the screen. Empty tracks stay empty.
+   ========================================================================== */
+.hk-attrs { container-type: inline-size; }
+.hk-attrs + .hk-attrs { margin-block-start: var(--hk-space-5); padding-block-start: var(--hk-space-5); border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+.hk-attrs__title { margin: 0 0 var(--hk-space-3); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); overflow-wrap: anywhere; }
+.hk-attrs__code { font-weight: var(--hk-weight-regular); color: var(--hk-color-text-secondary); }
+.hk-attrs__grid { --attrs-min: 7.5rem; --attrs-gap: var(--hk-space-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(max(min(100%, var(--attrs-min)), (100% - 3 * var(--attrs-gap)) / 4), 1fr)); gap: var(--hk-space-4) var(--attrs-gap); align-items: start; margin: 0; }
+@container (min-width: 28rem) { .hk-attrs__grid { --attrs-min: 10rem; --attrs-gap: var(--hk-space-6); row-gap: var(--hk-space-5); } }
+.hk-attrs__item { display: grid; gap: 2px; align-content: start; min-inline-size: 0; }
+.hk-attrs__item--long { grid-column: 1 / -1; max-inline-size: 44rem; }
+.hk-attrs__item dt { font-size: var(--hk-text-caption); line-height: 1.4; color: var(--hk-color-text-secondary); overflow-wrap: anywhere; }
+.hk-attrs__item dd { margin: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); line-height: 1.5; color: var(--hk-color-text-primary); overflow-wrap: anywhere; white-space: pre-line; }
+.hk-attrs__item--long dd { font-weight: var(--hk-weight-regular); }
+.hk-attrs__note { display: block; font-weight: var(--hk-weight-regular); color: var(--hk-color-text-secondary); }
+.hk-attrs__colour { display: inline-flex; align-items: center; gap: var(--hk-space-1); margin-inline-end: var(--hk-space-3); }
+.hk-attrs__item dt .hk-swatch__dot { display: inline-block; vertical-align: -1px; margin-inline-end: var(--hk-space-1); }
+
+/* ==========================================================================
+   v3.28.0 — Book a meeting (booking.js): Contact us panel and popup.
+   Meeting types are radio cards; days and times are native radios styled as tiles and pills.
+   ========================================================================== */
+.hk-book { container-type: inline-size; display: grid; gap: var(--hk-space-6); margin: 0; }
+.hk-book > *, .hk-book__step { min-inline-size: 0; }
+.hk-book__step { margin: 0; padding: 0; border: 0; }
+.hk-book__title { margin: 0; padding: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h6); font-weight: var(--hk-weight-bold); line-height: 1.3; color: var(--hk-color-text-primary); }
+.hk-book__title:focus { outline: none; }
+legend.hk-book__title { margin-block-end: var(--hk-space-4); }
+.hk-book .hk-form-grid { margin-block-start: 0; row-gap: var(--hk-space-5); }
+.hk-book__types { display: grid; gap: var(--hk-space-3); }
+@container (min-width: 34rem) { .hk-book__types { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hk-book__type { position: relative; display: flex; align-items: flex-start; gap: var(--hk-space-3); padding: var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border-strong); border-radius: var(--hk-radius-base); background: var(--hk-color-surface); cursor: pointer; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard), background-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-book__type input { flex: none; inline-size: 1.125rem; block-size: 1.125rem; margin: 2px 0 0; accent-color: var(--hk-color-action-primary); cursor: inherit; }
+.hk-book__type-body { display: grid; gap: 2px; min-inline-size: 0; font-size: var(--hk-text-body-sm); line-height: 1.45; color: var(--hk-color-text-secondary); }
+.hk-book__type-title { font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); line-height: 1.35; color: var(--hk-color-text-primary); }
+.hk-book__type-mins { font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); }
+.hk-book :is(.hk-book__type, .hk-book__day, .hk-book__time):hover { border-color: var(--hk-color-border-interactive); }
+.hk-book :is(.hk-book__type, .hk-book__day, .hk-book__time):has(input:checked) { border-color: var(--hk-color-action-primary); background: var(--hk-color-bg-brand-soft); box-shadow: inset 0 0 0 1px var(--hk-color-action-primary); }
+.hk-book :is(.hk-book__type, .hk-book__day, .hk-book__time):has(input:focus-visible) { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-book :is(.hk-book__type, .hk-book__day, .hk-book__time) input:focus { outline: none; }
+.hk-book__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-4); margin-block-end: var(--hk-space-3); }
+.hk-book__nav { display: inline-flex; align-items: center; gap: var(--hk-space-1); }
+.hk-book__week { min-inline-size: 8.5rem; text-align: center; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); }
+.hk-book__days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--hk-space-2); }
+.hk-book__day, .hk-book__time { position: relative; border: var(--hk-border-1) solid var(--hk-color-border-strong); border-radius: var(--hk-radius-base); background: var(--hk-color-surface); color: var(--hk-color-text-primary); text-align: center; cursor: pointer; }
+.hk-book__day input, .hk-book__time input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.hk-book__day { display: grid; gap: 1px; padding: var(--hk-space-2) var(--hk-space-1); }
+.hk-book__dow, .hk-book__dfree { font-size: var(--hk-text-caption); line-height: 1.4; color: var(--hk-color-text-secondary); }
+.hk-book__dnum { font-size: var(--hk-text-h6); font-weight: var(--hk-weight-semibold); line-height: 1.25; }
+.hk-book .hk-book__day.is-full { border-color: var(--hk-color-border); background: var(--hk-color-surface-sunken); cursor: not-allowed; }
+.hk-book__day.is-full .hk-book__dnum { color: var(--hk-color-text-muted); }
+.hk-book__for { margin: var(--hk-space-5) 0 var(--hk-space-3); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-book__for span, .hk-book__sum span { font-weight: var(--hk-weight-regular); color: var(--hk-color-text-secondary); }
+.hk-book__for span { margin-inline-start: var(--hk-space-2); }
+.hk-book__times { display: grid; grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: var(--hk-space-2); }
+.hk-book__time { display: grid; place-items: center; min-block-size: var(--hk-touch-target); padding-inline: var(--hk-space-2); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); white-space: nowrap; }
+.hk-book__skel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--hk-space-2); min-block-size: 10rem; align-items: start; }
+.hk-book__skel .hk-skeleton { block-size: 4.75rem; border-radius: var(--hk-radius-base); }
+.hk-book__none { display: grid; gap: var(--hk-space-2); justify-items: start; padding: var(--hk-space-5); border-radius: var(--hk-radius-base); background: var(--hk-color-bg-alt); font-size: var(--hk-text-body-sm); }
+.hk-book__none p, .hk-book__sum, .hk-book__note, .hk-book__ask { margin: 0; }
+.hk-book__foot { display: grid; gap: var(--hk-space-4); }
+.hk-book__sum { padding: var(--hk-space-3) var(--hk-space-4); border-radius: var(--hk-radius-base); background: var(--hk-color-bg-brand-soft); font-size: var(--hk-text-body-sm); line-height: var(--hk-leading-body); color: var(--hk-color-text-primary); }
+.hk-book__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-3); }
+.hk-book__ask { flex: 1 1 100%; font-weight: var(--hk-weight-semibold); }
+.hk-book__ask:focus, .hk-book__result h4:focus { outline: none; }
+@container (max-width: 26rem) { .hk-book__acts .hk-btn { inline-size: 100%; } }
+.hk-book__note { font-size: var(--hk-text-caption); line-height: var(--hk-leading-body); color: var(--hk-color-text-secondary); }
+.hk-book__result { display: flex; align-items: flex-start; gap: var(--hk-space-4); }
+.hk-book__result h4 { margin: 0 0 var(--hk-space-1); }
+.hk-book__result p { margin: 0; font-size: var(--hk-text-body-sm); line-height: var(--hk-leading-body); color: var(--hk-color-text-secondary); overflow-wrap: anywhere; }
+.hk-book__badge { flex: none; display: grid; place-items: center; inline-size: 3.25rem; block-size: 3.5rem; -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat; background: var(--hk-color-success-bg); color: var(--hk-color-success-text); }
+.hk-book__badge.is-off { background: var(--hk-color-surface-sunken); color: var(--hk-color-text-secondary); }
+.hk-book__facts { display: grid; gap: var(--hk-space-4) var(--hk-space-6); margin: 0; padding-block: var(--hk-space-5); border-block: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+@container (min-width: 30rem) { .hk-book__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hk-book__facts dt { font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
+.hk-book__facts dd { margin: 2px 0 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); line-height: 1.5; color: var(--hk-color-text-primary); overflow-wrap: anywhere; }

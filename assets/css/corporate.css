@@ -675,3 +675,62 @@ main > .hk-co-ahead::before { opacity: 0.5; }
   .hk-opt.hk-co-mode { flex-wrap: wrap; align-content: flex-start; row-gap: var(--hk-space-2); padding-block: var(--hk-space-3); }
   .hk-co-mode .hk-opt__label { order: 3; flex: 1 0 100%; }
 }
+
+/* ==========================================================================
+   v2.79.0: Marketing materials page. One card for every file to take away
+   (catalogue cover, flyer, image, video): media, title, code and category, one action on the bottom line.
+   ========================================================================== */
+.hk-mkt-panel .hk-co-apply__aside { inset-block-start: 9rem; } /* clears the two-row header */
+.hk-mkt-panel { padding-block-start: var(--hk-space-8); }
+.hk-mkt-panel[hidden] { display: none; }
+[data-mkt-lock] > .material-symbols-rounded { font-size: 18px; --ms-opsz: 20; }
+.hk-mkt-head { margin-block-end: var(--hk-space-6); max-inline-size: 44rem; }
+.hk-mkt-head p { margin-block-start: var(--hk-space-2); color: var(--hk-color-text-secondary); }
+.hk-mkt-tools { display: grid; gap: var(--hk-space-4) var(--hk-space-8); align-items: end; margin-block-end: var(--hk-space-5); }
+.hk-mkt-tools .hk-filter-chips { margin-block: 0; }
+@media (max-width: 639px) { .hk-mkt-tools > * { min-inline-size: 0; } }
+/* Campaign: label beside the list, the list as tall as the pills, so the whole filter row shares one line */
+.hk-mkt-tools__camp { display: flex; flex-direction: row; align-items: center; gap: var(--hk-space-3); }
+.hk-mkt-tools__camp .hk-label { flex: none; margin: 0; }
+.hk-mkt-tools__camp .hk-select { flex: 1; min-inline-size: 0; min-block-size: var(--hk-btn-h-md); block-size: var(--hk-btn-h-md); padding-block: 0; font-size: var(--hk-text-body-sm); }
+@media (min-width: 640px) { .hk-mkt-tools__camp .hk-select { flex: 0 1 13rem; } }
+@media (min-width: 1024px) { .hk-mkt-tools { grid-template-columns: minmax(0, 1fr) auto; } .hk-mkt-tools__camp .hk-select { flex: none; inline-size: 13rem; } }
+.hk-mkt-count { margin-block-end: var(--hk-space-4); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-mkt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: var(--hk-space-4); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 768px) { .hk-mkt-grid { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--hk-space-6); } }
+:is(.hk-mkt-grid, .hk-mkt-more, .hk-mkt-chosen, .hk-mkt-pick, .hk-mkt-pick__item)[hidden], .hk-mkt-panel .hk-empty[hidden] { display: none; }
+.hk-mkt-more { display: flex; justify-content: center; margin-block-start: var(--hk-space-8); }
+.hk-mkt-card { display: flex; flex-direction: column; min-inline-size: 0; overflow: hidden; border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); }
+.hk-mkt-card__media { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; aspect-ratio: 1; min-block-size: 0; padding: 12%; background: var(--hk-neutral-50); }
+.hk-mkt-card__media > img { inline-size: 100%; block-size: 100%; min-block-size: 0; object-fit: contain; mix-blend-mode: multiply; }
+.hk-mkt-card__media--cover > img { position: absolute; inset: 0; object-fit: cover; mix-blend-mode: normal; }
+.hk-mkt-card--cover .hk-mkt-card__media { aspect-ratio: 4 / 5; }
+.hk-mkt-card--cover[data-hk-cat] .hk-mkt-card__media { border-block-end: 6px solid var(--_cat); }
+.hk-mkt-card--video .hk-mkt-card__media { aspect-ratio: 16 / 10; padding: 6%; }
+.hk-mkt-card__play { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; inline-size: 3.5rem; block-size: 3.5rem; background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); -webkit-mask: var(--hk-hex-fit) center / 100% 100% no-repeat; mask: var(--hk-hex-fit) center / 100% 100% no-repeat; }
+.hk-mkt-card__play > .material-symbols-rounded { font-size: 28px; }
+@media (max-width: 767px) { .hk-mkt-card__play { inline-size: 2.75rem; block-size: 2.75rem; } .hk-mkt-card__play > .material-symbols-rounded { font-size: 22px; } }
+.hk-mkt-card__body { flex: 1; display: flex; flex-direction: column; gap: var(--hk-space-1); padding: var(--hk-space-4); }
+.hk-mkt-card__title { margin: 0; font-family: var(--hk-font-body); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); line-height: 1.4; color: var(--hk-color-text-primary); overflow-wrap: anywhere; }
+@media (min-width: 768px) { .hk-mkt-card__title { font-size: var(--hk-text-body); } }
+.hk-mkt-card__meta { margin: 0; font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
+.hk-mkt-card__body > :nth-last-child(2) { margin-block-end: var(--hk-space-3); }
+.hk-mkt-card__action { margin-block-start: auto; inline-size: 100%; }
+/* Flyer preview: a sample sheet with places for the reseller's logo and contact details */
+.hk-mkt-sheet { aspect-ratio: 4 / 5; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: var(--hk-space-3); padding: 12% 14%; }
+.hk-mkt-sheet::before { content: ''; position: absolute; inset: 5% 7%; background: var(--hk-color-surface); border: var(--hk-border-1) solid var(--hk-color-border); border-block-end: 6px solid var(--_cat); }
+.hk-mkt-sheet > * { position: relative; }
+.hk-mkt-sheet__slot { justify-self: stretch; padding: var(--hk-space-1); border: var(--hk-border-1) dashed var(--hk-color-border-strong); font-size: 0.75rem; line-height: 1.3; text-align: center; color: var(--hk-color-text-secondary); }
+/* Catalogue request: product picker */
+.hk-mkt-form__title { margin-block: var(--hk-space-8) var(--hk-space-4); }
+.hk-co-form__intro + .hk-mkt-form__title { margin-block-start: 0; }
+.hk-mkt-pick { display: block; max-block-size: 20rem; overflow-y: auto; overscroll-behavior: contain; margin-block: var(--hk-space-3); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); }
+.hk-mkt-pick__item { display: flex; align-items: center; gap: var(--hk-space-3); padding: var(--hk-space-2) var(--hk-space-4); cursor: pointer; }
+.hk-mkt-pick__item + .hk-mkt-pick__item { border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+.hk-mkt-pick__item:hover { background: var(--hk-color-bg-brand-soft); }
+.hk-mkt-pick__item > img { flex: none; inline-size: 2.5rem; block-size: 2.5rem; object-fit: contain; mix-blend-mode: multiply; }
+.hk-mkt-pick__name, .hk-mkt-pick__sku { display: block; }
+.hk-mkt-pick__name { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-primary); }
+.hk-mkt-pick__sku { font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
+.hk-mkt-pick__none { margin-block: var(--hk-space-3); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-mkt-chosen { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); list-style: none; margin: 0; padding: 0; }

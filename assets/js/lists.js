@@ -1,14 +1,13 @@
 /* ==========================================================================
    HAK Plus — Compare, Wishlist and Track order (v1.2.0, D-502, D-510, D-521)
    compare.html      2 to 4 products side by side (BRD 11.0 WEB-012)
-   wishlist.html     saved products with add to cart (BRD 11.0 WEB-013)
+   wishlist.html     saved products (BRD 11.0 WEB-013); buying is on the product page
    track-order.html  order number and email, then the order timeline (BRD 11.1 WEB-107)
    Lists: HK.compare and HK.wishlist (main.js, kept for this browser tab).
    ========================================================================== */
 (function () {
   'use strict';
   const HK = window.HK; const C = window.HK_CATALOGUE; if (!HK || !C) return;
-  const CM = HK.commerce;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = (s) => HK.escapeHTML(String(s == null ? '' : s));
@@ -19,14 +18,7 @@
   const imgOf = (p) => (p.img.startsWith('../') ? `assets/images/${p.img.slice(3)}` : C.imagePath + p.img);
   const price = (p) => (p.type === 'custom' && p.price == null ? { type: 'configure' } : p.price == null ? { type: 'request' } : { type: 'fixed', value: p.price });
   const STOCK = { in: 'in', mto: 'mto', quote: 'sourced', out: 'out' };
-  const simple = (p) => p.price != null && p.stock === 'in' && !['custom', 'quote', 'variant'].includes(p.type) && !arr(p.sizes).length && p.cat !== 'gift-sets' && !HK.pricesHidden();
   const empty = (pose, title, text) => `<div class="hk-empty">${HK.giftmateHTML(pose, 'empty', { cls: 'hk-empty__giftmate' })}<h2 class="hk-empty__title">${title}</h2><p class="hk-empty__text">${text}</p><div class="hk-empty__actions"><a class="hk-btn" href="products.html">Browse products</a></div></div>`;
-  function addToCart(p) {
-    const c = CM.cart.load(); const colour = arr(p.colours)[0] || null;
-    const line = { id: `w${Date.now().toString(36)}`, sku: p.sku, colour, qty: 1, branding: null, packaging: 'standard' };
-    c.lines.push(line); CM.cart.save(c); CM.cart.tell(line, 'lines');
-  }
-
   /* ---------------------------------------------------------------- Compare
      D-521: side-by-side table. Overview (picture, code, name, price, View product), then attribute groups.
      COMPARE_ATTRS = the attributes enabled for comparison (in Magento: "Comparable on storefront"). Values are always the
@@ -139,18 +131,18 @@
       if (!ps.length) { root.innerHTML = empty('mrs-portrait', 'Your wishlist is empty', 'Use the heart on a product to keep it here while you decide.'); return; }
       root.innerHTML = `<ul class="hk-auto-grid hk-auto-grid--products" role="list">${ps.map((p) => HK.productCard({
         sku: p.sku, brand: p.brand, name: p.name, href: href(p), img: imgOf(p), badges: p.badges || (p.badge ? [p.badge] : []), attrs: arr(p.eco),
-        price: price(p), stock: STOCK[p.stock] || 'in', action: simple(p) ? { kind: 'cart' } : { kind: 'details', href: href(p) },
+        price: price(p), stock: STOCK[p.stock] || 'in', action: { kind: 'details', href: href(p) },
       }, { variant: 'standard', id: `wl-${p.sku.toLowerCase()}`, wishlist: { pressed: true } })).join('')}</ul>`;
       HK.init(root);
     };
     // Capture: the list decides here, before the homepage demo handlers for the same buttons
     root.addEventListener('click', (e) => {
-      const cart = e.target.closest('[data-hk-add-cart]'); const heart = e.target.closest('[data-hk-wishlist]');
-      if (!cart && !heart) return;
+      const heart = e.target.closest('[data-hk-wishlist]');
+      if (!heart) return;
       e.stopPropagation();
       const p = bySku(e.target.closest('[data-sku]').dataset.sku);
       HK.wishlist.set(p.sku, false);
-      if (cart) addToCart(p); else HK.toast(`${p.name} removed from your wishlist.`);
+      HK.toast(`${p.name} removed from your wishlist.`);
       render(); $('#wishlist-title').focus();
     }, true);
     render();

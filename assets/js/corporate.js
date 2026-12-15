@@ -19,10 +19,7 @@
   const params = new URLSearchParams(location.search);
   const DEMO = params.get('demo') || '';
   // Set to the real endpoints when the backend exists (see documentation/corporate-pages.md).
-  const ENDPOINTS = { contact: null, apply: null, meeting: null };
-  // Contact us, "Book an online meeting" (D-270, D-525): the external booking page. While null, the panel
-  // shows the meeting request form; with an address, the panel shows a link to the booking page instead.
-  const BOOKING_URL = null;
+  const ENDPOINTS = { contact: null, apply: null, catalogue: null };
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const icon = (n) => `<span class="material-symbols-rounded" aria-hidden="true">${n}</span>`;
 
@@ -32,6 +29,9 @@
   function initUpload(form) {
     const box = $('[data-co-upload]', form);
     if (!box) return null;
+    // The same upload takes other files: data-co-types, data-co-max-mb, data-co-what, data-co-formats, data-co-ready
+    const d = box.dataset;
+    const U = { types: d.coTypes ? d.coTypes.split(',') : CV_TYPES, max: Number(d.coMaxMb) || CV_MAX_MB, what: d.coWhat || 'CV', formats: d.coFormats || 'PDF, DOC or DOCX', ready: d.coReady || 'Ready to send with your application' };
     const input = $('[data-co-cv]', box);
     const zone = $('[data-co-upload-zone]', box);
     const card = $('[data-co-upload-file]', box);
@@ -40,7 +40,7 @@
     const bar = $('[data-co-upload-progress]', box);
     const ico = $('[data-co-upload-icon]', box);
     const retry = $('[data-co-upload-retry]', box);
-    const st = { file: null, ready: false, error: '', reading: false };
+    const st = { file: null, ready: false, error: '', reading: false, u: U };
     let failOnce = DEMO === 'upload-fail';
     const size = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
     const setBar = (p) => { bar.setAttribute('aria-valuenow', String(p)); bar.firstElementChild.style.inlineSize = `${p}%`; };
@@ -55,7 +55,7 @@
       name.textContent = st.file.name;
       ico.textContent = st.error ? 'error' : st.ready ? 'task' : 'description';
       if (st.reading) meta.textContent = `Checking file… ${size(st.file.size)}`;
-      else if (st.ready) meta.textContent = `${size(st.file.size)} · Ready to send with your application`;
+      else if (st.ready) meta.textContent = `${size(st.file.size)} · ${U.ready}`;
       else if (st.error) meta.textContent = 'We couldn’t read this file. Try again, or choose another file.';
     };
     const read = () => {
@@ -74,8 +74,8 @@
     };
     const take = (file) => {
       const ext = (file.name.split('.').pop() || '').toLowerCase();
-      if (!CV_TYPES.includes(ext)) { st.file = null; st.ready = false; st.error = `Upload your CV as a PDF, DOC or DOCX file. “${file.name}” is not one of these.`; }
-      else if (file.size > CV_MAX_MB * 1024 * 1024) { st.file = null; st.ready = false; st.error = `Your CV must be 5 MB or smaller. “${file.name}” is ${size(file.size)}.`; }
+      if (!U.types.includes(ext)) { st.file = null; st.ready = false; st.error = `Upload your ${U.what} as ${/^[AEIO]/.test(U.formats) ? 'an' : 'a'} ${U.formats} file. “${file.name}” is not one of these.`; }
+      else if (file.size > U.max * 1024 * 1024) { st.file = null; st.ready = false; st.error = `Your ${U.what} must be ${U.max} MB or smaller. “${file.name}” is ${size(file.size)}.`; }
       else if (!file.size) { st.file = null; st.ready = false; st.error = `“${file.name}” is empty. Choose another file.`; }
       else { st.file = file; st.error = ''; read(); }
       input.value = '';
@@ -97,14 +97,15 @@
   /* ---------------- Validation (same messages as the site's other forms) ---------------- */
   function message(f) {
     if (f.matches('[data-co-cv]')) {
-      const st = f._co || {};
+      const st = f._co || {}; const u = st.u || { what: 'CV', formats: 'PDF, DOC or DOCX', max: CV_MAX_MB };
       if (st.error && !st.file) return st.error;
-      if (st.reading) return 'Wait until your CV has finished checking.';
-      if (st.error) return 'We couldn’t read your CV. Try again or choose another file.';
-      if (!st.file) return 'Upload your CV as a PDF, DOC or DOCX file, up to 5 MB.';
+      if (st.reading) return `Wait until your ${u.what} has finished checking.`;
+      if (st.error) return `We couldn’t read your ${u.what}. Try again or choose another file.`;
+      if (!st.file) return `Upload your ${u.what} as ${/^[AEIO]/.test(u.formats) ? 'an' : 'a'} ${u.formats} file, up to ${u.max} MB.`;
       return '';
     }
     const v = f.validity; const n = f.dataset.coName || 'this field';
+    if (v.customError) return f.validationMessage; // set by the page's own script (product picker)
     if (v.valueMissing) return `${f.dataset.coVerb || 'Enter'} ${n}.`;
     if (v.typeMismatch) return f.type === 'email' ? 'Enter an email address in the format name@company.com.' : `Enter a valid ${n}.`;
     if (v.rangeUnderflow) return 'Choose today or a later date.';
@@ -176,20 +177,19 @@
         const first = esc(($('[name="firstName"]', form) || {}).value || '');
         if (ok) {
           if (kind === 'apply') report('success', 'Application sent', `Thank you${first ? `, ${first}` : ''}. We have received your application and will contact you if your experience matches the role.`);
-          else if (kind === 'meeting') report('success', 'Meeting requested', 'Thank you. Our team will confirm the date and time by email.');
+          else if (kind === 'catalogue') report('success', 'Catalogue request sent', 'Thank you. Our Design Studio has your products and logo. The finished catalogue will appear in your account.');
           else report('success', 'Message sent', `Thank you${first ? `, ${first}` : ''}. Our team will reply by email during working hours.`);
           return;
         }
-        if (kind === 'meeting' && !endpoint) { report('info', 'Your details are complete', 'This is a prototype, so no meeting request has been sent. On the live site our team confirms the meeting by email.'); return; }
+        if (kind === 'catalogue' && !endpoint) { report('info', 'Your request is complete', 'This is a prototype, so nothing has been sent. On the live site the request goes to our Design Studio and the finished catalogue appears in your account.'); return; }
         const retry = '<button type="button" class="hk-btn hk-btn--sm" data-co-retry>Try again</button>';
         if (kind === 'apply') report('error', 'Your application wasn’t sent', 'Online applications aren’t connected yet, so nothing has been sent or stored. Your details and CV are still in the form.', `${retry}<a class="hk-btn hk-btn--sm hk-btn--secondary" href="contact.html">Contact us</a>`);
-        else if (kind === 'meeting') report('error', 'Your meeting request wasn’t sent', 'Your details are still in the form. You can also call <a class="hk-link" href="tel:+971521294390" dir="ltr">+971 52 129 4390</a>.', retry);
         else report('error', 'Your message wasn’t sent', 'Online messages aren’t connected yet, so nothing has been sent. Your details are still in the form. You can also email <a class="hk-link" href="mailto:enquiries@hakplus.com">enquiries@hakplus.com</a> or call <a class="hk-link" href="tel:+971521294390" dir="ltr">+971 52 129 4390</a>.', retry);
         const r = $('[data-co-retry]', status); if (r) r.addEventListener('click', () => form.requestSubmit ? form.requestSubmit() : submit.click());
       };
       if (!endpoint) { setTimeout(() => done(DEMO === 'success'), 1200); return; }
       const data = new FormData(form);
-      if (upload && upload.file) data.set('cv', upload.file, upload.file.name);
+      if (upload && upload.file) data.set($('[data-co-cv]', form).name, upload.file, upload.file.name);
       fetch(endpoint, { method: 'POST', body: data }).then((r) => done(r.ok)).catch(() => done(false));
     };
     form.addEventListener('submit', (e) => {
@@ -248,12 +248,6 @@
     // D-526: the header, menu and footer links on other pages arrive with #meeting
     if (location.hash === '#meeting') {
       if (document.readyState === 'complete') goMeeting(); else window.addEventListener('load', () => goMeeting(), { once: true });
-    }
-    if (BOOKING_URL) {
-      const a = $('[data-co-booking]', modes);
-      a.href = BOOKING_URL; a.target = '_blank'; a.rel = 'noopener'; a.hidden = false;
-      $('form[data-co-form="meeting"]', modes).hidden = true;
-      $('[data-co-booking-note]', modes).textContent = 'You will choose an available date and time on our booking page, which opens in a new tab.';
     }
   }
 

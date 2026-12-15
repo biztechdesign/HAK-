@@ -253,3 +253,5 @@ body.has-compare-tray .hk-whatsapp, body.has-compare-tray .hk-backtop { translat
 .hk-plp-story__text p + p { margin-block-start: var(--hk-space-3); }
 .hk-plp-story__link { margin-block-start: var(--hk-space-4); }
 .hk-plp-story__link[hidden] { display: none; }
+.hk-plp-need .hk-input { inline-size: 100%; }
+.hk-plp-need .hk-help { margin-block-start: var(--hk-space-2); }

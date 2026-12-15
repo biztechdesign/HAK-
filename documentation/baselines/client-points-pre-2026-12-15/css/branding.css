@@ -1,0 +1,508 @@
+/* ==========================================================================
+   HAK Plus — Branding workspace (v1.0.0, D-468)
+   The shared full-page workspace opened by "Add branding" on the product page (branding.html, branding.js).
+   It reuses the approved components: the print-area panel (.hk-pa, .hk-areas__* in product.css), option tiles
+   (.hk-opt--tile), the artwork upload (.hk-upload), cart chips (.hk-cart-chip in checkout.css) and the estimate
+   card (.hk-order-sum, .hk-cost). Only the layout and the two new parts live here: personalisation cards
+   (.hk-pers) and the per-piece artwork list (.hk-bw-pieces).
+   ========================================================================== */
+.hk-bw-page { padding-block-end: var(--hk-space-16); }
+.hk-bw { display: grid; gap: var(--hk-space-8); padding-block-start: var(--hk-space-4); }
+.hk-bw__empty { padding-block: var(--hk-space-16); text-align: center; }
+
+/* Head: title and lead, then the selection carried over from the product page */
+.hk-bw__head { display: grid; gap: var(--hk-space-5); }
+.hk-bw__intro { display: grid; gap: var(--hk-space-2); }
+.hk-bw__title { margin: 0; }
+.hk-bw__lead { margin: 0; color: var(--hk-color-text-secondary); }
+.hk-bw-product { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--hk-space-3) var(--hk-space-4); align-items: center; padding: var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); }
+.hk-bw-product__media { display: grid; place-items: center; inline-size: 4rem; block-size: 4rem; border-radius: var(--hk-radius-sm); background: var(--hk-color-bg-alt); overflow: hidden; }
+.hk-bw-product__media img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.hk-bw-product__body { display: grid; gap: var(--hk-space-2); min-inline-size: 0; }
+.hk-bw-product__name { margin: 0; font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-bw-product__sku { margin-inline-start: var(--hk-space-2); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); }
+.hk-bw-product .hk-cart-chips { margin: 0; }
+.hk-cart-chip--total { font-weight: var(--hk-weight-semibold); }
+.hk-bw-product__edit { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: var(--hk-space-1); font-size: var(--hk-text-body-sm); }
+.hk-bw-product__edit .material-symbols-rounded { font-size: 18px; }
+@media (min-width: 640px) { .hk-bw-product { grid-template-columns: auto minmax(0, 1fr) auto; } .hk-bw-product__edit { grid-column: auto; justify-self: end; } }
+
+/* Two columns from 1024 px: the work on the left, the review sticky on the right */
+.hk-bw__grid { display: grid; gap: var(--hk-space-8); align-items: start; }
+@media (min-width: 1024px) {
+  .hk-bw__grid { grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem); gap: var(--hk-space-10); }
+  .hk-bw__side { position: sticky; inset-block-start: calc(var(--hk-bw-head, var(--hk-header-h)) + var(--hk-space-6)); max-block-size: calc(100vh - var(--hk-bw-head, var(--hk-header-h)) - var(--hk-space-10)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+}
+.hk-bw__main { display: grid; gap: var(--hk-space-10); min-inline-size: 0; }
+.hk-bw-sec { display: grid; gap: var(--hk-space-4); }
+.hk-bw-sec__title { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h4); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-bw-sec__num { color: var(--hk-color-text-brand); }
+.hk-bw__more { display: flex; align-items: flex-start; gap: var(--hk-space-2); margin: 0; }
+
+/* Print-area panel (.hk-pa) in the workspace: thin method icons as on the Variant page (D-398) */
+.hk-bw-pa .hk-opt__pic .material-symbols-rounded { font-size: 36px; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 48; }
+.hk-bw-pa .hk-areas__state { display: grid; gap: 2px; }
+.hk-bw__tabart { font-size: var(--hk-text-caption); color: var(--hk-color-warning-text); }
+.hk-bw__tabart.is-ok { color: var(--hk-color-success-text); }
+.hk-bw__tabart.is-later { color: var(--hk-color-text-muted); } /* D-488: artwork may follow a quote request */
+.hk-bw__off { display: flex; align-items: flex-start; gap: var(--hk-space-3); padding: var(--hk-space-5); color: var(--hk-color-text-secondary); font-size: var(--hk-text-body-sm); }
+.hk-bw__off p { margin: 0; }
+.hk-bw__off .material-symbols-rounded { color: var(--hk-color-text-muted); }
+
+/* Personalisation cards: scene, title, one line. The selected card is outlined; no extra check or radio dot. */
+.hk-pers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--hk-space-3); }
+.hk-pers__card { position: relative; display: grid; align-content: start; gap: var(--hk-space-1); padding: var(--hk-space-3); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-md); background: var(--hk-color-surface); cursor: pointer; transition: border-color var(--hk-duration-fast, .15s) ease, box-shadow var(--hk-duration-fast, .15s) ease; }
+.hk-pers__card:hover { border-color: var(--hk-color-border-interactive); }
+.hk-pers__card input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+.hk-pers__card:has(input:checked) { border-color: var(--hk-color-action-primary); box-shadow: 0 0 0 1px var(--hk-color-action-primary); background: var(--hk-color-bg-brand-soft); }
+.hk-pers__card:has(input:focus-visible) { outline: 2px solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-pers__card.is-disabled { cursor: not-allowed; background: var(--hk-color-surface-sunken); }
+.hk-pers__card.is-disabled .hk-pers__icon, .hk-pers__card.is-disabled .hk-pers__title { opacity: 0.5; }
+/* Generic icon per mode (client, 14 Dec 2026): the same four icons for every product, thin as the method tiles */
+.hk-pers__card { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--hk-space-3); }
+.hk-pers__card > :not(.hk-pers__icon):not(input) { grid-column: 2; }
+.hk-pers__icon { grid-row: 1 / span 2; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--hk-radius-sm); background: var(--hk-color-bg-alt); color: var(--hk-color-text-brand); }
+.hk-pers__icon .material-symbols-rounded { font-size: 24px; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+.hk-pers__card:has(input:checked) .hk-pers__icon { background: var(--hk-color-surface); }
+.hk-pers__title { align-self: end; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); line-height: 1.35; color: var(--hk-color-text-primary); }
+.hk-pers__text { align-self: start; font-size: var(--hk-text-caption); line-height: 1.4; color: var(--hk-color-text-secondary); }
+.hk-pers__card.is-disabled .hk-pers__text { color: var(--hk-color-text-muted); }
+
+/* Artwork block under the personalisation */
+.hk-bw-art { display: grid; gap: var(--hk-space-3); padding: var(--hk-space-5); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-bw-art__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hk-space-2); }
+.hk-bw-art__head .hk-areas__label { margin: 0; }
+.hk-bw-art__count, .hk-bw-art__fmt { font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-bw-art__note { display: flex; align-items: flex-start; gap: var(--hk-space-2); margin: 0; padding: var(--hk-space-3); border-radius: var(--hk-radius-sm); background: var(--hk-color-bg-brand-soft); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-primary); }
+.hk-bw-art__note .material-symbols-rounded { font-size: 20px; color: var(--hk-color-text-brand); }
+.hk-bw-art__list { display: grid; gap: var(--hk-space-3); }
+.hk-bw-art__colour { display: grid; gap: var(--hk-space-2); }
+.hk-bw-art__cname { display: flex; align-items: center; gap: var(--hk-space-2); margin: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); }
+.hk-bw-art__cname .hk-text-muted { font-weight: var(--hk-weight-regular); }
+.hk-bw-art p:empty { display: none; }
+
+/* Per-piece artwork list */
+.hk-bw-pieces { display: grid; gap: var(--hk-space-3); }
+.hk-bw-pieces__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-3); }
+.hk-bw-pieces__count { display: grid; gap: var(--hk-space-1); flex: 1 1 12rem; }
+.hk-bw-pieces__count p { margin: 0; font-size: var(--hk-text-body-sm); }
+.hk-bw-pieces__bar { block-size: 6px; border-radius: 999px; background: var(--hk-color-bg-alt); overflow: hidden; }
+.hk-bw-pieces__bar span { display: block; block-size: 100%; background: var(--hk-color-success); border-radius: inherit; }
+.hk-bw-pieces__add { cursor: pointer; }
+.hk-bw-pieces__add:focus-within { outline: 2px solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-bw-pieces__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-3) var(--hk-space-5); }
+.hk-bw-pieces__tools .hk-field { flex: 1 1 14rem; }
+.hk-bw-pieces__list { display: grid; margin: 0; padding: 0; list-style: none; border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-md); background: var(--hk-color-surface); }
+.hk-bw-piece { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: center; gap: var(--hk-space-3); padding: var(--hk-space-2) var(--hk-space-3); border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); font-size: var(--hk-text-body-sm); }
+.hk-bw-piece:first-child { border-block-start: 0; }
+.hk-bw-piece--none { display: block; padding: var(--hk-space-4); color: var(--hk-color-text-secondary); }
+.hk-bw-piece__n { font-weight: var(--hk-weight-semibold); font-variant-numeric: tabular-nums; }
+.hk-bw-piece__v { display: inline-flex; align-items: center; gap: var(--hk-space-2); color: var(--hk-color-text-secondary); min-inline-size: 0; }
+.hk-bw-piece__file { display: inline-flex; align-items: center; gap: var(--hk-space-1); min-inline-size: 0; color: var(--hk-color-error-text); }
+.hk-bw-piece__file span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-bw-piece.has-file .hk-bw-piece__file { color: var(--hk-color-text-primary); }
+.hk-bw-piece.has-file .hk-bw-piece__file .material-symbols-rounded { color: var(--hk-color-success-text); }
+.hk-bw-piece__file .material-symbols-rounded { font-size: 18px; flex: none; }
+.hk-bw-piece__acts { display: inline-flex; gap: var(--hk-space-1); }
+.hk-bw-piece__acts label { cursor: pointer; }
+.hk-bw-piece__acts label:focus-within { outline: 2px solid var(--hk-color-focus-ring); outline-offset: 1px; }
+@container (max-width: 34rem) {
+  .hk-bw-piece { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .hk-bw-piece__v { grid-column: 1; grid-row: 2; }
+  .hk-bw-piece__file { grid-column: 1 / -1; grid-row: 3; }
+  .hk-bw-piece__acts { grid-column: 2; grid-row: 1 / span 2; }
+  .hk-bw-piece .hk-upload__act-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+.hk-bw-pa .hk-pa__panel { container-type: inline-size; }
+.hk-bw-pieces__pager { display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-3); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+
+/* Review card */
+.hk-bw-review { display: grid; gap: var(--hk-space-4); }
+.hk-bw-review__prod { display: grid; gap: 2px; margin: 0; font-size: var(--hk-text-body-sm); }
+.hk-bw-review__prod span { color: var(--hk-color-text-secondary); }
+.hk-bw-review__areas { display: grid; gap: var(--hk-space-3); margin: 0; padding: 0; list-style: none; }
+.hk-bw-review__area { padding: var(--hk-space-3); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-sm); background: var(--hk-color-surface); }
+.hk-bw-review__ahead { display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-2); margin-block-end: var(--hk-space-2); }
+.hk-bw-review__aname { margin: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); }
+.hk-bw-review__ahead .hk-link--btn { display: inline-flex; align-items: center; gap: 2px; font-size: var(--hk-text-caption); }
+.hk-bw-review__ahead .material-symbols-rounded { font-size: 16px; }
+.hk-bw-review__spec { display: grid; gap: var(--hk-space-1); margin: 0; font-size: var(--hk-text-caption); }
+.hk-bw-review__spec div { display: flex; justify-content: space-between; gap: var(--hk-space-3); }
+.hk-bw-review__spec dt { color: var(--hk-color-text-secondary); }
+.hk-bw-review__spec dd { margin: 0; text-align: end; color: var(--hk-color-text-primary); }
+.hk-bw-review__spec .is-missing { color: var(--hk-color-error-text); font-weight: var(--hk-weight-semibold); }
+.hk-bw-review__spec .is-ok { color: var(--hk-color-success-text); }
+.hk-bw-review__none { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-bw-review__notes { display: grid; gap: 2px; margin: 0; font-size: var(--hk-text-caption); color: var(--hk-color-text-primary); }
+.hk-bw-review__notes span { color: var(--hk-color-text-secondary); }
+.hk-bw__actions { grid-template-columns: minmax(0, 1fr) !important; }
+.hk-bw__back { margin: 0; text-align: center; font-size: var(--hk-text-body-sm); }
+.hk-bw__back .hk-link { display: inline-flex; align-items: center; gap: var(--hk-space-1); }
+.hk-bw__back .material-symbols-rounded { font-size: 18px; }
+
+/* The shared .hk-pa narrow layout (tabs in a row, one column) is a container query: the workspace provides it */
+[data-bw-areas] { container-type: inline-size; }
+@container (max-width: 37.99rem) { .hk-bw-art { padding: var(--hk-space-4); } }
+.hk-bw__clash { display: inline-block; margin-block-start: var(--hk-space-2); color: var(--hk-color-warning-text); }
+
+/* Four print areas on a narrow screen: two rows of two, no empty cell */
+@container (max-width: 37.99rem) { [data-bw-areas] .hk-pa > .hk-areas__nav:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---- Branding popup (v2.0.0, D-469; client brief "Unified branding popup", 14 Dec 2026) ----
+   Add branding opens the shared workspace in a large native dialog over the product page (.hk-dialog + .hk-bwd):
+   fixed header (product context), one scrolling body (configuration or review), sticky footer (price state and the
+   next action). Full screen below 640 px. It reuses .hk-pa / .hk-areas__* (print areas), .hk-opt--tile (methods),
+   .hk-upload (artwork), .hk-switch, .hk-order-sum (estimate) and adds only the popup frame and the review cards. */
+.hk-bwd { inline-size: min(94vw, 90rem); block-size: min(92vh, 62rem); max-block-size: none; background: var(--hk-color-surface); }
+.hk-bwd[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.hk-bwd::backdrop { background: var(--hk-color-overlay); }
+
+/* Header: thumbnail, title, product name, selection summary and Edit selection, Close */
+.hk-bwd__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--hk-space-4); padding: var(--hk-space-4) var(--hk-space-6); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-bwd__media { display: grid; place-items: center; inline-size: 3.5rem; block-size: 3.5rem; border-radius: var(--hk-radius-sm); background: var(--hk-color-bg-alt); overflow: hidden; }
+.hk-bwd__media img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.hk-bwd__id { display: grid; gap: 2px; min-inline-size: 0; }
+.hk-bwd__title { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h5); font-weight: var(--hk-weight-semibold); line-height: 1.25; color: var(--hk-color-text-primary); }
+.hk-bwd__name { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-bwd__sel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-1) var(--hk-space-4); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-bwd__sel > p { margin: 0; }
+.hk-bwd__sel strong { color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
+.hk-bwd__dot { margin-inline: var(--hk-space-2); color: var(--hk-color-text-muted); }
+.hk-bwd__edit { display: inline-flex; align-items: center; gap: var(--hk-space-1); font-size: var(--hk-text-body-sm); }
+.hk-bwd__edit .material-symbols-rounded { font-size: 18px; }
+.hk-bwd__head .hk-dialog__close { align-self: start; margin: 0; }
+.hk-bwd__more { position: relative; }
+.hk-bwd__more > summary { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; list-style: none; color: var(--hk-color-text-link); font-size: var(--hk-text-body-sm); }
+.hk-bwd__more > summary::-webkit-details-marker { display: none; }
+.hk-bwd__more > summary .material-symbols-rounded { font-size: 18px; transition: transform var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-bwd__more[open] > summary .material-symbols-rounded { transform: rotate(180deg); }
+.hk-bwd__more ul { display: grid; gap: var(--hk-space-1); margin: var(--hk-space-2) 0 0; padding: 0; list-style: none; }
+.hk-bwd__more li { display: flex; align-items: center; gap: var(--hk-space-2); }
+.hk-bwd__head .hk-bwd__more[open] ul { position: absolute; z-index: 2; inset-block-start: 100%; inset-inline-start: 0; min-inline-size: 16rem; padding: var(--hk-space-3); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-md); background: var(--hk-color-surface-elevated); box-shadow: var(--hk-shadow-3); }
+
+/* Body: one scroll area; content centred so controls never stretch across a wide screen */
+.hk-bwd__body { overflow-y: auto; overscroll-behavior: contain; padding: var(--hk-space-6); background: var(--hk-color-bg-alt); scrollbar-width: thin; }
+.hk-bwd__view { display: grid; gap: var(--hk-space-5); max-inline-size: 76rem; margin-inline: auto; }
+.hk-bwd__view:focus { outline: none; }
+.hk-bwd .hk-pa { background: var(--hk-color-surface); }
+.hk-bwd .hk-pers, .hk-bwd .hk-bw-art > * { max-inline-size: 54rem; }
+.hk-bwd__ahead { flex-wrap: nowrap; justify-content: flex-start; }
+.hk-bwd__aname { display: grid; gap: 2px; min-inline-size: 0; margin-inline-end: auto; }
+.hk-bwd__aname .hk-areas__title { margin: 0; }
+.hk-bwd__aname .hk-areas__price { justify-self: start; }
+.hk-bwd__switch { flex: none; }
+.hk-bwd__afoot { justify-content: flex-end; }
+.hk-bwd .hk-pers { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+@media (min-width: 900px) { .hk-bwd .hk-pers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hk-bwd__extra { display: grid; gap: var(--hk-space-3); padding: var(--hk-space-5); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); }
+.hk-bwd__extra .hk-areas__label { margin: 0; }
+.hk-bwd__extra-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-6); }
+.hk-bwd__contact { display: flex; align-items: center; gap: var(--hk-space-2); margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-bwd__contact .material-symbols-rounded { font-size: 20px; color: var(--hk-color-text-muted); }
+
+/* Footer: price state on the start side, the next action on the end side; validation sits above it, in flow */
+.hk-bwd__foot { display: grid; gap: var(--hk-space-3); padding: var(--hk-space-3) var(--hk-space-6); border-block-start: var(--hk-border-1) solid var(--hk-color-border); background: var(--hk-color-surface); }
+.hk-bwd__alert { margin: 0; max-block-size: 9rem; overflow-y: auto; }
+.hk-bwd__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-3) var(--hk-space-6); }
+.hk-bwd__price { display: flex; flex-wrap: wrap; gap: var(--hk-space-2) var(--hk-space-8); margin: 0; }
+.hk-bwd__price > div { display: grid; gap: 0; }
+.hk-bwd__price dt { font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-bwd__price dd { margin: 0; font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
+.hk-bwd__price dd.is-pending { color: var(--hk-color-warning-text); font-weight: var(--hk-weight-medium); }
+.hk-bwd__price dd.is-muted { color: var(--hk-color-text-secondary); font-weight: var(--hk-weight-medium); }
+.hk-bwd__acts { display: flex; flex-wrap: wrap; gap: var(--hk-space-3); margin-inline-start: auto; }
+
+/* Review (inside the popup): area cards with Edit, the estimate beside them from 1024 px */
+.hk-bwd-rv { display: grid; gap: var(--hk-space-5); align-items: start; }
+@media (min-width: 1024px) { .hk-bwd-rv { grid-template-columns: minmax(0, 1fr) minmax(19rem, 23rem); gap: var(--hk-space-6); } }
+.hk-bwd-rv__main { display: grid; gap: var(--hk-space-3); }
+.hk-bwd-rv__title { margin: 0 0 var(--hk-space-1); font-family: var(--hk-font-heading); font-size: var(--hk-text-h4); font-weight: var(--hk-weight-semibold); }
+.hk-bwd-rv__title:focus { outline: none; }
+.hk-bwd-rv__card { display: grid; gap: var(--hk-space-2); padding: var(--hk-space-4) var(--hk-space-5); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); }
+.hk-bwd-rv__chead { display: flex; align-items: center; gap: var(--hk-space-3); }
+.hk-bwd-rv__chead .hk-link--btn { margin-inline-start: auto; display: inline-flex; align-items: center; gap: var(--hk-space-1); font-size: var(--hk-text-body-sm); }
+.hk-bwd-rv__chead .hk-link--btn .material-symbols-rounded { font-size: 18px; }
+.hk-bwd-rv__pic svg { inline-size: 2rem; block-size: 2rem; display: block; }
+.hk-bwd-rv__cname { margin: 0; font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-bwd-rv__meta, .hk-bwd-rv__notes, .hk-bwd-rv__none { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-bwd-rv__notes { white-space: pre-line; }
+.hk-bwd-rv__spec { display: grid; gap: var(--hk-space-1); margin: 0; font-size: var(--hk-text-body-sm); }
+@media (min-width: 640px) { .hk-bwd-rv__spec { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hk-space-4); } }
+.hk-bwd-rv__spec > div { display: grid; gap: 2px; }
+.hk-bwd-rv__spec dt { font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-bwd-rv__spec dd { margin: 0; color: var(--hk-color-text-primary); }
+.hk-bwd-rv__spec .is-ok { color: var(--hk-color-success-text); }
+.hk-bwd-rv__spec .is-missing, .hk-bwd-rv__spec .is-missing * { color: var(--hk-color-error-text); }
+.hk-bwd-rv__side .hk-order-sum { margin: 0; }
+.hk-bwd__done { margin: 0 0 var(--hk-space-2); }
+
+/* Tablet and phone */
+@media (max-width: 767px) {
+  .hk-bwd__head { padding: var(--hk-space-3) var(--hk-space-4); gap: var(--hk-space-3); }
+  .hk-bwd__body { padding: var(--hk-space-4); }
+  .hk-bwd__foot { padding: var(--hk-space-3) var(--hk-space-4); }
+  .hk-bwd__price { gap: var(--hk-space-1) var(--hk-space-5); }
+  .hk-bwd__price > div:first-child { display: none; } /* the header already shows the quantity */
+}
+@media (max-width: 639px) {
+  .hk-bwd { inline-size: 100vw; max-inline-size: 100vw; block-size: 100dvh; margin: 0; border-radius: 0; }
+  .hk-bwd__media { inline-size: 2.75rem; block-size: 2.75rem; }
+  .hk-bwd__title { font-size: var(--hk-text-body-lg, 1.125rem); }
+  .hk-bwd__acts { inline-size: 100%; margin: 0; }
+  .hk-bwd__acts > .hk-btn { flex: 1 1 0; min-inline-size: 0; padding-inline: var(--hk-space-3); }
+  .hk-bwd__acts > .hk-btn--ghost { flex: 0 0 auto; }
+  .hk-bwd__extra { padding: var(--hk-space-4); }
+}
+@media (max-width: 379px) { .hk-bwd__acts > .hk-btn--ghost > span:not(.material-symbols-rounded) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+/* D-488: at 320 px two labelled actions beside Back need the room their icons take */
+@media (max-width: 379px) { .hk-bwd__acts > .hk-btn:not(.hk-btn--ghost) > .material-symbols-rounded { display: none; } .hk-bwd__acts > .hk-btn:not(.hk-btn--ghost) { padding-inline: var(--hk-space-2); } }
+.hk-bwd__acts .hk-btn .material-symbols-rounded { color: inherit; } /* a dialog-level icon colour made them invisible on primary buttons */
+/* Narrow print-area panel: the switch moves under the area name instead of squeezing it */
+.hk-bwd__aname .hk-areas__price { white-space: nowrap; }
+@container (max-width: 50rem) { .hk-bwd__ahead { flex-wrap: wrap; } .hk-bwd__switch { flex-basis: 100%; min-block-size: 2.25rem; } }
+
+/* ---- Refinements (v2.1.0, D-470) ---- */
+/* No standalone preview: the area tabs carry the product pictograms; a single-area product shows its one beside the name */
+.hk-bwd__aname .hk-areas__title { display: flex; align-items: center; gap: var(--hk-space-2); }
+.hk-bwd__apic svg { display: block; inline-size: 2rem; block-size: 2rem; }
+/* The area list stays in view while the panel scrolls (wide panels); overflow: clip keeps the rounded corners
+   without making the panel a scroll container, so sticky works */
+.hk-bwd .hk-pa { overflow: clip; }
+@container (min-width: 38rem) { .hk-bwd .hk-pa > .hk-areas__nav { position: sticky; inset-block-start: calc(var(--hk-space-6) * -1); align-self: start; } }
+/* Area states: done (green tick), to do (amber text), not printed (muted, no warning colour) */
+.hk-bwd .hk-areas__tab.is-off .hk-areas__pic { opacity: .6; }
+.hk-bwd .hk-areas__tab.is-off .hk-areas__state { color: var(--hk-color-text-muted); }
+.hk-bwd .hk-areas__tab.is-todo .hk-areas__state > span:first-child:not(.hk-bw__tabart) { color: var(--hk-color-text-secondary); }
+/* Less vertical scrolling: tighter section rhythm inside the popup */
+.hk-bwd .hk-areas__head { padding-block: var(--hk-space-3); }
+.hk-bwd .hk-areas__group { padding-block: var(--hk-space-4); }
+.hk-bwd .hk-bw-art { padding-block: var(--hk-space-4); }
+.hk-bwd .hk-areas__group .hk-opt-group__help { margin-block-start: var(--hk-space-2); }
+.hk-bwd__alert li .hk-link--btn { font-size: inherit; margin-inline-start: var(--hk-space-1); }
+@media (max-width: 479px) { .hk-bwd__price { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--hk-space-4); inline-size: 100%; } .hk-bwd__price dd { font-size: var(--hk-text-body-sm); } }
+.hk-bwd-rv__pic .hk-opt__line, .hk-bwd__apic .hk-opt__line { fill: none; stroke: var(--hk-color-text-secondary); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.hk-bwd-rv__pic .hk-opt__zone, .hk-bwd__apic .hk-opt__zone { fill: var(--hk-indigo-100); stroke: var(--hk-color-action-primary); stroke-width: 1.25; stroke-dasharray: 2.5 2; stroke-linejoin: round; }
+
+/* ---- Grouping and consistency (v2.2.0, D-472) ----
+   Two groups per print area, each with a heading: Printing (method, print size) and Artwork (personalisation,
+   upload). Spacing follows design-system §6: 24 px heading to content, 20 px between fields, one divider between
+   groups only; head, groups and foot share the same 24 px inline padding. One uploader style (compact). */
+.hk-bwd-grp { display: grid; gap: var(--hk-gap-field, 20px); padding: var(--hk-space-6); }
+.hk-bwd-grp + .hk-bwd-grp { border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-bwd-grp__title { margin: 0 0 var(--hk-space-1); font-family: var(--hk-font-body); font-size: var(--hk-text-h5); font-weight: var(--hk-weight-semibold); line-height: 1.35; color: var(--hk-color-text-primary); }
+.hk-bwd .hk-bwd-grp .hk-areas__group, .hk-bwd .hk-bwd-grp .hk-bw-art { padding: 0; border: 0; max-inline-size: 54rem; }
+.hk-bwd .hk-bwd-grp .hk-areas__label { margin-block-end: var(--hk-space-3); color: var(--hk-color-text-primary); }
+.hk-bwd .hk-bwd-grp .hk-bw-art { gap: var(--hk-space-3); }
+.hk-bwd .hk-bwd-grp .hk-bw-art__head .hk-areas__label { margin: 0; }
+.hk-bwd .hk-areas__head, .hk-bwd .hk-bwd__afoot, .hk-bwd .hk-bw__off { padding-inline: var(--hk-space-6); }
+.hk-bwd .hk-areas__head { padding-block: var(--hk-space-4); }
+.hk-bwd .hk-bwd__afoot { padding-block: var(--hk-space-3); }
+@container (max-width: 37.99rem) { .hk-bwd-grp, .hk-bwd .hk-areas__head, .hk-bwd .hk-bwd__afoot, .hk-bwd .hk-bw__off { padding-inline: var(--hk-space-4); } .hk-bwd-grp { padding-block: var(--hk-space-5); } }
+/* One icon weight in the popup: 300, unfilled, as the rest of the site (D-158; D-477 reverted the briefs' 200: too thin) */
+.hk-bwd .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+
+/* Hierarchy: area name 18/600 > group title 16/600 > field label 14/500 secondary */
+.hk-bwd__aname .hk-areas__title, .hk-bwd__aname .hk-areas__title strong { font-size: var(--hk-text-h5); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); line-height: 1.35; }
+.hk-bwd-grp__title { font-size: var(--hk-text-body); }
+.hk-bwd .hk-bwd-grp .hk-areas__label { font-weight: var(--hk-weight-medium); color: var(--hk-color-text-secondary); }
+
+/* ---- Different artwork on each piece: groups or unique (v2.3.0, D-473) ---- */
+.hk-bwd .hk-bwd-grp .hk-bw-how { max-inline-size: none; }
+.hk-bw-how .hk-opts { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); }
+/* Allocation summary: one line of text and one bar, no statistic cards */
+.hk-bw-alloc { display: grid; gap: var(--hk-space-2); }
+.hk-bw-alloc__text { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--hk-space-1) var(--hk-space-3); margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-bw-alloc__text strong { color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
+.hk-bw-alloc__rem { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: var(--hk-color-text-muted); }
+.hk-bw-alloc__text.is-done .hk-bw-alloc__rem { color: var(--hk-color-success-text); }
+.hk-bw-alloc__text.is-over .hk-bw-alloc__rem { color: var(--hk-color-error-text); font-weight: var(--hk-weight-semibold); }
+.hk-bw-pieces__bar span { background: var(--hk-color-action-primary); }
+.hk-bw-pieces__bar.is-done span { background: var(--hk-color-success); }
+.hk-bw-pieces__bar.is-over span { background: var(--hk-color-error, #c62828); }
+/* Group rows: the compact uploader and a quantity box on one line */
+.hk-bw-grows { display: grid; gap: var(--hk-space-3); margin: 0; padding: 0; list-style: none; }
+.hk-bw-grow { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; gap: var(--hk-space-3); align-items: center; }
+.hk-bw-grow__qty { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--hk-space-1); }
+.hk-bw-grow__qty .hk-label { grid-column: 1 / -1; margin: 0; font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-bw-grow__qty .hk-input { text-align: center; font-variant-numeric: tabular-nums; }
+.hk-bw-grow__qty .hk-btn--icon { inline-size: 2.25rem; block-size: 2.25rem; }
+.hk-bw-grow .hk-upload__zone { padding-block: var(--hk-space-3); }
+@media (max-width: 479px) { .hk-bw-grow { grid-template-columns: minmax(0, 1fr); } .hk-bw-grow__qty { grid-template-columns: auto 6.5rem auto; justify-content: start; } .hk-bw-grow__qty .hk-label { grid-column: auto; font-size: var(--hk-text-body-sm); } }
+/* Unique artworks: compact bulk drop zone (the uploader's compact look) */
+.hk-bw-bulk { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: start; padding: var(--hk-space-4); column-gap: var(--hk-space-4); cursor: pointer; }
+.hk-bw-bulk .hk-upload__icon { grid-row: span 2; inline-size: 2.5rem; block-size: 2.5rem; }
+.hk-bw-bulk .hk-upload__title { font-size: var(--hk-text-body-sm); }
+.hk-bw-bulk.is-drag { border-color: var(--hk-color-border-interactive); background: var(--hk-color-bg-brand-soft); }
+/* Manage artwork allocation: a disclosure, closed by default for large orders */
+.hk-bw-manage { border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-md); }
+.hk-bw-manage > summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-1) var(--hk-space-2); padding: var(--hk-space-3) var(--hk-space-4); cursor: pointer; list-style: none; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-bw-manage > summary::-webkit-details-marker { display: none; }
+.hk-bw-manage > summary .material-symbols-rounded { font-size: 20px; color: var(--hk-color-text-secondary); transition: transform var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-bw-manage[open] > summary .material-symbols-rounded { transform: rotate(180deg); }
+.hk-bw-manage__hint { font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); }
+.hk-bw-manage__body { display: grid; gap: var(--hk-space-3); padding: 0 var(--hk-space-4) var(--hk-space-4); }
+.hk-bw-manage > summary:focus-visible { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: 2px; border-radius: var(--hk-radius-md); }
+/* Neutral "Not assigned" while configuring; error colour only after a blocked add to cart */
+.hk-bw-piece:not(.has-file) .hk-bw-piece__file { color: var(--hk-color-text-muted); }
+.hk-bw-piece.is-error .hk-bw-piece__file { color: var(--hk-color-error-text); }
+/* Review: artwork lists */
+.hk-bwd-rv__sub { display: block; font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-bwd-rv__files { display: grid; gap: var(--hk-space-1); margin: var(--hk-space-1) 0 0; padding: 0; list-style: none; font-size: var(--hk-text-body-sm); }
+.hk-bwd-rv__files li { display: flex; align-items: center; gap: var(--hk-space-2); min-inline-size: 0; }
+.hk-bwd-rv__files li > span:not(.material-symbols-rounded):not(.hk-swatch__dot) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-bwd-rv__files li > strong { margin-inline-start: auto; flex: none; font-weight: var(--hk-weight-medium); color: var(--hk-color-text-secondary); }
+.hk-bwd-rv__files .material-symbols-rounded { font-size: 18px; color: var(--hk-color-text-muted); }
+/* Group rows stay one compact line: smaller thumbnail, icon-only actions (buttons keep their aria-labels) */
+.hk-bw-grow .hk-upload__file { grid-template-columns: auto minmax(0, 1fr) auto; padding: var(--hk-space-2) var(--hk-space-3); gap: var(--hk-space-3); }
+.hk-bw-grow .hk-upload__thumb { inline-size: 2.5rem; block-size: 2.5rem; }
+.hk-bw-grow .hk-upload__thumb .material-symbols-rounded { font-size: 20px; }
+.hk-bw-grow .hk-upload__actions { grid-column: auto; gap: 0; }
+@container (max-width: 44rem) { .hk-bw-grow .hk-upload__act-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .hk-bw-grow .hk-upload__actions .hk-btn { padding-inline: var(--hk-space-2); } }
+@media (max-width: 479px) { .hk-bw-grow { gap: var(--hk-space-2); padding-block-end: var(--hk-space-3); border-block-end: var(--hk-border-1) solid var(--hk-color-border); } .hk-bw-grow:last-child { border: 0; padding: 0; } .hk-bw-grow .hk-upload__meta, .hk-bw-grow .hk-upload__status { font-size: var(--hk-text-caption); } }
+@media (max-width: 479px) { .hk-bw-grow .hk-upload__thumb { display: none; } .hk-bw-grow .hk-upload__file { grid-template-columns: minmax(0, 1fr) auto; } }
+
+/* ---- Visual refinement (v2.4.0, D-476) ----
+   Content aligns with the header and footer (24 px), controls keep their own maximum widths. CraftLine left accent
+   on the selected print area, no focus ring on open. Section headings Printing method / Print size / Personalisation /
+   Artwork upload replace the Printing and Artwork parent headings. Quoted branding is neutral information. */
+.hk-bwd__view { max-inline-size: none; }
+.hk-bwd .hk-areas__nav { background: var(--hk-color-surface); }
+.hk-bwd .hk-areas__tab { background: transparent; }
+.hk-bwd .hk-areas__tab:hover { background: var(--hk-color-bg-alt); }
+.hk-bwd .hk-areas__tab[aria-selected='true'] { background: var(--hk-color-bg-brand-soft); outline: 0; }
+.hk-bwd .hk-areas__tab:focus-visible { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: -3px; }
+.hk-bwd__title:focus { outline: none; }
+/* One column of headed sections */
+.hk-bwd-grp { gap: var(--hk-space-6); padding-block: var(--hk-space-5) var(--hk-space-6); }
+.hk-bwd-grp + .hk-bwd-grp { border: 0; }
+.hk-bwd .hk-bwd-grp .hk-areas__label { margin-block-end: var(--hk-space-3); font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-bwd .hk-bwd-grp .hk-bw-art__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-4); }
+.hk-bwd .hk-bwd-grp .hk-bw-art__head .hk-areas__label { margin: 0; }
+/* Printing method tiles a little shorter */
+.hk-bwd .hk-opts--tiles { grid-template-columns: repeat(auto-fill, 7rem); }
+.hk-bwd .hk-opt.hk-opt--tile { aspect-ratio: auto; min-block-size: 5.75rem; padding: var(--hk-space-3) var(--hk-space-2) var(--hk-space-2); gap: var(--hk-space-1); }
+.hk-bwd .hk-opt--tile .hk-opt__pic { inline-size: 2.25rem; block-size: 2.25rem; }
+/* By quantity / Per piece: the design-system segmented control, compact, built on radios */
+.hk-bw-seg { flex: none; }
+.hk-bw-seg .hk-segmented__btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-block-size: 2.25rem; padding: var(--hk-space-1) var(--hk-space-4); font-family: var(--hk-font-body); font-weight: var(--hk-weight-semibold); cursor: pointer; }
+.hk-bw-seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.hk-bw-seg .hk-segmented__btn:has(input:checked) { background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); }
+.hk-bw-seg .hk-segmented__btn:has(input:focus-visible) { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-bw-seg .hk-segmented__btn:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.hk-bw-how__help { margin: calc(var(--hk-space-1) * -1) 0 0; }
+@media (max-width: 639px) { .hk-bw-seg { inline-size: auto; } }
+/* Allocation progress: a little more prominent */
+.hk-bw-alloc { gap: var(--hk-space-2); padding: var(--hk-space-3) var(--hk-space-4); border-radius: var(--hk-radius-md); background: var(--hk-color-bg-alt); }
+.hk-bw-alloc__text { font-size: var(--hk-text-body); }
+.hk-bw-alloc__text strong { font-size: var(--hk-text-h5); }
+.hk-bw-alloc__rem { display: inline-flex; align-items: center; gap: var(--hk-space-1); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-secondary); }
+.hk-bw-alloc__rem .material-symbols-rounded { font-size: 18px; }
+.hk-bw-alloc .hk-bw-pieces__bar { block-size: 8px; background: var(--hk-color-surface); }
+/* Branding instructions: expandable */
+.hk-bwd__extra { gap: var(--hk-space-4); padding: var(--hk-space-4) var(--hk-space-6); }
+.hk-bwd__notes > summary { display: inline-flex; align-items: center; gap: var(--hk-space-2); cursor: pointer; list-style: none; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-brand); }
+.hk-bwd__notes > summary::-webkit-details-marker { display: none; }
+.hk-bwd__notes > summary .material-symbols-rounded { font-size: 20px; transition: transform var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-bwd__notes[open] > summary .material-symbols-rounded { transform: rotate(45deg); }
+.hk-bwd__notes > summary:focus-visible { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: 2px; border-radius: var(--hk-radius-sm); }
+.hk-bwd__notes .hk-textarea { margin-block-start: var(--hk-space-3); }
+.hk-bwd__help { display: grid; gap: var(--hk-space-1); }
+.hk-bwd__help .hk-opt-group__help { margin: 0; padding-inline-start: calc(1.25rem + var(--hk-space-2)); }
+/* Footer: subtotal stands out; quoted branding is neutral */
+.hk-bwd__price .hk-bwd__sub dd { font-size: var(--hk-text-h5); font-weight: var(--hk-weight-bold); }
+.hk-bwd__price dd.is-pending, .hk-bwd__price dd.is-muted { color: var(--hk-color-text-secondary); font-weight: var(--hk-weight-medium); }
+.hk-bwd .hk-cost__row dd.is-pending { color: var(--hk-color-text-secondary); font-weight: var(--hk-weight-medium); }
+/* Next area: a plain right-aligned action, no band */
+.hk-bwd .hk-bwd__afoot { padding-block: 0 var(--hk-space-5); background: transparent; border: 0; }
+@container (max-width: 37.99rem) { .hk-bwd .hk-bwd__extra { padding-inline: var(--hk-space-4); } .hk-bwd .hk-bwd__afoot { padding-block-end: var(--hk-space-4); } }
+@media (max-width: 639px) { .hk-bwd__extra { padding-inline: var(--hk-space-4); } }
+.hk-bwd__extra-row { align-items: flex-start; }
+.hk-bwd__notes > summary { align-items: flex-start; } .hk-bwd__notes > summary .material-symbols-rounded { margin-block-start: 1px; }
+
+/* ---- Hexagon icon tiles (D-477) ----
+   Brand rule: an icon that needs a background sits in the brand hexagon (--hk-hex), never a rounded square or circle.
+   Same tile as .hk-hex-icon in components.css. */
+.hk-pers__icon { block-size: 2.75rem; inline-size: calc(2.75rem * var(--hk-hex-ratio)); border-radius: 0; background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand);
+  -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat; }
+.hk-pers__icon .material-symbols-rounded { font-size: 22px; }
+.hk-pers__card:hover .hk-pers__icon { background: var(--hk-indigo-100); }
+.hk-pers__card:has(input:checked) .hk-pers__icon { background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); }
+.hk-pers__card.is-disabled .hk-pers__icon { background: var(--hk-color-bg-alt); color: var(--hk-color-text-muted); }
+
+/* ---- Header (v2.6.0, D-478) ----
+   One row, same height: thumbnail | title (18/600 heading), product name (14/500 secondary), quantity with colour swatches |
+   Edit selection (secondary, small) and close. Same 24 px inline padding as the body and footer. */
+.hk-bwd__head { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--hk-space-4); padding: var(--hk-space-3) var(--hk-space-6); }
+.hk-bwd__media { inline-size: 3.5rem; block-size: 3.5rem; align-self: center; }
+.hk-bwd__id { display: grid; gap: 2px; min-inline-size: 0; }
+.hk-bwd__title { font-size: var(--hk-text-h5); line-height: 1.25; }
+.hk-bwd__name { font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-secondary); }
+.hk-bwd__sel { gap: var(--hk-space-1) var(--hk-space-3); margin-block-start: 2px; font-size: var(--hk-text-caption); }
+.hk-bwd__qty { font-size: var(--hk-text-body-sm); }
+.hk-bwd__chip { display: inline-flex; align-items: center; gap: var(--hk-space-1); color: var(--hk-color-text-secondary); white-space: nowrap; }
+.hk-bwd__chip strong { font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-bwd__chip .hk-swatch__dot, .hk-bwd__chip > :first-child:not(span:only-child) { flex: none; }
+.hk-bwd__sel .hk-bwd__more > summary { font-size: var(--hk-text-caption); }
+.hk-bwd__hacts { display: flex; align-items: center; gap: var(--hk-space-2); }
+.hk-bwd__hacts .hk-bwd__edit { font-size: var(--hk-text-body-sm); }
+.hk-bwd__head .hk-bwd__hacts .hk-dialog__close { align-self: center; margin: 0; }
+@media (max-width: 639px) {
+  .hk-bwd__head { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; padding: var(--hk-space-3) var(--hk-space-4); gap: var(--hk-space-3); }
+  .hk-bwd__media { inline-size: 2.75rem; block-size: 2.75rem; }
+  /* Edit selection moves under the product details; close stays top right */
+  .hk-bwd__hacts { display: contents; }
+  .hk-bwd__head .hk-bwd__hacts .hk-dialog__close { grid-column: 3; grid-row: 1; align-self: start; margin-block-start: calc(var(--hk-space-2) * -1); margin-inline-end: calc(var(--hk-space-2) * -1); }
+  .hk-bwd__hacts .hk-bwd__edit { grid-column: 2 / -1; grid-row: 2; justify-self: start; }
+}
+@media (max-width: 639px) { .hk-bwd__media { align-self: start; } }
+
+/* ---- D-479 (user): centred uploader, success-coloured progress, instructions shown upfront ---- */
+.hk-bwd .hk-upload--compact .hk-upload__zone, .hk-bwd .hk-bw-bulk { grid-template-columns: auto auto; justify-content: center; text-align: start; }
+.hk-bwd .hk-bw-alloc .hk-bw-pieces__bar span { background: var(--hk-color-success); }
+.hk-bwd .hk-bw-alloc .hk-bw-pieces__bar.is-over span { background: var(--hk-color-error, #c62828); }
+.hk-bwd__notes { display: grid; gap: var(--hk-space-2); }
+.hk-bwd__notes .hk-areas__label { margin: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-bwd__notes .hk-textarea { margin: 0; }
+/* D-479 (user): uploader stacked and centred: icon on top, then the title and the formats. Compact padding keeps it low. */
+.hk-bwd .hk-upload--compact .hk-upload__zone, .hk-bwd .hk-bw-bulk { grid-template-columns: minmax(0, 1fr); justify-items: center; justify-content: stretch; text-align: center; row-gap: var(--hk-space-1); padding: var(--hk-space-4); }
+.hk-bwd .hk-upload--compact .hk-upload__icon, .hk-bwd .hk-bw-bulk .hk-upload__icon { grid-row: auto; inline-size: 2.25rem; block-size: 2.25rem; margin-block-end: var(--hk-space-1); }
+.hk-bwd .hk-upload--compact .hk-upload__icon .material-symbols-rounded, .hk-bwd .hk-bw-bulk .hk-upload__icon .material-symbols-rounded { font-size: 20px; }
+/* D-481 (user): wider print-area list on large desktops so the status fits on one line */
+@media (min-width: 1441px) { .hk-bwd .hk-pa:not(.hk-pa--single) { grid-template-columns: 16rem minmax(0, 1fr); } }
+@media (min-width: 1920px) { .hk-bwd .hk-pa:not(.hk-pa--single) { grid-template-columns: 18rem minmax(0, 1fr); } }
+
+/* ---- Printing method chips (D-482, client reference) ----
+   One row of horizontal options: icon, name, and a check after the name when chosen. Unselected on a soft neutral
+   fill; chosen on brand-soft with the indigo border (the .hk-opt selected state). Wraps on narrow screens. */
+.hk-bw-methods { display: flex; flex-wrap: wrap; gap: var(--hk-space-3); }
+.hk-bwd .hk-opt--method { gap: var(--hk-space-2); min-block-size: 3rem; padding: var(--hk-space-2) var(--hk-space-4); border-radius: var(--hk-radius-md); background: var(--hk-color-bg-alt); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-bwd .hk-opt--method:hover { border-color: var(--hk-color-border-interactive); }
+.hk-bwd .hk-opt--method .hk-opt__pic { display: inline-flex; inline-size: auto; block-size: auto; background: none; color: var(--hk-color-text-secondary); }
+.hk-bwd .hk-opt--method .hk-opt__pic .material-symbols-rounded { font-size: 22px; }
+.hk-bwd .hk-opt--method:has(input:checked) { background: var(--hk-color-bg-brand-soft); color: var(--hk-indigo-700); }
+.hk-bwd .hk-opt--method:has(input:checked) .hk-opt__pic { color: var(--hk-color-text-brand); }
+.hk-bwd .hk-opt--method .hk-opt__check { position: static; font-size: 18px; color: var(--hk-color-text-brand); }
+.hk-bwd .hk-opt--method .hk-opt__label { white-space: nowrap; }
+@media (max-width: 479px) { .hk-bw-methods { gap: var(--hk-space-2); } .hk-bwd .hk-opt--method { flex: 1 1 auto; } }
+
+/* D-491 Optional next step under Your estimate in the review (e.g. Request a mock-up): a quiet row, not a card */
+.hk-bwd-rv__side { display: grid; gap: var(--hk-space-3); align-content: start; }
+.hk-bw-next { display: flex; align-items: flex-start; gap: var(--hk-space-2); padding: var(--hk-space-3) var(--hk-space-4); border: var(--hk-border-1) dashed var(--hk-color-border); border-radius: var(--hk-radius-base); font-size: var(--hk-text-body-sm); line-height: 1.45; color: var(--hk-color-text-secondary); }
+.hk-bw-next > .material-symbols-rounded { flex: none; margin-block-start: 1px; font-size: 20px; color: var(--hk-color-text-muted); }
+.hk-bw-next__body { display: grid; gap: 2px; justify-items: start; }
+.hk-bw-next__title { margin: 0; font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-bw-next__text { margin: 0; }
+.hk-bw-next .hk-link--btn { margin-block-start: var(--hk-space-1); font-size: inherit; }
+.hk-bw-next.is-required { border-style: solid; background: var(--hk-color-surface-sunken); }
+
+/* D-503: approval before production, on the review of the branding popup (radio list; no icons beside radios) */
+.hk-bw-proof { margin: 0; min-inline-size: 0; gap: var(--hk-space-1); }
+.hk-bw-proof > legend { float: inline-start; inline-size: 100%; padding: 0; margin: 0 0 var(--hk-space-1); }
+.hk-bw-proof__opt { display: flex; align-items: flex-start; gap: var(--hk-space-3); min-block-size: var(--hk-touch-target); padding-block: var(--hk-space-2); cursor: pointer; }
+.hk-bw-proof__opt input { flex: none; inline-size: 1.125rem; block-size: 1.125rem; margin: 2px 0 0; accent-color: var(--hk-color-action-primary); }
+.hk-bw-proof__opt:has(input:focus-visible) { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; border-radius: var(--hk-radius-base); }
+.hk-bw-proof__label, .hk-bw-proof__text { display: block; font-size: var(--hk-text-body-sm); line-height: 1.5; }
+.hk-bw-proof__label { font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-bw-proof__text { color: var(--hk-color-text-secondary); }
+.hk-bw-proof__ref { max-inline-size: 22rem; margin: 0; padding-inline-start: calc(1.125rem + var(--hk-space-3)); }
+.hk-bw-proof__ref[hidden] { display: none; }

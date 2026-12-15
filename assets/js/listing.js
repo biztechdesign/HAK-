@@ -21,6 +21,7 @@
     get(k, f) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } },
     set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
   };
+  C.enrich(); // values for the added filters; runs here so the gift sets from giftsuite-data.js are included
   const params = new URLSearchParams(location.search);
   const demo = params.get('demo'); // prototype only: ?demo=loading | error
 
@@ -32,25 +33,37 @@
   const FACETS = [
     { key: 'sub', title: 'Category', open: true, get: (p, s) => arr(s.cat ? p.sub : p.cat) },
     { key: 'stock', title: 'Availability', open: true, get: (p) => arr(p.stock) },
-    { key: 'units', title: 'Units available', open: true, range: true },
+    { key: 'need', title: 'Quantity needed', need: true }, // client, 15 Dec 2026: one box; was the Units available slider (D-269)
     { key: 'price', title: 'Price (AED)', open: true, range: true },
+    { key: 'ptype', title: 'Product type', get: (p) => arr(p.ptype) },
+    { key: 'theme', title: 'Gift set theme', get: (p) => arr(p.theme) },
+    { key: 'items', title: 'Number of items', get: (p) => arr(p.items) },
     { key: 'colour', title: 'Colour', open: true, colour: true, get: (p) => arr(p.colours) },
     // D-389: apparel attributes; cats = only on these category pages (and their subcategories)
     { key: 'style', title: 'Style', cats: ['apparel'], get: (p) => arr(p.style) },
     { key: 'sizes', title: 'Size', cats: ['apparel'], get: (p) => arr(p.sizes) },
     { key: 'fit', title: 'Fit', cats: ['apparel'], get: (p) => arr(p.fit) },
     { key: 'level', title: 'Gift level', get: (p) => arr(p.level) },
-    { key: 'festival', title: 'Festival or event', get: (p) => arr(p.festival) },
+    { key: 'recipient', title: 'Gift recipient', get: (p) => arr(p.recipient) },
+    { key: 'festival', title: 'Festival or occasion', get: (p) => arr(p.festival) },
+    { key: 'event', title: 'Exhibition / event', get: (p) => arr(p.event) },
+    { key: 'campaign', title: 'Campaigns', closed: true, get: (p) => arr(p.campaign) },
     { key: 'purpose', title: 'Application', get: (p) => arr(p.purpose) }, // D-406: uses such as Corporate uniforms; a product can have several
     { key: 'method', title: 'Printing technique', get: (p) => arr(p.method) },
+    { key: 'printing', title: 'With or without printing', closed: true, get: (p) => arr(p.printing) },
+    { key: 'coverage', title: 'Printing coverage', closed: true, get: (p) => arr(p.coverage) },
     { key: 'material', title: 'Main material', get: (p) => arr(p.material) },
     { key: 'size', title: 'Item size', get: (p) => arr(p.size) },
     { key: 'gsm', title: 'Grammage', get: (p) => arr(p.gsm) },
+    { key: 'moq', title: 'Minimum order quantity', closed: true, get: (p) => arr(p.moq) },
+    { key: 'lead', title: 'Lead time', closed: true, get: (p) => arr(p.lead) },
+    { key: 'origin', title: 'Product origin', closed: true, get: (p) => arr(p.origin) },
+    { key: 'supplier', title: 'Supplier availability', closed: true, get: (p) => arr(p.supplier) },
     { key: 'badge', title: 'Product label', get: (p) => arr(p.badge).filter((k) => C.labels.badge[k]) }, // D-485: retired tags (Sale) never become a filter value
     { key: 'eco', title: 'Sustainability', get: (p) => arr(p.eco) },
     { key: 'brand', title: 'Brand', get: (p) => arr(p.brand) },
   ];
-  const LIST_KEYS = FACETS.filter((f) => !f.range).map((f) => f.key);
+  const LIST_KEYS = FACETS.filter((f) => !f.range && !f.need).map((f) => f.key);
   /* D-389: data-driven page context. A subcategory page (D-371: a category with exactly one subcategory chosen) whose
      catalogue subInfo has `facets` becomes its own listing: the subcategory is its scope (filters, counts, chips and
      Clear all keep it), and the config sets the filter groups and their order (open = expanded first), group titles,
@@ -74,18 +87,21 @@
     return FACETS.filter((f) => !f.cats || f.cats.includes(s.cat));
   }
   const facetTitle = (f, s) => { const cfg = pageCfg(s); return (cfg && cfg.titles && cfg.titles[f.key]) || f.title; };
-  const facetOpen = (f, s) => { const cfg = pageCfg(s); return cfg && cfg.open ? cfg.open.includes(f.key) : true; };
+  const facetOpen = (f, s) => { const cfg = pageCfg(s); return cfg && cfg.open ? cfg.open.includes(f.key) : !f.closed; };
   const RANGE_KEYS = FACETS.filter((f) => f.range).map((f) => f.key);
-  /* Range filters (price D-223, units available D-269): one slider + min/max boxes each.
+  /* Quantity needed (client, 15 Dec 2026): can HAK supply this many? In stock: enough pieces available. Made to order and
+     sourced: the quantity reaches the product's minimum. Out of stock, or no supplier able to deliver: no. */
+  const canSupply = (p, n) => (p.stock === 'out' || p.supplier === 'unavailable' ? false : p.stock === 'in' ? p.qty != null && p.qty >= n : n >= (p.minQty || 1));
+  const NEED_MAX = 1000000;
+  const readNeed = (v) => { const n = Math.round(Number(v)); return v != null && v !== '' && n > 0 ? Math.min(NEED_MAX, n) : null; };
+  const needText = (n) => `${fmt(n)} ${n === 1 ? 'piece' : 'pieces'}`;
+  /* Range filters (price D-223): one slider + min/max boxes each.
      value(p) returns null when the product has no figure; those products are hidden while that range is set. */
   const fmt = (n) => Number(n).toLocaleString('en-US');
   const RANGES = {
     price: { q: ['min', 'max'], noun: 'price', pre: 'AED', unitText: ' in AED', value: (p) => priceOf(p), text: (v) => `AED ${fmt(v)}`,
       chip: (a, b) => (a != null && b != null ? `AED ${fmt(a)}–${fmt(b)}` : a != null ? `From AED ${fmt(a)}` : `Up to AED ${fmt(b)}`),
       help: 'Products with a price on request are hidden while a price range is set.' },
-    units: { q: ['units_min', 'units_max'], noun: 'units available', pre: '', unitText: '', value: (p) => (p.qty == null ? null : p.qty), text: (v) => `${fmt(v)} units`,
-      chip: (a, b) => (a != null && b != null ? `${fmt(a)}–${fmt(b)} units` : a != null ? `${fmt(a)}+ units available` : `Up to ${fmt(b)} units`),
-      help: 'Made-to-order and sourced products have no stock count, so they are hidden while a units range is set.' },
   };
   const rangeOn = (s, k) => s.r[k].min != null || s.r[k].max != null;
   const SORTS = [
@@ -106,7 +122,7 @@
   /* ---------------------------------------------------------------------
      State <-> URL
      --------------------------------------------------------------------- */
-  const blank = () => ({ cat: '', q: '', f: Object.fromEntries(LIST_KEYS.map((k) => [k, new Set()])), r: Object.fromEntries(RANGE_KEYS.map((k) => [k, { min: null, max: null }])), sort: 'recommended', page: 1, view: 'grid' });
+  const blank = () => ({ cat: '', q: '', f: Object.fromEntries(LIST_KEYS.map((k) => [k, new Set()])), r: Object.fromEntries(RANGE_KEYS.map((k) => [k, { min: null, max: null }])), need: null, sort: 'recommended', page: 1, view: 'grid' });
   const clone = (s) => ({ ...s, f: Object.fromEntries(LIST_KEYS.map((k) => [k, new Set(s.f[k])])), r: Object.fromEntries(RANGE_KEYS.map((k) => [k, { ...s.r[k] }])) });
   const num = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Math.max(0, Number(v)));
   function fromURL() {
@@ -117,6 +133,8 @@
     s.q = (p.get('q') || '').trim().slice(0, 80);
     LIST_KEYS.forEach((k) => (p.get(k) || '').split(',').filter(Boolean).forEach((v) => s.f[k].add(v)));
     RANGE_KEYS.forEach((k) => { const [a, b] = RANGES[k].q; s.r[k] = { min: num(p.get(a)), max: num(p.get(b)) }; });
+    s.need = readNeed(p.get('qty') || p.get('units_min')); // units_min: links saved before the quantity box
+    if ((p.get('purpose') || '').split(',').includes('exhibitions')) { s.f.purpose.delete('exhibitions'); s.f.event.add('exhibitions'); } // moved out of Application
     s.sort = SORTS.some(([v]) => v === p.get('sort')) ? p.get('sort') : 'recommended';
     s.page = Math.max(1, parseInt(p.get('page'), 10) || 1);
     s.view = p.get('view') === 'list' ? 'list' : 'grid';
@@ -128,6 +146,7 @@
     if (s.q) p.set('q', s.q);
     LIST_KEYS.forEach((k) => { if (s.f[k].size) p.set(k, [...s.f[k]].join(',')); });
     RANGE_KEYS.forEach((k) => { const [a, b] = RANGES[k].q; if (s.r[k].min != null) p.set(a, s.r[k].min); if (s.r[k].max != null) p.set(b, s.r[k].max); });
+    if (s.need) p.set('qty', s.need);
     if (s.sort !== 'recommended') p.set('sort', s.sort);
     if (s.view === 'list') p.set('view', 'list');
     if (page > 1) p.set('page', page);
@@ -139,13 +158,20 @@
   /* ---------------------------------------------------------------------
      Matching, counting and sorting
      --------------------------------------------------------------------- */
-  const priceOf = (p) => (C.demoPrices && p.price != null && p.type !== 'quote' && p.stock !== 'quote' ? p.price : null);
+  // The price for the quantity needed: the matching quantity band (p.priceTiers [{ min, unit }], from HAK's price list) or the list price
+  const priceOf = (p) => {
+    if (!(C.demoPrices && p.price != null && p.type !== 'quote' && p.stock !== 'quote')) return null;
+    const n = state && live().need;
+    const band = n && p.priceTiers ? p.priceTiers.filter((t) => n >= t.min).pop() : null;
+    return band ? band.unit : p.price;
+  };
   const haystack = (p) => [p.name, p.sku, catBySlug[p.cat] && catBySlug[p.cat].label, p.sub && catBySlug[p.cat].subs[p.sub],
     ...arr(p.material).map((m) => C.labels.material[m]), ...arr(p.colours).map((c) => C.colours[c] && C.colours[c].label)].join(' ').toLowerCase();
   const inScope = (p, s) => (!s.cat || p.cat === s.cat) && (!lockedSub(s) || p.sub === lockedSub(s)) && (!s.q || s.q.toLowerCase().split(/\s+/).every((t) => haystack(p).includes(t)));
   const matches = (p, s, skip) => {
     for (const f of FACETS) {
       if (f.key === skip) continue;
+      if (f.need) { if (s.need && !canSupply(p, s.need)) return false; continue; }
       if (f.range) {
         const { min, max } = s.r[f.key];
         if (min == null && max == null) continue;
@@ -173,7 +199,7 @@
     name: (a, b) => a.name.localeCompare(b.name, 'en'),
   };
   // The subcategory a subcategory page is scoped to is not a filter (D-389)
-  const selectedCount = (s) => LIST_KEYS.reduce((n, k) => n + s.f[k].size, 0) + RANGE_KEYS.filter((k) => rangeOn(s, k)).length - (lockedSub(s) ? 1 : 0);
+  const selectedCount = (s) => LIST_KEYS.reduce((n, k) => n + s.f[k].size, 0) + RANGE_KEYS.filter((k) => rangeOn(s, k)).length + (s.need ? 1 : 0) - (lockedSub(s) ? 1 : 0);
 
   /* ---------------------------------------------------------------------
      Elements
@@ -319,7 +345,10 @@
       const title = facetTitle(f, s);
       const id = `pf-${f.key}`;
       let body = '';
-      if (f.range) {
+      if (f.need) {
+        body = `<div class="hk-plp-need"><label class="sr-only" for="${id}-n">Quantity needed, in pieces</label><input class="hk-input hk-input--sm hk-num" id="${id}-n" name="qty" type="number" inputmode="numeric" min="1" max="${NEED_MAX}" step="1" placeholder="For example, 250" aria-describedby="${id}-h" data-plp-need>
+            <p class="hk-help" id="${id}-h">Type how many pieces you need. The list keeps products we can supply in that quantity, with prices for it.</p></div>`;
+      } else if (f.range) {
         const R = RANGES[f.key];
         const vals = pool.map(R.value).filter((v) => v != null);
         if (!vals.length) return '';
@@ -341,6 +370,8 @@
         const values = valueOrder(f.key, s).filter((v) => present.has(v));
         [...present].forEach((v) => { if (!values.includes(v)) values.push(v); });
         if (!values.length) return '';
+        // A filter that cannot narrow the list is left out: one value that every product in view has
+        if (f.key !== 'sub' && f.key !== 'stock' && values.length === 1 && pool.length > 1 && pool.every((p) => f.get(p, s).length)) return '';
         const opts = values.map((v, i) => {
           const lbl = esc(valueLabel(f.key, v, s));
           const more = i >= MORE_AFTER ? ' data-plp-more' : '';
@@ -374,7 +405,11 @@
       const group = $(`[data-plp-group="${f.key}"]`, el.groups);
       if (!group) return;
       let active = 0;
-      if (f.range) {
+      if (f.need) {
+        const box = $('[data-plp-need]', group);
+        if (document.activeElement !== box || readNeed(box.value) !== s.need) box.value = s.need ?? '';
+        active = s.need ? 1 : 0;
+      } else if (f.range) {
         const { min, max } = s.r[f.key];
         $('[data-plp-range-box="min"]', group).value = min ?? '';
         $('[data-plp-range-box="max"]', group).value = max ?? '';
@@ -415,7 +450,18 @@
   // Shared commerce components (main.js, D-265): this page passes data, HK builds the markup
   // D-360: a configurable product's price is its lowest tier, so it reads "From"
   // D-389: priceBasis names the quantity the starting price needs ("From AED 5.50 at 1,000+ pieces"), so it never reads as a single-piece price
-  const priceSpec = (p) => { const v = priceOf(p); return v == null ? { type: 'request' } : p.priceFrom && p.priceBasis ? { type: 'tiered', value: v, note: p.priceBasis } : { type: p.priceFrom ? 'from' : 'fixed', value: v }; };
+  const priceSpec = (p) => {
+    const v = priceOf(p); const n = state.need;
+    if (v == null) return { type: 'request' };
+    // Quantity needed is set: the unit price at that quantity and what that many pieces cost. A starting price that
+    // needs a larger run ("at 1,000+ pieces") keeps its condition until the quantity reaches it.
+    if (n) {
+      const basis = p.priceFrom ? Number(String(p.priceBasis || '').replace(/[^0-9]/g, '')) || Infinity : 0;
+      if (p.priceTiers || n >= basis) return { type: 'fixed', value: v, unit: 'each', note: `${HK.aed(v * n)} for ${needText(n)}` };
+    }
+    return priceSpecBase(p, v);
+  };
+  const priceSpecBase = (p, v) => { return v == null ? { type: 'request' } : p.priceFrom && p.priceBasis ? { type: 'tiered', value: v, note: p.priceBasis } : { type: p.priceFrom ? 'from' : 'fixed', value: v }; };
   // D-390: listing cards never show quantities, and limited stock reads "In stock" (exact availability is on the product page)
   const STOCK_KEY = { in: 'in', low: 'in', mto: 'mto', quote: 'sourced', out: 'out' };
   // Family-level stock by default; with a colour filter on, the matching variant's stock where the data has it
@@ -439,7 +485,7 @@
     return parts.join(' · ');
   };
   // Product detail page (v2.14.0, D-217): product.html?sku=…&colour=…
-  const pdpHref = (p, pick) => `product.html?sku=${encodeURIComponent(p.sku)}${pick ? `&colour=${pick}` : ''}`;
+  const pdpHref = (p, pick) => `product.html?sku=${encodeURIComponent(p.sku)}${pick ? `&colour=${pick}` : ''}${state.need ? `&qty=${state.need}` : ''}`; // the quantity goes along
   const altHref = (p) => { const q = new URLSearchParams({ category: p.cat }); if (p.sub) q.set('sub', p.sub); const use = arr(p.purpose)[0]; if (use) q.set('purpose', use); q.set('stock', 'in,mto'); return `products.html?${q.toString().replace(/%2C/g, ',')}`; };
   // Context-sensitive action from real purchasing eligibility
   const CARD_DETAILS = true;
@@ -490,6 +536,7 @@
     const locked = lockedSub(s);
     LIST_KEYS.forEach((k) => s.f[k].forEach((v) => { if (!(k === 'sub' && v === locked)) chips.push({ k, v, label: `${k === 'colour' ? 'Colour: ' : ''}${valueLabel(k, v, s)}` }); }));
     RANGE_KEYS.forEach((k) => { if (rangeOn(s, k)) chips.push({ k, v: '', label: RANGES[k].chip(s.r[k].min, s.r[k].max) }); });
+    if (s.need) chips.unshift({ k: 'need', v: '', label: `Quantity: ${needText(s.need)}` });
     el.chips.hidden = !chips.length;
     el.chips.innerHTML = chips.map((c) => `<span class="hk-chip">${c.k === 'colour' ? HK.swatchDot(c.v) : ''}${esc(c.label)}<button type="button" class="hk-chip__remove" data-plp-chip="${c.k}" data-value="${esc(c.v)}" aria-label="Remove filter: ${esc(c.label)}"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></span>`).join('')
       + (chips.length > 1 ? '<button type="button" class="hk-btn--link hk-plp-chips__clear" data-plp-clear>Clear all</button>' : '');
@@ -571,6 +618,7 @@
       if (n) tips.push(`<button type="button" class="hk-filter-chip" data-plp-chip="${k}" data-value="${esc(v)}">Remove “${esc(valueLabel(k, v, s))}” (${n})</button>`);
     }));
     RANGE_KEYS.forEach((k) => { if (!rangeOn(s, k)) return; const t = clone(s); t.r[k] = { min: null, max: null }; const n = results(t).length; if (n) tips.push(`<button type="button" class="hk-filter-chip" data-plp-chip="${k}" data-value="">Remove ${RANGES[k].noun} range (${n})</button>`); });
+    if (s.need) { const t = clone(s); t.need = null; const n = results(t).length; if (n) tips.unshift(`<button type="button" class="hk-filter-chip" data-plp-chip="need" data-value="">Remove the quantity (${n})</button>`); }
     if (!hasFilters && s.q) tips.push(...C.categories.slice(0, 4).map((c) => `<a class="hk-filter-chip" href="products.html?category=${c.slug}">${esc(c.label)}</a>`));
     $('[data-plp-empty-suggest]').innerHTML = tips.length ? `<div class="hk-filter-chips">${tips.slice(0, 5).join('')}</div>` : '';
   }
@@ -595,7 +643,7 @@
     if (draft) { draft = next; updateFilters(); updateDrawer(); } else commit(next);
   };
 
-  /* Range slider (price, units available): two native range inputs over one track; the fill shows the chosen span (D-223) */
+  /* Range slider (price): two native range inputs over one track; the fill shows the chosen span (D-223) */
   function setSlider(scopeEl, min, max) {
     const wrap = $('[data-plp-slider-wrap]', scopeEl);
     if (!wrap) return;
@@ -636,6 +684,7 @@
       withFilter((s) => { s.r[k] = { min: a.value === a.min ? null : Number(a.value), max: b.value === b.max ? null : Number(b.value) }; });
       return;
     }
+    if (t.matches('[data-plp-need]')) { clearTimeout(needTimer); applyNeed(t); return; }
     if (t.matches('[data-plp-range-box]')) {
       const range = t.closest('[data-plp-range]'); const k = range.dataset.plpRange;
       const min = num($('[data-plp-range-box="min"]', range).value);
@@ -646,6 +695,10 @@
       withFilter((s) => { s.r[k] = { min, max }; });
     }
   });
+  // Quantity needed: applied shortly after typing stops, and at once on Enter or when the box is left
+  let needTimer = 0;
+  function applyNeed(box) { const n = readNeed(box.value); if (n !== live().need) withFilter((s) => { s.need = n; }); }
+  el.form.addEventListener('input', (e) => { if (e.target.matches('[data-plp-need]')) { clearTimeout(needTimer); needTimer = setTimeout(() => applyNeed(e.target), 500); } });
   el.form.addEventListener('submit', (e) => e.preventDefault());
   el.form.addEventListener('click', (e) => {
     const col = e.target.closest('[data-facet="colour"]');
@@ -653,7 +706,7 @@
     const reset = e.target.closest('[data-plp-reset]');
     if (reset) {
       const k = reset.dataset.plpReset;
-      withFilter((s) => { if (RANGES[k]) s.r[k] = { min: null, max: null }; else s.f[k].clear(); });
+      withFilter((s) => { if (k === 'need') s.need = null; else if (RANGES[k]) s.r[k] = { min: null, max: null }; else s.f[k].clear(); });
       const trigger = $(`#pf-${k}-t`); if (trigger) trigger.focus();
       return;
     }
@@ -672,7 +725,7 @@
     if (chip && root.contains(chip)) {
       const k = chip.dataset.plpChip; const v = chip.dataset.value;
       const next = clone(state);
-      if (RANGES[k]) next.r[k] = { min: null, max: null }; else next.f[k].delete(v);
+      if (k === 'need') next.need = null; else if (RANGES[k]) next.r[k] = { min: null, max: null }; else next.f[k].delete(v);
       next.page = 1;
       const wasInChips = el.chips.contains(chip);
       commit(next);

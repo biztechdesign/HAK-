@@ -151,7 +151,7 @@
       sku: p.sku, name: p.name, href: `product.html?sku=${encodeURIComponent(p.sku)}`, img: IMG + p.img,
       badges: BADGE_KEY[badge] ? [BADGE_KEY[badge]] : [], colours: p.colours || [],
       price: p.price == null || sourced ? { type: 'request' } : { type: 'fixed', value: Number(p.price) },
-      stock: sourced ? 'sourced' : 'in', action: { kind: sourced ? 'quote' : 'cart' },
+      stock: sourced ? 'sourced' : 'in', action: { kind: 'details', href: `product.html?sku=${encodeURIComponent(p.sku)}` },
     }, {
       variant: 'standard', id: `hp-p${++n}`, quickview: true,
       compare: { pressed: window.HK.compare.has(p.sku), attrs: `data-hk-compare data-name="${esc(p.name)}"` },
@@ -438,23 +438,6 @@
       window.HK.toast(on ? `${rq.dataset.name} added to your quote request (demonstration — not stored).` : `${rq.dataset.name} removed from your quote request.`, { type: on ? 'success' : 'info' });
       return;
     }
-    const ac = e.target.closest('[data-hk-add-cart]');
-    if (ac) {
-      const on = ac.getAttribute('aria-pressed') !== 'true';
-      ac.setAttribute('aria-pressed', String(on));
-      ac.querySelector('.material-symbols-rounded').textContent = on ? 'check' : 'add_shopping_cart';
-      ac.querySelector('[data-label]').textContent = on ? 'Added to cart' : 'Add to cart';
-      const cart = document.querySelector('.hk-tool[data-hk-cart-link]');
-      if (cart) {
-        const n = Math.max(0, (parseInt(cart.dataset.count, 10) || 0) + (on ? 1 : -1));
-        cart.dataset.count = n;
-        cart.setAttribute('aria-label', `Cart, ${n} item${n === 1 ? '' : 's'}`);
-        const badge = cart.querySelector('.hk-tool__badge');
-        if (badge) badge.textContent = n;
-      }
-      window.HK.toast(on ? `${ac.dataset.name} added to your cart (demonstration — not stored).` : `${ac.dataset.name} removed from your cart.`, { type: on ? 'success' : 'info' });
-      return;
-    }
     const aq = e.target.closest('[data-hk-add-quote]');
     if (aq) {
       const on = aq.getAttribute('aria-pressed') !== 'true';
@@ -676,8 +659,7 @@
       });
     });
   });
-  const mt = $('#meeting-form');
-  if (mt) prototypeSubmit(mt, '[data-hk-meeting-status]', 'Details are valid', 'This is a prototype, so no meeting request has been sent. On the live site it goes to the salesperson on duty.');
+  // Phones: the popup body scrolls, so bring the outcome into view
   $$('[data-hk-min-today]').forEach((el) => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); el.min = d.toISOString().slice(0, 10); });
   /* English / Arabic switch (D-133). Arabic copy is not translated yet, so the switch previews the
      right-to-left layout only; the choice is remembered for the next visit. */

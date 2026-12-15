@@ -59,8 +59,8 @@
           text: 'Customisable T-shirts for corporate teams, events, promotional campaigns and everyday branded apparel.',
           // D-406: uses (Corporate uniforms, Promotional campaigns…) moved from the hexagon row to the Application filter;
           // the hexagons now show All apparel and its product categories, as on every listing
-          facets: ['stock', 'price', 'style', 'material', 'sizes', 'colour', 'purpose', 'gsm', 'method', 'fit', 'units', 'brand', 'badge', 'eco'],
-          open: ['stock', 'price', 'style', 'material', 'sizes', 'colour', 'purpose'],
+          facets: ['stock', 'need', 'price', 'style', 'material', 'sizes', 'colour', 'purpose', 'recipient', 'event', 'gsm', 'method', 'printing', 'coverage', 'fit', 'moq', 'lead', 'origin', 'supplier', 'brand', 'badge', 'eco'],
+          open: ['stock', 'need', 'price', 'style', 'material', 'sizes', 'colour', 'purpose'],
           titles: { style: 'T-shirt style', material: 'Fabric type', gsm: 'Fabric weight', method: 'Printing method', badge: 'Product tags', eco: 'Environmental attributes' },
           cardSpecs: ['material', 'gsm'],
           // D-417: the marketing section under the grid was removed at the client's request (D-389 support stays in listing.js)
@@ -73,7 +73,7 @@
       // D-413: CraftLine Type A listing (tech scope p46, BRD 11.1 §5.4): filter groups from the lanyard data that exists today.
       // 'size' holds the strap width (15 mm, 20 mm), so it is titled Width here. Attachment and features are configurator
       // options (product page) until the catalogue carries them as product attributes.
-      facets: ['stock', 'price', 'colour', 'size', 'material', 'method', 'purpose', 'badge'], open: ['stock', 'price', 'colour', 'size'],
+      facets: ['stock', 'need', 'price', 'colour', 'size', 'material', 'method', 'coverage', 'purpose', 'event', 'recipient', 'moq', 'lead', 'badge'], open: ['stock', 'need', 'price', 'colour', 'size'],
       titles: { size: 'Width', method: 'Printing technique', purpose: 'Application' },
       subInfo: { lanyards: { icon: 'id_card', cardSpecs: ['size', 'material'] } } },
     { slug: 'gift-sets', banner: 'assets/images/gifts/1400/elite-gifts.webp', label: 'Gift sets', text: 'Ready and custom gift sets for clients, leadership and special occasions.', img: 'assets/images/categories/hk0511-astoria-gift-set.webp', fit: 'contain',
@@ -124,10 +124,10 @@
 
   // Value labels for every filterable attribute (order here = order in the filter list)
   const labels = {
-    stock: { in: 'In stock', mto: 'Made to order', quote: 'Sourced on request', out: 'Out of stock' },
+    stock: { in: 'In stock', mto: 'Made to order', quote: 'Sourced to order', out: 'Out of stock' },
     level: { elite: 'Elite', premium: 'Premium', executive: 'Executive', promotional: 'Promotional' },
     festival: { ramadan: 'Ramadan', 'new-year': 'New Year', 'national-day': 'National Day', eid: 'Eid gifting', diwali: 'Diwali', christmas: 'Christmas', 'chinese-new-year': 'Chinese New Year', 'womens-day': 'Women’s Day', 'mothers-day': 'Mother’s Day', 'year-end': 'Year-end' },
-    purpose: { onboarding: 'Onboarding', events: 'Corporate events', vip: 'VIP gifting', 'client-thanks': 'Client thank-you', recognition: 'Employee recognition', 'team-building': 'Team building', exhibitions: 'Exhibitions',
+    purpose: { onboarding: 'Onboarding', events: 'Corporate events', vip: 'VIP gifting', 'client-thanks': 'Client thank-you', recognition: 'Employee recognition', 'team-building': 'Team building',
       // D-389: apparel use cases (prototype collections for the T-shirts listing)
       uniforms: 'Corporate uniforms', promotions: 'Promotional campaigns', sports: 'Sports and fitness', 'employee-gifting': 'Employee gifting' },
     method: { laser: 'Laser engraving', pad: 'Pad printing', screen: 'Screen printing', uv: 'UV printing', uv360: '360° UV printing', embroidery: 'Embroidery', dtf: 'DTF printing', dtg: 'DTG printing', sublimation: 'Sublimation', deboss: 'Debossing', heat: 'Heat transfer' },
@@ -141,6 +141,18 @@
     badge: { 'best-seller': 'Best seller', 'new-arrival': 'New arrival' }, // D-485: Sale retired
     eco: { natural: 'Natural material', recycled: 'Recycled material', organic: 'Organic material' },
     brand: {},
+    ptype: { ready: 'Ready stock', sourced: 'Sourced to order', made: 'Made to order', set: 'Gift set' },
+    event: { exhibitions: 'Exhibitions and trade shows', gitex: 'GITEX Global', gulfood: 'Gulfood', wetex: 'WETEX', adipec: 'ADIPEC', paperworld: 'Paperworld Middle East' },
+    recipient: { employees: 'Employees', clients: 'Clients', partners: 'VIPs and business partners', attendees: 'Event attendees', students: 'Students', customers: 'Customers' },
+    campaign: { 'eid-al-etihad': 'Eid Al Etihad', 'year-end': 'Year-end gifting' },
+    printing: { with: 'With printing', without: 'Without printing' },
+    coverage: { one: 'One side', both: 'Both sides', full: 'Full cover' },
+    moq: { m1: 'From 1 piece', m50: 'Up to 50 pieces', m100: '51 to 100 pieces', m250: '101 to 250 pieces', m500: 'More than 250 pieces' },
+    lead: { d7: 'Up to 7 days', d15: '8 to 15 days', d30: '16 to 30 days' },
+    origin: { uae: 'UAE', china: 'China', india: 'India', europe: 'Europe', other: 'Other' },
+    supplier: { recent: 'Recently confirmed', recheck: 'Subject to confirmation', unavailable: 'Currently unavailable' },
+    theme: { executive: 'Executive', welcome: 'Welcome', tech: 'Tech', travel: 'Travel', eco: 'Eco-friendly', lifestyle: 'Lifestyle', festive: 'Festive' },
+    items: { 2: '2 items', 3: '3 items', 4: '4 items', 5: '5 items', 6: '6 items' },
   };
 
   // type: simple → Add to cart · variant → choose a colour first (sizes → Select options on the product page, D-389) · custom → Configure product · quote → Request a quote
@@ -237,9 +249,9 @@
   const newest = ['HK538', 'HK540', 'HK530', 'HK542', 'HK539', 'HK533', 'HK536', 'HK0514'];
   products.forEach((p, i) => { p.order = i; p.newRank = newest.includes(p.sku) ? newest.indexOf(p.sku) : 99; });
 
-  // PROTOTYPE units in stock (D-269) for the "Units available" slider: not HAK Plus data.
+  // PROTOTYPE units in stock (D-269) for the Quantity needed filter: not HAK Plus data.
   // Only in-stock products carry a count; out of stock counts as 0; made-to-order and
-  // sourced products have none (the listing hides them while a units range is set).
+  // sourced products have none (the listing checks their minimum quantity instead).
   const SAMPLE_QTY = {
     HK91: 1250, HK0432: 340, HK467: 820, HK296: 2400, HK295: 560, HK0449: 180, HK0406: 95, HK0443: 410,
     HK0506: 1500, HK538: 650, HK540: 300, HK0107: 3200, HK0446: 720, HK0471: 260, HK0472: 120, HK0459: 5000,
@@ -263,7 +275,7 @@
     { key: 'festival', value: 'womens-day', icon: 'woman', tone: 5 }, { key: 'festival', value: 'mothers-day', icon: 'favorite', tone: 1 },
     { key: 'festival', value: 'year-end', icon: 'calendar_month', tone: 3 }, { key: 'purpose', value: 'client-thanks', icon: 'handshake', tone: 2 },
     { key: 'purpose', value: 'recognition', icon: 'military_tech', tone: 6 }, { key: 'purpose', value: 'team-building', icon: 'groups', tone: 4 },
-    { key: 'purpose', value: 'exhibitions', icon: 'storefront', tone: 3 },
+    { key: 'event', value: 'exhibitions', icon: 'storefront', tone: 3 },
   ];
   // Prototype tags for the sample occasions above (not client data; replace with the real catalogue)
   const SAMPLE_TAGS = {
@@ -277,5 +289,37 @@
     if (prod && !(prod[key] || []).includes(value)) prod[key] = [...(prod[key] || []), value];
   })));
 
-  window.HK_CATALOGUE = { colours, categories, all, moreText, labels, products, occasions, imagePath: 'assets/images/products/', pageSize: 24, demoPrices: true };
+  /* Client filter list, 15 Dec 2026 (BRD 11.1 §6.5, Doc 12 §5.1-5.5, Doc 3A §7.3). The listing shows a filter only where the
+     products in view carry values for it, so each category gets its own set.
+     DERIVED from fields above: ptype (product type), printing (with or without), recipient (from the uses), campaign (the two
+     campaigns in the site's top bar), moved exhibitions tag. PROTOTYPE, not HAK Plus data, replace with the ERP values:
+     missing stock counts, moq, lead, coverage, origin, supplier, event names, gift-set theme. */
+  const list = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
+  const uniq = (a) => [...new Set(a)];
+  const RECIPIENT = { onboarding: 'employees', recognition: 'employees', 'employee-gifting': 'employees', uniforms: 'employees', 'team-building': 'employees', 'client-thanks': 'clients', vip: 'partners', events: 'attendees', exhibitions: 'attendees', promotions: 'customers' };
+  const PROTO_QTY = [1200, 640, 2800, 450, 1600, 900, 3400, 250];
+  const PROTO_EVENTS = ['gitex', 'gulfood', 'wetex', 'adipec', 'paperworld'];
+  const PROTO_SOURCED = { HK0422: ['china', 'recent', 100, 18], HK0447: ['china', 'recheck', 50, 25], HK494: ['china', 'recent', 50, 20], HK0047: ['india', 'recent', 250, 30], 'HAK-TS013': ['india', 'recheck', 100, 14], HK534: ['europe', 'unavailable', 50, 28], 'HAK-TS029': ['uae', 'recent', 50, 7] };
+  const PROTO_SETS = { HK474: { theme: ['welcome', 'eco'], items: 2 }, HK0511: { theme: ['executive'], items: 3 }, HK533: { theme: ['executive', 'festive'] }, HK534: { theme: ['festive', 'lifestyle'], items: 2 } };
+  const leadBand = (d) => (d <= 7 ? 'd7' : d <= 15 ? 'd15' : 'd30');
+  const moqBand = (n) => (n <= 1 ? 'm1' : n <= 50 ? 'm50' : n <= 100 ? 'm100' : n <= 250 ? 'm250' : 'm500');
+  const enrich = () => products.forEach((p, i) => {
+    const uses = list(p.purpose); const methods = list(p.method); const made = p.stock === 'mto';
+    if (p.stock === 'in' && p.qty == null) p.qty = PROTO_QTY[i % PROTO_QTY.length];
+    if (uses.includes('exhibitions')) { p.event = ['exhibitions', PROTO_EVENTS[i % PROTO_EVENTS.length], PROTO_EVENTS[(i + 2) % PROTO_EVENTS.length]]; p.purpose = uses.filter((u) => u !== 'exhibitions'); }
+    p.recipient = uniq([...uses.map((u) => RECIPIENT[u]).filter(Boolean), ...(p.cat === 'kids' ? ['students'] : [])]);
+    p.ptype = p.cat === 'gift-sets' ? 'set' : made ? 'made' : p.stock === 'quote' ? 'sourced' : 'ready';
+    p.printing = [...(methods.length ? ['with'] : []), ...(made ? [] : ['without'])];
+    p.campaign = [...(list(p.festival).includes('national-day') ? ['eid-al-etihad'] : []), ...(list(p.festival).includes('year-end') ? ['year-end'] : [])];
+    p.coverage = methods.includes('sublimation') || made ? ['one', 'both', 'full'] : ['apparel', 'bags'].includes(p.cat) ? ['one', 'both'] : ['one'];
+    const src = PROTO_SOURCED[p.sku];
+    if (src && p.stock === 'quote') { [p.origin, p.supplier, p.minQty] = src; p.leadDays = src[3]; }
+    else if (made) { p.minQty = p.sku === 'HAK-LY001' || p.sku === 'HAK-TS001' ? 10 : [50, 100, 250][i % 3]; p.leadDays = [7, 10, 14, 21][i % 4]; } else p.minQty = 1;
+    p.moq = moqBand(p.minQty);
+    if (p.leadDays) p.lead = leadBand(p.leadDays);
+    const kit = window.HK_GIFTSUITE && window.HK_GIFTSUITE.SETS[p.sku]; // the set's own contents (giftsuite-data.js)
+    if (PROTO_SETS[p.sku]) Object.assign(p, PROTO_SETS[p.sku], kit ? { items: kit.components.length } : {});
+  });
+
+  window.HK_CATALOGUE = { colours, categories, all, moreText, labels, products, occasions, enrich, imagePath: 'assets/images/products/', pageSize: 24, demoPrices: true };
 })();

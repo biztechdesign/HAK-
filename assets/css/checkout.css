@@ -529,13 +529,25 @@
 .hk-cost__group { margin: var(--hk-space-4) 0 var(--hk-space-2); padding-block-start: var(--hk-space-3); border-block-start: var(--hk-border-1) solid var(--hk-color-border); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); }
 .hk-cart-alerts { display: grid; gap: var(--hk-space-3); margin-block-end: var(--hk-space-6); }
 .hk-cart-alerts[hidden] { display: none; }
-.hk-cart-line__details { margin-block-start: var(--hk-space-2); font-size: var(--hk-text-body-sm); }
+.hk-cart-line__details { grid-column: 1 / -1; min-inline-size: 0; margin-block: calc(var(--hk-space-2) * -1); font-size: var(--hk-text-body-sm); }
+.hk-cart-line__attrs { padding-block: var(--hk-space-2) var(--hk-space-4); }
+/* D-531: the requirements are their own row of the line, beside the photo when there is room */
+@container (min-width: 36rem) { .hk-cart-line__details { grid-column: 2 / -1; } }
+@container (min-width: 30rem) { .hk-cart-line--static .hk-cart-line__details { grid-column: 2 / -1; grid-row: 2; } .hk-cart-line--static .hk-cart-line__grid:has(> .hk-cart-line__details) > .hk-cart-line__proof { grid-row: 3; } }
+@container (min-width: 44rem) {
+  .hk-cart-line__details { grid-row: 2; }
+  .hk-cart-line__grid:has(> .hk-cart-line__details) > .hk-cart-line__proof { grid-row: 3; }
+  .hk-cart-line__grid:has(> .hk-cart-line__details) > .hk-cart-line__actions { grid-row: 4; }
+  /* Ready Stock: the toggle stays right under the status row, beside the taller quantity and packaging fields */
+  .hk-cart-line__grid:has(.hk-cart-line__edit):has(.hk-cart-chips) { grid-template-rows: auto 1fr; }
+  .hk-cart-line__grid:has(.hk-cart-line__edit):has(.hk-cart-chips) > .hk-cart-line__details { grid-column: 2; }
+  .hk-cart-line__grid:has(.hk-cart-line__edit):has(.hk-cart-chips) > .hk-cart-line__controls > * { grid-row: 1 / span 2; }
+}
 .hk-cart-line__details > summary { display: inline-flex; align-items: center; gap: var(--hk-space-1); min-block-size: 2.75rem; cursor: pointer; list-style: none; font-weight: var(--hk-weight-medium); color: var(--hk-color-link, var(--hk-indigo-600)); }
 .hk-cart-line__details > summary::-webkit-details-marker { display: none; }
 .hk-cart-line__details > summary .material-symbols-rounded { font-size: 20px; transition: transform var(--hk-duration-fast, 150ms) ease; }
 .hk-cart-line__details[open] > summary .material-symbols-rounded { transform: rotate(180deg); }
 .hk-cart-line__details > summary:focus-visible { outline: 2px solid var(--hk-color-focus, var(--hk-indigo-500)); outline-offset: 2px; border-radius: var(--hk-radius-sm, 4px); }
-.hk-cart-line__details .hk-cart-line__meta { margin: 0 0 var(--hk-space-2); }
 .hk-cart-line__issues { display: grid; gap: var(--hk-space-2); margin-block-start: var(--hk-space-3); }
 .hk-cart-line__issue-actions { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); margin-block-start: var(--hk-space-2) !important; }
 .hk-cart-load { margin-block: var(--hk-space-6); }
@@ -592,28 +604,12 @@ a.hk-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .hk-cart-status--warn { background: var(--hk-orange-50); color: var(--hk-orange-800); }
 .hk-cart-status--error { background: var(--hk-color-error-bg, #fdecec); color: var(--hk-color-error-text); }
 .hk-cart-status--info { background: var(--hk-indigo-50); color: var(--hk-indigo-600); }
-.hk-cart-line__info .hk-cart-line__details { margin-block-start: var(--hk-space-1); }
 .hk-cart-line__name { font-weight: var(--hk-weight-semibold); } /* D-405: product name reads as the row heading */
-/* D-405: Ready Stock details — label left, value right, only the branding */
-.hk-cart-line__details--rs > summary { flex-direction: row; }
-.hk-cart-line__spec { display: grid; gap: var(--hk-space-1); margin: var(--hk-space-1) 0 var(--hk-space-2); padding: 0; font-size: var(--hk-text-body-sm); }
-.hk-cart-line__spec > div { display: flex; justify-content: space-between; gap: var(--hk-space-4); }
-.hk-cart-line__spec dt { color: var(--hk-color-text-secondary); }
-.hk-cart-line__spec dd { margin: 0; text-align: end; color: var(--hk-color-text-primary); overflow-wrap: anywhere; }
-/* Long option lists read down two columns on big screens; a narrow line keeps one column (the 17rem minimum decides) */
-@media (min-width: 1280px) {
-  .hk-cart-line__spec:has(> :nth-child(5)) { display: block; columns: 2 17rem; column-gap: var(--hk-space-8); column-rule: var(--hk-border-1) solid var(--hk-color-border); }
-  .hk-cart-line__spec:has(> :nth-child(5)) > div { gap: var(--hk-space-2); break-inside: avoid; padding-block-end: var(--hk-space-1); }
-  .hk-cart-line__spec:has(> :nth-child(5)) dt { flex: 1 1 0; min-inline-size: 5rem; }
-  .hk-cart-line__spec:has(> :nth-child(5)) dd { flex: 0 1 auto; max-inline-size: 70%; }
-}
 /* D-405: tighter vertical rhythm between the chips, the status row, the details toggle and the actions */
 .hk-cart-line__info .hk-cart-chips { margin-block-start: var(--hk-space-2); }
 .hk-cart-line__info .hk-cart-line__status { margin-block-start: var(--hk-space-1); }
-.hk-cart-line__info .hk-cart-line__details--rs { margin-block-start: var(--hk-space-1); }
-.hk-cart-line__details--rs > summary { min-block-size: 2rem; }
 /* D-407: configured (CraftLine) line in the checkout review: Edit configuration under its details */
-.hk-cart-line__cfg-edit { margin: 0 0 var(--hk-space-2); font-size: var(--hk-text-body-sm); }
+.hk-cart-line__cfg-edit { margin: var(--hk-space-4) 0 0; font-size: var(--hk-text-body-sm); }
 .hk-cart-line__cfg-edit .hk-link { display: inline-flex; align-items: center; gap: var(--hk-space-1); }
 .hk-cart-line__cfg-edit .material-symbols-rounded { font-size: 1.125rem; }
 

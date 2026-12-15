@@ -19,7 +19,6 @@
   const product = (sku) => C.products.find((p) => p.sku === sku);
   const imgOf = (p) => (p.img.startsWith('../') ? `assets/images/${p.img.slice(3)}` : C.imagePath + p.img);
   const STOCK_KEY = { in: 'in', low: 'low', mto: 'mto', quote: 'sourced', out: 'out' };
-  const isQuoteOnly = (p) => p.stock === 'out' || p.type === 'quote' || p.stock === 'quote' || p.price == null;
 
   /* ---------------------------------------------------------------------
      Cart model (sessionStorage, this tab only). The sample cart mixes the
@@ -257,10 +256,25 @@
     ].join('') : '';
     const cfA = cf ? (cf.artwork || { file: /^(Design help|Uploading)/.test(cfRow('Artwork')) ? '' : cfRow('Artwork'), help: /^Design help/.test(cfRow('Artwork')) }) : null;
     const cfArt = cfA ? (() => { const s = cfA.help ? ['info', 'Design help requested'] : cfA.file ? ['warn', 'Uploaded · awaiting review'] : cfA.later ? ['info', 'Artwork to follow'] : ['error', 'Artwork needed']; return `<span class="hk-cart-status hk-cart-status--${s[0]}"><span class="sr-only">Artwork: </span>${s[1]}</span>`; })() : '';
-    const cfDetails = cf ? `<details class="hk-cart-line__details hk-cart-line__details--rs"${cf.kind === 'enquiry' && o.prefix === 'cf' ? ' open' : ''}><summary>${cf.kind === 'enquiry' ? 'Your requirements' : 'Configuration details'}${icon('expand_more')}</summary><dl class="hk-cart-line__spec">
-        ${cf.rows.filter(([dt]) => !/colour/i.test(dt) && dt !== 'Available sizes').map(([dt, dd]) => `<div><dt>${esc(dt)}</dt><dd>${esc(dd)}</dd></div>`).join('')}
-        ${(cf.quoted || []).length ? `<div><dt>Quoted charges</dt><dd>${esc(cf.quoted.join(', '))}</dd></div>` : ''}
-      </dl>${o.static && o.prefix === 'rv' ? `<p class="hk-cart-line__cfg-edit"><a class="hk-link" href="${href}">${icon('edit')}<span class="hk-link__text">Edit configuration</span><span class="sr-only"> ${esc(p.name)}</span></a></p>` : ''}</details>` : '';
+    // D-531: one requirements summary for every product type (HK.attrsHTML), collapsed under the product summary
+    const detailsHTML = (label, body, o2 = {}) => (body ? `<details class="hk-cart-line__details"${o2.open ? ' open' : ''}><summary>${label}${icon('expand_more')}</summary><div class="hk-cart-line__attrs">${body}${o2.after || ''}</div></details>` : '');
+    const cfItems = () => {
+      let colourDone = false; const cols = cf.colours || [];
+      return [...cf.rows.map(([label, value]) => {
+        const v = String(value == null ? '' : value);
+        if (!colourDone && /colour/i.test(label)) {
+          colourDone = true;
+          if (col && !v.includes(', ')) return null; // the colour is on the row above
+          const names = v.split(', '); // several colours: all of them, each with its swatch
+          if (names.length === cols.length) return { label, colours: names.map((n, i) => ({ id: cols[i], label: n })) };
+        }
+        return cfSizes && v === cfSizes ? null : { label, value: v }; // the sizes are on the row above
+      }), (cf.quoted || []).length ? { label: 'Quoted charges', value: cf.quoted.join(', ') } : null];
+    };
+    const cfDetails = cf ? detailsHTML(cf.kind === 'enquiry' ? 'Your requirements' : 'Configuration details', HK.attrsHTML(cfItems()), {
+      open: cf.kind === 'enquiry' && o.prefix === 'cf',
+      after: o.static && o.prefix === 'rv' ? `<p class="hk-cart-line__cfg-edit"><a class="hk-link" href="${href}">${icon('edit')}<span class="hk-link__text">Edit configuration</span><span class="sr-only"> ${esc(p.name)}</span></a></p>` : '',
+    }) : '';
     const rsArt = l.rs && (l.rs.artwork || artOf(l).length) ? (() => {
       const a = l.rs.artwork;
       const s = a ? (a.help ? ['info', 'Design help requested'] : a.file ? ['warn', 'Uploaded · awaiting review'] : ['error', 'Artwork needed'])
@@ -271,18 +285,20 @@
     // D-405: details list only the branding (each area's method, the artwork, instructions); colour, quantity, packaging
     // and price are already on the row
     const artTxt = (a) => (!a ? '' : a.help ? 'Design help requested' : a.file ? 'Single common file' : 'Needed');
-    const dRow = (dt, dd) => `<div><dt>${esc(dt)}</dt><dd>${esc(dd)}</dd></div>`;
-    const v4sizes = rsVar && l.rs.variants.some((v) => v.size) ? varByColour(l).map((g) => dRow(HK.colourOf(g.colour) ? HK.colourOf(g.colour).label : 'Sizes', g.sizes.join(' · '))).join('') : '';
-    const details = l.gs && GS ? GS.cartDetails(l) : l.rs && l.rs.v >= 4 && (v4sizes || (l.rs.areas && l.rs.areas.length)) ? `<details class="hk-cart-line__details hk-cart-line__details--rs"><summary>${l.rs.areas && l.rs.areas.length ? 'Configuration details' : 'Sizes'}${icon('expand_more')}</summary><dl class="hk-cart-line__spec">
-        ${v4sizes}
-        ${(l.rs.areas || []).map((a) => dRow(a.label, [a.methodLabel || a.method, a.sizeLabel].filter(Boolean).join(' · ')) + (a.modeLabel ? dRow(`${a.label} artwork`, `${a.modeLabel}: ${a.art && a.art.complete ? (a.art.text || 'uploaded').replace(/^./, (c) => c.toLowerCase()) : l.rs.artwork && l.rs.artwork.help ? 'design help requested' : (a.art && a.art.text ? a.art.text.toLowerCase() : 'needed')}`) : '')).join('')}
-        ${l.rs.notes ? dRow('Branding instructions', l.rs.notes) : ''}
-      </dl></details>` : l.rs && (l.branding || (l.rs.areas && l.rs.areas.length)) ? `<details class="hk-cart-line__details hk-cart-line__details--rs"><summary>Configuration details${icon('expand_more')}</summary><dl class="hk-cart-line__spec">
-        ${Array.isArray(l.rs.areas) && l.rs.areas.length
-          ? l.rs.areas.map((a) => dRow(a.label, a.methodLabel || a.method)).join('') + (l.rs.artwork ? dRow('Artwork', artTxt(l.rs.artwork)) : l.rs.areas.some((a) => a.art) ? dRow('Artwork', artPending(l) ? 'Needed' : 'Supplied') : '')
-          : `${l.branding ? dRow(l.branding.position || 'Print area', l.branding.method) : ''}${artOf(l).length ? dRow('Artwork', artPending(l) ? 'Needed' : 'Supplied') : ''}`}
-        ${l.rs.notes ? dRow('Branding instructions', l.rs.notes) : ''}
-      </dl></details>` : '';
+    const dRow = (label, value) => ({ label, value });
+    const v4sizes = rsVar && l.rs.variants.some((v) => v.size) ? varByColour(l).map((g) => ({ label: HK.colourOf(g.colour) ? HK.colourOf(g.colour).label : 'Sizes', labelColour: g.colour, value: g.sizes.join(' · ') })) : [];
+    const rsAreas = l.rs && Array.isArray(l.rs.areas) ? l.rs.areas : [];
+    const rsNotes = l.rs && l.rs.notes ? [dRow('Branding instructions', l.rs.notes)] : [];
+    const details = l.gs && GS ? detailsHTML('Included products and branding', GS.cartDetails(l))
+      : l.rs && l.rs.v >= 4 && (v4sizes.length || rsAreas.length) ? detailsHTML(rsAreas.length ? 'Configuration details' : 'Sizes', HK.attrsHTML([
+        ...v4sizes,
+        ...rsAreas.flatMap((a) => [dRow(a.label, [a.methodLabel || a.method, a.sizeLabel].filter(Boolean).join(' · ')), a.modeLabel ? dRow(`${a.label} artwork`, `${a.modeLabel}: ${a.art && a.art.complete ? (a.art.text || 'uploaded').replace(/^./, (c) => c.toLowerCase()) : l.rs.artwork && l.rs.artwork.help ? 'design help requested' : (a.art && a.art.text ? a.art.text.toLowerCase() : 'needed')}`) : null]),
+        ...rsNotes]))
+      : l.rs && (l.branding || rsAreas.length) ? detailsHTML('Configuration details', HK.attrsHTML([
+        ...(rsAreas.length
+          ? [...rsAreas.map((a) => dRow(a.label, a.methodLabel || a.method)), l.rs.artwork ? dRow('Artwork', artTxt(l.rs.artwork)) : rsAreas.some((a) => a.art) ? dRow('Artwork', artPending(l) ? 'Needed' : 'Supplied') : null]
+          : [l.branding ? dRow(l.branding.position || 'Print area', l.branding.method) : null, artOf(l).length ? dRow('Artwork', artPending(l) ? 'Needed' : 'Supplied') : null]),
+        ...rsNotes])) : '';
     const issues = o.quote || o.prefix === 'cf' ? [] : lineIssues(l); // the confirmation shows lines as submitted
     const issuesHTML = issues.length ? `<div class="hk-cart-line__issues">${issues.map((i) => `<div class="hk-alert hk-alert--${i.block ? 'error' : 'warning'} hk-cart-line__issue" role="${i.block ? 'alert' : 'status'}">${icon(i.kind === 'price' ? 'sell' : i.kind === 'stock' ? 'inventory_2' : 'block')}<div class="hk-alert__body"><p>${esc(i.msg)}</p>${o.static ? '' : `<p class="hk-cart-line__issue-actions">${i.fix ? `<button type="button" class="hk-btn hk-btn--secondary hk-btn--sm" data-line-fix="${l.id}" data-fix="${i.fix}">Set quantity to ${i.fix.toLocaleString('en-US')}</button>` : ''}${i.quote ? `<button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-line-to-quote="${l.id}">${icon('request_quote')}Move to quote basket</button>` : ''}${i.edit ? `<a class="hk-btn hk-btn--secondary hk-btn--sm" href="${esc(i.edit)}">${icon('tune')}Review configuration</a>` : ''}${i.kind === 'price' ? `<button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-line-ack="${l.id}">Accept new price</button>` : ''}</p>`}</div></div>`).join('')}</div>` : '';
     // Quote lines show one neutral "Price: In your quotation" figure (D-315): no unit price, no warning colour
@@ -328,10 +344,10 @@
           <h3 class="hk-cart-line__name" id="${nameId}"><a href="${href}">${esc(p.name)}</a></h3>
           ${l.rs ? `<ul class="hk-cart-chips" role="list" aria-label="Configuration">${rsChips}</ul>` : cf ? `<ul class="hk-cart-chips" role="list" aria-label="Configuration">${cfChips}</ul>` : `<dl class="hk-cart-line__meta">${meta}</dl>`}
           ${l.rs ? (rsArt || !o.static ? `<div class="hk-cart-line__status">${rsArt}${o.static ? '' : HK.stockHTML(vStock(l, p))}</div>` : '') : cf ? `<div class="hk-cart-line__status">${cfArt}${o.static ? '' : HK.stockHTML(vStock(l, p))}</div>` : ''}
-          ${cf ? cfDetails : details}
           ${o.static || l.rs || cf ? '' : `<div class="hk-cart-line__stock">${HK.stockHTML(vStock(l, p))}</div>`}
           ${issuesHTML}
         </div>
+        ${cf ? cfDetails : details}
         ${l.proof && CM && CM.proofText(l.proof) ? `<p class="hk-cart-line__proof">Approval before production: <strong>${esc(CM.proofText(l.proof))}</strong></p>` : ''}
         ${o.static ? figures : `<div class="hk-cart-line__controls">${edit}${figures}</div>${actions}`}
       </div>
@@ -376,13 +392,12 @@
   // Recommendation rows: the shared product card, compact variant (same mapping as product pages)
   function card(p, prefix) {
     const href = `product.html?sku=${encodeURIComponent(p.sku)}`;
-    const kind = p.type === 'custom' ? 'customise' : isQuoteOnly(p) ? 'quote' : p.type === 'variant' ? 'select' : 'cart';
     return HK.productCard({
       sku: p.sku, brand: p.brand, name: p.name, href, img: imgOf(p),
       badges: p.badges || (p.badge ? [p.badge] : []),
       colours: arr(p.colours).map((c) => ({ value: c, label: C.colours[c].label, hex: C.colours[c].hex })),
       price: p.type === 'custom' && p.price == null ? { type: 'configure' } : p.price == null ? { type: 'request' } : { type: 'fixed', value: p.price },
-      stock: STOCK_KEY[p.stock] || 'in', action: { kind, href }, attrs: arr(p.eco),
+      stock: STOCK_KEY[p.stock] || 'in', action: { kind: 'details', href }, attrs: arr(p.eco),
     }, { variant: 'compact', id: `${prefix}-${p.sku.toLowerCase()}` });
   }
   function renderRecs() {
@@ -403,20 +418,6 @@
       window.dispatchEvent(new Event('resize'));
     });
   }
-  // Card actions on these pages: add to the cart or the quote basket, then re-render
-  document.addEventListener('click', (e) => {
-    const add = e.target.closest('[data-hk-add-cart], [data-hk-request-quote]');
-    if (!add || !add.closest('[data-cart-recs]')) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    const sku = add.closest('[data-sku]').dataset.sku; const p = product(sku);
-    const quote = add.hasAttribute('data-hk-request-quote');
-    const list = quote ? cart.quotes : cart.lines;
-    if (list.some((l) => l.sku === sku && !l.sample)) { HK.toast(`${p.name} is already in your ${quote ? 'quote basket' : 'cart'}.`); return; }
-    list.push({ id: `n${Date.now()}`, sku, colour: arr(p.colours)[0], qty: quote ? 100 : 1, branding: null, packaging: 'standard' });
-    save(); renderCart();
-    HK.toast(`${p.name} added to your ${quote ? 'quote basket' : 'cart'}.`, { type: 'success' });
-  }, true);
-
   /* =====================================================================
      Cart page
      ===================================================================== */
@@ -1292,95 +1293,95 @@
     const shop = (cls) => btn('products.html', 'Continue shopping', cls);
     const S = {
       confirmed: {
-        tag: ['success', 'check_circle', 'Order confirmed'], crumb: 'Order confirmation',
-        title: 'Thank you. Your order is confirmed', mates: 'both',
-        lead: pay === 'credit' ? 'Your order is invoiced within your approved credit terms.' : pay === 'on-collection' ? 'You pay by cash or card when you collect your order from HAK Plus.' : 'Your payment was received.',
-        say: 'We will keep you updated by email at every step, from packing to delivery.',
+        mark: ['success', 'check'], crumb: 'Order confirmation', mates: 'both',
+        title: 'Thank you for choosing HAK Plus!', sub: 'Your order is confirmed.',
+        lead: 'We will keep you updated by email at every step, from packing to delivery.',
+        // "Payment successful" only for a card payment the provider confirmed; other methods say what applies
+        pay: pay === 'card' ? 'Payment successful.' : pay === 'credit' ? 'Your order is invoiced within your approved credit terms.' : pay === 'on-collection' ? 'You pay by cash or card when you collect your order from HAK Plus.' : '',
         next: ['We send the order confirmation to your email address.', 'Our team packs your order and prepares any branding after artwork approval.', 'We let you know when it is dispatched or ready to collect.'],
-        actions: [shop(''), track],
+        actions: [track.replace(' hk-btn--secondary', ''), shop('hk-btn--secondary')],
       },
       request: {
-        tag: ['info', 'pending_actions', 'Order request received'], crumb: 'Order request',
-        title: 'Thank you. We have your order request', mates: 'both',
-        lead: 'Some charges still need to be confirmed, such as printing, packaging or delivery. Nothing has been charged.',
-        say: 'Our team will be in touch to confirm the details with you.',
+        mark: ['success', 'check'], crumb: 'Order request', mates: 'both',
+        title: 'Thank you for choosing HAK Plus!', sub: 'Your order request has been received.',
+        lead: 'Our team will be in touch to confirm the remaining charges and payment arrangements.',
+        pay: 'No payment has been collected yet.',
         next: ['Your salesperson reviews the order request and your artwork.', 'We confirm the remaining charges, the delivery date and how you pay.', 'Production starts once you approve the order and the artwork.'],
-        actions: [shop(''), track],
+        // Order tracking has no status for a request that is not confirmed yet, so a guest is offered our team instead (D-532)
+        actions: [shop(''), A.signedIn ? track : team],
       },
       quote: {
-        tag: ['info', 'request_quote', 'Quotation request submitted'], crumb: 'Quotation request',
-        title: 'Your quotation request has been sent', mates: 'both',
-        lead: 'Your quote basket is separate from your cart, and nothing has been ordered.',
-        say: 'Your salesperson will reply with a quotation for you to review.',
+        mark: ['success', 'check'], crumb: 'Quotation request', mates: 'both',
+        title: 'Thank you for choosing HAK Plus!', sub: 'Your quotation request has been received.',
+        lead: 'Your salesperson will reply with a quotation for you to review.',
+        pay: 'Nothing has been ordered or charged.',
         next: ['Your salesperson checks availability, branding and delivery.', 'You receive a quotation, with a proof for branded items.', 'Accept the quotation to place the order.'],
         actions: [shop(''), cart.lines.length ? btn('cart.html', 'View cart', 'hk-btn--secondary', 'shopping_cart') : '', account],
       },
       pending: {
-        tag: ['warning', 'hourglass_top', 'Payment pending'], crumb: 'Order confirmation',
+        mark: ['warning', 'schedule'], crumb: 'Order confirmation',
         title: 'Your order is waiting for payment', mates: 'mr-computer',
         lead: pay === 'card' ? 'The payment provider has not confirmed your payment yet. You do not need to pay again.'
           : pay === 'link' ? 'We email a secure payment link. Your order is confirmed once the payment is received.'
           : pay === 'bank' ? 'Pay by bank transfer using the details on your proforma invoice. Bank transfers are processed after finance approval.'
           : pay === 'cheque' ? 'Send your cheque payable to the company named on the proforma invoice. Cheques are processed after finance approval.'
           : 'Your order is confirmed once the payment is received.',
-        say: 'Your order is saved while we wait for the payment.',
+        pay: 'Your order is saved while we wait for the payment.',
         next: pay === 'card' ? ['We check the payment with the provider.', 'You receive an email as soon as it is confirmed.', 'If the payment does not go through, we contact you.'] : ['Complete the payment using the method you chose.', 'Our finance team confirms the payment.', 'We confirm your order and start preparing it.'],
-        actions: [track.replace(' hk-btn--secondary', ''), team],
+        // As for a request: the tracker cannot find an order that is still waiting for payment
+        actions: A.signedIn ? [track.replace(' hk-btn--secondary', ''), team] : [team.replace(' hk-btn--secondary', ''), shop('hk-btn--secondary')],
       },
       failed: {
-        tag: ['error', 'error', 'Payment not completed'], crumb: 'Payment not completed',
+        mark: ['error', 'priority_high'], crumb: 'Payment not completed',
         title: 'Your payment did not go through', mates: 'mr-phone',
-        lead: 'No order was placed and nothing was charged. Your cart has been kept, so you can try again or choose another payment method.',
-        say: 'Our team can help if the payment keeps failing.',
+        lead: 'Your cart has been kept, so you can try again or choose another payment method.',
+        pay: 'No order was placed and nothing was charged.',
         next: ['Check your card details or limit with your bank.', 'Try again, or choose a payment link or bank transfer.', 'Chat with our team if you need help.'],
         actions: [btn('checkout.html#ck-payment', 'Try payment again', 'hk-btn--accent', 'refresh'), btn('cart.html', 'Back to cart', 'hk-btn--secondary', 'shopping_cart'), team],
       },
     }[tx.state] || null;
     // D-392: a sample-only order (every line from the Sample kit) has its own wording; states follow the same outcome
     if (S && tx.sample) {
-      if (tx.state === 'confirmed') Object.assign(S, { title: 'Your sample order is confirmed', say: 'Thank you for your order. We’ll keep you updated on the delivery of your samples.',
+      if (tx.state === 'confirmed') Object.assign(S, { sub: 'Your sample order is confirmed.', lead: 'We will keep you updated on the delivery of your samples.',
         next: ['We send the order confirmation to your email address.', 'We pack your unbranded samples.', 'We let you know when they are dispatched or ready to collect.'],
         actions: [track.replace(' hk-btn--secondary', ''), shop('hk-btn--secondary')] });
-      if (tx.state === 'request') Object.assign(S, { lead: 'The delivery charge still needs to be confirmed. Nothing has been charged.',
+      if (tx.state === 'request') Object.assign(S, { lead: 'Our team will be in touch to confirm the delivery charge and payment arrangements.',
         next: ['Your salesperson reviews the sample order.', 'We confirm the delivery charge, the delivery date and how you pay.', 'We pack and send your unbranded samples once you confirm.'] });
-      if (tx.state === 'pending') S.say = 'Your sample order is saved while we wait for the payment.';
+      if (tx.state === 'pending') S.pay = 'Your sample order is saved while we wait for the payment.';
     }
     // D-399: GiftSuite wording (brief §30). An order of gift sets only, or a quotation request that includes one
     const gsLines = (tx.lines || []).filter((l) => l.gs);
     if (S && gsLines.length) {
       const allGs = gsLines.length === (tx.lines || []).length;
       const gsBranded = gsLines.some((l) => l.gs.items && l.gs.items.some((i) => i.branded));
-      if (tx.state === 'confirmed' && allGs) Object.assign(S, { title: 'Your gift set order is confirmed', say: gsBranded ? 'Thank you for your order. We’ll keep you updated at every step, from artwork approval to delivery.' : 'Thank you for your order. We’ll keep you updated until your gift sets are delivered.',
+      if (tx.state === 'confirmed' && allGs) Object.assign(S, { sub: 'Your gift set order is confirmed.', lead: gsBranded ? 'We will keep you updated by email at every step, from artwork approval to delivery.' : 'We will keep you updated by email until your gift sets are delivered.',
         next: gsBranded ? ['We send the order confirmation to your email address.', 'Our team reviews the artwork for each branded item and sends a proof where needed.', 'Production starts after your approval; we let you know when the sets are dispatched or ready to collect.']
           : ['We send the order confirmation to your email address.', 'Our team assembles and packs your gift sets.', 'We let you know when the sets are dispatched or ready to collect.'],
         actions: [track.replace(' hk-btn--secondary', ''), shop('hk-btn--secondary')] });
-      if (tx.state === 'request' && allGs) S.lead = 'Some charges still need to be confirmed, such as branding or packaging upgrades for your gift sets. Nothing has been charged.';
-      if (tx.state === 'quote') Object.assign(S, { title: 'Your quote request has been received', lead: 'Your gift set configuration was sent with the request. Nothing has been ordered and nothing was charged.',
+      if (tx.state === 'request' && allGs) S.lead = 'Our team will be in touch to confirm the remaining charges, such as branding or packaging upgrades, and payment arrangements.';
+      if (tx.state === 'quote') Object.assign(S, { lead: 'Your gift set configuration was sent with the request. Your salesperson will reply with a quotation.',
         next: ['Your salesperson reviews the gift set, each item’s branding and your artwork.', 'You receive a quotation with the confirmed price, branding charges and delivery date.', 'Accept the quotation to place the order.'] });
     }
     // D-413: CraftLine Type A (guided enquiry): requirements priced by the sales team
     if (S && tx.state === 'quote' && (tx.lines || []).some((l) => l.config && l.config.kind === 'enquiry')) Object.assign(S, {
-      title: 'Your quotation request has been submitted',
-      lead: 'Your requirements were sent to our sales team exactly as you entered them. Nothing has been charged.',
+      lead: 'Your requirements were sent to our sales team exactly as you entered them.',
       next: ['Your salesperson reviews your requirements and artwork.', 'You receive a quotation with the price, a proof and the production time.', 'Accept the quotation when you are ready to go ahead.'] });
     // D-502: the order goes ahead while a new account waits for approval
     if (S && tx.kind !== 'quote' && (tx.customer === 'new' || A.pendingApproval)) S.next = [...S.next, 'HAK Plus checks and approves your new account, then emails you a link to set your password. Your order does not wait for this.'];
     if (!S) { $('[data-confirm-none]').hidden = false; $('[data-confirm-body]').hidden = true; return; }
     document.title = `${S.crumb} | HAK Plus corporate gifts and promotional merchandise`;
     $('[data-confirm-crumb]').textContent = S.crumb;
-    const [tone, ic, word] = S.tag;
-    $('[data-confirm-status]').className = `hk-confirm__status hk-confirm__status--${tone}`;
-    $('[data-confirm-status]').innerHTML = `${icon(ic)}${esc(word)}`;
-    if (tx.state === 'confirmed' && pay === 'card') $('[data-confirm-status]').insertAdjacentHTML('afterend', `<p class="hk-confirm__status hk-confirm__status--success">${icon('payments')}Payment successful</p>`);
+    const [tone, ic] = S.mark; const mark = $('[data-confirm-mark]'); mark.classList.add(`hk-ckg-done__mark--${tone}`); mark.innerHTML = icon(ic);
     $('[data-confirm-title]').textContent = S.title;
     $('[data-confirm-lead]').textContent = S.lead;
+    for (const k of ['sub', 'pay']) { const el = $(`[data-confirm-${k}]`); el.textContent = S[k] || ''; el.hidden = !S[k]; }
     // Registered Giftmate poses (D-280): Mr on one side and Mrs on the other, or one supportive pose
     const both = S.mates === 'both'; const pic = (p) => HK.giftmateHTML(p, 'story', { eager: true });
+    const spark = '<svg class="hk-ckg-done__spark" viewBox="0 0 64 96" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="is-blue" d="M44 6l8.7 5v10L44 26l-8.7-5V11z"/><path class="is-orange" d="M14 30v12M8 36h12"/><path class="is-blue" d="M46 48l6-5"/><path class="is-orange" d="M28 66l4.3 2.5v5L28 76l-4.3-2.5v-5z"/></svg>';
     const hero = $('[data-confirm-hero]'); hero.classList.add(`is-${tx.state}`, both ? 'has-both' : 'has-one');
-    $('[data-confirm-mr]').innerHTML = pic(both ? 'mr-standing' : S.mates); $('[data-confirm-mrs]').innerHTML = both ? pic('mrs-standing') : ''; $('[data-confirm-mrs]').hidden = !both;
-    $('[data-confirm-say]').textContent = S.say;
+    $('[data-confirm-mr]').innerHTML = both ? spark + pic('mr-standing') : pic(S.mates); $('[data-confirm-mrs]').innerHTML = both ? spark + pic('mrs-standing') : ''; $('[data-confirm-mrs]').hidden = !both;
     const when = new Date(tx.at);
-    $('[data-confirm-ref]').innerHTML = `<div><dt>${tx.kind === 'quote' ? 'Request reference' : tx.state === 'failed' ? 'Attempt reference' : 'Order reference'}</dt><dd data-proto>${esc(tx.ref)}</dd></div><div><dt>${tx.kind === 'quote' ? 'Submitted' : tx.state === 'failed' ? 'Date' : 'Order date'}</dt><dd>${esc(when.toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</dd></div>`;
+    $('[data-confirm-ref]').innerHTML = `<div><dt>${tx.kind === 'quote' ? 'Request reference' : tx.state === 'failed' ? 'Attempt reference' : 'Order reference'}</dt><dd data-proto><bdi dir="ltr">${esc(tx.ref)}</bdi></dd></div><div><dt>${tx.kind === 'quote' ? 'Submitted' : tx.state === 'failed' ? 'Date' : 'Order date'}</dt><dd><bdi dir="ltr">${esc(when.toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }))}</bdi></dd></div>`;
     $('[data-confirm-actions]').innerHTML = S.actions.filter(Boolean).join('');
     { const p = $('[data-confirm-print]'); p.hidden = tx.state === 'failed'; p.addEventListener('click', () => window.print()); }
     $('[data-confirm-next]').innerHTML = S.next.map((t) => `<li>${esc(t)}</li>`).join('');

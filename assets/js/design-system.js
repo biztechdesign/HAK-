@@ -110,7 +110,7 @@
       ['Price on request', { type: 'request' }], ['Configurable product', { type: 'configure' }],
     ].map(([cap, pr]) => `<div class="hk-shop-card"><span class="ds-card-caption">${cap}</span>${H.priceHTML(pr)}</div>`).join(''));
     fill('stock-demo', [
-      ['Family level', 'in'], ['Made to order', 'mto'], ['Sourced on request', 'sourced'], ['Out of stock', 'out'], ['Limited stock', 'low'],
+      ['Family level', 'in'], ['Made to order', 'mto'], ['Sourced to order', 'sourced'], ['Out of stock', 'out'], ['Limited stock', 'low'],
       ['Variant level (product page)', { key: 'low', detail: 'Red', qty: 120 }], ['Variant level, colour filter on', { key: 'in', detail: 'Black' }],
     ].map(([cap, s]) => `<div><span class="ds-card-caption">${cap}</span>${H.stockHTML(s)}</div>`).join(''));
   }());

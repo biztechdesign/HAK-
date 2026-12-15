@@ -238,39 +238,71 @@
 }
 @media (max-width: 400px) { .hk-ckg-foot__back > span:last-child { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .hk-ckg-foot__back { min-inline-size: var(--hk-touch-target); } }
 
-/* Confirmation hero ---------------------------------------------------------- */
-.hk-ckg-done.hk-confirm__hero { position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr); gap: 0 var(--hk-space-6); padding: 0 var(--hk-space-8); border: 0; background: var(--hk-color-bg-brand-soft); overflow: hidden; }
-.hk-ckg-done__text { display: grid; justify-items: center; align-content: center; gap: var(--hk-space-3); padding-block: var(--hk-space-10); text-align: center; min-inline-size: 0; }
-.hk-ckg-done__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--hk-space-2); }
-.hk-ckg-done .hk-confirm__status--info { background: var(--hk-color-surface); }
-.hk-ckg-done__say { margin: 0; max-inline-size: 36rem; color: var(--hk-color-text-secondary); }
-.hk-ckg-done .hk-confirm__ref { justify-content: center; margin-block: var(--hk-space-2); }
+/* Confirmation hero (D-532): one white outlined box (border and radius from .hk-confirm__hero), no shape
+   behind the Giftmates. A success has Mr on the left and Mrs on the right of the message, on one baseline; a pending or failed payment has one small supportive pose. ---------- */
+.hk-ckg-done.hk-confirm__hero { grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-6); margin-block: var(--hk-space-4) var(--hk-space-8); }
+@media (min-width: 480px) { .hk-ckg-done.hk-confirm__hero { padding: var(--hk-space-6); } }
+.hk-ckg-done__text { display: grid; justify-items: center; align-content: center; gap: var(--hk-space-2); text-align: center; min-inline-size: 0; }
+.hk-ckg-done__mark { display: grid; place-items: center; inline-size: 2.75rem; aspect-ratio: 0.866; background: var(--hk-color-success); color: var(--hk-neutral-0); -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat; }
+.hk-ckg-done__mark .material-symbols-rounded { font-size: 2rem; }
+.hk-ckg-done__mark--warning { background: var(--hk-color-warning-bg); color: var(--hk-color-warning-text); }
+.hk-ckg-done__mark--error { background: var(--hk-color-error-bg); color: var(--hk-color-error-text); }
+.hk-ckg-done .hk-confirm__title { text-wrap: balance; }
+.hk-ckg-done__sub { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h4); font-weight: var(--hk-weight-semibold); line-height: 1.3; color: var(--hk-color-text-brand); text-wrap: balance; }
+.hk-ckg-done .hk-confirm__lead { max-inline-size: 36rem; margin-block-start: var(--hk-space-1); text-wrap: pretty; }
+.hk-ckg-done__pay { margin: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); }
+.hk-ckg-done :is(.hk-ckg-done__sub, .hk-ckg-done__pay)[hidden] { display: none; }
+/* Reference and date: one group, label above value, a hairline between them */
+.hk-ckg-done .hk-confirm__ref { flex-wrap: nowrap; justify-content: center; gap: 0; margin-block: var(--hk-space-2); }
+.hk-ckg-done .hk-confirm__ref dt { white-space: nowrap; }
+.hk-ckg-done .hk-confirm__ref > div { display: grid; align-content: start; gap: 2px; padding-inline: var(--hk-space-5); min-inline-size: 0; }
+.hk-ckg-done .hk-confirm__ref > div:first-child { flex: none; }
+.hk-ckg-done .hk-confirm__ref > div + div { border-inline-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-ckg-done .hk-confirm__ref dd { font-size: var(--hk-text-body); color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
 .hk-ckg-done .hk-confirm__actions { justify-content: center; }
-.hk-ckg-done__mate { display: grid; align-content: end; justify-items: center; }
+.hk-ckg-done__mate { position: relative; display: grid; align-content: end; }
 .hk-ckg-done__mate[hidden] { display: none; }
-.hk-ckg-done__mate img.hk-giftmate { inline-size: auto; block-size: 21rem; max-inline-size: none; max-block-size: none; margin: 0; }
-.hk-ckg-done.has-one .hk-ckg-done__mate img.hk-giftmate { block-size: 12rem; }
-@media (min-width: 900px) {
-  .hk-ckg-done.has-both { grid-template-columns: 11rem minmax(0, 1fr) 11rem; align-items: stretch; }
-  .hk-ckg-done.has-one { grid-template-columns: auto minmax(0, 1fr); align-items: stretch; gap: var(--hk-space-8); }
+.hk-ckg-done__mate img.hk-giftmate { inline-size: auto; block-size: 11rem; max-inline-size: none; max-block-size: none; margin: 0; }
+.hk-ckg-done.has-one .hk-ckg-done__mate img.hk-giftmate { block-size: 8rem; }
+/* Celebration, success only: a few outlined brand shapes on the outer side of each Giftmate */
+.hk-ckg-done__spark { position: absolute; inset-block-end: 6rem; inline-size: 2.5rem; block-size: auto; }
+.hk-ckg-done__spark .is-blue { stroke: var(--hk-indigo-400); }
+.hk-ckg-done__spark .is-orange { stroke: var(--hk-orange-500); }
+.hk-ckg-done__mate--mr .hk-ckg-done__spark { inset-inline-end: calc(100% + var(--hk-space-2)); }
+.hk-ckg-done__mate--mrs .hk-ckg-done__spark { inset-inline-start: calc(100% + var(--hk-space-2)); transform: scaleX(-1); }
+@media (min-width: 768px) {
+  .hk-ckg-done.has-both { grid-template-columns: minmax(0, 1fr) minmax(0, 38rem) minmax(0, 1fr); align-items: stretch; }
+  .hk-ckg-done.has-both .hk-ckg-done__mate { justify-self: center; }
+  .hk-ckg-done__mate img.hk-giftmate { block-size: 15rem; }
+  .hk-ckg-done.has-one { grid-template-columns: auto minmax(0, 36rem); justify-content: center; align-items: stretch; gap: var(--hk-space-8); }
+  .hk-ckg-done.has-one .hk-ckg-done__mate img.hk-giftmate { block-size: 10rem; }
   .hk-ckg-done.has-one .hk-ckg-done__text { justify-items: start; text-align: start; }
-  .hk-ckg-done.has-one :is(.hk-ckg-done__tags, .hk-confirm__ref, .hk-confirm__actions) { justify-content: flex-start; }
+  .hk-ckg-done.has-one :is(.hk-confirm__ref, .hk-confirm__actions) { justify-content: flex-start; }
+  .hk-ckg-done.has-one .hk-confirm__ref > div:first-child { padding-inline-start: 0; }
 }
-/* Tablets and phones: the pair stands together above the text */
-@media (max-width: 899px) {
-  .hk-ckg-done.hk-confirm__hero { padding-inline: var(--hk-space-5); }
-  .hk-ckg-done.has-both { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--hk-space-4); }
-  .hk-ckg-done.has-both .hk-ckg-done__mate { grid-row: 1; padding-block-start: var(--hk-space-5); }
-  .hk-ckg-done__mate--mr { justify-items: end; } .hk-ckg-done__mate--mrs { justify-items: start; }
-  .hk-ckg-done.has-one .hk-ckg-done__mate { justify-items: center; padding-block-start: var(--hk-space-5); }
-  .hk-ckg-done .hk-ckg-done__mate img.hk-giftmate { block-size: 11rem; }
-  .hk-ckg-done.has-one .hk-ckg-done__mate img.hk-giftmate { block-size: 8rem; }
-  .hk-ckg-done__text { grid-column: 1 / -1; padding-block: var(--hk-space-5) var(--hk-space-8); }
+@media (min-width: 768px) and (max-width: 1023px) { .hk-ckg-done.has-both { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--hk-space-4); } .hk-ckg-done.has-both .hk-ckg-done__mate img.hk-giftmate { block-size: 12rem; } }
+@media (min-width: 768px) and (max-width: 1199px) { .hk-ckg-done__spark { display: none; } } /* no room beside the Giftmates */
+@media (min-width: 1024px) { .hk-ckg-done.has-both .hk-ckg-done__mate img.hk-giftmate { block-size: 18rem; } .hk-ckg-done__spark { inset-block-end: 11rem; inline-size: 4rem; } }
+@media (min-width: 1280px) { .hk-ckg-done.has-both .hk-ckg-done__mate--mr { justify-self: end; margin-inline-end: var(--hk-space-16); } .hk-ckg-done.has-both .hk-ckg-done__mate--mrs { justify-self: start; margin-inline-start: var(--hk-space-16); } } /* closer to the message */
+/* Phones: the message first, then the pair together */
+@media (max-width: 767px) {
+  .hk-ckg-done.has-both { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hk-space-5) var(--hk-space-4); }
+  .hk-ckg-done__mate img.hk-giftmate { block-size: 9rem; }
+  .hk-ckg-done__text { grid-column: 1 / -1; grid-row: 1; }
+  .hk-ckg-done.has-both .hk-ckg-done__mate { grid-row: 2; }
+  .hk-ckg-done__mate--mr { justify-self: end; } .hk-ckg-done__mate--mrs { justify-self: start; }
+  .hk-ckg-done.has-one { gap: var(--hk-space-5); } .hk-ckg-done.has-one .hk-ckg-done__mate { grid-row: 2; justify-self: center; }
+  .hk-ckg-done .hk-confirm__ref { inline-size: 100%; }
+  .hk-ckg-done .hk-confirm__ref > div { padding-inline: var(--hk-space-3); }
+  .hk-ckg-done .hk-confirm__ref dd { font-size: var(--hk-text-body-sm); }
+  .hk-ckg-done .hk-confirm__actions { inline-size: 100%; }
 }
-/* Success only: one still hexagon, the brand shape, behind each Giftmate */
-.hk-ckg-done.has-both .hk-ckg-done__mate { position: relative; }
-.hk-ckg-done.has-both .hk-ckg-done__mate::before { content: ''; position: absolute; z-index: -1; inset-block-end: 4.5rem; inset-inline-start: 50%; inline-size: 13rem; aspect-ratio: 0.866; margin-inline-start: -6.5rem; background: var(--hk-indigo-100); -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat; }
-@media (max-width: 899px) { .hk-ckg-done.has-both .hk-ckg-done__mate::before { inset-block-end: 2rem; inline-size: 7.5rem; margin-inline-start: 0; } .hk-ckg-done.has-both .hk-ckg-done__mate--mr::before { inset-inline: auto -1rem; } .hk-ckg-done.has-both .hk-ckg-done__mate--mrs::before { inset-inline: -0.75rem auto; } }
+/* Very narrow: reference above date, the hairline between them turns with the group */
+@media (max-width: 359px) {
+  .hk-ckg-done .hk-confirm__ref { display: grid; justify-content: stretch; }
+  .hk-ckg-done .hk-confirm__ref > div { padding: var(--hk-space-2) 0; }
+  .hk-ckg-done .hk-confirm__ref > div + div { border-inline-start: 0; border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+}
 /* Summary facts: a plain list, not a card inside the panel */
 .hk-page-confirmation .hk-confirm__facts { border: 0; }
 .hk-page-confirmation .hk-confirm__facts > div { padding: var(--hk-space-3) 0; }

@@ -15,8 +15,9 @@
        uploading, configuring a product or with the mobile keyboard open
      - progress already made (product opened, added to cart or quote,
        quotation details started) and inline help already on screen
-     - priority, one card per tab session (shared across all pages),
-       dismissal for the rest of the session, and room on screen
+     - priority, each card once and three at most per tab session,
+       dismissal of all cards for the rest of the session (a page refresh
+       starts afresh), and room on screen
        (WhatsApp, back-to-top, sticky bars, buttons and fields stay clear)
 
    Every action uses an existing destination: listing pages, the meeting
@@ -46,7 +47,7 @@
   /* ------------------------------------------------------------ CONFIG */
   const CONFIG = {
     enabled: true,
-    maxPerSession: 1,          // automatic cards per browser-tab session, across all pages
+    maxPerSession: 3,          // automatic cards per browser-tab session, across all pages; each card shows once (D-529)
     quietMs: 4000,             // no typing, clicking or changing anything for this long
     configQuietMs: 15000,      // after working in a product configuration or branding step
     returnGraceMs: 5000,       // after the tab becomes visible again
@@ -72,7 +73,7 @@
         id: 'branding', priority: 3, pages: ['pdp'], mascot: 'mr-phone', delay: 25,
         heading: 'Need help with customisation?',
         text: 'Our team can help with printing techniques, artwork and bulk order requirements.',
-        primary: { label: 'Book an online meeting', action: 'dialog', dialog: 'meeting-dialog', field: '#mt-purpose', value: 'Branding and artwork' },
+        primary: { label: 'Book an online meeting', action: 'dialog', dialog: 'meeting-dialog' },
         inlineHelp: '.hk-pdp-assist',
       },
       {
@@ -87,7 +88,7 @@
         id: 'listing', priority: 5, pages: ['listing'], mascot: 'mrs-waist', delay: 20, signalDelay: 12,
         heading: 'Need help narrowing your choices?',
         text: 'Find products that suit your budget, occasion and gifting requirements.',
-        primary: { label: 'Get product assistance', action: 'dialog', dialog: 'meeting-dialog', field: '#mt-purpose', value: 'Product consultation' },
+        primary: { label: 'Get product assistance', action: 'dialog', dialog: 'meeting-dialog' },
         inlineHelp: '[data-plp-empty]:not([hidden])',
       },
       {
@@ -118,6 +119,8 @@
 
   // Prototype URL switches
   const q = params.get('assist') || '';
+  // D-529: refreshing the page starts the card history afresh
+  try { const nav = performance.getEntriesByType('navigation')[0]; if (nav && nav.type === 'reload') save({}); } catch (e) { /* not supported */ }
   if (q === 'reset') { save({}); proto('fast', null); proto('off', null); }
   if (q === 'fast') proto('fast', '1');
   if (q === 'off') proto('off', '1');
@@ -154,8 +157,8 @@
   const sampleState = () => (window.HK_SAMPLE && HK_SAMPLE.account ? HK_SAMPLE.account().state : 'signedout');
 
   /* ------------------------------------------------------------ interaction state */
-  const ZONE_CONFIG = '[data-buy], [data-cfg], .hk-kit-list, [data-gs], .hk-qty, .hk-pa, .hk-areas';
-  // D-527: the Add branding buttons replaced the print areas on the product page (D-468, D-483, D-488)
+  const ZONE_CONFIG = '[data-buy], [data-cl], [data-enq], [data-cfg], .hk-kit-list, [data-gs], .hk-qty, .hk-pa, .hk-areas';
+  // D-528: the Add branding buttons replaced the print areas on the product page (D-468, D-483, D-488)
   const ZONE_BRANDING = '[data-buy-brand], [data-cl-brand], [data-enq-brand], [data-gs-customise], .hk-pa, .hk-areas, [data-buy-areas], [data-buy-upload], [data-cfg-upload], [data-cfg], a[href*="customise-gift-set"]';
   const st = {
     lastInput: 0, lastConfig: 0, lastScroll: 0, visibleSince: now(), engagedMs: 0, lastTick: now(),
@@ -203,11 +206,9 @@
     if (!preview && proto('off') === '1') return 'switched off for this tab (prototype)';
     if (!c.pages.includes(PAGE)) return 'not for this page';
     if (!preview && h.dismissed) return 'a card was dismissed this session';
+    if (!preview && (h.shown || []).includes(c.id)) return 'this card was already shown this session';
     if (!preview && (h.shown || []).length >= CONFIG.maxPerSession) return 'session limit reached';
     if (st.card) return 'a card is already showing';
-    if (c.id === 'home') {
-      if (h.visited && (h.visited.listing || h.visited.pdp)) return 'customer has already opened products';
-    }
     if (c.id === 'listing') {
       if (onScreen('[data-plp-empty]:not([hidden])')) return 'the no-results state already offers help';
       if (document.body.classList.contains('has-compare-tray')) return 'product comparison is open';
@@ -279,10 +280,6 @@
     if (a.action === 'dialog') {
       const d = document.getElementById(a.dialog);
       if (!d) return false;
-      const f = a.field && $(a.field, d);
-      // Pre-select the topic only while the field is still at its default (never overwrite the customer's choice)
-      const atDefault = f && (f.tagName === 'SELECT' ? f.value === ((Array.from(f.options).find((o) => o.defaultSelected) || f.options[0] || {}).value || '') : !f.value);
-      if (atDefault && a.value && Array.from(f.options || []).some((o) => (o.value || o.text) === a.value)) { f.value = a.value; f.dispatchEvent(new Event('change', { bubbles: true })); }
       if (window.HK && HK.openDialog) HK.openDialog(d, opener); else d.showModal();
       return true;
     }

@@ -14,10 +14,10 @@
 
   <link rel="stylesheet" href="assets/css/tokens.css?v=2.33.0">
   <link rel="stylesheet" href="assets/css/styles.css?v=2.12.2">
-  <link rel="stylesheet" href="assets/css/components.css?v=3.26.3">
+  <link rel="stylesheet" href="assets/css/components.css?v=3.28.0">
   <link rel="stylesheet" href="assets/css/home.css?v=2.15.0">
-  <link rel="stylesheet" href="assets/css/corporate.css?v=2.78.0">
-  <link rel="stylesheet" href="assets/css/listing.css?v=3.12.0">
+  <link rel="stylesheet" href="assets/css/corporate.css?v=2.79.1">
+  <link rel="stylesheet" href="assets/css/listing.css?v=3.13.0">
   <link rel="stylesheet" href="assets/css/journey.css?v=1.3.0">
 
   <!-- Tailwind CSS v3 Play CDN for the prototype; replace with compiled CSS in production -->
@@ -35,13 +35,13 @@
         <div class="hk-ticker__viewport" aria-live="polite">
           <p class="hk-ticker__item" data-hk-ticker-item data-hk-campaign data-start="2026-11-01" data-end="2026-12-02">Eid Al Etihad: plan branded gifts for your teams and clients. <a href="index.html#occasions">View gifting</a></p>
           <p class="hk-ticker__item" data-hk-ticker-item data-hk-campaign data-start="2026-11-15" data-end="2026-12-31">Year-end gifting for clients and teams. <a href="index.html#occasions">See ideas</a></p>
-          <p class="hk-ticker__item" data-hk-ticker-item data-hk-campaign>The HAK Plus catalogue 2025–26 is available. <a href="#" data-route="catalogue">Download</a></p>
+          <p class="hk-ticker__item" data-hk-ticker-item data-hk-campaign>The HAK Plus catalogue 2025–26 is available. <a href="marketing-materials.html#catalogues">Download</a></p>
         </div>
         <button type="button" class="hk-ticker__btn" data-hk-ticker-next aria-label="Next announcement"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
       </div>
       <ul class="hk-topbar__links" role="list">
         <li><a href="track-order.html">Track order</a></li>
-        <li><a href="#" data-route="catalogue">Catalogue 2025–26</a></li>
+        <li><a href="marketing-materials.html#catalogues">Catalogue 2025–26</a></li>
         <li><a href="register.html?type=reseller">Resellers</a></li>
         <li class="hk-topbar__lang"><button type="button" class="hk-lang-switch hk-lang-switch--pill" data-hk-lang aria-pressed="false"><span class="material-symbols-rounded" aria-hidden="true">language</span><span data-hk-lang-label lang="ar">العربية</span></button></li>
       </ul>
@@ -80,7 +80,7 @@
           <li><a class="hk-link--nav" href="index.html">Home</a></li>
           <li><a class="hk-link--nav" href="about.html">About us</a></li>
           <li><button type="button" class="hk-link--nav hk-nav__mega-btn" aria-expanded="false" aria-controls="mega-categories" data-hk-mega-trigger>Products<span class="material-symbols-rounded hk-nav__chev" aria-hidden="true">expand_more</span></button></li>
-          <li><a class="hk-link--nav" href="#" data-route="catalogue">Catalogue</a></li>
+          <li><a class="hk-link--nav" href="marketing-materials.html#catalogues">Catalogue</a></li>
           <li><a class="hk-link--nav" href="contact.html">Contact us</a></li>
           <li class="hk-nav__meeting"><a class="hk-btn hk-btn--sm hk-nav__pill" href="contact.html#meeting"><span class="material-symbols-rounded" aria-hidden="true">video_call</span>Book an online meeting</a></li>
         </ul>
@@ -200,10 +200,10 @@
         <div class="hk-mega__quick">
           <p class="hk-mega__group-title" id="mg-quick">Quick links</p>
           <ul class="hk-mega__quick-list" role="list" aria-labelledby="mg-quick">
-            <li><a class="hk-mega__quick-link" href="products.html?badge=new-arrival"><span class="material-symbols-rounded" aria-hidden="true">new_releases</span>Latest products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
-            <li><a class="hk-mega__quick-link" href="products.html?badge=best-seller"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span>Best sellers<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
-            <li><a class="hk-mega__quick-link" href="choice-concepts.html"><span class="material-symbols-rounded" aria-hidden="true">design_services</span>Your design<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
-            <li><a class="hk-mega__quick-link" href="#" data-route="clearance-sale"><span class="material-symbols-rounded" aria-hidden="true">sell</span>Clearance products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+            <li><a class="hk-mega__quick-link" href="products.html?badge=new-arrival">Latest products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+            <li><a class="hk-mega__quick-link" href="products.html?badge=best-seller">Best sellers<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+            <li><a class="hk-mega__quick-link" href="choice-concepts.html" data-hk-account-link>Your design<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+            <li><a class="hk-mega__quick-link" href="#" data-route="clearance-sale">Clearance products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
           </ul>
           <div class="hk-mega__kit">
             <p class="hk-mega__kit-title">Try before you order in bulk</p>
@@ -409,8 +409,8 @@
           <ul class="hk-footer__social" role="list"><li><a href="#" data-route="social/instagram" aria-label="HAK Plus on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.75a3.05 3.05 0 1 1 0-6.1 3.05 3.05 0 0 1 0 6.1Zm5.98-7.94a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM21.1 8.2c-.07-1.47-.4-2.78-1.48-3.85C18.55 3.28 17.24 2.95 15.77 2.88c-1.52-.09-6.07-.09-7.59 0-1.47.07-2.77.4-3.85 1.47C3.25 5.42 2.93 6.73 2.85 8.2c-.09 1.52-.09 6.07 0 7.59.07 1.47.4 2.78 1.48 3.85 1.08 1.07 2.38 1.4 3.85 1.48 1.52.09 6.07.09 7.59 0 1.47-.07 2.78-.4 3.85-1.48 1.07-1.07 1.4-2.38 1.48-3.85.09-1.52.09-6.07 0-7.59Zm-1.98 9.22a3.1 3.1 0 0 1-1.75 1.75c-1.21.48-4.08.37-5.42.37s-4.21.1-5.42-.37a3.1 3.1 0 0 1-1.75-1.75c-.48-1.21-.37-4.08-.37-5.42s-.1-4.21.37-5.42a3.1 3.1 0 0 1 1.75-1.75c1.21-.48 4.08-.37 5.42-.37s4.21-.1 5.42.37a3.1 3.1 0 0 1 1.75 1.75c.48 1.21.37 4.08.37 5.42s.11 4.21-.37 5.42Z"/></svg></a></li><li><a href="#" data-route="social/facebook" aria-label="HAK Plus on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.7h2.6l.4-3h-3V8.4c0-.87.24-1.46 1.49-1.46h1.59V4.26A21 21 0 0 0 14.27 4.1c-2.3 0-3.87 1.4-3.87 3.97v2.23H7.8v3h2.6V21h3.1Z"/></svg></a></li><li><a href="#" data-route="social/youtube" aria-label="HAK Plus on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42a2.5 2.5 0 0 0-1.76 1.77C2 8.76 2 12 2 12s0 3.24.42 4.81a2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77C22 15.24 22 12 22 12s0-3.24-.42-4.81ZM10 15V9l5.2 3L10 15Z"/></svg></a></li><li><a href="#" data-route="social/linkedin" aria-label="HAK Plus on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm7 0h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11Z"/></svg></a></li></ul>
         </div>
         <div class="hk-footer__cols hk-footer__cols--v3">
-          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Marketing Materials<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Marketing Materials</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="#" data-route="catalogue">HAK catalogue</a></li><li><a class="hk-link--footer" href="#" data-route="reseller/white-label-catalogue">White-labelled catalogue</a></li><li><a class="hk-link--footer" href="#" data-route="reseller/marketing-materials">White-label flyers</a></li><li><a class="hk-link--footer" href="#" data-route="marketing/image-bank">Image bank</a></li><li><a class="hk-link--footer" href="#" data-route="marketing/product-videos">Product videos</a></li></ul></div>
-          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Company<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Company</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="about.html">About HAK Plus</a></li><li><a class="hk-link--footer" href="index.html#certifications">Certifications</a></li><li><a class="hk-link--footer" href="#" data-route="sustainability">Sustainability</a></li><li><a class="hk-link--footer" href="index.html#blogs">Blogs</a></li><li><a class="hk-link--footer" href="careers.html">Careers</a></li><li><a class="hk-link--footer" href="#" data-route="help">How the website works</a></li><li><a class="hk-link--footer" href="#" data-route="delivery-information">Delivery information</a></li><li><a class="hk-link--footer" href="#" data-route="returns-policy">Returns policy</a></li></ul></div>
+          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Marketing Materials<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Marketing Materials</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="marketing-materials.html#catalogues">HAK catalogue</a></li><li><a class="hk-link--footer" href="marketing-materials.html#your-catalogue">White-labelled catalogue</a></li><li><a class="hk-link--footer" href="marketing-materials.html#flyers">White-label flyers</a></li><li><a class="hk-link--footer" href="marketing-materials.html#image-bank">Image bank</a></li><li><a class="hk-link--footer" href="marketing-materials.html#videos">Product videos</a></li></ul></div>
+          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Company<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Company</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="about.html">About HAK Plus</a></li><li><a class="hk-link--footer" href="index.html#certifications">Certifications</a></li><li><a class="hk-link--footer" href="#" data-route="sustainability">Sustainability</a></li><li><a class="hk-link--footer" href="blog.html">Blogs</a></li><li><a class="hk-link--footer" href="careers.html">Careers</a></li><li><a class="hk-link--footer" href="#" data-route="help">How the website works</a></li><li><a class="hk-link--footer" href="#" data-route="delivery-information">Delivery information</a></li><li><a class="hk-link--footer" href="#" data-route="returns-policy">Returns policy</a></li></ul></div>
           <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Services<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Services</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="index.html#printing">Printing techniques</a></li><li><a class="hk-link--footer" href="contact.html#meeting">Book an online meeting</a></li><li><a class="hk-link--footer" href="sample-kit.html">Sample kit</a></li><li><a class="hk-link--footer" href="#" data-route="offers">Special offers</a></li><li><a class="hk-link--footer" href="#" data-route="offers/clearance">Clearance sale</a></li><li><a class="hk-link--footer" href="#" data-hk-commerce-link>Shop online<span class="sr-only"> (external online store)</span></a></li><li><a class="hk-link--footer" href="login.html">Reseller sign-in</a></li><li><a class="hk-link--footer" href="register.html?type=reseller">Register as a reseller</a></li></ul></div>
           <div class="hk-footer__col hk-footer__col--contact" id="footer-contact"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Customer Support &amp; Contact<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Customer Support &amp; Contact</p>
             <ul class="hk-footer__links hk-footer__contact" role="list">
@@ -443,7 +443,7 @@
             <li><a class="hk-mnav__item" href="index.html" data-hk-dialog-close>Home</a></li>
             <li><a class="hk-mnav__item" href="about.html">About us</a></li>
             <li><button type="button" class="hk-mnav__item" data-hk-mnav-target="mn-cats">Products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></li>
-            <li><a class="hk-mnav__item" href="#" data-route="catalogue">Catalogue</a></li>
+            <li><a class="hk-mnav__item" href="marketing-materials.html#catalogues">Catalogue</a></li>
             <li><a class="hk-mnav__item" href="contact.html">Contact us</a></li>
           </ul>
           <div class="hk-mnav__divider"></div>
@@ -454,7 +454,7 @@
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="compare.html"><span>Compare</span><span class="material-symbols-rounded" aria-hidden="true">compare_arrows</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="quote.html"><span>Quote basket</span><span class="material-symbols-rounded" aria-hidden="true">request_quote</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="wishlist.html"><span>Wishlist</span><span class="material-symbols-rounded" aria-hidden="true">favorite</span></a></li>
-            <li><a class="hk-mnav__item hk-mnav__item--sub" href="#" data-route="catalogue"><span>Download catalogue 2025–26</span><span class="material-symbols-rounded" aria-hidden="true">download</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="marketing-materials.html#catalogues"><span>Download catalogue 2025–26</span><span class="material-symbols-rounded" aria-hidden="true">download</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="login.html"><span>Reseller sign-in</span><span class="material-symbols-rounded" aria-hidden="true">storefront</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="register.html?type=reseller"><span>Register as a reseller</span><span class="material-symbols-rounded" aria-hidden="true">how_to_reg</span></a></li>
           </ul>
@@ -478,7 +478,7 @@
           <ul class="hk-mnav__list" role="list" aria-label="Quick links">
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="products.html?badge=new-arrival"><span>Latest products</span><span class="material-symbols-rounded" aria-hidden="true">new_releases</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="products.html?badge=best-seller"><span>Best sellers</span><span class="material-symbols-rounded" aria-hidden="true">trending_up</span></a></li>
-            <li><a class="hk-mnav__item hk-mnav__item--sub" href="choice-concepts.html"><span>Your design</span><span class="material-symbols-rounded" aria-hidden="true">design_services</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="choice-concepts.html" data-hk-account-link><span>Your design</span><span class="material-symbols-rounded" aria-hidden="true">design_services</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="#" data-route="clearance-sale"><span>Clearance products</span><span class="material-symbols-rounded" aria-hidden="true">sell</span></a></li>
           </ul>
         </div>
@@ -505,27 +505,14 @@
 
   <!-- Online meeting request (prototype: validation only, nothing is sent) -->
   <dialog class="hk-dialog hk-dialog--lg" id="meeting-dialog" aria-labelledby="meeting-title">
-    <form id="meeting-form" data-hk-validate data-hk-custom-success>
-      <div class="hk-dialog__header"><h2 class="hk-dialog__title" id="meeting-title">Book an online meeting</h2><button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-dialog__close" data-hk-dialog-close aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
-      <div class="hk-dialog__body">
-        <p class="hk-body-sm hk-text-secondary" style="margin-block-end:var(--hk-space-5)">Choose a time that suits you and a HAK Plus salesperson will confirm the video call by email.</p>
-        <div class="hk-form-grid">
-          <div class="hk-field"><label class="hk-label" for="mt-name">Full name<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label><input class="hk-input" id="mt-name" name="name" required autocomplete="name" data-hk-name="your full name"></div>
-          <div class="hk-field"><label class="hk-label" for="mt-email">Email<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label><input class="hk-input" id="mt-email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="name@company.com" data-hk-name="your email"></div>
-          <div class="hk-field"><label class="hk-label" for="mt-mobile">Mobile number<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label><input class="hk-input" id="mt-mobile" name="mobile" type="tel" required autocomplete="tel" inputmode="tel" dir="ltr" placeholder="+971 50 123 4567" pattern="^\+?[0-9][0-9\s\-]{6,17}$" data-hk-name="your mobile number" data-hk-pattern-msg="Enter a mobile number with 7–15 digits."></div>
-          <div class="hk-field"><label class="hk-label" for="mt-purpose">Purpose of meeting<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label><select class="hk-select" id="mt-purpose" name="purpose" required data-hk-name="the purpose of the meeting"><option value="">Select a purpose</option><option>Product consultation</option><option>Quotation discussion</option><option>Branding and artwork</option><option>Reseller partnership</option><option>Something else</option></select></div>
-          <div class="hk-field"><label class="hk-label" for="mt-date">Preferred date<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label><input class="hk-input" id="mt-date" name="date" type="date" required data-hk-name="a preferred date" data-hk-min-today></div>
-          <div class="hk-field"><label class="hk-label" for="mt-time">Preferred time (UAE)<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label><select class="hk-select" id="mt-time" name="time" required data-hk-name="a preferred time"><option value="">Select a time</option><option>9:00 AM</option><option>9:30 AM</option><option>10:00 AM</option><option>10:30 AM</option><option>11:00 AM</option><option>11:30 AM</option><option>12:00 PM</option><option>12:30 PM</option><option>1:00 PM</option><option>1:30 PM</option><option>2:00 PM</option><option>2:30 PM</option><option>3:00 PM</option><option>3:30 PM</option><option>4:00 PM</option><option>4:30 PM</option><option>5:00 PM</option><option>5:30 PM</option></select></div>
-        </div>
-        <div class="hk-alert hk-alert--info" data-hk-meeting-status role="status" hidden style="margin-block-start:var(--hk-space-4)"></div>
-      </div>
-      <div class="hk-dialog__footer"><button type="button" class="hk-btn hk-btn--ghost" data-hk-dialog-close>Cancel</button><button type="submit" class="hk-btn"><span>Request meeting</span></button></div>
-    </form>
+    <div class="hk-dialog__header"><h2 class="hk-dialog__title" id="meeting-title">Book a meeting with our team</h2><button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-dialog__close" data-hk-dialog-close aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="hk-dialog__body"><div data-hk-booking></div></div>
   </dialog>
 
-  <script src="assets/js/main.js?v=3.15.0"></script>
-  <script src="assets/js/home.js?v=2.61.0"></script>
-  <script src="assets/js/corporate.js?v=3.2.1"></script>
+  <script src="assets/js/main.js?v=3.17.0"></script>
+  <script src="assets/js/booking.js?v=1.0.0"></script>
+  <script src="assets/js/home.js?v=2.62.0"></script>
+  <script src="assets/js/corporate.js?v=3.4.0"></script>
   <script src="assets/js/journey.js?v=1.0.1"></script>
 </body>
 </html>

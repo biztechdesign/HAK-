@@ -15,7 +15,7 @@ The client file "HAKPLUS — Product Listing — Editable" was not available in 
 | Toolbar | One row across the full width above the filters and the grid (D-228): "Filters" and Clear all over the sidebar; "Showing 1–24 of 39 products" (or "4 products for …" in search; the short "39 products" on phones), Sort by (Recommended, Best sellers first, Newest, Price both ways, Name) and grid or list view over the grid. Active filter chips with remove buttons and Clear all sit under it. |
 | Grid | Columns follow the space available: 1 column below about 340 px, then 2, 3 and 4 (from about 1280 px). Never more than 4 per row, so cards stay large enough to compare (D-219). 24 products per page. |
 | Card | The global product card, expanded variant (`HK.productCard`, D-265): code, name, attribute line, hexagonal swatches (6, then "+N"), price or "Price on request", family-level stock (the matching colour's stock when one colour filter is on and the data has it), and an action that depends on the product. A second photo shows on hover or keyboard focus. Wishlist and compare stay visible once chosen. Colour filters are chips with a small hexagon; active colour chips show it too. |
-| Actions | Add to cart (price shown, nothing left to choose) · Select options (choose a colour first; choosing it on the card turns the button into Add to cart and changes the photo where one exists) · Customise product (configurable) · Request a quote (sourced, out of stock or no published price). |
+| Actions | One action on every card: View details (D-408; every product card on the site since 15 Dec 2026). |
 | Compare | Up to 4 products, kept for the browser session. A tray at the bottom shows them and notes when they come from different categories. |
 | Pagination | Previous, Next and page numbers. Each page change adds a history entry, so Back returns to the previous page. Filter, sort and view changes update the URL without new entries. All state is in the URL, so a filtered view can be shared. |
 | Phones and tablets | A "Filter and sort" button shows how many filters are chosen. The same form moves into a drawer with Sort, a live "Show N products" button, Clear filters and Close. Closing without applying discards the changes. |
@@ -37,7 +37,7 @@ The client file "HAKPLUS — Product Listing — Editable" was not available in 
 
 1. Catalogue API with attributes per product, facet counts and server-side search, sort and paging.
 2. Verified prices, VAT display rule, MOQ and price tiers. Today, any product without a published price asks for a quote.
-3. Stock levels (real unit counts for the Units available slider, replacing the prototype `SAMPLE_QTY`) and product types (simple, variants, configurable, sourced), plus required options per product.
+3. Stock levels (real unit counts for the Quantity needed filter, replacing the prototype `SAMPLE_QTY` and `PROTO_QTY`, and HAK's quantity-band prices as `priceTiers`) and product types (simple, variants, configurable, sourced), plus required options per product.
 4. Variant photos for every colour. Only the HK0516 keychain has one today.
 5. Product detail, customisation, comparison, cart, quote and wishlist pages and storage. On this page they are demonstrations; wishlist and compare are kept only in the browser session.
 6. Merchandising data for "Best sellers first" (sales ranking) and "Newest" (dates).
@@ -48,3 +48,6 @@ The client file "HAKPLUS — Product Listing — Editable" was not available in 
 - Icons inherit the approved homepage setting (weight 300, D-158). The brief asked for 200, but the homepage approved 300 later, and matching the homepage was the stronger rule.
 - Since v2.13.1 (D-218), the homepage's category, subcategory and "View all products" links open this page. Other homepage links (occasions, collections, offers, gift levels) still show the "planned page" message.
 - 19 subcategories in the menus have no products in the prototype data yet (for example Canvas bags, USB cables, Badges), so they open the empty state until the real catalogue is connected.
+
+## Filter list (client, 15 Dec 2026)
+Quantity needed (`?qty=`), Product type, Gift set theme, Number of items, Gift recipient, Festival or occasion, Exhibition / event, Campaigns, With or without printing, Printing coverage, Minimum order quantity, Lead time, Product origin and Supplier availability were added or renamed. A filter shows only where the products in view carry values and it can narrow the list. The secondary ones (campaigns, printing, coverage, minimum, lead time, origin, supplier) start closed. Values are set in `enrich()` in catalogue.js: product type, with or without printing, recipient and campaign are derived from existing tags; minimum quantity, lead time, coverage, origin, supplier availability, event names and gift-set theme are PROTOTYPE values.

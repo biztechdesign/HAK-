@@ -17,6 +17,11 @@
     const form = $('#login-form'); if (!form) return;
     // D-391: sign-in started from the Sample kit (approved business accounts only) offers no guest route; password help and registration stay
     if (/^sample-kit\.html/.test(new URLSearchParams(location.search).get('next') || '')) { const g = $('.hk-auth__guest'); if (g) g.hidden = true; }
+    // Quick links, Your design: say why sign-in comes first
+    if (/^choice-concepts\.html/.test(new URLSearchParams(location.search).get('next') || '')) {
+      form.insertAdjacentHTML('beforebegin', `<div class="hk-alert hk-alert--info" role="status" style="margin-block-end:var(--hk-space-5)" data-login-why>${icon('design_services')}<div class="hk-alert__body"><p class="hk-alert__title">Sign in to see your designs</p><p>Your saved designs are in your account. We’ll take you there after you sign in.</p></div></div>`);
+      const g = $('.hk-auth__guest'); if (g) g.hidden = true;
+    }
     form.addEventListener('hk:valid', () => {
       const done = $('[data-login-done]');
       /* D-376 (prototype): ?next=sample-kit.html returns the customer to that page after sign-in. The prototype

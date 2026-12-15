@@ -125,11 +125,7 @@ These are **global**. Every existing and future interface that shows a product u
 - **Do not** force every attribute into every variant, add a part, reorder parts, or restyle the card per page. A genuinely new part is a design-system change: document it here first.
 - **Sizes and type:** card 1 px `--hk-color-border`, 12 px radius, 8 px padding, white. Image 1:1, 8 px radius. Code Inter 12/500 secondary; name Inter 16/500, two lines reserved in grids; specs Inter 14 secondary; price Inter 20/600 (18 below 640 px); stock 13 px; action 44 px, 8 px radius, Inter 14/600.
 - **Product data:** `{ sku, brand, name, href, img, alt, badges[], specs, colours[], selected, price{}, stock, action{} , actionName }`. Options: `{ variant, id, cls, attrs, swatchMax, swatchAttrs, nameAttrs, ctaAttrs, wishlist{pressed, attrs} | false, compare{pressed, attrs}, quickview }`.
-- **Context-sensitive action** (`action.kind`) follows real purchasing eligibility:
-  - `cart` — Add to cart: a published price, stock available, nothing left to choose.
-  - `select` — Select options: priced and in stock, a colour or option must be chosen first (choosing a colour on the card turns it into Add to cart).
-  - `customise` — Customise product: configurable products.
-  - `quote` — Request a quote: sourced on request, out of stock, or no published price. Never a disabled cart button.
+- **Product action** (client, 15 Dec 2026): every product card has one action, **View details** (the product page, with the chosen colour). `HK.productCard` enforces it: any other `action.kind` a page passes becomes `details`. No card adds to the cart or asks for a quote. One exception:
   - `sample` — Add sample (D-375, D-376): only on the Sample Kit page. Two states. Not in the kit: an outlined "Add sample" button, `aria-disabled` until a valid colour is chosen (label "Unavailable" for an unavailable product or colour; the page never picks a colour for the customer). In the kit: the shared `.hk-stepper` fills the action row (`qty`, `max`, `atMax` disables increase; at 1 the decrease shows a delete icon and removes the line). A caption under the action (`note`, `noteId`, `noteAlert` for the amber limit message) carries the colour, "Maximum N per product" and the units in the kit, and is linked with `aria-describedby`. The page re-renders only the card's action area and puts focus back on the same control. Never on other pages: elsewhere samples are not sold from a card.
 - **Accessibility:** list item labelled by the name; the stretched name link covers the card, and swatches, actions and the button sit above it (z-index 2); the code reads "Product code HK91"; promotional prices read "Now … Was …".
 
@@ -174,8 +170,8 @@ These are **global**. Every existing and future interface that shows a product u
 - The homepage keeps plain prices (D-103) until the client approves "from" and promotional prices there.
 
 ### Stock — `HK.stockHTML(key | { key, detail, qty })`
-- On cards, price and stock share one line from 640 px; in a narrow row "Sourced on request" shortens to "Sourced" (D-267).
-- Keys: `in` In stock (green) · `low` Limited stock (amber) · `mto` Made to order (indigo) · `sourced` Sourced on request (outlined dot, secondary text) · `out` Out of stock (red). Words always carry the meaning.
+- On cards, price and stock share one line from 640 px; in a narrow row "Sourced to order" shortens to "Sourced" (D-267).
+- Keys: `in` In stock (green) · `low` Limited stock (amber) · `mto` Made to order (indigo) · `sourced` Sourced to order (outlined dot, secondary text) · `out` Out of stock (red). Words always carry the meaning.
 - **Product listing and cards:** product-family sellable stock by default. With exactly one colour filter on, the listing names the matching variant ("Black: in stock") when the data has `colourStock`; otherwise it stays at family level.
 - **Product detail:** colour- or variant-level stock from the product data (`variantStock`), with pieces available when known.
 
@@ -186,7 +182,8 @@ These are **global**. Every existing and future interface that shows a product u
   - category search
   - `.hk-filter__colour` toggle buttons (`aria-pressed`) with swatch and name
   - availability and MOQ
-  - range slider (`.hk-plp-range`: two-handle `.hk-plp-slider` plus Min/Max number boxes, kept in step): price (only if pricing is approved, D-223) and units available (D-269). One `RANGES` entry in listing.js per range; products with no figure are hidden while that range is set, and the help text says so.
+  - range slider (`.hk-plp-range`: two-handle `.hk-plp-slider` plus Min/Max number boxes, kept in step): price (only if pricing is approved, D-223) only (the units slider of D-269 is retired). One `RANGES` entry in listing.js per range; products with no figure are hidden while that range is set, and the help text says so.
+  - **Quantity needed** (`.hk-plp-need`, client, 15 Dec 2026): one number box. In stock = enough pieces; made to order and sourced = the quantity reaches the minimum; out of stock = hidden. Cards then show the price for that quantity.
 - `.hk-toolbar`: result count, sort menu, `.hk-viewtoggle` (grid or list, `aria-pressed`).
 - `.hk-active-filters`: removable `.hk-chip`s and “Clear all”. Focus moves sensibly after a chip is removed.
 - Below 1024 px the **same form element** moves into a drawer dialog, so there is no duplicated markup.
@@ -837,10 +834,37 @@ Files: `checkout.html`, `order-confirmation.html`, `assets/css/checkout-guided.c
 - **Summary, `.hk-ckg-sum`:** `chargesHTML()` with "To be confirmed" and the pinned total; a toggle bar under 1024 px. More than three products collapse.
 - **Finished step, `.hk-ckg-fold`:** green hexagon tick, numbered title, one line of details and Edit. On the last step the line shows the full details, so it doubles as the review; products and add-ons follow the payment method in `.hk-ckg-rev--products`.
 - **Order add-ons, `.hk-cart-addons` in the cart:** the same `.hk-ckg-addon` cards, two columns from 1200 px. Never in checkout; charges are "Quoted".
-- **Confirmation hero, `.hk-ckg-done`:** `.has-both` (success: confirmed, request, quote) or `.has-one` (pending, failed). "Payment successful" only for a confirmed card payment.
+- **Confirmation hero, `.hk-ckg-done` (D-532, D-535):** one white outlined container (border and radius from `.hk-confirm__hero`), no shadow, never a shape behind the Giftmates. `.has-both` (success: confirmed, request, quote) with `.hk-ckg-done__spark` outlines, or `.has-one` (pending, failed) with one small pose and no thank you. Order: `__mark`, title, `__sub` (outcome), lead, `__pay`, reference group, actions. "Payment successful" only for a confirmed card payment. Offer Track order only for a status the tracker knows (confirmed and later).
 
 ### Icon backgrounds (D-506)
 
 - A shape behind an icon is always the brand hexagon. Never a square, rounded square or circle, including file upload and icon-only buttons.
 - Use `.hk-hex-icon` (`--sm`), or add the new holder's class to the shared list at the end of `components.css`. `--hk-hex-fit` keeps the hexagon's proportions in a square box; `--hk-hex-line` draws its outline.
 - An `outline` is clipped by the shape: use the shared focus ring.
+
+## Requirements summary: `.hk-attrs` (D-531)
+
+- `HK.attrsHTML(items, { title, code })`; items: `{ label, value, colours: [{ id, label, note }], labelColour, note, attrs }`, in the configured order. `title` and `code` name one product of a set; consecutive groups are separated by one hairline.
+- Label above value. The columns follow the width of the component (container query), four at most. Uneven counts leave the last row short; never add placeholders.
+- Values over 56 characters take the full row. Never style an attribute by its name.
+- Empty values are left out; explicit choices ("None", "No sample", "Unbranded") always show. Do not repeat what the chips above already say.
+- In a cart line the collapsible `.hk-cart-line__details` is its own row; Ready Stock lines keep it under the status, beside the quantity fields.
+
+## Blog (D-533)
+
+- **Article card:** always the homepage `.hk-post` markup. `.hk-posts` (one lead and two list cards) on the homepage only; `.hk-post-grid` (1, 2 or 3 columns) for the blog listing (12 per page, D-541) and every other list. Never a second card design. Photos are cropped 3:2 in the grid.
+- **Topics** are the shared `.hk-filter-chip` pills, one choice at a time; page numbers are `.hk-pagination`. The search (`.hk-blog__search`, D-542) is the shared `.hk-input-group` with a clear button; it filters within the chosen topic.
+- **Article text:** `.hk-prose.hk-article-text`, `h2` sections only, beside the side column, which stays on the start side (D-546). Opening paragraph, text and lists all use the brand body size (`--hk-text-body`), never larger, with `--hk-measure` as the longest line; section lines, lists (two-column grey panels) and tables use the full text width. The header is one soft panel with the photo filling its end half. Each `h2` becomes an entry of "On this page" (`.hk-article-toc`, open on desktop, closed on phones). Tables use `.hk-tiers--static` inside `.hk-tiers-wrap`.
+- **Products** in an article are `HK.productCard` compact cards, four at most, chosen by code.
+- **Content:** sample copy stays free of figures, client names and claims. Reading time is counted from the text, never typed in.
+
+## Marketing materials (D-534)
+
+- **File card `.hk-mkt-card`:** one card for anything a visitor takes away: media, title, code and category, one action on the bottom line. Modifiers: `--cover` (4:5, category colour line), `--flyer` with `.hk-mkt-sheet` (sample sheet with "Your logo" and "Your contact details"), `--video` (16:10, hexagon play mark). Not for products to buy: those stay `HK.productCard`.
+- **Filters:** `.hk-mkt-tools` = `.hk-filter-chips` for the category and one list for the campaign (`.hk-mkt-tools__camp`: label beside the list, 44 px like the pills), then the count (D-545).
+- **Reseller sections:** `data-mkt-reseller` on the content, `data-mkt-lock` on its tab. Visitors without access get only the shared `.hk-empty` with a reason and a next step, no section title or text above it (D-545).
+- **Missing files:** the button says the file is not there yet. Never link a fake file.
+- **Upload in corporate.js forms:** `data-co-types`, `data-co-max-mb`, `data-co-what`, `data-co-formats`, `data-co-ready` on `[data-co-upload]`; without them it is the CV upload.
+
+## Book a meeting (`booking.js`, `.hk-book`)
+`<div data-hk-booking></div>` draws the whole booking: meeting type, free time, details, confirmation with Reschedule and Cancel. Used in the Contact us tab (add `data-hk-booking-manage` there so the e-mail links `contact.html?booking=…#meeting` work) and in `#meeting-dialog`. Never build another meeting form. `CALENDAR` in the file is a prototype stand-in for HAK's calendar: replace its functions, not the screens. Review states: `?simulate=slots-error`, `no-slots`, `slot-taken`.

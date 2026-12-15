@@ -67,7 +67,7 @@
   })();
   const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
   const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
-  const STOCK = { in: ['in', 'In stock'], low: ['low', 'Limited stock'], mto: ['mto', 'Made to order'], quote: ['sourced', 'Sourced on request'], out: ['out', 'Out of stock'] };
+  const STOCK = { in: ['in', 'In stock'], low: ['low', 'Limited stock'], mto: ['mto', 'Made to order'], quote: ['sourced', 'Sourced to order'], out: ['out', 'Out of stock'] };
   const BADGE = { 'best-seller': ['bestseller', 'Best seller'], 'new-arrival': ['new', 'New arrival'], sale: ['sale', 'Sale'] };
   const vatOf = (gross) => gross - gross / (1 + R.vat.rate);
   // Dispatch dates (D-311, D-312): today, or ?date=YYYY-MM-DD for reviews and tests
@@ -510,15 +510,13 @@
   const STOCK_KEY = { in: 'in', low: 'low', mto: 'mto', quote: 'sourced', out: 'out' };
   function card(p) {
     const href = `product.html?sku=${encodeURIComponent(p.sku)}`;
-    const quote = p.stock === 'out' || p.type === 'quote' || p.stock === 'quote' || p.price == null;
-    const kind = p.type === 'custom' ? 'customise' : quote ? 'quote' : p.type === 'variant' ? 'select' : 'cart';
     return HK.productCard({
       sku: p.sku, brand: p.brand, name: p.name, href,
       img: p.img.startsWith('../') ? `assets/images/${p.img.slice(3)}` : C.imagePath + p.img,
       badges: p.badges || (p.badge ? [p.badge] : []),
       colours: arr(p.colours).map((c) => ({ value: c, label: C.colours[c].label, hex: C.colours[c].hex })),
       price: p.type === 'custom' && p.price == null ? { type: 'configure' } : p.price == null ? { type: 'request' } : { type: 'fixed', value: p.price },
-      stock: STOCK_KEY[p.stock] || 'in', action: { kind, href }, attrs: arr(p.eco),
+      stock: STOCK_KEY[p.stock] || 'in', action: { kind: 'details', href }, attrs: arr(p.eco),
     }, { variant: 'compact', id: `rel-${p.sku.toLowerCase()}` });
   }
   function renderRelated(m) {
@@ -739,10 +737,12 @@
     Object.entries(store.q && typeof store.q === 'object' ? store.q : {}).forEach(([k, n]) => { if (cells.some((x) => x.k === k) && Number(n) > 0) q[k] = Math.round(Number(n)); });
     // A first visit starts with one valid line: the colour from the listing (or the first in stock) at the minimum.
     // Garments start empty: the customer types the quantity per size.
-    if (!Object.keys(q).length && !hasSize) {
+    // A quantity brought from the listing (?qty=) replaces one kept from an earlier visit
+    if ((!Object.keys(q).length || (!edit && params.get('qty'))) && !hasSize) {
+      Object.keys(q).forEach((k) => delete q[k]);
       const urlC = params.get('colour');
       const c0 = colours.includes(urlC) ? urlC : colours.find((c) => vs(c).status !== 'out') || colours[0];
-      q[key(c0, null)] = moqPlain;
+      q[key(c0, null)] = Math.max(moqPlain, Math.min(1000000, Math.round(Number(params.get('qty'))) || 0)); // ?qty= comes from the listing's Quantity needed filter
     }
     /* D-503 packs (BRD 01 PRD-007): quantities are always kept in single pieces; the customer may enter them in packs.
        A product sold in packs only takes whole packs; for others a loose quantity is only pointed out. */

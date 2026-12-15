@@ -868,6 +868,25 @@
   /* A single colour indicator (not interactive): cart lines, gallery notes, filter chips, summaries */
   const swatchDot = (c, size = 'xs') => { const x = colourOf(c); return x ? `<span class="hk-swatch__dot${size === 'xs' ? ' hk-swatch__dot--xs' : ''}" style="--swatch:${x.hex}" aria-hidden="true"></span>` : ''; };
 
+  /* Requirements summary (.hk-attrs, D-531): label above value in a grid that follows its own width. Entirely data-driven:
+     items = [{ label, value, colours?: [{ id, label, note }], labelColour?, note?, attrs? }], in the configured order.
+     Empty values are left out (never replaced); "None", "No sample" and "Not required" are values and stay.
+     Long values take the full row, decided by their length and never by the attribute's name. o.title names one product of a set. */
+  const ATTR_LONG = 56;
+  function attrsHTML(items, o = {}) {
+    const rows = (items || []).filter((x) => x && x.label && ((x.colours && x.colours.length) || String(x.value == null ? '' : x.value).trim()));
+    if (!rows.length && !o.title) return '';
+    const cell = (x) => {
+      const txt = String(x.value == null ? '' : x.value).trim();
+      const long = !(x.colours && x.colours.length) && (Math.max(txt.length, String(x.note || '').length) > ATTR_LONG || txt.includes('\n'));
+      const val = x.colours && x.colours.length
+        ? x.colours.map((c) => `<span class="hk-attrs__colour">${swatchDot(c.id)}${escapeHTML(c.label)}${c.note ? ` ${escapeHTML(c.note)}` : ''}</span>`).join(' ')
+        : `<bdi>${escapeHTML(txt)}</bdi>`; // bdi: "15 mm" keeps its order in RTL
+      return `<div class="hk-attrs__item${long ? ' hk-attrs__item--long' : ''}"><dt>${x.labelColour ? swatchDot(x.labelColour) : ''}${escapeHTML(x.label)}</dt><dd${x.attrs ? ` ${x.attrs}` : ''}>${val}${x.note ? `<span class="hk-attrs__note"><bdi>${escapeHTML(x.note)}</bdi></span>` : ''}</dd></div>`;
+    };
+    return `<div class="hk-attrs">${o.title ? `<p class="hk-attrs__title">${escapeHTML(o.title)}${o.code ? ` <span class="hk-attrs__code">${escapeHTML(o.code)}</span>` : ''}</p>` : ''}${rows.length ? `<dl class="hk-attrs__grid">${rows.map(cell).join('')}</dl>` : ''}</div>`;
+  }
+
   /* Badges: commercial badges only, highest priority first, two at most (D-265) */
   // D-485 (client): only four commercial tags. Old keys (sale, offer, limited-stock, exclusive) in data are ignored.
   const BADGES = {
@@ -916,18 +935,18 @@
     const from = p.type === 'from' || p.type === 'tiered' ? '<span class="hk-price__from">From</span> ' : '';
     const was = p.type === 'promo' && p.was ? ` <s class="hk-price__was"><span class="sr-only">Was </span>${aed(p.was)}</s>` : '';
     const unit = p.unit ? ` <span class="hk-price__unit">${escapeHTML(p.unit)}</span>` : '';
-    const note = p.type === 'tiered' && p.note ? `<span class="hk-price__note">${escapeHTML(p.note)}</span>` : '';
+    const note = p.note ? `<span class="hk-price__note">${escapeHTML(p.note)}</span>` : '';
     return `<p class="hk-price hk-price--${p.type || 'fixed'}">${from}<span class="hk-price__now">${p.type === 'promo' ? '<span class="sr-only">Now </span>' : ''}${aed(p.value)}</span>${was}${unit}${note}</p>`;
   }
 
   /* Stock: one semantic set. s: key or { key, detail } — detail names the variant ("Black: …") when known */
-  const STOCK = { in: ['in', 'In stock'], low: ['low', 'Limited stock'], mto: ['mto', 'Made to order'], quote: ['sourced', 'Sourced on request'], sourced: ['sourced', 'Sourced on request'], out: ['out', 'Out of stock'] };
+  const STOCK = { in: ['in', 'In stock'], low: ['low', 'Limited stock'], mto: ['mto', 'Made to order'], quote: ['sourced', 'Sourced to order'], sourced: ['sourced', 'Sourced to order'], out: ['out', 'Out of stock'] };
   function stockHTML(s) {
     const o = typeof s === 'object' && s ? s : { key: s };
     const [cls, txt] = STOCK[o.key] || STOCK.in;
-    // "on request" is dropped when the price row is too narrow (CSS container query), so the label stays beside the price
+    // "to order" is dropped when the price row is too narrow (CSS container query), so the label stays beside the price
     // v2.59.0: the text is one flex item, so the dot gap no longer doubles the spaces inside it
-    return `<span class="hk-stock hk-stock--${cls}"><span class="hk-stock__text">${o.detail ? `<span class="hk-stock__variant">${escapeHTML(o.detail)}:</span> ` : ''}${cls === 'sourced' && !o.detail ? 'Sourced<span class="hk-stock__more"> on request</span>' : o.detail ? txt.charAt(0).toLowerCase() + txt.slice(1) : txt}${o.qty ? ` <span class="hk-stock__qty">(${Number(o.qty).toLocaleString('en-US')} available)</span>` : ''}</span></span>`;
+    return `<span class="hk-stock hk-stock--${cls}"><span class="hk-stock__text">${o.detail ? `<span class="hk-stock__variant">${escapeHTML(o.detail)}:</span> ` : ''}${cls === 'sourced' && !o.detail ? 'Sourced<span class="hk-stock__more"> to order</span>' : o.detail ? txt.charAt(0).toLowerCase() + txt.slice(1) : txt}${o.qty ? ` <span class="hk-stock__qty">(${Number(o.qty).toLocaleString('en-US')} available)</span>` : ''}</span></span>`;
   }
 
   /* The product action follows real purchasing eligibility:
@@ -959,6 +978,28 @@
   /* Product card. variant: compact (recommendations) | standard (homepage rows) | expanded (listing)
      Anatomy, top to bottom: image · badges · wishlist/compare · code (and brand) · name · specifications ·
      swatches · price · stock · action. Variants hide parts; they never reorder or restyle them. */
+  /* Client requirement, 15 Dec 2026: no product card on the website adds to the cart or asks for a quote. Every card has one
+     action, View details, whatever the page passes; colour, quantity, buying and quotes are on the product page.
+     The Sample Kit page keeps its own "Add sample" action. */
+  const cardAction = (p) => (p.action && p.action.kind === 'sample' ? p.action : { kind: 'details', href: (p.action && p.action.kind === 'details' && p.action.href) || p.href || '#' });
+  /* Links to the customer's own pages (Quick links, Your design): a visitor who is not signed in signs in first and then
+     arrives on that page. Read at click time, so signing in or out in this tab counts. PROTOTYPE account: hk-proto-account. */
+  const signedIn = () => { try { return !['', 'guest', 'expired'].includes(sessionStorage.getItem('hk-proto-account') || ''); } catch (e) { return false; } };
+  const accountLinks = () => document.querySelectorAll('[data-hk-account-link]').forEach((a) => {
+    if (!a.dataset.hkAccountLink) a.dataset.hkAccountLink = a.getAttribute('href');
+    const page = a.dataset.hkAccountLink; a.setAttribute('href', signedIn() ? page : `login.html?next=${encodeURIComponent(page)}`);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', accountLinks); else accountLinks();
+  window.addEventListener('pageshow', accountLinks); document.addEventListener('pointerdown', accountLinks, true); document.addEventListener('focusin', accountLinks);
+  // The colour chosen on a card goes with the customer to the product page (the listing does this itself)
+  document.addEventListener('click', (e) => {
+    const sw = e.target.closest && e.target.closest('.hk-shop-card .hk-swatch[data-colour]');
+    const card = sw && sw.closest('.hk-shop-card:not(.hk-plp-card)'); if (!card) return;
+    card.querySelectorAll('.hk-shop-card__name a, a.hk-shop-card__cta').forEach((a) => {
+      const raw = a.getAttribute('href') || ''; if (!/^product\.html\?/.test(raw)) return;
+      const q = new URLSearchParams(raw.split('?')[1]); q.set('colour', sw.dataset.colour); a.setAttribute('href', `product.html?${q}`);
+    });
+  });
   const CARD_SWATCH_MAX = { compact: 4, standard: 5, expanded: 6 };
   function productCard(p, o = {}) {
     const v = o.variant || 'standard';
@@ -988,7 +1029,7 @@
         ${showSpecs ? `<p class="hk-shop-card__specs">${escapeHTML(p.specs)}</p>` : ''}
         ${sw}
         <div class="hk-shop-card__row">${priceHTML(p.price)}${stockHTML(p.stock)}</div>
-        <div class="hk-shop-card__cta-wrap"${o.ctaAttrs ? ` ${o.ctaAttrs}` : ''}>${actionHTML(p.action || { kind: 'cart' }, p.actionName || p.name)}</div>
+        <div class="hk-shop-card__cta-wrap"${o.ctaAttrs ? ` ${o.ctaAttrs}` : ''}>${actionHTML(cardAction(p), p.actionName || p.name)}</div>
       </div>
     </li>`;
   }
@@ -1036,7 +1077,7 @@
   }
 
   window.HK = Object.assign(window.HK || {}, { init, toast, openDialog, closeDialog, setLoading, setDisclosure, store, escapeHTML,
-    colours: COLOURS, colourOf, swatchesHTML, swatchDot, badgesHTML, attrTagsHTML, priceHTML, stockHTML, actionHTML, productCard, aed,
+    colours: COLOURS, colourOf, swatchesHTML, swatchDot, attrsHTML, badgesHTML, attrTagsHTML, priceHTML, stockHTML, actionHTML, productCard, aed,
     giftmates: GIFTMATES, giftmateHTML, assistHTML, waHref, checkFields, pricesHidden, loginPriceHTML,
     wishlist: savedList('hk-plp-wishlist'), compare: savedList('hk-plp-compare') });
   // WhatsApp button (D-280): one click still opens WhatsApp; hover/focus shows who answers (Mrs Giftmate, the HAK Plus team)

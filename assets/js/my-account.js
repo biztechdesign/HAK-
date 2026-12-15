@@ -132,6 +132,9 @@
     const sync = () => { if (mq.matches) nav.open = true; };
     sync();
     mq.addEventListener('change', sync);
+    // Marketing materials: approved resellers only (BRD 11.1 WEB-118)
+    const acc = HK.commerce && HK.commerce.account();
+    if (acc && acc.type === 'reseller') $$('[data-acct-reseller]').forEach((li) => { li.hidden = false; });
     $$('[data-acct-signout]').forEach((a) => a.addEventListener('click', (e) => {
       e.preventDefault();
       try { sessionStorage.setItem('hk-proto-account', 'guest'); } catch (er) { /* storage unavailable */ }

@@ -415,18 +415,19 @@
       const a = p.art[0] || {};
       return a.file ? `${a.file}${a.from === 'library' ? ' (artwork library)' : ', uploaded, not reviewed yet'}` : 'Artwork pending';
     };
-    return `<details class="hk-cart-line__details hk-gs-cart"><summary>${icon('expand_more')}Included products and branding</summary>
-      <ul class="hk-gs-cart__list" role="list">${g.items.map((x) => `<li class="hk-gs-cart__item">
-        <p class="hk-gs-cart__name">${esc(x.name)}${x.sku ? ` <span class="hk-gs-cart__sku">${esc(x.sku)}</span>` : ''}</p>
-        <dl class="hk-cart-line__meta">
-          <div><dt>Quantity</dt><dd>${num(x.pieces)} ${x.pieces === 1 ? 'piece' : 'pieces'}${x.qtyPerSet > 1 ? ` (${x.qtyPerSet} per set)` : ''}</dd></div>
-          ${x.colours.length ? `<div><dt>Colour</dt><dd>${x.colours.map((c) => `${window.HK ? HK.swatchDot(c.colour) : ''}${esc(c.label)}${x.colours.length > 1 ? ` ${num(c.qty)}` : ''}`).join(', ')}</dd></div>` : ''}
-          ${x.branded && x.areas ? x.areas.map((p) => `<div><dt>${esc(p.label)}</dt><dd>${esc(p.methodLabel)}${p.sizeLabel ? ` · ${esc(p.sizeLabel)}` : ''} · ${esc(p.modeLabel)}<br>${esc(p.art.complete ? p.art.text : x.help ? 'Design help requested' : p.art.text)}</dd></div>`).join('') : x.branded ? x.positions.map((p) => `<div><dt>${esc(p.label)}</dt><dd>${esc(p.methodLabel)}${p.size ? ` · ${esc(p.size)}` : ''}${x.artwork ? '' : ` · ${esc(artText(p))}`}</dd></div>`).join('') : `<div><dt>Branding</dt><dd>${x.role === 'packaging' && !x.positions.length ? 'Included packaging' : 'Unbranded'}</dd></div>`}
-          ${x.branded && x.artwork && !x.areas ? `<div><dt>Artwork</dt><dd>${esc(artText(x.artwork))}</dd></div>` : ''}
-          ${x.notes ? `<div><dt>Instructions</dt><dd>${esc(x.notes)}</dd></div>` : ''}
-        </dl></li>`).join('')}</ul>
-      <dl class="hk-cart-line__meta"><div><dt>Packaging</dt><dd>${esc(g.packaging.included)} (included)</dd></div><div><dt>Configuration</dt><dd class="hk-num" data-proto>${esc(g.config)}</dd></div></dl>
-    </details>`;
+    // D-531: each included product keeps its own titled group of attributes; the toggle is drawn by cart.js
+    return g.items.map((x) => HK.attrsHTML([
+      { label: 'Quantity', value: `${num(x.pieces)} ${x.pieces === 1 ? 'piece' : 'pieces'}${x.qtyPerSet > 1 ? ` (${x.qtyPerSet} per set)` : ''}` },
+      x.colours.length ? { label: 'Colour', colours: x.colours.map((c) => ({ id: c.colour, label: c.label, note: x.colours.length > 1 ? num(c.qty) : '' })) } : null,
+      ...(x.branded && x.areas ? x.areas.map((p) => ({ label: p.label, value: [p.methodLabel, p.sizeLabel, p.modeLabel].filter(Boolean).join(' · '), note: p.art.complete ? p.art.text : x.help ? 'Design help requested' : p.art.text }))
+        : x.branded ? x.positions.map((p) => ({ label: p.label, value: [p.methodLabel, p.size, x.artwork ? '' : artText(p)].filter(Boolean).join(' · ') }))
+          : [{ label: 'Branding', value: x.role === 'packaging' && !x.positions.length ? 'Included packaging' : 'Unbranded' }]),
+      x.branded && x.artwork && !x.areas ? { label: 'Artwork', value: artText(x.artwork) } : null,
+      x.notes ? { label: 'Instructions', value: x.notes } : null,
+    ], { title: x.name, code: x.sku })).join('') + HK.attrsHTML([
+      { label: 'Packaging', value: `${g.packaging.included} (included)` },
+      { label: 'Configuration', value: g.config, attrs: 'class="hk-num" data-proto' },
+    ]);
   }
   /* Issues of a gift set line at its current quantity (cart quantity changes, brief §25.4) */
   function cartIssues(l) {
