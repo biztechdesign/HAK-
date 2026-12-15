@@ -72,6 +72,16 @@
   --hk-cat-5-bg: color-mix(in srgb, color-mix(in srgb, var(--hk-indigo-100) 60%, var(--hk-red-50)) 65%, var(--hk-neutral-0)); --hk-cat-5-line: color-mix(in srgb, var(--hk-indigo-200) 50%, var(--hk-red-50)); --hk-cat-5-icon: color-mix(in srgb, var(--hk-indigo-400) 70%, var(--hk-red-600));
   --hk-cat-6-bg: var(--hk-amber-50); --hk-cat-6-line: color-mix(in srgb, var(--hk-amber-200) 55%, var(--hk-amber-50)); --hk-cat-6-icon: var(--hk-amber-600);
 
+  /* Main category colour codes (client, 15 Dec 2026, D-499): exact values, used only to identify a category
+     (icon discs, main category row, category tab borders), never for text or buttons. "on" = icon colour on top. */
+  --hk-category-gadgets: #9B4722;      --hk-category-gadgets-on: var(--hk-neutral-0);      /* 6.3:1 */
+  --hk-category-drinkware: #3277BC;    --hk-category-drinkware-on: var(--hk-neutral-0);    /* 4.7:1 */
+  --hk-category-stationery: #8BCA84;   --hk-category-stationery-on: var(--hk-indigo-800);
+  --hk-category-apparel: #EE9E69;      --hk-category-apparel-on: var(--hk-indigo-800);
+  --hk-category-gift-sets: #F2BC1A;    --hk-category-gift-sets-on: var(--hk-indigo-800);
+  --hk-category-promotional: #AE99C8;  --hk-category-promotional-on: var(--hk-indigo-800);
+  --hk-category-bags: #B2B3B4;         --hk-category-bags-on: var(--hk-indigo-800);
+
   /* Third-party brand colours — the only non-HAK colours allowed (D-143) */
   --hk-color-whatsapp: #25D366;
   --hk-color-whatsapp-hover: #1EBE5A;
@@ -84,6 +94,11 @@
   --hk-badge-limited-bg: var(--hk-amber-800);     --hk-badge-limited-text: var(--hk-neutral-0);
   --hk-badge-out-bg: var(--hk-neutral-700);       --hk-badge-out-text: var(--hk-neutral-0);
   --hk-badge-exclusive-bg: var(--hk-indigo-800);  --hk-badge-exclusive-text: var(--hk-neutral-0);
+  /* D-484: commercial tags on product cards are folded ribbons (client reference): background, text and the darker fold */
+  --hk-badge-new-ribbon: #E8AE32;  --hk-badge-new-ribbon-text: var(--hk-indigo-800); --hk-badge-new-ribbon-fold: #9C6A0C;
+  --hk-badge-bestseller-ribbon: var(--hk-indigo-500); --hk-badge-bestseller-ribbon-text: var(--hk-neutral-0); --hk-badge-bestseller-ribbon-fold: var(--hk-indigo-800);
+  --hk-badge-clearance-ribbon: var(--hk-orange-700); --hk-badge-clearance-ribbon-text: var(--hk-neutral-0); --hk-badge-clearance-ribbon-fold: var(--hk-orange-900);
+  --hk-badge-outlet-ribbon: #0F6E5F; --hk-badge-outlet-ribbon-text: var(--hk-neutral-0); --hk-badge-outlet-ribbon-fold: #08443A;
 
   /* Functional */
   --hk-green-50:  #EDF7F0;
@@ -149,6 +164,8 @@
   --hk-tracking-h1: -0.005em;
   --hk-tracking-h2: 0;
   --hk-tracking-normal: 0;
+  --hk-tracking-price: -0.01em;    /* D-474: prices and money figures */
+  --hk-tracking-price-lg: -0.02em; /* D-474: large totals (h3 and up) */
   --hk-tracking-caps: 0.04em; /* only for rare short labels; avoid uppercase */
 
   /* Spacing — 8-point foundation with 2/4/12/20 fine steps */

@@ -1,0 +1,624 @@
+/* ==========================================================================
+   HAK Plus — Sign in and registration (v2.63.0, D-316, D-319)
+   Scope: HAK Document 12 §3.1–3.6 (customer types, registration, guests,
+   agents), Appendix B.1 (corporate form), B.2 (reseller form) and B.3 (UAE
+   delivery zones). HAK Figma frames "Login Page", "Customer Account
+   Application Type" and the personal, distributor and corporate account
+   forms as a layout reference, adapted to our system.
+   Tokens only. Reuses the cart/checkout frame (.hk-flow, .hk-ck-step,
+   .hk-steps-ind--nav, .hk-ck-review, checkout.css), .hk-rcard, the floating
+   field, .hk-check, .hk-file, .hk-alert, .hk-checklist, .hk-usp-panel and
+   .hk-order__done. New reusable pieces (component-guidelines.md v2.60.0):
+   .hk-auth (sign-in layout), .hk-field__reveal, .hk-check-grid, .hk-repeat,
+   .hk-next-steps.
+   ========================================================================== */
+
+/* Sign-in layout: form card + navy benefits panel ------------------------- */
+.hk-auth { display: grid; gap: var(--hk-space-6); grid-template-columns: minmax(0, 1fr); align-items: start; margin-block-start: var(--hk-space-6); }
+/* D-319: card, help card and panel read as one group; less space before the benefits strip */
+.hk-auth > .hk-flow__main { gap: var(--hk-space-4); }
+.hk-page-login .hk-flow { padding-block-end: var(--hk-space-12); }
+@media (min-width: 1024px) { .hk-auth { grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: var(--hk-space-8); } }
+@media (min-width: 1440px) { .hk-auth { grid-template-columns: minmax(0, 32rem) minmax(0, 1fr); } }
+.hk-auth__card { display: grid; gap: var(--hk-space-6); align-content: start; padding: var(--hk-space-6) var(--hk-space-5); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); }
+@media (min-width: 640px) { .hk-auth__card { padding: var(--hk-space-8); } }
+.hk-auth__title { margin: 0; color: var(--hk-indigo-800); }
+.hk-auth__text { margin: var(--hk-space-2) 0 0; font-size: var(--hk-text-body); color: var(--hk-color-text-secondary); }
+.hk-auth__form { display: grid; gap: var(--hk-space-4); }
+.hk-auth__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--hk-space-4); margin-block: calc(var(--hk-space-1) * -1); }
+.hk-auth__row .hk-check { min-block-size: var(--hk-touch-target); align-items: center; }
+.hk-auth__form .hk-btn[type='submit'] { margin-block-start: var(--hk-space-1); }
+.hk-auth__note { margin-block-start: var(--hk-space-1); }
+.hk-auth__forgot { min-block-size: var(--hk-touch-target); padding: 0; border: 0; background: none; font: inherit; font-size: var(--hk-text-body-sm); cursor: pointer; }
+.hk-auth__form .hk-btn[type='submit'] { inline-size: 100%; }
+.hk-auth__alt { display: grid; gap: var(--hk-space-4); padding-block-start: var(--hk-space-6); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-auth__alt p { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+/* Create an account (secondary button) then Register as a reseller (text link with arrow): never equal to Sign in */
+.hk-auth__alt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-3) var(--hk-space-6); }
+.hk-auth__alt-actions .hk-btn { flex: 0 1 auto; }
+@media (max-width: 479px) { .hk-auth__alt-actions .hk-btn { flex: 1 1 100%; } }
+.hk-auth__panel { display: grid; gap: var(--hk-space-6); align-content: start; padding: var(--hk-space-6); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-brand-deep); color: var(--hk-neutral-0); }
+@media (min-width: 640px) { .hk-auth__panel { padding: var(--hk-space-8); } }
+.hk-auth__panel-title { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h3); font-weight: var(--hk-weight-semibold); color: var(--hk-neutral-0); }
+.hk-auth__panel-text { margin: var(--hk-space-2) 0 0; color: var(--hk-indigo-100); max-inline-size: 36rem; }
+.hk-auth__groups { display: grid; gap: var(--hk-space-6) var(--hk-space-8); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 640px) { .hk-auth__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hk-auth__group-title { margin: 0 0 var(--hk-space-4); font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-neutral-0); }
+/* Benefit rows (D-319): thin indigo-tint ticks, secondary to the labels (not the orange checklist icon) */
+.hk-auth__list { gap: var(--hk-space-3); }
+.hk-auth__list li { align-items: flex-start; gap: var(--hk-space-2); font-weight: var(--hk-weight-regular); line-height: 1.45; color: var(--hk-indigo-50, var(--hk-neutral-0)); }
+.hk-auth__list .material-symbols-rounded { flex: none; font-size: 18px; line-height: 1.1; color: var(--hk-indigo-200, var(--hk-indigo-100)); }
+.hk-auth__panel-foot .material-symbols-rounded { flex: none; font-size: 18px; line-height: 1.2; color: var(--hk-indigo-200, var(--hk-indigo-100)); }
+.hk-auth__panel-foot { display: flex; align-items: flex-start; gap: var(--hk-space-2); margin: var(--hk-space-2) 0 0; padding-block-start: var(--hk-space-5); border-block-start: var(--hk-border-1) solid rgba(255, 255, 255, 0.2); font-size: var(--hk-text-body-sm); color: var(--hk-indigo-100); }
+
+/* Password field: floating label + show/hide button at the inline end ---- */
+.hk-field--reveal .hk-input { padding-inline-end: calc(var(--hk-touch-target) + var(--hk-space-1)); }
+.hk-field__reveal { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; display: grid; place-items: center; inline-size: var(--hk-touch-target); block-size: calc(var(--hk-input-h) - 4px); border: 0; border-radius: var(--hk-input-radius); background: transparent; color: var(--hk-color-text-secondary); cursor: pointer; }
+.hk-field__reveal:hover { color: var(--hk-color-text-primary); background: var(--hk-color-interactive-hover); }
+.hk-field__reveal:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 0; }
+
+/* Checkbox group (multi-select options from the forms) -------------------- */
+.hk-check-grid { display: grid; gap: var(--hk-space-1) var(--hk-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+
+.hk-check-grid--inline { display: flex; flex-wrap: wrap; gap: var(--hk-space-1) var(--hk-space-6); }
+fieldset.hk-field { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+fieldset.hk-field > legend.hk-label { margin-block-end: var(--hk-space-2); padding: 0; }
+/* Conditional wrapper inside a form grid: its fields join the parent grid */
+.hk-rg-if { display: contents; }
+@media (min-width: 640px) { .hk-form-grid > .hk-rg-if > .hk-span-full { grid-column: 1 / -1; } }
+
+/* Repeatable group ("Add another"): one bordered item per entry ---------- */
+.hk-repeat { display: grid; gap: var(--hk-space-4); }
+.hk-repeat__list { display: grid; gap: var(--hk-space-4); margin: 0; padding: 0; list-style: none; }
+.hk-repeat__item { display: grid; gap: var(--hk-space-4); padding-block-start: var(--hk-space-4); border-block-start: var(--hk-border-1) solid var(--hk-color-border); } /* D-464: divider, not a box inside the step card; fields align with the form */
+.hk-repeat__head { display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-3); }
+.hk-repeat__title { margin: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-repeat__remove { display: inline-flex; align-items: center; gap: var(--hk-space-1); min-block-size: var(--hk-touch-target); padding-inline: var(--hk-space-2); border: 0; border-radius: var(--hk-radius-sm); background: transparent; font: inherit; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); cursor: pointer; }
+.hk-repeat__remove:hover { color: var(--hk-color-text-primary); background: var(--hk-color-interactive-hover); }
+.hk-repeat__remove:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-repeat__item:only-child .hk-repeat__remove { display: none; }
+.hk-repeat__add { justify-self: start; }
+/* D-464: questions with their own radio rows stack in one column so long labels never misalign the rows */
+.hk-form-grid.hk-form-grid--stack { grid-template-columns: minmax(0, 1fr); }
+
+/* What happens next: numbered list in the aside -------------------------- */
+.hk-next-steps { display: grid; gap: var(--hk-space-4); margin: 0; padding: 0; list-style: none; counter-reset: hk-next; }
+.hk-next-steps li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: var(--hk-space-3); counter-increment: hk-next; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-next-steps li::before { content: counter(hk-next); display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border: var(--hk-border-1) solid var(--hk-color-action-primary); border-radius: var(--hk-radius-full); background: var(--hk-color-surface); color: var(--hk-color-text-brand); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); line-height: 1; font-variant-numeric: tabular-nums; } /* D-322 */
+.hk-next-steps strong { display: block; color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
+.hk-next-steps li[hidden] { display: none; }
+
+/* Registration: account-type cards carry a larger icon ------------------- */
+.hk-rg-types .hk-rcard__title .material-symbols-rounded { font-size: 28px; color: var(--hk-color-text-brand); }
+.hk-rg-types .hk-rcard__list { grid-column: 2; margin: var(--hk-space-1) 0 0; padding: 0; list-style: none; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-rg-types .hk-rcard__list li { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: var(--hk-space-2); align-items: start; }
+.hk-rg-types .hk-rcard__list li + li { margin-block-start: 2px; }
+/* D-465: a tick instead of the bullet (user); decorative, the list items carry the meaning */
+.hk-rg-types .hk-rcard__list li::before { content: 'check'; content: 'check' / ''; font-family: 'Material Symbols Rounded'; font-size: 16px; font-weight: normal; line-height: inherit; color: var(--hk-color-success); font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; }
+/* Three cards side by side only where the main column is wide enough; stacked below */
+.hk-ck-step .hk-rg-types.hk-rcards--3 { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1280px) { .hk-ck-step .hk-rg-types.hk-rcards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ==========================================================================
+   D-324 (v2.68.0) — Sign-in hero (client mock-up). One navy panel in the page container:
+   a grid of product photos underneath (decorative), a navy wash that is solid behind the
+   intro and lighter towards the card, the intro on the start side and the sign-in card on
+   the end side. Stacked below 1024 px. Replaces the card + benefits panel of D-316/D-319.
+   ========================================================================== */
+.hk-auth-hero {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; gap: var(--hk-space-8);
+  grid-template-columns: minmax(0, 1fr); align-items: center; margin-block-start: var(--hk-space-4);
+  padding: var(--hk-space-8) var(--hk-space-4); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-brand-deep);
+}
+@media (min-width: 640px) { .hk-auth-hero { padding: var(--hk-space-10) var(--hk-space-8); } }
+@media (min-width: 1024px) {
+  .hk-auth-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: var(--hk-space-12); min-block-size: 40rem; padding: var(--hk-space-12) var(--hk-space-14); }
+}
+@media (min-width: 1440px) { .hk-auth-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); } }
+
+/* Photo mosaic underneath (D-326): five high-resolution HAK Plus lifestyle photos, cropped to fill; decorative, so no text alternative */
+.hk-auth-hero__media { position: absolute; inset: 0; z-index: -1; }
+.hk-auth-hero__grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); grid-template-areas: "a b" "a c" "d e"; gap: var(--hk-space-2);
+  block-size: 100%; margin: 0; padding: 0; list-style: none;
+}
+@media (min-width: 1024px) { .hk-auth-hero__grid { grid-template-columns: 1.1fr 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); grid-template-areas: "a b c" "a d e"; } }
+.hk-auth-hero__grid li { min-block-size: 0; overflow: hidden; }
+.hk-auth-hero__grid li:nth-child(1) { grid-area: a; } .hk-auth-hero__grid li:nth-child(2) { grid-area: b; } .hk-auth-hero__grid li:nth-child(3) { grid-area: c; } .hk-auth-hero__grid li:nth-child(4) { grid-area: d; } .hk-auth-hero__grid li:nth-child(5) { grid-area: e; }
+.hk-auth-hero__grid img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+/* Navy wash: solid behind the intro, the products show through towards the card */
+.hk-auth-hero__media::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--hk-color-bg-brand-deep) 96%, transparent), color-mix(in srgb, var(--hk-color-bg-brand-deep) 90%, transparent));
+}
+@media (min-width: 1024px) {
+  .hk-auth-hero__media::after {
+    background: linear-gradient(to right, var(--hk-color-bg-brand-deep) 0%, color-mix(in srgb, var(--hk-color-bg-brand-deep) 96%, transparent) 50%, color-mix(in srgb, var(--hk-color-bg-brand-deep) 86%, transparent) 100%);
+  }
+  [dir='rtl'] .hk-auth-hero__media::after {
+    background: linear-gradient(to left, var(--hk-color-bg-brand-deep) 0%, color-mix(in srgb, var(--hk-color-bg-brand-deep) 96%, transparent) 50%, color-mix(in srgb, var(--hk-color-bg-brand-deep) 86%, transparent) 100%);
+  }
+}
+
+.hk-auth-hero__intro { display: grid; gap: var(--hk-space-4); max-inline-size: 36rem; color: var(--hk-neutral-0); }
+.hk-auth-hero__title { margin: 0; font-family: var(--hk-font-heading); font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem); font-weight: var(--hk-weight-bold); line-height: 1.05; letter-spacing: -0.02em; color: var(--hk-neutral-0); }
+.hk-auth-hero__text { margin: 0; font-size: var(--hk-text-body-lg); line-height: 1.55; color: var(--hk-indigo-50, var(--hk-neutral-0)); }
+.hk-auth-hero__note { margin: var(--hk-space-4) 0 0; font-size: var(--hk-text-body-sm); line-height: 1.55; color: var(--hk-indigo-100); }
+
+/* Card on the hero: no border, a soft shadow lifts it off the photos */
+.hk-auth-hero__card { border: 0; box-shadow: var(--hk-shadow-5); }
+/* The card comes first in the markup (the H1 and the task lead on phones); on wide screens it moves to the end column */
+@media (min-width: 1024px) { .hk-auth-hero__card { grid-column: 2; grid-row: 1; } .hk-auth-hero__intro { grid-column: 1; grid-row: 1; } }
+/* Phones and tablets: one centred column, the card no wider than on desktop */
+@media (max-width: 1023px) { .hk-auth-hero { justify-items: center; } .hk-auth-hero__card, .hk-auth-hero__intro { inline-size: 100%; max-inline-size: 32rem; } }
+
+/* Company agents (Doc 12 §3.4): one quiet line under Sign in (D-325) */
+.hk-auth__agent { display: flex; align-items: flex-start; gap: var(--hk-space-2); margin: 0; font-size: var(--hk-text-body-sm); line-height: 1.5; color: var(--hk-color-text-secondary); }
+.hk-auth__agent .material-symbols-rounded { flex: none; font-size: 18px; line-height: 1.25; color: var(--hk-color-text-brand); }
+
+/* New account: two equal buttons; Trouble signing in as one compact line under them */
+.hk-auth__alt-actions--pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hk-space-3); }
+.hk-auth__alt-actions--pair .hk-btn { inline-size: 100%; padding-inline: var(--hk-space-3); }
+@media (max-width: 479px) { .hk-auth__alt-actions--pair { grid-template-columns: minmax(0, 1fr); } }
+.hk-auth-hero__card .hk-assist { inline-size: 100%; max-inline-size: none; align-items: center; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.hk-auth-hero__card .hk-assist .hk-giftmate--avatar { inline-size: 2.5rem; block-size: 2.5rem; }
+.hk-auth-hero__card .hk-assist__body { flex: 1 1 auto; display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--hk-space-2); }
+.hk-auth-hero__card .hk-assist__title { margin: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-regular); color: var(--hk-color-text-secondary); }
+.hk-auth-hero__card .hk-assist__cta { margin: 0; font-size: var(--hk-text-body-sm); }
+
+/* Account benefits on the hero (D-325, client mock-up): two translucent cards; reseller and corporate
+   adds an orange top edge and plus marks. Content from Doc 12 §3.1, §3.4, §3.6. */
+.hk-auth-perks { display: grid; gap: var(--hk-space-4); grid-template-columns: minmax(0, 1fr); margin-block-start: var(--hk-space-4); }
+@media (min-width: 640px) { .hk-auth-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hk-auth-perks__card { display: grid; align-content: start; gap: var(--hk-space-3); padding: var(--hk-space-5); border: var(--hk-border-1) solid rgba(255, 255, 255, 0.14); border-radius: var(--hk-radius-lg); background: color-mix(in srgb, var(--hk-color-bg-brand-deep) 90%, var(--hk-neutral-0)); }
+.hk-auth-perks__card--trade { border-block-start: 3px solid var(--hk-orange-400, var(--hk-orange-500)); }
+.hk-auth-perks__title { margin: 0; padding-block-end: var(--hk-space-3); border-block-end: var(--hk-border-1) solid rgba(255, 255, 255, 0.14); font-family: var(--hk-font-heading); font-size: var(--hk-text-body-lg); font-weight: var(--hk-weight-semibold); line-height: 1.3; color: var(--hk-neutral-0); }
+.hk-auth-perks__lead { margin: 0; font-size: var(--hk-text-caption); color: var(--hk-indigo-100); }
+.hk-auth-perks__list { display: grid; gap: var(--hk-space-3); margin: 0; padding: 0; list-style: none; }
+.hk-auth-perks__list li { display: flex; align-items: flex-start; gap: var(--hk-space-3); font-size: var(--hk-text-body-sm); line-height: 1.4; color: var(--hk-indigo-50, var(--hk-neutral-0)); }
+.hk-auth-perks__list .material-symbols-rounded { flex: none; font-size: 20px; line-height: 1; color: var(--hk-indigo-200, var(--hk-indigo-100)); }
+.hk-auth-perks__card--trade .hk-auth-perks__list .material-symbols-rounded { color: var(--hk-orange-400, var(--hk-orange-500)); }
+.hk-auth-perks__foot { margin: var(--hk-space-1) 0 0; font-size: var(--hk-text-caption); color: var(--hk-indigo-100); }
+@media (min-width: 1024px) { .hk-auth-hero__intro { max-inline-size: 40rem; } }
+
+/* D-331: Doc 12 gaps. Guest link under the sign-in actions; related companies list and map pin on registration */
+.hk-auth__guest { margin: var(--hk-space-3) 0 0; text-align: center; }
+.hk-rg-related { display: grid; gap: var(--hk-space-2); }
+.hk-rg-related > .hk-label { margin: 0; }
+.hk-rg-locate { display: grid; align-content: start; justify-items: start; gap: var(--hk-space-1); }
+.hk-rg-locate .hk-help { margin: 0; }
+
+/* ==========================================================================
+   My Account area (v2.77.0, D-336): account.html, concepts.html, choice-concepts.html
+   Scope: Doc 12 §3.4, §3.6, §10.3, §12.1; BRD 11.0 §6.4; Technical Scope V1.0.4
+   "Save Concept Flow" and "White-Label Toggle". HAK Figma account frames as a
+   layout reference, in brand styling (indigo actions, no green buttons).
+   Reuses .hk-flow, .hk-flow__grid, .hk-order-sum, .hk-cost, .hk-tiers--static,
+   .hk-badge, .hk-filter-chip, .hk-input-group, .hk-media--contain, .hk-empty,
+   .hk-checklist, .hk-alert, .hk-rcard and HK.assistHTML.
+   ========================================================================== */
+.hk-acct { display: grid; gap: var(--hk-space-6); grid-template-columns: minmax(0, 1fr); align-items: start; margin-block-start: var(--hk-space-4); }
+.hk-acct__side, .hk-acct__main { display: grid; gap: var(--hk-space-6); min-inline-size: 0; align-content: start; }
+@media (min-width: 1024px) {
+  .hk-acct { grid-template-columns: 16rem minmax(0, 1fr); gap: var(--hk-space-8); }
+  .hk-acct__side { position: sticky; inset-block-start: calc(var(--hk-header-h) + var(--hk-space-6)); }
+}
+@media (min-width: 1440px) { .hk-acct { grid-template-columns: 17.5rem minmax(0, 1fr); gap: var(--hk-space-10); } }
+
+/* Account navigation: a card on wide screens, a disclosure on phones and tablets */
+.hk-acct-nav { border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); overflow: hidden; }
+.hk-acct-nav__toggle { display: flex; align-items: center; gap: var(--hk-space-2); min-block-size: var(--hk-touch-target); padding: var(--hk-space-3) var(--hk-space-4); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); cursor: pointer; list-style: none; }
+.hk-acct-nav__toggle::-webkit-details-marker { display: none; }
+.hk-acct-nav__chev { margin-inline-start: auto; transition: transform var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-acct-nav[open] .hk-acct-nav__chev { transform: rotate(180deg); }
+.hk-acct-nav__body { padding: 0 0 var(--hk-space-3); } /* D-429: links run to the menu edge */
+.hk-acct-nav__title { margin: var(--hk-space-4) var(--hk-space-6) var(--hk-space-1); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-muted); }
+.hk-acct-nav__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.hk-acct-nav__list--end { margin: var(--hk-space-3) var(--hk-space-3) 0; padding-block-start: var(--hk-space-3); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-acct-nav__link { position: relative; display: flex; align-items: center; gap: var(--hk-space-3); min-block-size: 2.5rem; padding: var(--hk-space-2) var(--hk-space-6); border-radius: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); text-decoration: none; }
+.hk-acct-nav__link .material-symbols-rounded { font-size: 20px; color: var(--hk-color-text-muted); }
+.hk-acct-nav__link:hover { background: var(--hk-color-interactive-hover); color: var(--hk-color-text-primary); }
+.hk-acct-nav__link[aria-current='page'] { background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand); font-weight: var(--hk-weight-semibold); }
+.hk-acct-nav__link[aria-current='page'] .material-symbols-rounded { color: var(--hk-color-text-brand); }
+.hk-acct-nav__link[aria-current='page']::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 4px; background: var(--hk-color-action-primary); } /* D-429: full height, on the menu edge */
+.hk-acct-nav__link:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: calc(-1 * var(--hk-focus-ring-width)); }
+@media (min-width: 1024px) {
+  .hk-acct-nav__toggle { display: none; }
+  .hk-acct-nav__body { padding-block-start: var(--hk-space-1); }
+}
+
+/* Cards and sections */
+.hk-acct-card { display: grid; gap: var(--hk-space-4); padding: var(--hk-space-5); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); min-inline-size: 0; }
+@media (min-width: 768px) { .hk-acct-card { padding: var(--hk-space-6); } }
+.hk-acct-sec { display: grid; gap: var(--hk-space-4); min-inline-size: 0; }
+.hk-acct-sec__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-4); }
+.hk-acct-sec__title { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h5); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-acct-sec__text { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-acct-sec__head + .hk-acct-sec__text { margin-block-start: calc(-1 * var(--hk-space-2)); }
+.hk-acct-head { margin-block: 0; }
+.hk-acct-head.hk-flow__head--split { align-items: center; row-gap: var(--hk-space-2); }
+.hk-acct-head__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-2); margin: var(--hk-space-2) 0 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+
+/* Overview: account header */
+.hk-acct-hero { display: flex; align-items: center; gap: var(--hk-space-4); padding: var(--hk-space-5); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-brand-soft); }
+@media (min-width: 768px) { .hk-acct-hero { gap: var(--hk-space-6); padding: var(--hk-space-6) var(--hk-space-8); } }
+.hk-acct-hero__logo { display: grid; place-items: center; flex: none; inline-size: 4rem; block-size: 4rem; border-radius: var(--hk-radius-full); /* D-454: circular avatar */ background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); font-family: var(--hk-font-heading); font-size: var(--hk-text-h4); font-weight: var(--hk-weight-semibold); }
+.hk-acct-hero__text { display: grid; gap: var(--hk-space-1); min-inline-size: 0; }
+.hk-acct-hero__company { margin: 0; font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-acct-hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-2); margin: var(--hk-space-1) 0 0; }
+.hk-acct-hero__meta-text { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+
+/* Overview: quick actions */
+.hk-acct-quick { display: grid; gap: var(--hk-space-3); grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.hk-acct-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* D-429: vertical cards, 2 → 3 → one row of 5 */
+@media (min-width: 768px) { .hk-acct-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .hk-acct-quick { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.hk-acct-quick__item { display: flex; flex-direction: column; align-items: flex-start; gap: var(--hk-space-3); block-size: 100%; padding: var(--hk-space-5) var(--hk-space-4) var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); color: var(--hk-color-text-primary); text-decoration: none; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard), background-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-acct-quick__item > .material-symbols-rounded:first-child { display: grid; place-items: center; flex: none; block-size: 2.75rem; inline-size: calc(2.75rem * var(--hk-hex-ratio)); background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand); font-size: 22px;
+  -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat; } /* D-345: decorative icon tile in the brand hexagon (--hk-hex) */
+.hk-acct-quick__item:hover > .material-symbols-rounded:first-child { background: var(--hk-indigo-100); }
+.hk-acct-quick__item > span:not(.material-symbols-rounded) { display: grid; gap: 2px; flex: 1; min-inline-size: 0; }
+.hk-acct-quick__item strong { font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); }
+.hk-acct-quick__item small { font-size: var(--hk-text-caption); line-height: 1.45; color: var(--hk-color-text-secondary); }
+.hk-acct-quick__go { align-self: flex-end; margin-block-start: auto; font-size: 20px; color: var(--hk-color-text-muted); }
+.hk-acct-quick__item:hover { border-color: var(--hk-color-border-interactive); background: var(--hk-color-interactive-hover-brand); }
+.hk-acct-quick__item:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+
+/* Tables (on .hk-tiers--static). D-344: one table language for the account area: explicit Actions
+   heading, numbers end-aligned, dates secondary, fixed thumbnail, one actions grid so the primary action
+   and Delete sit in the same place on every row. Rows stack into cards in narrow containers (below). */
+.hk-acct-table { min-inline-size: 40rem; }
+.hk-acct-table thead th { font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); background: var(--hk-color-bg-alt); }
+.hk-acct-table th, .hk-acct-table td { padding: var(--hk-space-3); }
+.hk-acct-table tbody th, .hk-acct-table tbody td { vertical-align: middle; border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-acct-table tbody th { font-weight: var(--hk-weight-medium); }
+.hk-acct-table small { color: var(--hk-color-text-muted); font-size: var(--hk-text-caption); }
+.hk-acct-table .is-num { text-align: end; font-variant-numeric: tabular-nums; }
+.hk-acct-table td.is-date { color: var(--hk-color-text-secondary); }
+.hk-tiers--static.hk-acct-table th:first-child:not(.hk-acct-table__pick) { inline-size: auto; }
+.hk-acct-table__pick { inline-size: 3rem; padding-inline-end: 0 !important; }
+.hk-acct-table__config > span > span, .hk-acct-table__config > span > small { display: block; }
+.hk-acct-table__config { white-space: normal; min-inline-size: 8rem; }
+.hk-acct-table__state > span { display: grid; justify-items: start; gap: var(--hk-space-1); }
+.hk-acct-table__act { text-align: end; inline-size: 1%; padding-inline-start: var(--hk-space-5) !important; }
+.hk-acct-acts { display: grid; grid-template-columns: minmax(0, 1fr) var(--hk-touch-target); align-items: center; justify-items: start; gap: var(--hk-space-2); }
+.hk-acct-acts__delete { color: var(--hk-color-text-secondary); }
+.hk-acct-acts__delete:hover { color: var(--hk-color-error-text); }
+.hk-acct-table--concepts .hk-acct-acts { min-inline-size: 8.5rem; }
+.hk-acct-table--choices .hk-acct-acts { min-inline-size: 10.75rem; }
+.hk-acct-table tr.is-target { background: var(--hk-color-bg-brand-soft); }
+.hk-acct-pick { justify-content: center; }
+.hk-acct-pick input:disabled { background-image: linear-gradient(var(--hk-color-disabled-text), var(--hk-color-disabled-text)); background-size: 10px 2px; background-position: center; } /* ordered: a dash marks "not selectable" */
+.hk-acct-table__status { margin: 0; font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-acct-table__status:empty { display: none; }
+.hk-acct-item { display: flex; align-items: center; gap: var(--hk-space-3); min-inline-size: 12rem; color: var(--hk-color-text-primary); text-decoration: none; }
+.hk-acct-item > span:last-child { display: grid; gap: 2px; white-space: normal; }
+.hk-acct-item strong { font-weight: var(--hk-weight-semibold); }
+.hk-acct-item:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.hk-acct-item:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; border-radius: var(--hk-radius-sm); }
+.hk-acct-thumb { flex: none; inline-size: 3rem; block-size: 3rem; border-radius: var(--hk-radius-sm); }
+.hk-acct-skel .hk-skeleton--text { inline-size: 3rem; }
+.hk-acct-skel .hk-acct-item > span:last-child { gap: var(--hk-space-2); }
+/* States: no results, load error, information note */
+.hk-empty.hk-acct-noresults { padding: var(--hk-space-8) var(--hk-space-6); }
+.hk-empty.hk-acct-noresults[hidden], .hk-acct-error[hidden], .hk-acct-tools[hidden] { display: none; }
+.hk-acct-error__actions { margin-block-start: var(--hk-space-3); }
+.hk-acct-note { padding: var(--hk-space-3) var(--hk-space-4); font-size: var(--hk-text-caption); }
+.hk-acct-note > .material-symbols-rounded { font-size: 18px; color: var(--hk-color-text-muted); }
+.hk-acct-done:focus { outline: none; }
+
+/* Rows stack into compact cards when the table's container is narrow: product first, then label and
+   value pairs, then the actions. No sideways scrolling. Each table stacks at the width its columns need. */
+@container (max-width: 47.99rem) {
+  .hk-acct-table--concepts { min-inline-size: 0; }
+  .hk-acct-table--concepts thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hk-acct-table--concepts, .hk-acct-table--concepts tbody { display: block; }
+  .hk-acct-table--concepts tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--hk-space-3); padding: var(--hk-space-4) var(--hk-space-3); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+  .hk-acct-table--concepts tbody tr:first-child { border-block-start: 0; }
+  .hk-acct-table--concepts tbody th, .hk-acct-table--concepts tbody td { display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-3); padding: var(--hk-space-1) 0 !important; border: 0; white-space: normal; text-align: end; }
+  .hk-acct-table--concepts tbody th { padding-block-end: var(--hk-space-3) !important; text-align: start; }
+  .hk-acct-table--concepts tbody td[data-label]::before { content: attr(data-label); flex: none; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); text-align: start; }
+  .hk-acct-table--concepts tbody td.hk-acct-table__config, .hk-acct-table--concepts tbody td.hk-acct-table__state { align-items: flex-start; }
+  .hk-acct-table--concepts .hk-acct-table__config > span { text-align: end; }
+  .hk-acct-table--concepts .hk-acct-table__state > span { justify-items: end; }
+  .hk-acct-table--concepts .hk-acct-item { min-inline-size: 0; }
+  .hk-acct-table--concepts .hk-acct-table__config { min-inline-size: 0; }
+  .hk-acct-table--concepts tbody td > *:not(.hk-acct-acts) { min-inline-size: 0; }
+  .hk-acct-table--concepts tbody td.hk-acct-table__act { inline-size: auto; margin-block-start: var(--hk-space-2); padding-block-start: var(--hk-space-3) !important; border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle, var(--hk-color-border)); }
+  .hk-acct-table--concepts .hk-acct-acts { inline-size: 100%; min-inline-size: 0; justify-items: start; }
+  .hk-acct-table--concepts .hk-acct-skel { display: none !important; }
+  .hk-acct-table--concepts .hk-acct-skel:first-child { display: grid !important; }
+}
+@container (max-width: 57.99rem) {
+  .hk-acct-table--choices { min-inline-size: 0; }
+  .hk-acct-table--choices thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hk-acct-table--choices, .hk-acct-table--choices tbody { display: block; }
+  .hk-acct-table--choices tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--hk-space-3); padding: var(--hk-space-4) var(--hk-space-3); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+  .hk-acct-table--choices tbody tr:first-child { border-block-start: 0; }
+  .hk-acct-table--choices tbody th, .hk-acct-table--choices tbody td { display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-3); padding: var(--hk-space-1) 0 !important; border: 0; white-space: normal; text-align: end; }
+  .hk-acct-table--choices tbody th { padding-block-end: var(--hk-space-3) !important; text-align: start; }
+  .hk-acct-table--choices tbody td[data-label]::before { content: attr(data-label); flex: none; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); text-align: start; }
+  .hk-acct-table--choices tbody td.hk-acct-table__config, .hk-acct-table--choices tbody td.hk-acct-table__state { align-items: flex-start; }
+  .hk-acct-table--choices .hk-acct-table__config > span { text-align: end; }
+  .hk-acct-table--choices .hk-acct-table__state > span { justify-items: end; }
+  .hk-acct-table--choices .hk-acct-item { min-inline-size: 0; }
+  .hk-acct-table--choices .hk-acct-table__config { min-inline-size: 0; }
+  .hk-acct-table--choices tbody td > *:not(.hk-acct-acts) { min-inline-size: 0; }
+  .hk-acct-table--choices tbody td.hk-acct-table__act { inline-size: auto; margin-block-start: var(--hk-space-2); padding-block-start: var(--hk-space-3) !important; border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle, var(--hk-color-border)); }
+  .hk-acct-table--choices .hk-acct-skel { display: none !important; }
+  .hk-acct-table--choices .hk-acct-skel:first-child { display: grid !important; }
+  /* Selectable list: the checkbox sits beside the product, the details line up under the name */
+  .hk-acct-table--choices .hk-acct-acts { inline-size: 100%; min-inline-size: 0; justify-items: start; }
+  .hk-acct-table--choices tbody tr { grid-template-columns: 2rem minmax(0, 1fr); }
+  .hk-acct-table--choices tbody td.hk-acct-table__pick { grid-row: 1; grid-column: 1; inline-size: auto; align-self: start; padding-block-start: var(--hk-space-3) !important; }
+  .hk-acct-table--choices tbody tr > :not(.hk-acct-table__pick) { grid-column: 2; }
+  .hk-acct-table--choices tbody th { grid-row: 1; }
+}
+
+/* Overview: concepts at a glance */
+.hk-acct-pair { display: grid; gap: var(--hk-space-6); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1280px) { .hk-acct-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hk-acct-mini { align-content: start; }
+.hk-acct-mini__list { display: grid; margin: 0; padding: 0; list-style: none; }
+.hk-acct-mini__list li + li { border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-acct-mini__link { display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-3); padding-block: var(--hk-space-3); color: var(--hk-color-text-primary); text-decoration: none; }
+.hk-acct-mini__link > span:first-child { display: grid; gap: 2px; min-inline-size: 0; }
+.hk-acct-mini__link strong { font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); }
+.hk-acct-mini__link small { font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
+.hk-acct-mini__link:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Overview: details and addresses */
+.hk-acct-dl { display: grid; gap: var(--hk-space-3) var(--hk-space-6); grid-template-columns: minmax(0, 1fr); margin: 0; }
+@media (min-width: 640px) { .hk-acct-dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hk-acct-dl dt { font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-acct-dl dd { margin: 2px 0 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); overflow-wrap: anywhere; }
+.hk-acct-addr { display: grid; gap: var(--hk-space-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .hk-acct-addr { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hk-acct-addr__card { padding: var(--hk-space-4); border-radius: var(--hk-radius-md); background: var(--hk-color-bg-alt); }
+.hk-acct-addr__title { display: flex; align-items: center; gap: var(--hk-space-2); margin: 0 0 var(--hk-space-2); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-acct-addr__title .material-symbols-rounded { font-size: 20px; color: var(--hk-color-text-brand); }
+.hk-acct-addr__card p { margin: 0; font-size: var(--hk-text-body-sm); line-height: 1.6; color: var(--hk-color-text-secondary); }
+.hk-acct-benefits { display: grid; gap: var(--hk-space-3) var(--hk-space-6); grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.hk-acct-benefits li { display: flex; align-items: flex-start; gap: var(--hk-space-2); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-primary); }
+.hk-acct-benefits .material-symbols-rounded { flex: none; font-size: 20px; color: var(--hk-color-text-brand); }
+@media (min-width: 768px) { .hk-acct-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Concept list: search and filters */
+.hk-acct-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-3); }
+.hk-acct-tools__search { flex: 1 1 18rem; max-inline-size: 28rem; }
+.hk-acct-filter { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); }
+.hk-acct-tools .hk-filter-chip { min-block-size: var(--hk-input-h); } /* D-344: same height as the search field */
+.hk-acct-filter__count { font-weight: var(--hk-weight-regular); font-variant-numeric: tabular-nums; }
+.hk-acct-stack { display: grid; gap: var(--hk-space-6); min-inline-size: 0; }
+.hk-acct-stack[hidden] { display: none; }
+
+/* One concept: product lines */
+.hk-concept-lines { display: grid; margin: 0; padding: 0; list-style: none; }
+.hk-concept-line { display: grid; gap: var(--hk-space-3) var(--hk-space-4); grid-template-columns: 4rem minmax(0, 1fr); padding-block: var(--hk-space-5); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-concept-line:first-child { border-block-start: 0; padding-block-start: 0; }
+.hk-concept-line__media { inline-size: 4rem; border-radius: var(--hk-radius-sm); }
+.hk-concept-line__body { display: grid; gap: var(--hk-space-1); min-inline-size: 0; align-content: start; }
+.hk-concept-line__name { margin: 0; font-weight: var(--hk-weight-semibold); }
+.hk-concept-line__name small { font-size: var(--hk-text-caption); font-weight: var(--hk-weight-regular, 400); color: var(--hk-color-text-muted); }
+.hk-concept-line__spec { display: flex; align-items: center; gap: var(--hk-space-1); margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-concept-line__spec .material-symbols-rounded { font-size: 18px; color: var(--hk-color-text-muted); }
+.hk-concept-line__prices { grid-column: 2; display: grid; gap: var(--hk-space-3) var(--hk-space-6); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); margin: 0; }
+.hk-concept-line__prices dt { font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-concept-line__prices dd { margin: var(--hk-space-1) 0 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
+.hk-concept-line__prices dd small { display: block; margin-block-start: var(--hk-space-1); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-regular, 400); color: var(--hk-color-text-secondary); }
+.hk-concept-line__input { max-inline-size: 10rem; }
+.hk-concept-line__input .hk-input-group__icon { font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); }
+.hk-concept-line__actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: var(--hk-space-1); margin-inline-start: calc(-1 * var(--hk-space-3)); }
+.hk-concept-line.is-unavailable .hk-concept-line__media, .hk-concept-line.is-unavailable .hk-concept-line__name a { opacity: 0.55; }
+/* Laid out by the width of the list, not the screen (the account menu and summary share the row) */
+.hk-concept-lines { container-type: inline-size; }
+@container (min-width: 40rem) {
+  .hk-concept-line { grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 15rem); }
+  .hk-concept-line__media { inline-size: 5rem; }
+  .hk-concept-line__prices { grid-column: 3; grid-row: 1 / span 2; grid-template-columns: minmax(0, 1fr); }
+}
+/* Concept page: the summary column is narrower inside the account layout */
+.hk-acct .hk-flow__grid { grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-6); }
+@media (min-width: 1280px) { .hk-acct .hk-flow__grid { grid-template-columns: minmax(0, 1fr) 20rem; } }
+.hk-acct .hk-order-sum { grid-template-columns: minmax(0, 1fr); } /* lets the total wrap in the narrower column */
+@media (min-width: 1600px) { .hk-acct .hk-flow__grid { grid-template-columns: minmax(0, 1fr) 24rem; gap: var(--hk-space-8); } }
+.hk-acct-sum-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-3); }
+/* long labels ("Request a quotation from HAK Plus") wrap inside the narrow summary instead of overflowing at 320 px */
+.hk-acct-sum-actions .hk-btn { white-space: normal; text-align: center; }
+
+/* Your choice concepts */
+.hk-acct-stats { display: grid; gap: var(--hk-space-3); grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+/* D-344: compact cards, the number leads (dt stays first in the source for screen readers) */
+.hk-acct-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: var(--hk-space-3) var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); }
+.hk-acct-stats dt { font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
+.hk-acct-stats dd { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h4); font-weight: var(--hk-weight-semibold); line-height: 1.2; color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
+@media (max-width: 379.98px) { .hk-acct-stats { grid-template-columns: minmax(0, 1fr); } .hk-acct-stats > div { flex-direction: row-reverse; justify-content: space-between; align-items: baseline; } }
+/* Selection toolbar: select all and its helper on the start side, Order selected on the end */
+.hk-acct-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-2) var(--hk-space-4); }
+.hk-acct-bulk__text { flex: 1 1 12rem; margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-acct-bulk[hidden], .hk-acct-stats[hidden] { display: none; }
+
+/* Customer quotation printed from a concept: the reseller's cost never prints */
+.hk-concept-print { display: none; }
+@media print {
+  body.hk-printing-concept > *:not(main), body.hk-printing-concept .hk-breadcrumb, body.hk-printing-concept .hk-acct__side,
+  body.hk-printing-concept [data-concept-detail] > :not(.hk-concept-print), body.hk-printing-concept [data-concepts-list] { display: none !important; }
+  body.hk-printing-concept .hk-acct { display: block; }
+  body.hk-printing-concept .hk-concept-print { display: block; font-size: 11pt; color: #000; }
+  .hk-concept-print__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: 1rem; }
+  .hk-concept-print__head p { margin: 0; font-size: 9pt; }
+  .hk-concept-print h2 { margin: 0 0 0.25rem; font-size: 18pt; }
+  .hk-concept-print table { inline-size: 100%; margin-block: 1rem; border-collapse: collapse; }
+  .hk-concept-print th, .hk-concept-print td { padding: 0.4rem; border-block-end: 1px solid #ccc; text-align: start; vertical-align: top; }
+  .hk-concept-print tfoot th, .hk-concept-print tfoot td { font-weight: 700; border-block-end: 0; }
+}
+
+/* ==========================================================================
+   Order history (D-428): status groups as filter chips, search and date range, paged table
+   ========================================================================== */
+.hk-acct-tools--orders { align-items: flex-end; }
+.hk-acct-tools--orders .hk-field { margin: 0; }
+.hk-acct-tools__date { flex: 1 1 8rem; min-inline-size: 8rem; max-inline-size: 11rem; } /* From and To share a row on phones */
+.hk-acct-tools__msg { flex: 1 0 100%; margin: 0; }
+.hk-acct-tools__msg[hidden] { display: none; }
+.hk-acct-order { display: grid; gap: 2px; white-space: nowrap; }
+.hk-acct-order .hk-link { font-weight: var(--hk-weight-semibold); }
+.hk-acct-table--orders .hk-acct-item { min-inline-size: 10rem; }
+.hk-acct-table--orders .hk-acct-order small { display: block; }
+.hk-acct-table--orders .hk-acct-acts { grid-template-columns: max-content var(--hk-touch-target); min-inline-size: 0; }
+.hk-acct-table--orders th, .hk-acct-table--orders td { padding-inline: var(--hk-space-2); }
+.hk-acct-table--orders th:first-child, .hk-acct-table--orders td:first-child { padding-inline-start: var(--hk-space-4); }
+.hk-acct-acts__icon { color: var(--hk-color-text-secondary); }
+.hk-acct-acts__icon:hover { color: var(--hk-color-text-link); }
+.hk-acct-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-3); }
+.hk-acct-pages:not(:has(> :not([hidden]):not(:empty))) { display: none; }
+.hk-acct-pages__nav[hidden] { display: none; }
+.hk-acct-pages .hk-pagination { margin: 0; justify-content: flex-end; }
+button.hk-pagination__link { border: 0; background: none; font-family: inherit; cursor: pointer; }
+/* Rows stack into compact cards when the table's container is narrow (as concepts and choices) */
+@container (max-width: 55.99rem) {
+  .hk-acct-table--orders { min-inline-size: 0; }
+  .hk-acct-table--orders thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hk-acct-table--orders, .hk-acct-table--orders tbody { display: block; }
+  .hk-acct-table--orders tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--hk-space-3); padding: var(--hk-space-4) var(--hk-space-3); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+  .hk-acct-table--orders tbody tr:first-child { border-block-start: 0; }
+  .hk-acct-table--orders tbody th, .hk-acct-table--orders tbody td { display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-3); padding: var(--hk-space-1) 0 !important; border: 0; white-space: normal; text-align: end; }
+  .hk-acct-table--orders tbody th { padding-block-end: var(--hk-space-3) !important; text-align: start; }
+  .hk-acct-table--orders tbody td[data-label]::before { content: attr(data-label); flex: none; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); text-align: start; }
+  .hk-acct-table--orders tbody td.hk-acct-table__config, .hk-acct-table--orders tbody td.hk-acct-table__state { align-items: flex-start; }
+  .hk-acct-table--orders .hk-acct-table__config > span { text-align: end; }
+  .hk-acct-table--orders .hk-acct-table__state > span { justify-items: end; }
+  .hk-acct-table--orders .hk-acct-item { min-inline-size: 0; }
+  .hk-acct-table--orders .hk-acct-table__config { min-inline-size: 0; }
+  .hk-acct-table--orders tbody td > *:not(.hk-acct-acts) { min-inline-size: 0; }
+  .hk-acct-table--orders tbody td.hk-acct-table__act { inline-size: auto; margin-block-start: var(--hk-space-2); padding-block-start: var(--hk-space-3) !important; border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle, var(--hk-color-border)); }
+  .hk-acct-table--orders .hk-acct-acts { inline-size: 100%; min-inline-size: 0; justify-items: start; }
+  .hk-acct-table--orders .hk-acct-skel { display: none !important; }
+  .hk-acct-table--orders .hk-acct-skel:first-child { display: grid !important; }
+}
+
+/* ==========================================================================
+   Account page banner (D-429): heading on the panel with one
+   grouped product photo (categories/groups, transparent) on the end side. Decorative only.
+   ========================================================================== */
+.hk-acct-banner { position: relative; display: flex; align-items: center; gap: var(--hk-space-4) var(--hk-space-6); min-block-size: 9rem; padding: var(--hk-space-5); border-radius: var(--hk-banner-radius); background: var(--hk-color-bg-brand-soft); overflow: hidden; isolation: isolate; }
+@media (min-width: 768px) { .hk-acct-banner { padding: var(--hk-space-6) var(--hk-space-8); min-block-size: 10.5rem; } }
+.hk-acct-banner__text { display: grid; gap: var(--hk-space-2); flex: 1 1 auto; min-inline-size: 0; max-inline-size: 40rem; }
+.hk-acct-banner__text .hk-flow__sub { margin: 0; }
+.hk-acct-banner__actions { margin-block-start: var(--hk-space-2); }
+.hk-acct-banner__art { position: relative; display: none; flex: none; align-self: stretch; inline-size: 13rem; margin-block: calc(-1 * var(--hk-space-6)); margin-inline-end: calc(-1 * var(--hk-space-4)); }
+@media (min-width: 640px) { .hk-acct-banner__art { display: block; } }
+@media (min-width: 1280px) { .hk-acct-banner__art { inline-size: 16rem; } }
+/* Overview: the welcome block keeps its logo and text; the graphic sits at the end */
+.hk-acct-hero.hk-acct-banner .hk-acct-banner__art { margin-inline-start: auto; }
+
+/* v2.87.0 — Account page banner on navy (D-434): the homepage catalogue band's colours and honeycomb pattern
+   (the pattern is the shared ::before rule in components.css, catalogue + About us + this banner). Text in white,
+   no separate hexagon shapes (removed, D-435), only the pattern; buttons as the catalogue's white outline button. */
+.hk-acct-banner { background-color: var(--hk-color-bg-brand-deep); background-image: radial-gradient(60% 120% at 85% 50%, color-mix(in srgb, var(--hk-indigo-500) 55%, transparent) 0%, transparent 70%); color: var(--hk-neutral-0); }
+[dir='rtl'] .hk-acct-banner { background-image: radial-gradient(60% 120% at 15% 50%, color-mix(in srgb, var(--hk-indigo-500) 55%, transparent) 0%, transparent 70%); }
+.hk-acct-banner::before { z-index: -2; }
+.hk-acct-banner .hk-flow__title, .hk-acct-banner .hk-acct-hero__company { color: var(--hk-neutral-0); }
+.hk-acct-banner .hk-flow__sub, .hk-acct-banner .hk-acct-hero__meta-text { color: var(--hk-indigo-100); }
+.hk-acct-banner .hk-acct-hero__logo { background: var(--hk-neutral-0); color: var(--hk-color-bg-brand-deep); }
+.hk-acct-banner .hk-btn:not(.hk-btn--accent) { background: transparent; border: var(--hk-border-1) solid rgba(255, 255, 255, 0.5); color: var(--hk-neutral-0); }
+.hk-acct-banner .hk-btn:not(.hk-btn--accent):hover { background: rgba(255, 255, 255, 0.1); border-color: var(--hk-neutral-0); color: var(--hk-neutral-0); }
+.hk-acct-banner :focus-visible { outline-color: var(--hk-color-focus-ring-inverse); }
+
+/* v2.88.0 — Account banner graphic: one page-relevant Material Symbol instead of a product photo (D-436):
+   overview storefront, Order history receipt_long, Saved concepts folder_special, Your choice concepts tune.
+   Soft translucent tile on the navy, icon in indigo-100 at weight 300. Decorative (the art is aria-hidden). */
+.hk-acct-banner__art { display: none; align-self: center; inline-size: auto; margin: 0; }
+@media (min-width: 640px) { .hk-acct-banner__art { display: block; } }
+.hk-acct-hero.hk-acct-banner .hk-acct-banner__art, .hk-acct-banner__art { margin-inline-start: auto; }
+
+/* v2.89.0 — Account banner graphic: one flat page illustration (assets/images/account/*.svg, brand indigo, orange
+   and green, D-437) instead of an icon tile: overview dashboard, Order history order list and parcel, Saved concepts
+   folder of product cards, Your choice concepts configuration with swatches. Decorative; hidden below 640 px. */
+.hk-acct-banner__art { align-self: stretch; display: none; inline-size: 13rem; margin-block: calc(-1 * var(--hk-space-3)); }
+@media (min-width: 640px) { .hk-acct-banner__art { display: flex; align-items: center; justify-content: flex-end; } }
+@media (min-width: 1280px) { .hk-acct-banner__art { inline-size: 15rem; } }
+.hk-acct-banner__graphic { display: block; inline-size: 100%; block-size: auto; filter: drop-shadow(0 16px 22px rgba(16, 19, 47, 0.45)); }
+
+/* v2.90.0 — Figure cards with the brand-hexagon icon tile (D-438), the same tile as the overview quick actions (D-345).
+   Drawn as ::before so the dl keeps only dt/dd; the icon is decorative (empty alt text after the slash). */
+.hk-acct-stats > div { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'icon value' 'icon label'; align-items: center; column-gap: var(--hk-space-3); row-gap: 2px; }
+.hk-acct-stats dd { grid-area: value; align-self: end; }
+.hk-acct-stats dt { grid-area: label; align-self: start; }
+.hk-acct-stats > div::before { grid-area: icon; display: grid; place-items: center; block-size: 2.75rem; inline-size: calc(2.75rem * var(--hk-hex-ratio)); background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand);
+  font-family: 'Material Symbols Rounded'; font-size: 22px; font-weight: normal; line-height: 1; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga';
+  -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat; }
+[data-choices-summary] > div:nth-child(1)::before { content: 'tune'; content: 'tune' / ''; }
+[data-choices-summary] > div:nth-child(2)::before { content: 'pending_actions'; content: 'pending_actions' / ''; }
+[data-choices-summary] > div:nth-child(3)::before { content: 'task_alt'; content: 'task_alt' / ''; }
+.hk-acct-stats:not([data-choices-summary]) > div::before { content: none; }
+.hk-acct-stats:not([data-choices-summary]) > div { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'value' 'label'; }
+@media (max-width: 379.98px) { .hk-acct-stats > div { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'icon label value'; } .hk-acct-stats dd, .hk-acct-stats dt { align-self: center; } }
+
+/* v2.91.0 — My Account pages sit on white above the white footer: no section bottom padding, the footer's own top
+   padding is the only gap (D-439). */
+.hk-acct-page > .hk-flow { padding-block-end: 0; }
+
+/* v2.92.0 — One section header pattern on the account overview (D-440): title and one line of description grouped
+   (4 px apart), the action always an arrow link (.hk-link--editorial) on the title row at the end. */
+.hk-acct-sec__head:has(> .hk-acct-sec__heading) { align-items: flex-start; flex-wrap: wrap; } /* D-494: below 480px the action drops under the heading */
+@media (min-width: 480px) { .hk-acct-sec__head:has(> .hk-acct-sec__heading) { flex-wrap: nowrap; } }
+.hk-acct-sec__heading { display: grid; gap: var(--hk-space-1); flex: 1 1 auto; min-inline-size: 0; }
+.hk-acct-sec__heading .hk-acct-sec__title { line-height: 1.35; }
+.hk-acct-sec__heading .hk-acct-sec__text:empty { display: none; }
+.hk-acct-sec__head:has(> .hk-acct-sec__heading) > .hk-link--editorial { flex: none; margin-block-start: 1px; white-space: nowrap; }
+
+/* v2.93.0 — Account list filters (D-441): Order history's two date fields as one "Order date" range beside the search. */
+/* Order date range */
+.hk-acct-tools--orders { justify-content: flex-start; column-gap: var(--hk-space-6); }
+.hk-acct-tools--orders .hk-acct-tools__search { flex: 1 1 18rem; max-inline-size: 30rem; }
+.hk-acct-dates { flex: 0 1 auto; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.hk-acct-dates > legend { float: left; inline-size: 100%; padding: 0; margin-block-end: var(--hk-space-2); }
+[dir='rtl'] .hk-acct-dates > legend { float: right; }
+.hk-acct-dates__row { clear: both; display: flex; align-items: center; gap: var(--hk-space-2); }
+.hk-acct-dates__row .hk-input { inline-size: 10.5rem; min-inline-size: 0; }
+.hk-acct-dates__sep { flex: none; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+@media (max-width: 639.98px) { .hk-acct-dates { flex: 1 1 100%; } .hk-acct-dates__row .hk-input { flex: 1 1 0; inline-size: auto; } }
+
+/* v2.94.0 — Card header separated from its content (D-442): in a card, the section header (title, description,
+   action) sits above a full-width divider; list rows below use medium-weight titles so they read as content. */
+.hk-acct-card > .hk-acct-sec__head:has(> .hk-acct-sec__heading) { margin-inline: calc(-1 * var(--hk-space-5)); padding: 0 var(--hk-space-5) var(--hk-space-4); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+@media (min-width: 768px) { .hk-acct-card > .hk-acct-sec__head:has(> .hk-acct-sec__heading) { margin-inline: calc(-1 * var(--hk-space-6)); padding-inline: var(--hk-space-6); } }
+.hk-acct-card > .hk-acct-sec__head:has(> .hk-acct-sec__heading) + * { margin-block-start: var(--hk-space-1); }
+.hk-acct-mini__link strong { font-weight: var(--hk-weight-medium); }
+.hk-acct-mini__list li:first-child .hk-acct-mini__link { padding-block-start: 0; }
+/* D-441: cards keep one shrinkable column so the one-line filter control scrolls instead of widening the page */
+.hk-acct-card, .hk-acct-sec { grid-template-columns: minmax(0, 1fr); }
+
+/* v2.95.0 — Account list filters use the product page tabs (D-441, user): full-width .hk-tabs__list with .hk-tab buttons
+   (an underline under the chosen one), "All" first, and a neutral count badge. They stay filter buttons (aria-pressed). */
+.hk-acct-filter.hk-tabs__list { display: flex; flex-wrap: nowrap; gap: var(--hk-space-8); justify-self: stretch; inline-size: 100%; max-inline-size: none; padding: 0; border-radius: 0; background: none; overflow-x: auto; }
+@media (max-width: 767px) { .hk-acct-filter.hk-tabs__list { gap: var(--hk-space-6); } }
+.hk-acct-tools .hk-acct-filter.hk-tabs__list { flex: 1 1 100%; }
+.hk-acct-filter .hk-tab { flex: none; }
+.hk-acct-filter .hk-tab[aria-pressed='true'] { color: var(--hk-color-text-brand); }
+.hk-acct-filter .hk-tab[aria-pressed='true']::after { transform: scaleX(1); }
+.hk-acct-filter__count { display: inline-grid; place-items: center; min-inline-size: 1.5rem; block-size: 1.375rem; padding-inline: 0.4rem; border-radius: var(--hk-radius-full); background: var(--hk-color-bg-alt); color: var(--hk-color-text-secondary); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); line-height: 1; font-variant-numeric: tabular-nums; }
+.hk-acct-filter__count:empty { display: none; }
+.hk-acct-filter .hk-tab[aria-pressed='true'] .hk-acct-filter__count { background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand); }
+
+/* v2.95.0 — Card header balanced (D-442): space under the header text equals the card's top padding. */
+.hk-acct-card > .hk-acct-sec__head:has(> .hk-acct-sec__heading) { padding-block-end: var(--hk-space-5); }
+@media (min-width: 768px) { .hk-acct-card > .hk-acct-sec__head:has(> .hk-acct-sec__heading) { padding-block-end: var(--hk-space-6); } }
+.hk-acct-card > .hk-acct-sec__head:has(> .hk-acct-sec__heading) + * { margin-block-start: var(--hk-space-2); }
+
+/* v2.95.1 — Tighter card header (D-443): 16 px above and below the header text at every width. */
+.hk-acct-card:has(> .hk-acct-sec__head:first-child > .hk-acct-sec__heading) { padding-block-start: var(--hk-space-4); }
+.hk-acct-card > .hk-acct-sec__head:has(> .hk-acct-sec__heading), .hk-acct-card > .hk-acct-sec__head:has(> .hk-acct-sec__heading) { padding-block-end: var(--hk-space-4); }
+@media (min-width: 768px) { .hk-acct-card > .hk-acct-sec__head:has(> .hk-acct-sec__heading) { padding-block-end: var(--hk-space-4); } }
+
+/* v2.96.0 — Section header action is a small secondary button (D-444, user), vertically centred on the header text. */
+.hk-acct-sec__head:has(> .hk-acct-sec__heading):has(> .hk-acct-sec__action) { align-items: center; }
+.hk-acct-sec__action { flex: none; white-space: nowrap; }
+
+/* D-494: on phones the sign-in band runs edge to edge, so its card is not squeezed by two layers of padding
+   (fields were 216 px wide at 320 px) */
+@media (max-width: 479px) {
+  .hk-container > .hk-auth-hero { margin-inline: calc(-1 * var(--hk-page-gutter)); padding-inline: var(--hk-page-gutter); border-radius: 0; }
+  .hk-auth-hero__card { padding-inline: var(--hk-space-4); }
+}

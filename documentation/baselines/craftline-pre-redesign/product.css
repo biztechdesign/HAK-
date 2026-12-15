@@ -1,0 +1,1196 @@
+/* ==========================================================================
+   HAK Plus — Product detail components (v2.14.0, D-217 to D-224)
+   Shared by the standard catalogue template and the configurable template.
+   Built on the approved system: tokens, buttons, fields, swatches, stepper,
+   tabs, alerts, dialogs and product card v5. Tokens only; logical properties
+   so the page mirrors for Arabic. No new global tokens.
+   ========================================================================== */
+
+main.hk-pdp-page > section + section { margin-block-start: 0; }
+.hk-pdp-page .hk-breadcrumb { margin-block: var(--hk-space-5) var(--hk-space-6); }
+
+/* 01 Layout: one shell for every product (v2.16.0, D-232) ------------
+   Mobile: identity, gallery, purchase. Desktop: gallery column (sticky, with
+   the shared wishlist / compare / share row) beside identity and purchase. */
+.hk-pdp { padding-block-end: var(--hk-space-12); }
+.hk-pdp__grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'id' 'media' 'buy'; gap: var(--hk-space-6); align-items: start; }
+.hk-pdp__grid > * { min-inline-size: 0; }
+.hk-pdp__id { grid-area: id; }
+.hk-pdp__media { grid-area: media; display: grid; gap: var(--hk-space-3); }
+.hk-pdp__buy { grid-area: buy; }
+@media (min-width: 1024px) {
+  .hk-pdp__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-areas: 'media id' 'media buy'; grid-template-rows: auto 1fr; column-gap: var(--hk-space-12); row-gap: var(--hk-space-8); }
+  /* Sticky inside its grid area only: releases at the end of the purchase column; no nested scrolling (brief §6) */
+  .hk-pdp__media { position: sticky; inset-block-start: calc(var(--hk-header-h) + 3rem + var(--hk-space-6)); align-self: start; }
+}
+/* D-357 (replaces the D-271 height cap): the gallery always fills its column. It stays sticky only while the
+   image and thumbnails fit under the header; when they don't (short laptop windows), product.js adds
+   .is-unpinned and the gallery scrolls with the page, so nothing is ever hidden below the fold. */
+@media (min-width: 1024px) { .hk-pdp__media.is-unpinned { position: static; } }
+@media (min-width: 1280px) { .hk-pdp__grid { column-gap: var(--hk-space-16); } }
+
+/* 02 Product identity --------------------------------------------------- */
+.hk-pdp-id__cat { display: inline-flex; margin-block-end: var(--hk-space-2); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-link); text-decoration: none; }
+.hk-pdp-id__cat:hover { color: var(--hk-color-text-link-hover); text-decoration: underline; }
+.hk-pdp-id__title { margin: 0; color: var(--hk-indigo-800); text-wrap: balance; }
+.hk-pdp-id__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-2) var(--hk-space-4); margin-block-start: var(--hk-space-3); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
+.hk-pdp-id__meta .hk-stock { font-size: var(--hk-text-body-sm); }
+.hk-pdp-id__sku { font-variant-numeric: tabular-nums; }
+.hk-pdp-id__summary { margin: var(--hk-space-4) 0 0; max-inline-size: 38rem; font-size: var(--hk-text-body); line-height: var(--hk-leading-body); color: var(--hk-color-text-secondary); }
+
+/* 03 Gallery (shared) --------------------------------------------------- */
+/* Single-column grids: let content shrink instead of widening the page (2.14.7). */
+.hk-gallery, .hk-buy, .hk-buy__brand, .hk-cost, .hk-qty-custom, .hk-size-split, .hk-upload, .hk-delivery, .hk-delivery__address, .hk-order, .hk-estimate { grid-template-columns: minmax(0, 1fr); }
+.hk-gallery { display: grid; gap: var(--hk-space-3); }
+.hk-gallery__stage { position: relative; aspect-ratio: 1; border-radius: var(--hk-banner-radius); background: var(--hk-neutral-50); overflow: hidden; }
+.hk-gallery__track { display: flex; block-size: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.hk-gallery__track::-webkit-scrollbar { display: none; }
+.hk-gallery__slide { position: relative; flex: 0 0 100%; block-size: 100%; scroll-snap-align: center; overflow: hidden; }
+.hk-gallery__slide img { inline-size: 100%; block-size: 100%; object-fit: contain; padding: 8%; mix-blend-mode: multiply; transition: transform var(--hk-duration-standard) var(--hk-ease-standard); }
+.hk-gallery__slide[data-fit='cover'] img { padding: 0; object-fit: cover; }
+@media (hover: hover) and (pointer: fine) {
+  .hk-gallery__slide { cursor: zoom-in; }
+  .hk-gallery__slide.is-zooming img { transform: scale(2); transition-duration: var(--hk-duration-fast); }
+}
+.hk-gallery__badge { position: absolute; inset-block-start: var(--hk-space-4); inset-inline-start: var(--hk-space-4); z-index: 2; }
+.hk-gallery__tools { position: absolute; inset-block-start: var(--hk-space-3); inset-inline-end: var(--hk-space-3); z-index: 2; display: flex; gap: var(--hk-space-2); }
+.hk-gallery__btn { display: inline-grid; place-items: center; inline-size: var(--hk-touch-target); block-size: var(--hk-touch-target); border: var(--hk-border-1) solid var(--hk-color-border-strong); border-radius: var(--hk-radius-full); background: var(--hk-color-surface); color: var(--hk-color-text-primary); cursor: pointer; transition: background-color var(--hk-duration-fast) var(--hk-ease-standard), border-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-gallery__btn:hover { border-color: var(--hk-color-border-interactive); background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand); }
+.hk-gallery__btn:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-gallery__btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.hk-gallery__btn .material-symbols-rounded { font-size: 22px; }
+.hk-gallery__nav { position: absolute; inset-block-start: 50%; z-index: 2; transform: translateY(-50%); }
+.hk-gallery__nav--prev { inset-inline-start: var(--hk-space-3); }
+.hk-gallery__nav--next { inset-inline-end: var(--hk-space-3); border-color: var(--hk-color-action-primary); background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); }
+.hk-gallery__nav--next:hover { border-color: var(--hk-color-action-primary-hover); background: var(--hk-color-action-primary-hover); color: var(--hk-color-action-primary-text); }
+.hk-gallery__count { position: absolute; inset-block-end: var(--hk-space-3); inset-inline-end: var(--hk-space-3); z-index: 2; padding: 2px var(--hk-space-2); border-radius: var(--hk-radius-full); background: var(--hk-color-surface); font-size: var(--hk-text-caption); font-variant-numeric: tabular-nums; color: var(--hk-color-text-secondary); }
+.hk-gallery__note { display: flex; align-items: center; gap: var(--hk-space-2); margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-gallery__note[hidden] { display: none; }
+.hk-gallery__thumbs { display: flex; gap: var(--hk-space-2); margin: 0; padding: 2px; list-style: none; overflow-x: auto; scrollbar-width: thin; }
+.hk-gallery__thumb { position: relative; flex: none; inline-size: 4.5rem; block-size: 4.5rem; padding: 0; border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); background: var(--hk-neutral-50); overflow: hidden; cursor: pointer; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-gallery__thumb img { inline-size: 100%; block-size: 100%; object-fit: contain; padding: 8%; mix-blend-mode: multiply; }
+.hk-gallery__thumb:hover { border-color: var(--hk-color-border-interactive); }
+.hk-gallery__thumb[aria-current='true'] { border-color: var(--hk-color-action-primary); box-shadow: inset 0 0 0 1px var(--hk-color-action-primary); }
+.hk-gallery__thumb:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-gallery__thumb.is-dimmed { opacity: 0.55; }
+.hk-gallery[data-count='1'] .hk-gallery__nav, .hk-gallery[data-count='1'] .hk-gallery__thumbs, .hk-gallery[data-count='1'] .hk-gallery__count { display: none; }
+@media (max-width: 639px) { .hk-gallery__nav { display: none; } .hk-gallery__thumb { inline-size: 3.75rem; block-size: 3.75rem; } }
+
+/* Lightbox (fullscreen preview) */
+.hk-lightbox { inline-size: 100vw; max-inline-size: 100vw; block-size: 100dvh; max-block-size: 100dvh; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--hk-color-surface); }
+.hk-lightbox[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.hk-lightbox__head { display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-4); padding: var(--hk-space-3) var(--hk-page-gutter); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-lightbox__title { margin: 0; font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-lightbox__count { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); font-variant-numeric: tabular-nums; }
+.hk-lightbox__stage { position: relative; display: grid; place-items: center; min-block-size: 0; padding: var(--hk-space-6) var(--hk-space-16); background: var(--hk-neutral-50); }
+.hk-lightbox__stage img { max-inline-size: 100%; max-block-size: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.hk-lightbox__stage .hk-gallery__nav--prev { inset-inline-start: var(--hk-page-gutter); }
+.hk-lightbox__stage .hk-gallery__nav--next { inset-inline-end: var(--hk-page-gutter); }
+.hk-lightbox__thumbs { justify-content: center; padding: var(--hk-space-3) var(--hk-page-gutter); }
+@media (max-width: 639px) { .hk-lightbox__stage { padding: var(--hk-space-4); } .hk-lightbox__stage .hk-gallery__nav { display: inline-grid; inset-block-start: auto; inset-block-end: var(--hk-space-3); transform: none; } }
+
+/* 04 Purchase panel (standard) ----------------------------------------- */
+.hk-buy { display: grid; gap: var(--hk-space-6); }
+.hk-buy__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--hk-space-1) var(--hk-space-3); padding-block-end: var(--hk-space-6); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-buy__amount { font-size: var(--hk-text-h3); font-weight: var(--hk-weight-semibold); line-height: 1.1; color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums lining-nums; }
+.hk-buy__amount small { font-size: 0.55em; font-weight: var(--hk-weight-semibold); margin-inline-end: 0.2em; }
+.hk-buy__amount--request { font-size: var(--hk-text-h4); color: var(--hk-color-text-secondary); }
+.hk-buy__per { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
+
+/* Field group used by every option in both templates */
+.hk-opt-group { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.hk-opt-group__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hk-space-1) var(--hk-space-3); margin-block-end: var(--hk-space-3); padding: 0; }
+.hk-opt-group__label { font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-opt-group__value { font-weight: var(--hk-weight-regular); color: var(--hk-color-text-secondary); }
+.hk-opt-group__aside { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
+.hk-opt-group__help { margin: var(--hk-space-2) 0 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
+.hk-opt-group__note { display: flex; align-items: flex-start; gap: var(--hk-space-2); margin: var(--hk-space-2) 0 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-opt-group__note .material-symbols-rounded { font-size: 18px; margin-block-start: 1px; color: var(--hk-color-text-muted); }
+.hk-opt-group__note--error { color: var(--hk-color-error-text); }
+.hk-opt-group__note--error .material-symbols-rounded { color: var(--hk-color-error-text); }
+.hk-opt-group__note--warning { color: var(--hk-color-warning-text); }
+.hk-opt-group__note--warning .material-symbols-rounded { color: var(--hk-color-warning-text); }
+
+/* Product-page swatches use the global .hk-swatches--lg size (D-265); no page-specific swatch styles */
+
+/* Option pill (.hk-opts / .hk-opt): global since D-270, see components.css v2.33.0 */
+
+/* Radio card: native radio inside a bordered card (branding, methods, delivery) */
+.hk-rcards { display: grid; gap: var(--hk-space-3); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 480px) { .hk-rcards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hk-rcard { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--hk-space-1) var(--hk-space-3); align-items: start; align-content: start; /* D-432: content stays at the top in a taller card */ padding: var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border-strong); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); cursor: pointer; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard), background-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-rcard:hover { border-color: var(--hk-color-border-interactive); }
+.hk-rcard input { grid-row: span 2; inline-size: 1.25rem; block-size: 1.25rem; margin: 1px 0 0; accent-color: var(--hk-color-action-primary); cursor: inherit; }
+.hk-rcard__title { display: flex; align-items: center; gap: var(--hk-space-2); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-rcard__title .material-symbols-rounded { display: none; } /* D-432: no icon beside a radio button (client, all pages); the radio is the only marker */
+.hk-rcard__text { font-size: var(--hk-text-body-sm); line-height: 1.5; color: var(--hk-color-text-secondary); }
+.hk-rcard:has(input:checked) { border-color: var(--hk-color-action-primary); background: var(--hk-color-bg-brand-soft); box-shadow: inset 0 0 0 1px var(--hk-color-action-primary); }
+.hk-rcard:has(input:focus-visible) { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-rcard:has(input:disabled) { border-style: dashed; background: var(--hk-color-surface-sunken); cursor: not-allowed; }
+.hk-rcard:has(input:disabled) .hk-rcard__title { color: var(--hk-color-text-muted); }
+/* D-433: icon choice card (checkout). The brand-hexagon icon tile (as the account quick actions, D-345) takes the radio's
+   place; the radio stays in the markup, visually hidden, for keyboard and screen readers; the marker at the top end is
+   an empty ring, then the option tiles' check_circle when chosen. Title, description, charge and reason as .hk-rcard. */
+.hk-rcard--icon { grid-template-columns: auto minmax(0, 1fr) auto; }
+.hk-rcard--icon > input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.hk-rcard--icon > :not(input):not(.hk-rcard__icon):not(.hk-rcard__mark) { grid-column: 2; }
+.hk-rcard--icon > .hk-rcard__title { grid-row: 1; }
+.hk-rcard__icon { grid-column: 1; grid-row: 1 / span 3; display: grid; place-items: center; block-size: 2.75rem; inline-size: calc(2.75rem * var(--hk-hex-ratio)); background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand);
+  -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat; }
+.hk-rcard__icon .material-symbols-rounded { font-size: 24px; }
+.hk-rcard--icon:hover .hk-rcard__icon, .hk-rcard--icon:has(input:checked) .hk-rcard__icon { background: var(--hk-indigo-100); }
+.hk-rcard--icon:has(input:disabled) .hk-rcard__icon { background: var(--hk-color-border); color: var(--hk-color-text-muted); }
+.hk-rcard__mark { grid-column: 3; grid-row: 1; font-size: 20px; line-height: 1; color: var(--hk-color-border-strong); }
+.hk-rcard__mark::before { content: "radio_button_unchecked"; }
+.hk-rcard--icon:has(input:checked) .hk-rcard__mark { color: var(--hk-color-action-primary); }
+.hk-rcard--icon:has(input:checked) .hk-rcard__mark::before { content: "check_circle"; }
+.hk-rcard--icon:has(input:disabled) .hk-rcard__mark { color: var(--hk-color-border); }
+
+/* Quantity row */
+.hk-qty { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-3) var(--hk-space-4); }
+.hk-qty .hk-stepper { inline-size: 10.5rem; }
+.hk-qty__moq { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
+
+/* Branding details revealed under "Add your logo" */
+.hk-buy__brand { display: grid; gap: var(--hk-space-5); padding: var(--hk-space-5); border-radius: var(--hk-card-radius); background: var(--hk-color-surface-sunken); }
+.hk-buy__brand[hidden] { display: none; }
+.hk-buy__brand .hk-rcard { background: var(--hk-color-surface); }
+.hk-buy__brand .hk-rcard:has(input:checked) { background: var(--hk-color-bg-brand-soft); }
+
+/* Actions */
+.hk-buy__actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-3); }
+@media (min-width: 480px) { .hk-buy__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hk-buy__actions > :only-child { grid-column: 1 / -1; } }
+.hk-buy__actions .hk-btn { inline-size: 100%; }
+.hk-buy__help { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+
+/* 05 Cost summary (standard and configurable) --------------------------- */
+.hk-cost { display: grid; gap: var(--hk-space-3); padding: var(--hk-space-5); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); }
+.hk-cost__title { margin: 0; font-family: var(--hk-font-body); font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-cost__rows { display: grid; gap: var(--hk-space-3); margin: 0; } /* D-425: 12 px so each row and its note read as one pair */
+.hk-cost__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--hk-space-4); font-size: var(--hk-text-body-sm); }
+.hk-cost__row dt { color: var(--hk-color-text-secondary); }
+.hk-cost__row dt small { display: block; font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-cost__row dd { margin: 0; text-align: end; font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hk-cost__row dd.is-pending { font-weight: var(--hk-weight-regular); color: var(--hk-color-warning-text); white-space: normal; }
+.hk-cost__row dd.is-muted { font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); white-space: normal; }
+.hk-cost__row dd.is-text { white-space: normal; overflow-wrap: anywhere; } /* D-413: text values (choices, file names) wrap; amounts stay on one line */
+.hk-cost__total { display: flex; justify-content: space-between; align-items: baseline; gap: var(--hk-space-4); padding-block-start: var(--hk-space-3); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-cost__total dt { font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-cost__total dt small { display: block; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); }
+.hk-cost__total dd { margin: 0; font-size: var(--hk-text-h4); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hk-cost__note { margin: 0; font-size: var(--hk-text-caption); line-height: 1.5; color: var(--hk-color-text-muted); }
+
+/* 06 Configurator -------------------------------------------------------- */
+.hk-cfg { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-5); }
+.hk-cfg__intro { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+
+/* Compact four-stage progress */
+.hk-cfg-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.hk-cfg-progress__item { position: relative; display: flex; }
+.hk-cfg-progress__item:not(:last-child)::after { content: ''; position: absolute; inset-block-start: 1rem; inset-inline-start: calc(50% + 1.25rem); inset-inline-end: calc(-50% + 1.25rem); block-size: 2px; border-radius: 2px; background: var(--hk-neutral-200); }
+.hk-cfg-progress__item.is-complete:not(:last-child)::after { background: var(--hk-color-action-primary); }
+.hk-cfg-progress__btn { display: flex; flex-direction: column; align-items: center; gap: var(--hk-space-2); inline-size: 100%; padding: 0 var(--hk-space-1); border: 0; background: none; font: inherit; text-align: center; cursor: pointer; }
+.hk-cfg-progress__dot { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border: 2px solid var(--hk-neutral-300); border-radius: var(--hk-radius-full); background: var(--hk-color-surface); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); font-variant-numeric: tabular-nums; transition: background-color var(--hk-duration-fast) var(--hk-ease-standard), border-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-cfg-progress__dot .material-symbols-rounded { font-size: 18px; }
+.hk-cfg-progress__label { font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); line-height: 1.3; color: var(--hk-color-text-secondary); }
+.hk-cfg-progress__state { font-size: 0.75rem; color: var(--hk-color-text-muted); }
+.hk-cfg-progress__btn:hover .hk-cfg-progress__dot { border-color: var(--hk-color-border-interactive); }
+.hk-cfg-progress__btn:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; border-radius: var(--hk-radius-base); }
+.hk-cfg-progress__item[aria-current='step'] .hk-cfg-progress__dot { border-color: var(--hk-color-action-primary); color: var(--hk-color-text-brand); background: var(--hk-color-bg-brand-soft); }
+.hk-cfg-progress__item[aria-current='step'] .hk-cfg-progress__label { color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
+.hk-cfg-progress__item.is-complete .hk-cfg-progress__dot { border-color: var(--hk-color-action-primary); background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); }
+.hk-cfg-progress__item.is-error .hk-cfg-progress__dot { border-color: var(--hk-color-border-error); background: var(--hk-color-error-bg); color: var(--hk-color-error-text); }
+.hk-cfg-progress__item.is-error .hk-cfg-progress__state { color: var(--hk-color-error-text); }
+@media (max-width: 479px) { .hk-cfg-progress__label { font-size: 0.75rem; } .hk-cfg-progress__state { display: none; } }
+
+/* Stage panel */
+.hk-cfg-stage { padding: var(--hk-space-6); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); scroll-margin-block-start: var(--hk-space-6); min-inline-size: 0; }
+@media (max-width: 479px) { .hk-cfg-stage { padding: var(--hk-space-5) var(--hk-space-4); } }
+.hk-cfg-stage__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--hk-space-3); margin-block-end: var(--hk-space-5); }
+.hk-cfg-stage__title { display: flex; align-items: center; gap: var(--hk-space-3); margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h4); font-weight: var(--hk-weight-semibold); line-height: var(--hk-leading-h4); color: var(--hk-indigo-800); }
+.hk-cfg-stage__num { display: inline-grid; place-items: center; flex: none; inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--hk-radius-full); background: var(--hk-indigo-800); font-family: var(--hk-font-body); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-inverse); }
+.hk-cfg-stage__status { flex: none; display: inline-flex; align-items: center; gap: var(--hk-space-1); margin-block-start: 0.35rem; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-muted); }
+.hk-cfg-stage__status .material-symbols-rounded { font-size: 16px; }
+.hk-cfg-stage__status.is-complete { color: var(--hk-color-success-text); }
+.hk-cfg-stage__status.is-error { color: var(--hk-color-error-text); }
+.hk-cfg-stage__lead { margin: calc(-1 * var(--hk-space-2)) 0 var(--hk-space-5); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-cfg-stage__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-6); }
+.hk-cfg-stage__body > .hk-opt-group + .hk-opt-group { padding-block-start: var(--hk-space-6); border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+
+/* Quantity tiers */
+.hk-tiers-wrap { overflow-x: auto; border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); }
+.hk-tiers { inline-size: 100%; min-inline-size: 28rem; border-collapse: collapse; font-size: var(--hk-text-body-sm); font-variant-numeric: tabular-nums; }
+.hk-tiers caption { padding: var(--hk-space-3) var(--hk-space-4); text-align: start; font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); caption-side: bottom; border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-tiers th, .hk-tiers td { padding: var(--hk-space-3); text-align: start; white-space: nowrap; }
+.hk-tiers thead th { background: var(--hk-color-surface-sunken); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); }
+.hk-tiers tbody tr { border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); cursor: pointer; transition: background-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-tiers tbody tr:hover { background: var(--hk-neutral-50); }
+.hk-tiers tbody tr.is-selected { background: var(--hk-color-bg-brand-soft); box-shadow: inset 3px 0 0 var(--hk-color-action-primary); }
+[dir='rtl'] .hk-tiers tbody tr.is-selected { box-shadow: inset -3px 0 0 var(--hk-color-action-primary); }
+.hk-tiers tbody tr.is-selected td { color: var(--hk-indigo-700); font-weight: var(--hk-weight-semibold); }
+.hk-tiers tbody tr.is-disabled { cursor: not-allowed; color: var(--hk-color-text-muted); }
+.hk-tiers tbody tr.is-disabled:hover { background: none; }
+.hk-tiers__qty { display: inline-flex; align-items: center; gap: var(--hk-space-3); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); cursor: inherit; }
+.hk-tiers__qty input { inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: var(--hk-color-action-primary); cursor: inherit; }
+.hk-tiers tr.is-disabled .hk-tiers__qty { color: var(--hk-color-text-muted); }
+.hk-tiers__save { display: inline-block; margin-inline-start: var(--hk-space-2); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); }
+
+.hk-qty-custom { display: grid; gap: var(--hk-space-3); }
+.hk-qty-custom__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-3); }
+.hk-qty-custom .hk-input { inline-size: 9rem; }
+.hk-qty-custom[hidden], .hk-size-split[hidden] { display: none; }
+
+/* Size split matrix */
+.hk-size-split { display: grid; gap: var(--hk-space-3); padding: var(--hk-space-4); border-radius: var(--hk-card-radius); background: var(--hk-color-surface-sunken); }
+.hk-size-split__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: var(--hk-space-3); }
+.hk-size-split__cell { display: grid; gap: var(--hk-space-1); }
+.hk-size-split__cell label { font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); }
+.hk-size-split__cell .hk-input { inline-size: 100%; text-align: center; font-variant-numeric: tabular-nums; }
+.hk-size-split__total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--hk-space-2); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-size-split__total strong { color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
+
+/* Lead-time and inclusion facts */
+.hk-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--hk-space-3); margin: 0; }
+.hk-facts > div { padding: var(--hk-space-3) var(--hk-space-4); border-radius: var(--hk-radius-base); background: var(--hk-color-surface-sunken); }
+.hk-facts dt { font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-facts dd { margin: 2px 0 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-includes { display: flex; flex-wrap: wrap; gap: var(--hk-space-1) var(--hk-space-4); margin: 0; padding: 0; list-style: none; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-includes li { display: inline-flex; align-items: center; gap: var(--hk-space-1); }
+.hk-includes .material-symbols-rounded { font-size: 18px; }
+.hk-includes .is-yes .material-symbols-rounded { color: var(--hk-color-success-text); }
+.hk-includes .is-no .material-symbols-rounded { color: var(--hk-color-text-muted); }
+/* v3.12.3 (D-427): the inclusions line leads into the price table, 8 px above it (the stage's 20 px gap minus 12 px), matching the note under the table */
+.hk-includes + .hk-tiers-wrap { margin-block-start: calc(-1 * var(--hk-space-3)); }
+
+/* Shareable estimate callout */
+.hk-share-est { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-3) var(--hk-space-4); padding: var(--hk-space-4) var(--hk-space-5); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-brand-soft); }
+.hk-share-est__text { flex: 1 1 16rem; margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-share-est__text strong { display: block; margin-block-end: 2px; font-size: var(--hk-text-body); color: var(--hk-color-text-primary); }
+
+/* 07 Artwork upload (shared) -------------------------------------------- */
+.hk-upload { display: grid; gap: var(--hk-space-3); }
+.hk-upload__zone { position: relative; display: grid; justify-items: center; gap: var(--hk-space-2); padding: var(--hk-space-8) var(--hk-space-5); border: 2px dashed var(--hk-color-border-strong); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); text-align: center; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard), background-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-upload__zone:hover, .hk-upload__zone.is-dragover { border-color: var(--hk-color-border-interactive); background: var(--hk-color-bg-brand-soft); }
+.hk-upload__zone:focus-within { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-upload__zone input[type='file'] { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
+.hk-upload__icon { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: var(--hk-radius-full); background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand); }
+.hk-upload__icon .material-symbols-rounded { font-size: 26px; }
+.hk-upload__title { margin: 0; font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-upload__browse { color: var(--hk-color-text-link); text-decoration: underline; text-underline-offset: 2px; }
+.hk-upload__meta { margin: 0; font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-upload--compact .hk-upload__zone { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: start; padding: var(--hk-space-4); column-gap: var(--hk-space-4); }
+.hk-upload--compact .hk-upload__icon { grid-row: span 2; inline-size: 2.5rem; block-size: 2.5rem; }
+.hk-upload--compact .hk-upload__title { font-size: var(--hk-text-body-sm); }
+.hk-upload__file { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--hk-space-3) var(--hk-space-4); padding: var(--hk-space-3) var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); }
+.hk-upload__file[hidden], .hk-upload__zone[hidden] { display: none; }
+.hk-upload__thumb { display: grid; place-items: center; inline-size: 3.5rem; block-size: 3.5rem; border-radius: var(--hk-radius-base); background: var(--hk-neutral-50); overflow: hidden; color: var(--hk-color-text-secondary); }
+.hk-upload__thumb img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.hk-upload__thumb .material-symbols-rounded { font-size: 26px; }
+.hk-upload__name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-upload__status { display: flex; align-items: center; gap: var(--hk-space-1); margin: 2px 0 0; font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-upload__status .material-symbols-rounded { font-size: 16px; }
+.hk-upload__status.is-done { color: var(--hk-color-success-text); }
+.hk-upload__progress { grid-column: 1 / -1; block-size: 4px; border-radius: var(--hk-radius-full); background: var(--hk-neutral-200); overflow: hidden; }
+.hk-upload__progress[hidden] { display: none; }
+.hk-upload__bar { block-size: 100%; inline-size: 0; border-radius: inherit; background: var(--hk-color-action-primary); transition: inline-size var(--hk-duration-fast) linear; }
+.hk-upload__actions { display: flex; gap: var(--hk-space-1); }
+.hk-upload__actions .hk-btn { min-block-size: 2.25rem; }
+.hk-upload { container-type: inline-size; }
+@container (max-width: 26rem) { .hk-upload__file { grid-template-columns: auto minmax(0, 1fr); } .hk-upload__actions { grid-column: 1 / -1; justify-content: flex-end; } }
+
+/* 08 Delivery (shared) ---------------------------------------------------- */
+.hk-delivery { display: grid; gap: var(--hk-space-5); }
+.hk-delivery__address { display: grid; gap: var(--hk-space-4); }
+.hk-delivery__address[hidden], .hk-collect[hidden] { display: none; }
+.hk-delivery__grid { display: grid; gap: var(--hk-space-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) { .hk-delivery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hk-delivery__grid .is-wide { grid-column: 1 / -1; } }
+.hk-collect { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--hk-space-1) var(--hk-space-3); padding: var(--hk-space-4) var(--hk-space-5); border-radius: var(--hk-card-radius); background: var(--hk-color-surface-sunken); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-collect > .material-symbols-rounded { grid-row: span 3; font-size: 22px; color: var(--hk-color-text-secondary); }
+.hk-collect__label { font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-muted); }
+.hk-collect address { font-style: normal; line-height: 1.6; }
+.hk-collect strong { color: var(--hk-color-text-primary); }
+
+/* 09 Order summary + missing items ---------------------------------------- */
+.hk-order { display: grid; gap: var(--hk-space-4); }
+.hk-order__config { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--hk-space-1) var(--hk-space-4); margin: 0; padding-block-end: var(--hk-space-3); border-block-end: var(--hk-border-1) solid var(--hk-color-border-subtle); font-size: var(--hk-text-body-sm); }
+.hk-order__config dt { color: var(--hk-color-text-muted); }
+.hk-order__config dd { margin: 0; color: var(--hk-color-text-primary); }
+.hk-order__config dd.is-missing { color: var(--hk-color-warning-text); }
+.hk-order__actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-3); }
+@media (min-width: 480px) { .hk-order__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hk-order__actions .hk-btn { inline-size: 100%; }
+/* D-347: disabled buttons use the shared disabled tokens in components.css (no extra opacity) */
+.hk-order__alt { margin: 0; text-align: center; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-missing { display: grid; gap: var(--hk-space-2); padding: var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-warning-border); border-radius: var(--hk-card-radius); background: var(--hk-color-warning-bg); font-size: var(--hk-text-body-sm); color: var(--hk-color-warning-text); }
+.hk-missing[hidden] { display: none; }
+.hk-missing:focus { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-missing__title { margin: 0; font-weight: var(--hk-weight-semibold); }
+.hk-missing ul { display: grid; gap: var(--hk-space-1); margin: 0; padding-inline-start: var(--hk-space-5); }
+.hk-missing a { color: inherit; text-decoration: underline; }
+
+/* Mobile sticky summary bar (configurator only) */
+.hk-cfg-bar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: var(--hk-z-sticky); display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-4); padding: var(--hk-space-3) var(--hk-page-gutter); padding-block-end: max(var(--hk-space-3), env(safe-area-inset-bottom)); border-block-start: var(--hk-border-1) solid var(--hk-color-border); background: var(--hk-color-surface); box-shadow: var(--hk-shadow-2); transform: translateY(110%); transition: transform var(--hk-duration-standard) var(--hk-ease-standard); }
+.hk-cfg-bar.is-visible { transform: none; }
+.hk-cfg-bar__total { display: grid; font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-cfg-bar__total strong { font-size: var(--hk-text-body); color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) { .hk-cfg-bar { display: none; } }
+body.has-cfg-bar .hk-whatsapp, body.has-cfg-bar .hk-backtop, body.has-cfg-bar .hk-proto { transform: translateY(-4.5rem); } /* D-407: prototype controls too */
+@media (min-width: 1024px) { body.has-cfg-bar .hk-whatsapp, body.has-cfg-bar .hk-backtop, body.has-cfg-bar .hk-proto { transform: none; } }
+
+.hk-prose { max-inline-size: var(--hk-measure); font-size: var(--hk-text-body); line-height: var(--hk-leading-body); color: var(--hk-color-text-secondary); }
+.hk-prose > * + * { margin-block-start: var(--hk-space-4); }
+.hk-prose h3 { margin: 0; font-family: var(--hk-font-body); font-size: var(--hk-text-h5); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-prose ul { padding-inline-start: var(--hk-space-5); }
+.hk-prose li + li { margin-block-start: var(--hk-space-1); }
+.hk-specs { inline-size: 100%; border-collapse: collapse; font-size: var(--hk-text-body-sm); }
+.hk-specs caption { padding-block-end: var(--hk-space-3); text-align: start; font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-specs th, .hk-specs td { padding: var(--hk-space-3) 0; border-block-end: var(--hk-border-1) solid var(--hk-color-border-subtle); text-align: start; vertical-align: top; }
+.hk-specs th { inline-size: 40%; padding-inline-end: var(--hk-space-4); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-muted); }
+.hk-specs td { color: var(--hk-color-text-primary); }
+.hk-methods { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--hk-space-5); margin: 0; padding: 0; list-style: none; }
+.hk-methods__img { aspect-ratio: 3 / 2; inline-size: 100%; border-radius: var(--hk-card-radius); background: var(--hk-neutral-50); object-fit: cover; }
+.hk-methods__title { margin: var(--hk-space-3) 0 0; font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-methods__text { margin: var(--hk-space-1) 0 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-downloads { display: grid; gap: var(--hk-space-3); max-inline-size: 36rem; margin: 0; padding: 0; list-style: none; }
+.hk-downloads a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--hk-space-4); padding: var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); color: var(--hk-color-text-primary); text-decoration: none; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-downloads a:hover { border-color: var(--hk-color-border-interactive); }
+.hk-downloads a:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-downloads strong { display: block; font-size: var(--hk-text-body-sm); }
+.hk-downloads small { font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-downloads .material-symbols-rounded { color: var(--hk-color-text-secondary); }
+
+/* 11 Related products ---------------------------------------------------- */
+.hk-pdp-related { padding-block-end: var(--hk-section-y); }
+.hk-pdp-related + .hk-pdp-related { padding-block-start: 0; }
+.hk-pdp-related__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-3); margin-block-end: var(--hk-gap-heading, var(--hk-space-6)); }
+.hk-pdp-related__head h2 { margin: 0; }
+.hk-pdp-related .hk-plp-grid { container-type: normal; margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hk-space-5) var(--hk-space-3); }
+@media (min-width: 768px) { .hk-pdp-related .hk-plp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hk-space-6) var(--hk-space-4); } }
+@media (min-width: 1024px) { .hk-pdp-related .hk-plp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .hk-pdp-related .hk-plp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--hk-space-8) var(--hk-space-5); } }
+
+/* 12 States -------------------------------------------------------------- */
+.hk-pdp-skel { display: grid; gap: var(--hk-space-6); padding-block: var(--hk-space-2) var(--hk-section-y); }
+@media (min-width: 1024px) { .hk-pdp-skel { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: var(--hk-space-14); } }
+.hk-pdp-skel__media { aspect-ratio: 1; border-radius: var(--hk-banner-radius); }
+.hk-pdp-skel__lines { display: grid; align-content: start; gap: var(--hk-space-4); }
+.hk-pdp-empty { display: grid; justify-items: center; gap: var(--hk-space-4); max-inline-size: 34rem; margin-inline: auto; padding-block: var(--hk-space-16) var(--hk-section-y); text-align: center; }
+.hk-pdp-empty .material-symbols-rounded { font-size: 40px; color: var(--hk-color-text-muted); }
+.hk-pdp-empty h1 { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h3); font-weight: var(--hk-weight-semibold); color: var(--hk-indigo-800); }
+.hk-pdp-empty p { margin: 0; color: var(--hk-color-text-secondary); }
+.hk-pdp-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--hk-space-3); }
+
+/* Estimate dialog (printable) */
+.hk-estimate { display: grid; gap: var(--hk-space-5); }
+.hk-estimate__meta { display: flex; flex-wrap: wrap; gap: var(--hk-space-1) var(--hk-space-6); margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-estimate__meta strong { color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
+.hk-estimate .hk-cost { border: 0; padding: 0; }
+.hk-estimate__link { display: flex; gap: var(--hk-space-2); }
+.hk-estimate__link .hk-input { flex: 1; min-inline-size: 0; font-size: var(--hk-text-caption); }
+
+/* Review mode (?review=1): outline illustrative prototype values; off by default */
+.hk-review [data-proto] { outline: 1px dashed var(--hk-amber-600); outline-offset: 2px; }
+.hk-review [data-proto]::after { content: ' ⁽ᵖ⁾'; color: var(--hk-amber-800); font-size: 0.75em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-gallery__slide img, .hk-cfg-bar, .hk-upload__bar { transition: none; }
+  .hk-gallery__track { scroll-behavior: auto; }
+}
+
+@media print {
+  body.hk-printing > *:not(#estimate-dialog) { display: none !important; }
+  body.hk-printing #estimate-dialog { position: static; display: block; inline-size: auto; max-inline-size: none; box-shadow: none; border: 0; }
+  body.hk-printing #estimate-dialog .hk-dialog__footer, body.hk-printing #estimate-dialog .hk-dialog__close, body.hk-printing .hk-estimate__link { display: none !important; }
+}
+
+/* Legends ignore fieldset padding; float them so the group spacing stays even */
+legend.hk-opt-group__head { float: inline-start; inline-size: 100%; }
+legend.hk-opt-group__head + * { clear: both; }
+
+/* 2.15.0 — Configurable PDP refinements (D-227) ------------------------- */
+/* Starting price under the product identity */
+.hk-pdp-from { display: grid; gap: var(--hk-space-1); margin-block-start: var(--hk-space-5); padding-block-start: var(--hk-space-4); border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+.hk-pdp-from__price { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-pdp-from__price strong { font-size: var(--hk-text-h4); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
+.hk-pdp-from__cond { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
+.hk-pdp-from .hk-price { margin: 0; }
+/* Tier table: price on request */
+.hk-tiers__req { font-weight: var(--hk-weight-medium); color: var(--hk-color-text-secondary); }
+/* Size allocation: allocated vs order quantity */
+.hk-size-split__cell label small { display: block; font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); }
+.hk-size-split__cell.is-unavailable .hk-input { background: var(--hk-color-surface-sunken); color: var(--hk-color-text-muted); }
+.hk-size-split__total { align-items: center; }
+.hk-size-split__total > span:nth-child(2) { display: inline-flex; align-items: center; gap: var(--hk-space-1); font-weight: var(--hk-weight-medium); }
+.hk-size-split__total .material-symbols-rounded { font-size: 18px; }
+.hk-size-split__total.is-complete > span:nth-child(2) { color: var(--hk-color-success-text); }
+.hk-size-split__total.is-over > span:nth-child(2) { color: var(--hk-color-error-text); }
+.hk-size-split__meter { flex: 1 1 100%; block-size: 4px; border-radius: var(--hk-radius-full); background: var(--hk-neutral-200); overflow: hidden; }
+.hk-size-split__meter > span { display: block; block-size: 100%; border-radius: inherit; background: var(--hk-color-action-primary); transition: inline-size var(--hk-duration-fast) var(--hk-ease-standard); }
+.is-complete .hk-size-split__meter > span { background: var(--hk-color-success-text); }
+.is-over .hk-size-split__meter > span { background: var(--hk-color-error-text); }
+/* Shareable quotation: discovery link, not a button */
+.hk-share-est__link { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
+/* Collection point note */
+.hk-collect > .material-symbols-rounded { grid-row: span 4; }
+.hk-collect__note { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
+/* Order summary: neutral panel with the product at the top */
+.hk-cfg-stage--summary { background: var(--hk-color-surface-sunken); border-color: transparent; }
+.hk-order__product { display: flex; align-items: center; gap: var(--hk-space-3); padding-block-end: var(--hk-space-3); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-order__product img { flex: none; inline-size: 4rem; block-size: 4rem; border-radius: var(--hk-radius-md, 8px); object-fit: cover; background: var(--hk-color-surface); }
+.hk-order__product p { display: grid; margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
+.hk-order__product strong { font-size: var(--hk-text-body); color: var(--hk-color-text-primary); }
+.hk-order__reason { display: flex; gap: var(--hk-space-2); margin: 0; padding: var(--hk-space-3) var(--hk-space-4); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-brand-soft); font-size: var(--hk-text-body-sm); color: var(--hk-indigo-800); }
+.hk-order__reason[hidden] { display: none; }
+.hk-order__reason .material-symbols-rounded { flex: none; font-size: 20px; color: var(--hk-color-action-primary); }
+.hk-order__done:empty { display: none; }
+.hk-order__done { display: flex; gap: var(--hk-space-2); padding: var(--hk-space-3) var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-success-border, var(--hk-color-border)); border-radius: var(--hk-card-radius); background: var(--hk-color-success-bg); font-size: var(--hk-text-body-sm); color: var(--hk-color-success-text); }
+.hk-order__done .material-symbols-rounded { flex: none; font-size: 20px; }
+.hk-order__alt[hidden], .hk-order__actions [hidden] { display: none; }
+/* Tier table on narrow containers: no sideways scrolling; lead times move under the quantity */
+.hk-tiers-wrap { container-type: inline-size; }
+.hk-tiers__lead { display: none; }
+@container (max-width: 30rem) {
+  .hk-tiers { min-inline-size: 0; }
+  .hk-tiers:not(.hk-acct-table) th:nth-child(n+4), .hk-tiers:not(.hk-acct-table) td:nth-child(n+4) { display: none; } /* D-344: account tables stack instead */
+  .hk-tiers th, .hk-tiers td { padding-inline: var(--hk-space-2); }
+  .hk-tiers td:first-child { white-space: normal; }
+  .hk-tiers__lead > span { display: block; }
+  .hk-tiers__lead { display: block; margin-block-start: 2px; padding-inline-start: calc(1.125rem + var(--hk-space-3)); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); }
+}
+.hk-cfg-stage--summary .hk-cost { background: transparent; }
+
+/* ==========================================================================
+   2.16.0 — Unified product detail architecture (D-232)
+   Shared price block, secondary actions under the gallery, progressive
+   configuration accordion, shared order summary and action group,
+   full-width product information, compact customer assistance.
+   ========================================================================== */
+/* Made to order: neutral indigo, never the green "in stock" */
+.hk-stock--mto { color: var(--hk-color-text-brand); }
+.hk-stock--mto::before { background: currentColor; }
+
+/* Shared secondary actions: always under the gallery and thumbnails */
+
+/* Button that looks like the approved text link */
+/* Button reset only: the look comes from the approved .hk-link (plain text) or .hk-link--editorial
+   (text with a trailing 18 px arrow, D-106). Never put a leading icon inside an underlined link. */
+.hk-link--btn { padding: 0; border: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; }
+.hk-link.hk-link--btn { font-size: inherit; }
+
+/* Shared price block (both products) */
+.hk-pdp-price { margin-block-start: var(--hk-space-5); }
+.hk-pdp-price:empty { display: none; }
+.hk-pdp-price__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--hk-space-1) var(--hk-space-2); margin: 0; color: var(--hk-color-text-primary); }
+.hk-pdp-price__from { font-size: var(--hk-text-body); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-secondary); }
+.hk-pdp-price__amount { font-size: var(--hk-text-h3); font-weight: var(--hk-weight-semibold); line-height: 1.1; font-variant-numeric: tabular-nums lining-nums; }
+.hk-pdp-price__amount small { margin-inline-end: 0.2em; font-size: 0.55em; font-weight: var(--hk-weight-semibold); }
+.hk-pdp-price__amount--request { font-size: var(--hk-text-h4); color: var(--hk-color-text-secondary); }
+.hk-pdp-price__unit { font-size: var(--hk-text-body); color: var(--hk-color-text-secondary); }
+.hk-pdp-price__cond { margin: var(--hk-space-2) 0 0; font-size: var(--hk-text-body-sm); line-height: 1.55; color: var(--hk-color-text-secondary); }
+.hk-pdp-price__live { margin: var(--hk-space-3) 0 0; padding: var(--hk-space-2) var(--hk-space-3); border-radius: var(--hk-radius-base); background: var(--hk-color-bg-brand-soft); font-size: var(--hk-text-body-sm); color: var(--hk-indigo-800); font-variant-numeric: tabular-nums; }
+.hk-pdp-price__live:empty { display: none; }
+.hk-pdp-price__live strong { font-weight: var(--hk-weight-semibold); }
+
+/* Standard purchase panel: compact, no top rule (the price block carries it) */
+.hk-pdp--standard .hk-buy { gap: var(--hk-space-5); } /* D-394: the configurator's order spacing */
+.hk-buy__help:empty, .hk-buy__help[hidden] { display: none; }
+.hk-cost--compact { gap: var(--hk-space-3); }
+
+/* Configurator (D-235): sticky step tabs over four stage cards that stay open;
+   stage 1 lists each product option as a one-line row (name, choice, status) that expands to its choices */
+.hk-cfg { gap: var(--hk-space-5); }
+.hk-cfg__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hk-space-1) var(--hk-space-4); }
+.hk-cfg__title { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h4); font-weight: var(--hk-weight-semibold); line-height: var(--hk-leading-h4); color: var(--hk-indigo-800); }
+.hk-cfg__count { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+
+/* Step tabs: underline tabs (approved .hk-tab look) that jump to each stage and follow the scroll */
+.hk-cfg-steps { position: sticky; inset-block-start: var(--hk-header-h-mobile); z-index: 5; margin-inline: calc(-1 * var(--hk-space-1)); padding-inline: var(--hk-space-1); background: var(--hk-color-surface); }
+@media (min-width: 1024px) { .hk-cfg-steps { inset-block-start: calc(var(--hk-header-h) + 3rem); } }
+.hk-cfg-steps__list { display: grid; grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-cfg-steps__tab { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--hk-space-2); min-block-size: 3.25rem; padding: var(--hk-space-2) var(--hk-space-1); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-secondary); text-decoration: none; white-space: nowrap; transition: color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-cfg-steps__tab::after { content: ''; position: absolute; inset-inline: 0; inset-block-end: -1px; block-size: 2px; border-radius: 2px; background: var(--hk-color-action-primary); transform: scaleX(0); transition: transform var(--hk-duration-standard) var(--hk-ease-standard); }
+.hk-cfg-steps__tab:hover { color: var(--hk-color-text-primary); }
+.hk-cfg-steps__tab[aria-current] { color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
+.hk-cfg-steps__tab[aria-current]::after { transform: scaleX(1); }
+.hk-cfg-steps__tab:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: -3px; }
+.hk-cfg-steps__num { display: inline-grid; place-items: center; flex: none; inline-size: 1.5rem; block-size: 1.5rem; border: 1.5px solid var(--hk-neutral-300); border-radius: var(--hk-radius-full); background: var(--hk-color-surface); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); }
+.hk-cfg-steps__num .material-symbols-rounded { font-size: 16px; }
+.hk-cfg-steps__tab[aria-current] .hk-cfg-steps__num { border-color: var(--hk-indigo-800); background: var(--hk-indigo-800); color: var(--hk-color-text-inverse); }
+.hk-cfg-steps__tab.is-complete .hk-cfg-steps__num { border-color: var(--hk-color-success-text); background: var(--hk-color-success-text); color: var(--hk-color-text-inverse); }
+.hk-cfg-steps__tab.is-error .hk-cfg-steps__num { border-color: var(--hk-color-border-error); background: var(--hk-color-error-bg); color: var(--hk-color-error-text); }
+@media (max-width: 479px) { .hk-cfg-steps__tab { flex-direction: column; gap: 2px; min-block-size: 3.5rem; font-size: var(--hk-text-caption); } }
+
+/* Stage cards */
+.hk-cfg__stages { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-4); }
+/* The root scroll-padding already clears the sticky header; these margins add only the sticky step tabs */
+.hk-cfg-stage { display: grid; gap: var(--hk-space-3); min-inline-size: 0; padding: var(--hk-space-4) var(--hk-space-5); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); scroll-margin-block-start: 4rem; }
+@media (min-width: 1024px) { .hk-cfg-stage { padding: var(--hk-space-5); } }
+@media (max-width: 479px) { .hk-cfg-stage { padding: var(--hk-space-4) var(--hk-space-3); } }
+.hk-cfg-stage:focus { outline: none; }
+.hk-cfg-stage:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-cfg-stage.is-error { border-color: var(--hk-color-border-error); }
+.hk-cfg-stage__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hk-space-1) var(--hk-space-3); margin: 0; }
+.hk-cfg-stage__title { display: block; margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h5); font-weight: var(--hk-weight-semibold); line-height: 1.3; color: var(--hk-indigo-800); }
+.hk-cfg-stage__status { display: inline-flex; align-items: center; gap: var(--hk-space-1); margin: 0; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); white-space: nowrap; color: var(--hk-color-text-muted); }
+.hk-cfg-stage__status .material-symbols-rounded { font-size: 16px; }
+.hk-cfg-stage__status.is-complete { color: var(--hk-color-success-text); }
+.hk-cfg-stage__status.is-error { color: var(--hk-color-error-text); }
+.hk-cfg-stage__lead { margin: calc(-1 * var(--hk-space-2)) 0 var(--hk-space-1); /* D-425: sits 4 px under the step title, one unit */ font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-cfg-stage__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-5); min-inline-size: 0; }
+.hk-cfg-stage__body--rows { gap: var(--hk-space-2); }
+/* Standard product (D-243): branded rows sit in the same list; artwork and notes follow below them */
+.hk-buy__brand-rows { display: grid; gap: var(--hk-space-2); }
+.hk-buy__brand-rows[hidden], .hk-buy__brand-extra[hidden] { display: none; }
+.hk-buy__brand-extra { display: grid; gap: var(--hk-space-4); padding-block-start: var(--hk-space-3); }
+[data-stage-errors]:empty { display: none; }
+
+/* Stage 1 option rows */
+.hk-cfg-opt { border-radius: var(--hk-radius-base); background: var(--hk-color-surface-sunken); scroll-margin-block-start: 4rem; }
+.hk-cfg-opt.is-open { background: var(--hk-color-surface); box-shadow: inset 0 0 0 var(--hk-border-1) var(--hk-color-border); }
+.hk-cfg-opt.is-error { box-shadow: inset 0 0 0 var(--hk-border-1) var(--hk-color-border-error); }
+.hk-cfg-opt__heading { margin: 0; font: inherit; }
+.hk-cfg-opt__trigger { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--hk-space-3); inline-size: 100%; min-block-size: var(--hk-touch-target); padding: var(--hk-space-2) var(--hk-space-4); border: 0; border-radius: inherit; background: none; font: inherit; text-align: start; color: inherit; cursor: pointer; }
+.hk-cfg-opt__trigger:hover .hk-cfg-opt__label { color: var(--hk-color-text-brand); }
+.hk-cfg-opt__trigger:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: -2px; }
+.hk-cfg-opt__text { min-inline-size: 0; font-size: var(--hk-text-body-sm); line-height: 1.45; overflow-wrap: anywhere; }
+.hk-cfg-opt__label { font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); transition: color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-cfg-opt__opt { font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); }
+.hk-cfg-opt__value { margin-inline-start: var(--hk-space-2); color: var(--hk-color-text-link); }
+.hk-cfg-opt.is-missing .hk-cfg-opt__value, .hk-cfg-opt__value.is-missing { color: var(--hk-color-text-muted); }
+.hk-cfg-opt.is-error .hk-cfg-opt__value { color: var(--hk-color-error-text); }
+.hk-cfg-opt__status { display: inline-flex; align-items: center; gap: var(--hk-space-1); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); white-space: nowrap; color: var(--hk-color-text-muted); }
+.hk-cfg-opt__status .material-symbols-rounded { font-size: 16px; }
+.hk-cfg-opt__status.is-selected { color: var(--hk-color-success-text); }
+.hk-cfg-opt__status.is-required { color: var(--hk-color-warning-text); }
+.hk-cfg-opt__status.is-error { color: var(--hk-color-error-text); }
+.hk-cfg-opt__chev { font-size: 22px; color: var(--hk-color-text-secondary); transition: transform var(--hk-duration-standard) var(--hk-ease-standard); }
+.hk-cfg-opt__trigger[aria-expanded='true'] .hk-cfg-opt__chev { transform: rotate(180deg); }
+.hk-cfg-opt__panel { padding: var(--hk-space-1) var(--hk-space-4) var(--hk-space-4); }
+.hk-cfg-opt__panel[hidden] { display: none; }
+@media (max-width: 479px) {
+  .hk-cfg-opt__trigger, .hk-cfg-opt__panel { padding-inline: var(--hk-space-3); }
+  .hk-cfg-opt__value { display: block; margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hk-cfg-opt__chev, .hk-cfg-steps__tab::after, .hk-cfg-opt__label { transition: none; } }
+.hk-opt-group__help .hk-opt-group__more { display: flex; inline-size: fit-content; margin-block-start: var(--hk-space-2); }
+
+/* Shared order summary (configurable, extended) */
+.hk-order-sum { display: grid; gap: var(--hk-space-4); padding: var(--hk-space-5); border-radius: var(--hk-card-radius); background: var(--hk-color-surface-sunken); scroll-margin-block-start: 4rem; }
+.hk-order-sum:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-order-sum__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-4); }
+.hk-order-sum__head .hk-cfg-stage__status { margin: 0; }
+.hk-order__config { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-2); }
+.hk-order__config > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--hk-space-3); }
+.hk-order__config dd { overflow-wrap: anywhere; }
+.hk-cost--flat { padding: 0; border: 0; background: transparent; }
+.hk-order__links { display: flex; flex-wrap: wrap; gap: var(--hk-space-2) var(--hk-space-6); margin: 0; padding: 0; list-style: none; font-size: var(--hk-text-body-sm); }
+.hk-order__links [hidden] { display: none; }
+
+/* Shared purchase action group (both products) */
+.hk-pdp-actions, .hk-buy__actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-3); }
+@media (min-width: 480px) { .hk-pdp-actions, .hk-buy__actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hk-pdp-actions > :only-child { grid-column: 1 / -1; } }
+.hk-pdp-actions .hk-btn { inline-size: 100%; }
+.hk-pdp-actions [hidden] { display: none; }
+
+/* Product information (D-237): full width under the product area, approved underline tabs (.hk-tabs) */
+.hk-pdp-info { padding-block: var(--hk-space-10) var(--hk-section-y); }
+.hk-pdp-info .hk-tabs__list { gap: var(--hk-space-8); }
+@media (max-width: 767px) { .hk-pdp-info .hk-tabs__list { gap: var(--hk-space-6); } }
+.hk-pdp-info__panel { padding-block-start: var(--hk-space-8); }
+.hk-pdp-info__panel:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 4px; border-radius: var(--hk-radius-xs); }
+.hk-pdp-info__panel .hk-prose p { color: var(--hk-color-text-secondary); }
+.hk-pdp-info__panel--specs .hk-specs { max-inline-size: 48rem; }
+.hk-pdp-info__panel--specs .hk-specs tr:first-child th, .hk-pdp-info__panel--specs .hk-specs tr:first-child td { border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+.hk-pdp-info__panel .hk-methods__title, .hk-pdp-info__panel .hk-prose h3 { margin: var(--hk-space-3) 0 var(--hk-space-1); font-family: var(--hk-font-heading); font-size: var(--hk-text-h6); font-weight: var(--hk-weight-semibold); line-height: 1.35; color: var(--hk-color-text-primary); }
+
+/* Wishlist, compare and share: the global "Product utility actions" component (.hk-pdp-utils, components.css v2.35.0, D-272).
+   The D-241 icon buttons (.hk-pdp-cta, .hk-pdp-acts, .hk-pdp-act) and the D-271 title row (.hk-pdp-id__head) are retired. */
+
+/* Related and best sellers: same rhythm as the listing grid */
+.hk-pdp-related { padding-block: 0 var(--hk-section-y); }
+
+.hk-order__hint { display: flex; gap: var(--hk-space-2); margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-order__hint[hidden] { display: none; }
+.hk-order__hint .material-symbols-rounded { flex: none; font-size: 18px; color: var(--hk-color-text-muted); }
+
+/* v2.30.1 — Review summary beside the SKU (D-264). Tokens only: amber-600 stars (the warning hue, ≥ 3:1 on white),
+   meta text size, plain .hk-link for the count. Empty state uses outline stars in the border colour. */
+.hk-pdp-rating { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-1) var(--hk-space-2); color: var(--hk-color-text-secondary); }
+.hk-pdp-rating__stars { display: inline-flex; color: var(--hk-amber-600); line-height: 1; }
+.hk-pdp-rating__stars .material-symbols-rounded { inline-size: 1em; overflow: hidden; font-size: 18px; --ms-opsz: 20; }
+/* Stars sit close together (D-268): the glyph's built-in side space is pulled in, leaving ~1 px between stars */
+.hk-pdp-rating__stars .material-symbols-rounded + .material-symbols-rounded { margin-inline-start: -3px; }
+.hk-pdp-rating--empty .hk-pdp-rating__stars { color: var(--hk-color-border-strong); }
+.hk-pdp-rating__value { font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
+.hk-pdp-rating__count { font-size: var(--hk-text-body-sm); }
+.hk-pdp-rating__stars .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; }
+.hk-pdp-rating__stars .material-symbols-rounded.icon-fill { font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 20; }
+
+/* v2.31.1 — Option tiles with pictograms (D-266): the approved .hk-opt control in a stacked layout for options
+   whose choices have a picture (T-shirt style, printing method, printing position). Same border, radius, colours,
+   hover, focus, blocked and checked states as .hk-opt; the check moves to the top corner as check_circle. */
+/* D-340: one fixed tile size on every page (it no longer stretches with the column), so tiles, icons and labels match */
+.hk-opts--tiles { display: grid; grid-template-columns: repeat(auto-fill, 7.5rem); gap: var(--hk-space-2); } /* D-363: one square size for every option tile */
+.hk-opt.hk-opt--tile { flex-direction: column; justify-content: flex-start; gap: var(--hk-space-2); aspect-ratio: 1; min-block-size: 0; padding: var(--hk-space-5) var(--hk-space-2) var(--hk-space-2); text-align: center; line-height: 1.3; } /* square; icon at the same height in every tile, label below (up to two lines) */
+.hk-opt__pic { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; color: var(--hk-color-text-secondary); }
+.hk-opt__pic svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.hk-opt__pic .hk-opt__line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.hk-opt__pic .hk-opt__zone { fill: var(--hk-indigo-100); stroke: var(--hk-color-action-primary); stroke-width: 1.25; stroke-dasharray: 2.5 2; stroke-linejoin: round; }
+.hk-opt__pic .material-symbols-rounded { font-size: 40px; --ms-opsz: 40; } /* D-363: same visual size as the drawn garment icons */
+.hk-opt--tile:has(input:checked) .hk-opt__pic { color: var(--hk-indigo-700); }
+.hk-opt--tile:has(input:checked) .hk-opt__zone { fill: var(--hk-indigo-200); }
+.hk-opt--tile .hk-opt__check { position: absolute; inset-block-start: var(--hk-space-1); inset-inline-end: var(--hk-space-1); font-size: 20px; color: var(--hk-color-action-primary); }
+.hk-opt--tile.is-blocked .hk-opt__pic { opacity: 0.5; }
+@media (max-width: 379px) { .hk-opts--tiles { grid-template-columns: repeat(auto-fill, 6rem); } .hk-opt.hk-opt--tile { gap: var(--hk-space-1); padding-block-start: var(--hk-space-3); } .hk-opt--tile .hk-opt__pic { inline-size: 2.25rem; block-size: 2.25rem; } .hk-opt--tile .hk-opt__pic .material-symbols-rounded { font-size: 32px; } } /* D-363: very small phones, one smaller square for every tile */
+.hk-opt--tile.is-blocked:has(input:checked) .hk-opt__check { color: var(--hk-color-error-text); }
+
+/* v2.34.0 — Configurable product refinement (D-271). Existing tokens and components only.
+   Stages 2-4 collapse to a recap with Edit;
+   the stepper adds an "incomplete" state (dashed ring, own word); the summary becomes "Your estimate" with a
+   collapsed "Review your configuration" (.hk-accordion--compact). */
+
+.hk-cfg-stage__main { display: grid; gap: var(--hk-space-3); min-inline-size: 0; }
+.hk-cfg-stage__main[hidden], .hk-cfg-stage__recap[hidden] { display: none; }
+.hk-cfg-stage__recap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hk-space-1) var(--hk-space-4); }
+.hk-cfg-stage__summary { flex: 1 1 14rem; min-inline-size: 0; margin: 0; font-size: var(--hk-text-body-sm); line-height: 1.5; color: var(--hk-color-text-secondary); overflow-wrap: anywhere; }
+.hk-cfg-stage__edit { display: inline-flex; align-items: center; min-block-size: 1.5rem; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); }
+.hk-cfg-stage.is-collapsed { gap: var(--hk-space-2); }
+.hk-cfg-stage__status.is-incomplete { color: var(--hk-color-warning-text); }
+.hk-cfg-steps__tab.is-incomplete .hk-cfg-steps__num { border-style: dashed; border-color: var(--hk-color-warning-text); background: var(--hk-color-surface); color: var(--hk-color-warning-text); }
+
+.hk-order-sum--estimate .hk-cost__total { flex-wrap: wrap; align-items: flex-end; row-gap: var(--hk-space-1); }
+.hk-order-sum--estimate .hk-cost__total dt { flex: 1 1 11rem; }
+.hk-order-sum--estimate .hk-cost__total dd { margin-inline-start: auto; }
+.hk-order-sum--estimate .hk-cost__total dd.is-request { font-size: var(--hk-text-h5); color: var(--hk-color-text-secondary); }
+.hk-order-sum--estimate .hk-cost__total dd { font-size: var(--hk-text-h3); line-height: 1.1; }
+.hk-cfg-review__label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--hk-space-2); }
+.hk-cfg-review__count { font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); color: var(--hk-color-warning-text); }
+.hk-cfg-review__count:empty { display: none; }
+/* D-311: review complete state, and the collapsed "View price breakdown" (same compact accordion as the review) */
+.hk-cfg-review__count.is-complete { display: inline-flex; align-items: center; gap: var(--hk-space-1); color: var(--hk-color-success-text); }
+.hk-cfg-review__count .material-symbols-rounded { font-size: 16px; }
+.hk-cfg-review .hk-accordion__item[hidden], .hk-cfg-review[hidden] { display: none; }
+.hk-cost__breakdown { gap: var(--hk-space-2); }
+.hk-cost__breakdown .hk-cost__row--total { padding-block-start: var(--hk-space-2); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-cost__breakdown .hk-cost__row--total dt, .hk-cost__breakdown .hk-cost__row--total dd { font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-cfg-review .hk-accordion__content { max-inline-size: none; padding: 2px 4px var(--hk-space-4); }
+.hk-cfg-review__list { display: grid; gap: var(--hk-space-2); margin: 0; }
+.hk-cfg-review__row { display: grid; grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr) auto; align-items: baseline; gap: var(--hk-space-1) var(--hk-space-3); font-size: var(--hk-text-body-sm); line-height: 1.45; }
+.hk-cfg-review__row dt { color: var(--hk-color-text-secondary); }
+.hk-cfg-review__row dd { margin: 0; min-inline-size: 0; color: var(--hk-color-text-primary); overflow-wrap: anywhere; }
+.hk-cfg-review__value .material-symbols-rounded { margin-inline-end: var(--hk-space-1); font-size: 16px; vertical-align: -3px; }
+.hk-cfg-review__row.is-missing .hk-cfg-review__value { color: var(--hk-color-warning-text); }
+.hk-cfg-review__row.is-error .hk-cfg-review__value { color: var(--hk-color-error-text); }
+.hk-cfg-review__edit { justify-self: end; }
+.hk-estimate .hk-cfg-review__row { grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr); }
+@media (max-width: 479px) {
+  .hk-cfg-review__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .hk-cfg-review__row dt { grid-column: 1; }
+  .hk-cfg-review__value { grid-column: 1; grid-row: 2; }
+  .hk-cfg-review__edit { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .hk-estimate .hk-cfg-review__row { grid-template-columns: minmax(0, 1fr); }
+}
+/* D-280: Giftmate assistance under "Your estimate" (Mrs on standard products, Mr on configurable ones) */
+.hk-pdp-assist { margin-block-start: var(--hk-space-4); }
+
+/* D-321: gift set contents ("What's in this set") — one row per item: photo, name, quantity per set and techniques.
+   Also used on the gift set customise page. */
+.hk-kit-list { display: grid; gap: var(--hk-space-2); margin: 0; padding: 0; list-style: none; }
+.hk-kit-item { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--hk-space-3); align-items: center; padding: var(--hk-space-2); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-md); background: var(--hk-color-surface); }
+/* D-334: the photo sits in a .hk-media.hk-media--contain tile (multiplies into it), not on its own white box */
+.hk-kit-item__media { inline-size: 4rem; border-radius: var(--hk-radius-sm); }
+.hk-kit-item__text { min-inline-size: 0; }
+.hk-kit-item__name { margin: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); overflow-wrap: anywhere; }
+.hk-kit-item__meta { margin: 2px 0 0; font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
+
+/* Customise a gift set (D-321): one card per item of the set, each branded separately ---------- */
+.hk-gs-qty { max-inline-size: 22rem; }
+.hk-gs-items { display: grid; gap: var(--hk-space-3); margin: 0; padding: 0; list-style: none; }
+.hk-gs-item { display: grid; gap: var(--hk-space-4); padding: var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-md); background: var(--hk-color-surface); }
+.hk-gs-item__head { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--hk-space-2) var(--hk-space-3); align-items: center; }
+.hk-gs-item__media { inline-size: 4rem; border-radius: var(--hk-radius-sm); }
+.hk-gs-item__text { min-inline-size: 0; }
+.hk-gs-item__name { margin: 0; font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); overflow-wrap: anywhere; }
+.hk-gs-item__meta { margin: 2px 0 0; font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
+.hk-gs-item__switch { grid-column: 1 / -1; }
+.hk-gs-item__body { display: grid; gap: var(--hk-space-4); padding-block-start: var(--hk-space-4); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-gs-item__body[hidden], .hk-gs-uploads [hidden] { display: none; }
+/* D-340: item option headings use the configurable product's option heading: label, then the chosen value beside it */
+.hk-gs-item legend.hk-cfg-opt__text { display: block; margin-block-end: var(--hk-space-3); padding: 0; font-weight: var(--hk-weight-regular); }
+.hk-gs-uploads { display: grid; gap: var(--hk-space-4); }
+@media (min-width: 36rem) {
+  .hk-gs-item__head { grid-template-columns: 4rem minmax(0, 1fr) auto; }
+  .hk-gs-item__switch { grid-column: auto; }
+}
+/* ==========================================================================
+   2.86.0 — Print areas (D-346)
+   Configurable products: each print area (Front, Back, Left chest, Sleeve) has its own printing method,
+   colour count and print size. Areas are vertical tabs beside the selected area's setup; in narrow
+   containers the tabs become a scrolling row above it. An area is printed only when it is switched on.
+   ========================================================================== */
+.hk-cfg-opt__panel:has(.hk-areas) { container-type: inline-size; }
+.hk-areas { display: grid; grid-template-columns: 13rem minmax(0, 1fr); /* D-403: same area column as the Variant page */ border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-page); overflow: hidden; }
+.hk-areas__nav { display: flex; flex-direction: column; background: var(--hk-color-bg-alt); border-inline-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-areas__tab { position: relative; display: flex; align-items: center; gap: var(--hk-space-3); min-block-size: 3.5rem; padding: var(--hk-space-3) var(--hk-space-4); border: 0; border-block-end: var(--hk-border-1) solid var(--hk-color-border); background: transparent; color: var(--hk-color-text); font: inherit; text-align: start; cursor: pointer; }
+.hk-areas__tab:hover { background: var(--hk-color-bg-brand-soft); }
+.hk-areas__tab[aria-selected='true'] { background: var(--hk-color-bg-page); margin-inline-end: calc(-1 * var(--hk-border-1)); }
+.hk-areas__tab[aria-selected='true']::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 3px; background: var(--hk-color-action-primary); }
+.hk-areas__tab:focus-visible { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: -3px; }
+.hk-areas__pic { display: grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem; color: var(--hk-color-text-secondary); }
+.hk-areas__pic svg { inline-size: 100%; block-size: 100%; overflow: visible; }
+.hk-areas__pic .hk-opt__line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.hk-areas__pic .hk-opt__zone { fill: var(--hk-color-bg-alt); stroke: var(--hk-color-border-strong); stroke-width: 1.25; stroke-dasharray: 2.5 2; stroke-linejoin: round; }
+.hk-areas__tab.is-on .hk-areas__pic .hk-opt__zone { fill: var(--hk-indigo-100); stroke: var(--hk-color-action-primary); }
+.hk-areas__text { display: grid; gap: 2px; min-inline-size: 0; flex: 1; }
+.hk-areas__name { font-size: var(--hk-text-body); font-weight: var(--hk-weight-medium); line-height: 1.35; } /* D-353: body size at medium weight; semibold only when selected */
+.hk-areas__tab[aria-selected='true'] .hk-areas__name { color: var(--hk-color-text-brand); font-weight: var(--hk-weight-semibold); }
+.hk-areas__state { font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); overflow-wrap: anywhere; }
+.hk-areas__tab.is-on .hk-areas__state { color: var(--hk-color-text-secondary); }
+.hk-areas__mark { flex: none; color: var(--hk-color-success); }
+.hk-areas__mark .material-symbols-rounded { font-size: 20px; }
+.hk-areas__panel { display: grid; align-content: start; min-inline-size: 0; }
+.hk-areas__panel:focus-visible { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: -3px; }
+.hk-areas__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-4); padding: var(--hk-space-4) var(--hk-space-5); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-areas__title { margin: 0; color: var(--hk-color-text-secondary); }
+.hk-areas__title strong { color: var(--hk-color-text); font-weight: var(--hk-weight-semibold); }
+.hk-areas__price { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
+.hk-areas__price.is-included { color: var(--hk-color-success-text); font-weight: var(--hk-weight-medium); }
+.hk-areas__price.is-quoted { color: var(--hk-color-text-secondary); font-weight: var(--hk-weight-medium); }
+.hk-areas__group { margin: 0; padding: var(--hk-space-4) var(--hk-space-5); border: 0; border-block-end: var(--hk-border-1) solid var(--hk-color-border); min-inline-size: 0; }
+.hk-areas__label { float: inline-start; inline-size: 100%; margin-block-end: var(--hk-space-3); padding: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text); }
+.hk-areas__label + * { clear: both; }
+.hk-areas__group .hk-opts { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); }
+.hk-areas__group .hk-opts--tiles { display: grid; }
+.hk-areas__foot { padding: var(--hk-space-4) var(--hk-space-5); background: var(--hk-color-bg-alt); }
+.hk-areas__foot .hk-check strong { display: block; font-weight: var(--hk-weight-semibold); }
+.hk-areas__hint { display: block; margin-block-start: 2px; font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+@container (max-width: 37.99rem) {
+  .hk-areas { grid-template-columns: minmax(0, 1fr); }
+  .hk-areas__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hk-border-1); background: var(--hk-color-border); border-inline-end: 0; border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+  .hk-areas__tab { min-block-size: 3.5rem; border: 0; padding: var(--hk-space-2) var(--hk-space-3); gap: var(--hk-space-2); background: var(--hk-color-bg-alt); }
+  .hk-areas__tab[aria-selected='true'] { margin: 0; }
+  .hk-areas__tab[aria-selected='true']::before { inset-block: auto 0; inset-inline: 0; inline-size: auto; block-size: 3px; }
+  .hk-areas__pic { inline-size: 1.75rem; block-size: 1.75rem; }
+  .hk-areas__mark { position: absolute; inset-block-start: var(--hk-space-1); inset-inline-end: var(--hk-space-1); }
+  .hk-areas__mark .material-symbols-rounded { font-size: 16px; }
+  .hk-areas__head, .hk-areas__group, .hk-areas__foot { padding-inline: var(--hk-space-4); }
+}
+/* ==========================================================================
+   2.87.0 — Configurator refinement (D-347)
+   Step 1 subgroups with headings, one status set for option rows, equal size buttons, the selected
+   colour named under the swatches, add-on cards for optional extras, a growing instructions field,
+   and a compact live price under the sticky step tabs on desktop.
+   ========================================================================== */
+/* D-425: option cards stay 8 px apart, also across groups; a titled group opens 24 px below the one before */
+.hk-cfg-stage__body--rows:has(> .hk-cfg-group) { gap: var(--hk-space-2); }
+.hk-cfg-stage__body--rows > .hk-cfg-group:has(> .hk-cfg-group__title):not(:first-child) { margin-block-start: calc(var(--hk-space-6) - var(--hk-space-2)); }
+.hk-cfg-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-2); min-inline-size: 0; }
+.hk-cfg-group--art { gap: var(--hk-space-3); } /* D-425: upload, design help and sales line 12 px apart on every product page */
+.hk-cfg-group__title { margin: 0 0 var(--hk-space-1); font-family: var(--hk-font-body); font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-opts--even { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); max-inline-size: 27rem; }
+.hk-opts--even .hk-opt { justify-content: center; }
+.hk-swatch-name { margin: var(--hk-space-2) 0 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-swatch-name strong { color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
+.hk-cfg-opt .hk-addons { margin-block-start: var(--hk-space-1); }
+.hk-cfg-opt .hk-addon.is-blocked { opacity: 1; }
+@container (max-width: 21.99rem) { .hk-areas__pic { display: none; } .hk-areas__tab { min-block-size: 3rem; } }
+.hk-textarea--grow { field-sizing: content; min-block-size: 4.75rem; max-block-size: 16rem; }
+.hk-cfg-steps__price { display: none; }
+/* ==========================================================================
+   2.89.0 — Configurator: honest progress, size note, live price row (D-349; the configuration card was removed in D-350)
+   ========================================================================== */
+/* Pre-filled values the customer has not confirmed: neutral, no check */
+.hk-cfg-opt__status.is-preset, .hk-cfg-stage__status:not([class*='is-']) { color: var(--hk-color-text-muted); }
+/* Live price: one calm row under the step tabs (desktop), quantity and unit price at the start, total at the end */
+@media (min-width: 1024px) {
+  .hk-cfg-steps { padding-block-end: var(--hk-space-2); }
+  .hk-cfg-steps__price { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hk-space-1) var(--hk-space-4); margin: var(--hk-space-2) 0 0; padding: var(--hk-space-2) var(--hk-space-4); border-radius: var(--hk-radius-md); background: var(--hk-color-bg-alt); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); font-variant-numeric: tabular-nums; }
+  .hk-cfg-steps__price strong { margin-inline-start: var(--hk-space-1); font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+  .hk-cfg-steps__price[hidden] { display: none; }
+}
+/* D-381 (replaces D-374 placement): Wishlist, Compare and Share sit at the start of the utility row as text links;
+   Inquire on WhatsApp is the last item, pushed to the end of the row and drawn as a soft green button so it reads
+   as a contact action, not a fourth toggle. Label and mark in dark green. */
+.hk-pdp-utils__end { margin-inline-start: auto; }
+/* Phones: the three links fill the first line, so the pill wraps; it starts the second line instead of hanging at the end */
+@media (max-width: 639px) { .hk-pdp-utils__end { margin-inline-start: 0; flex-basis: 100%; } }
+/* Client reference (10 Dec): soft green button, green border, dark green label and mark (all green-800 on green-50: 7:1) */
+.hk-pdp-util--wa { gap: var(--hk-space-2); margin-inline: 0; padding: 0 var(--hk-space-5); min-block-size: 2.5rem; border: var(--hk-border-1) solid var(--hk-green-200); border-radius: var(--hk-radius-lg); background: var(--hk-green-50); font-weight: var(--hk-weight-semibold); color: var(--hk-green-800); text-decoration: none; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard), background-color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-pdp-util--wa .hk-pdp-util__icon { inline-size: 18px; block-size: 18px; fill: currentColor; }
+.hk-pdp-util--wa:hover { border-color: var(--hk-green-600); background: color-mix(in srgb, var(--hk-green-200) 45%, var(--hk-green-50)); color: var(--hk-green-800); }
+.hk-pdp-util--wa:hover .hk-pdp-util__label { text-decoration: none; }
+.hk-pdp-util--wa:active { background: var(--hk-green-200); color: var(--hk-green-800); }
+/* The pill is taller than the text links' line, so the row centres it; keep the row's bottom rule clear of it */
+.hk-pdp-utils:has(.hk-pdp-utils__end) { row-gap: var(--hk-space-2); padding-block-end: var(--hk-space-3); }
+@media (prefers-reduced-motion: reduce) { .hk-pdp-util--wa { transition: none; } }
+
+/* ==========================================================================
+   v3.8.0 (D-390) — Ready Stock product page: artwork per print position,
+   product packaging, the "added to cart" panel and the edit-cart-item note
+   ========================================================================== */
+.hk-buy__pack { margin-block-start: 0 !important; } /* D-396: the stage body gap spaces it */
+.hk-buy-art { display: grid; gap: var(--hk-space-3); }
+.hk-buy-art__pos { margin: 0; padding: var(--hk-space-3); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); min-inline-size: 0; }
+.hk-buy-art__legend { padding: 0; font-weight: var(--hk-weight-semibold); font-size: var(--hk-text-body-sm); margin-block-end: var(--hk-space-2); }
+.hk-buy-art__pos [data-art-upload]:not([hidden]) { margin-block-start: var(--hk-space-3); }
+.hk-buy-art__route:empty { display: none; }
+.hk-buy-art__route { display: grid; gap: var(--hk-space-2); justify-items: start; margin-block-start: var(--hk-space-2); }
+.hk-buy-art__say { display: flex; align-items: flex-start; gap: var(--hk-space-2); margin: 0; }
+.hk-buy-art__say .material-symbols-rounded, .hk-buy-art__more .material-symbols-rounded { font-size: 1.25rem; flex: none; }
+.hk-buy-art__more { display: flex; align-items: flex-start; gap: var(--hk-space-2); margin: 0; }
+.hk-buy__brand-extra:not([hidden]) { display: grid; gap: var(--hk-space-4); }
+.hk-buy__editing { margin-block-end: var(--hk-space-4); }
+.hk-buy__added { margin-block-start: var(--hk-space-3); }
+.hk-buy__added-actions { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); margin: var(--hk-space-3) 0 0; }
+/* Four artwork routes: 2 × 2 on narrow columns, one row when there is room */
+.hk-buy-art__pos .hk-opts--even { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+@media (max-width: 479px) { .hk-buy-art__pos .hk-opts--even { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* v3.8.1 — Sample kit entry after the utility row (D-392): one quiet line, secondary to the order actions */
+.hk-pdp-sample { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-1) var(--hk-space-3); margin: var(--hk-space-3) 0 0; padding: var(--hk-space-3) var(--hk-space-4); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-alt); font-size: var(--hk-text-body-sm); line-height: 1.5; color: var(--hk-color-text-secondary); }
+.hk-pdp-sample__icon { flex: none; font-size: 20px; color: var(--hk-color-brand); }
+.hk-pdp-sample__text { flex: 1 1 16rem; min-inline-size: 0; }
+.hk-pdp-sample__text strong { color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
+.hk-pdp-sample .hk-link--editorial { flex: none; }
+/* ==========================================================================
+   3.9.0 — Ready Stock product page refinement (D-393)
+   Price terms list, variant choice shown directly, availability beside the quantity, print areas each with
+   their own method (the configurator's .hk-areas pattern), artwork per printed area as compact expandable
+   groups with icon route cards, and the estimate split into money, artwork status, production and delivery.
+   ========================================================================== */
+.hk-pdp-terms { display: grid; gap: var(--hk-space-1); margin: var(--hk-space-3) 0 0; padding: 0; list-style: none; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-pdp-terms li { display: flex; align-items: flex-start; gap: var(--hk-space-2); line-height: 1.5; }
+.hk-pdp-terms .material-symbols-rounded { flex: none; font-size: 1.125rem; margin-block-start: 1px; color: var(--hk-color-text-muted); }
+.hk-pdp-terms .is-current { color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
+.hk-buy-stage1 { display: grid; gap: var(--hk-space-5); }
+.hk-buy-var { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.hk-buy-var .hk-opt-group__label { margin-block-end: var(--hk-space-3); }
+.hk-buy-var__single { display: flex; align-items: center; gap: var(--hk-space-2); margin: 0; }
+.hk-buy__avail { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-buy__avail:empty { display: none; }
+.hk-buy__ready { display: flex; align-items: flex-start; gap: var(--hk-space-2); margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-buy__ready .material-symbols-rounded { flex: none; font-size: 1.125rem; }
+.hk-buy__ready[hidden] { display: none; }
+/* Branding: areas, artwork, instructions */
+.hk-buy-brand { display: grid; gap: var(--hk-space-5); container-type: inline-size; } /* the .hk-areas narrow layout is a container query */
+.hk-buy-brand[hidden] { display: none; }
+.hk-buy-areas__title, .hk-buy-art__title { margin: 0 0 var(--hk-space-3); }
+.hk-areas--single { grid-template-columns: minmax(0, 1fr); }
+.hk-buy-areas__fixed { display: flex; align-items: center; gap: var(--hk-space-2); margin: 0; padding: var(--hk-space-4) var(--hk-space-5); }
+.hk-buy-areas__fixed .material-symbols-rounded { color: var(--hk-color-text-brand); }
+.hk-buy-areas__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-4); }
+.hk-buy-art[hidden] { display: none; }
+.hk-art-group { border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); background: var(--hk-color-bg-page); min-inline-size: 0; }
+.hk-art-group + .hk-art-group { margin-block-start: var(--hk-space-3); }
+.hk-art-group__heading { margin: 0; font: inherit; }
+.hk-art-group__toggle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-1) var(--hk-space-3); inline-size: 100%; min-block-size: 3rem; padding: var(--hk-space-3) var(--hk-space-4); border: 0; background: none; text-align: start; cursor: pointer; color: var(--hk-color-text-primary); border-radius: inherit; }
+.hk-art-group__toggle:focus-visible { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: -2px; }
+.hk-art-group__name { font-weight: var(--hk-weight-semibold); }
+.hk-art-group__meta { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
+.hk-art-group__status { display: inline-flex; align-items: center; gap: var(--hk-space-1); margin-inline-start: auto; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-secondary); }
+.hk-art-group__status .material-symbols-rounded { font-size: 1rem; }
+.hk-art-group__status.is-done { color: var(--hk-color-success-text); }
+.hk-art-group__status.is-missing, .hk-art-group__status.is-choose { color: var(--hk-color-warning-text); }
+.hk-art-group__chev { flex: none; transition: transform var(--hk-duration-fast); }
+.hk-art-group__toggle[aria-expanded='false'] .hk-art-group__chev { transform: rotate(-90deg); }
+.hk-art-group__body { display: grid; gap: var(--hk-space-3); padding: 0 var(--hk-space-4) var(--hk-space-4); }
+.hk-art-group__body[hidden] { display: none; }
+.hk-art-group__route { display: grid; gap: var(--hk-space-3); justify-items: stretch; }
+.hk-art-group__route[hidden] { display: none; }
+.hk-art-group__route > .hk-btn { justify-self: start; }
+.hk-art-routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--hk-space-2); }
+.hk-art-route { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--hk-space-3); padding: var(--hk-space-3); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); background: var(--hk-color-bg-page); cursor: pointer; }
+.hk-art-route:hover { border-color: var(--hk-color-border-interactive); }
+.hk-art-route input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+.hk-art-route:has(input:focus-visible) { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-art-route:has(input:checked) { border-color: var(--hk-color-action-primary); background: var(--hk-color-bg-brand-soft); box-shadow: inset 0 0 0 1px var(--hk-color-action-primary); }
+.hk-art-route__icon { display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--hk-radius-base); background: var(--hk-color-bg-alt); color: var(--hk-color-text-brand); }
+.hk-art-route__text { display: grid; gap: 2px; min-inline-size: 0; padding-inline-end: var(--hk-space-5); }
+.hk-art-route__label { font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); }
+.hk-art-route__desc { font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-art-route__check { position: absolute; inset-block-start: var(--hk-space-2); inset-inline-end: var(--hk-space-2); font-size: 1.125rem; color: var(--hk-color-action-primary); opacity: 0; }
+.hk-art-route:has(input:checked) .hk-art-route__check { opacity: 1; }
+.hk-buy-notes { border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); }
+.hk-buy-notes > summary { display: flex; align-items: center; gap: var(--hk-space-2); min-block-size: 3rem; padding: var(--hk-space-3) var(--hk-space-4); cursor: pointer; font-weight: var(--hk-weight-semibold); list-style: none; }
+.hk-buy-notes > summary::-webkit-details-marker { display: none; }
+.hk-buy-notes > summary:focus-visible { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: -2px; }
+.hk-buy-notes .hk-textarea { display: block; inline-size: calc(100% - 2 * var(--hk-space-4)); margin: 0 var(--hk-space-4) var(--hk-space-4); }
+/* Upload: retry, compact actions */
+.hk-upload__retry { margin: var(--hk-space-2) 0 0; }
+.hk-upload__retry[hidden] { display: none; }
+@container (max-width: 26rem) {
+  .hk-upload__file { grid-template-columns: auto minmax(0, 1fr); }
+  .hk-upload__actions { grid-column: 1 / -1; flex-wrap: wrap; }
+}
+/* Your estimate: artwork status and delivery under the money */
+.hk-buy-est__block { padding-block-start: var(--hk-space-4); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-buy-est__block[hidden] { display: none; }
+.hk-buy-est__title { margin: 0 0 var(--hk-space-2); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-buy-est__list { display: grid; gap: var(--hk-space-1); margin: 0; padding: 0; list-style: none; font-size: var(--hk-text-body-sm); }
+.hk-buy-est__list li { display: flex; align-items: flex-start; gap: var(--hk-space-2); }
+.hk-buy-est__list .material-symbols-rounded { flex: none; font-size: 1.125rem; }
+.hk-buy-est__list .is-done { color: var(--hk-color-success-text); }
+.hk-buy-est__list .is-missing, .hk-buy-est__list .is-choose { color: var(--hk-color-warning-text); }
+.hk-buy-est__list .is-pending { color: var(--hk-color-text-secondary); }
+/* ==========================================================================
+   3.9.1 — Variant product page in the configurator's components (D-394)
+   One artwork upload for the configuration, the print areas in an option row, design help as a checkbox,
+   branding instructions as the configurator's field; spacing follows the configurator.
+   ========================================================================== */
+.hk-pdp-sample { margin-block-end: var(--hk-space-6); } /* D-394: was flush against Choose and order */
+.hk-buy-brand .hk-cfg-group > .hk-upload, .hk-buy-brand .hk-cfg-group > .hk-check { margin: 0; }
+.hk-buy-brand .hk-cfg-group { gap: var(--hk-space-3); }
+.hk-buy-brand .hk-cfg-group[hidden] { display: none; }
+.hk-buy-brand .hk-cfg-opt__panel .hk-areas { margin: 0; }
+.hk-buy-art__design { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-2) var(--hk-space-3); margin: 0; }
+.hk-buy-est__art { display: inline-flex; align-items: center; gap: var(--hk-space-1); }
+.hk-buy-est__art .material-symbols-rounded { font-size: 1.125rem; }
+.hk-buy-est__art.is-done { color: var(--hk-color-success-text); }
+.hk-buy-est__art.is-missing { color: var(--hk-color-warning-text); }
+/* ==========================================================================
+   3.9.2 — Variant product page visual refinement (D-395)
+   Fewer boxes and status words: groups in stage 3 are separated by hairlines and whitespace, branding
+   choice as two compact equal controls with the terms beneath, print summary beside its heading, the
+   estimate splits confirmed amounts from charges still to be confirmed.
+   ========================================================================== */
+.hk-pdp--standard .hk-cfg-stage__status:not(.is-error) .material-symbols-rounded { font-size: 1.125rem; }
+.hk-buy-mode__note { margin: var(--hk-space-2) 0 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-buy-brand { margin-block-start: var(--hk-space-1); }
+.hk-buy-brand > * + * { padding-block-start: var(--hk-space-5); border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+.hk-buy-brand > [hidden] + * { padding-block-start: var(--hk-space-5); }
+.hk-buy-sec__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hk-space-1) var(--hk-space-4); }
+.hk-buy-sec__head .hk-cfg-group__title { margin: 0; }
+.hk-buy-sec__value { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-brand); }
+.hk-buy-sec__value.is-missing { color: var(--hk-color-text-muted); }
+.hk-buy-sec__value.is-error { color: var(--hk-color-error-text); }
+.hk-buy-brand .hk-upload__zone { padding-block: var(--hk-space-6); }
+.hk-buy__pack .hk-select { max-inline-size: none; inline-size: 100%; } /* D-474: full width */
+.hk-buy-est__sub { margin: var(--hk-space-1) 0 calc(-1 * var(--hk-space-1)); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); }
+.hk-buy-est__pending .hk-cost__row dd.is-pending { color: var(--hk-color-text-secondary); font-weight: var(--hk-weight-medium); } /* the heading already says these are pending */
+@container (max-width: 37.99rem) { .hk-buy-brand .hk-areas__nav { grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); } } /* three areas in one row, no empty cell */
+/* 3.9.3 — Variant product page UI fixes (D-396): the area tabs column ends after its last tab (no empty grey
+   block), Remove printing is a light link-style row inside the panel, not a shaded bar */
+@container (min-width: 38rem) { .hk-buy-brand .hk-areas__nav { align-self: start; border-block-end: var(--hk-border-1) solid var(--hk-color-border); border-end-end-radius: var(--hk-radius-base); } }
+.hk-buy-brand .hk-areas { align-items: start; }
+.hk-buy-brand .hk-buy-areas__foot { padding-block: 0 var(--hk-space-4); background: none; }
+.hk-buy-brand .hk-buy-areas__foot .hk-btn { margin-inline-start: calc(-1 * var(--hk-space-3)); }
+.hk-buy-brand .hk-areas__group { border-block-end: 0; }
+/* ==========================================================================
+   3.9.4 — Print-area component, Variant product page (D-397, client mock-up)
+   Area cards (picture, name, status dot + method), "Printing on X" with a pricing pill, method cards
+   (icon, name, short description, radio), footer with Remove print and Next. The configurator keeps .hk-areas.
+   ========================================================================== */
+.hk-pa { display: grid; grid-template-columns: 13rem minmax(0, 1fr); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-page); overflow: hidden; }
+.hk-pa--single { grid-template-columns: minmax(0, 1fr); }
+.hk-pa__nav { display: grid; align-content: start; gap: var(--hk-space-2); padding: var(--hk-space-4) var(--hk-space-3); background: var(--hk-color-bg-alt); border-inline-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-pa__navlabel { margin: 0; padding-inline: var(--hk-space-2); font-family: var(--hk-font-body); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-muted); }
+.hk-pa__tabs { display: grid; gap: var(--hk-space-1); }
+.hk-pa__tab { display: flex; align-items: center; gap: var(--hk-space-3); inline-size: 100%; min-block-size: 3.5rem; padding: var(--hk-space-2) var(--hk-space-3); border: 1.5px solid transparent; border-radius: var(--hk-radius-base); background: none; text-align: start; color: var(--hk-color-text-primary); cursor: pointer; }
+.hk-pa__tab:hover { background: var(--hk-color-bg-page); }
+.hk-pa__tab[aria-selected='true'] { border-color: var(--hk-color-action-primary); background: var(--hk-color-bg-page); }
+.hk-pa__tab:focus-visible { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-pa__pic { display: grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem; color: var(--hk-color-text-secondary); } /* D-397: no tile behind the pictogram */
+.hk-pa__pic svg { inline-size: 100%; block-size: 100%; }
+.hk-pa__pic .hk-opt__line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.hk-pa__pic .hk-opt__zone { fill: var(--hk-color-bg-alt); stroke: var(--hk-color-border-strong); stroke-width: 1.25; stroke-dasharray: 2.5 2; }
+.hk-pa__pic .hk-opt__zone { fill: none; }
+.hk-pa__tab.is-on .hk-pa__pic .hk-opt__zone { fill: var(--hk-indigo-100); stroke: var(--hk-color-action-primary); }
+.hk-pa__text { display: grid; gap: 2px; min-inline-size: 0; }
+.hk-pa__name { font-weight: var(--hk-weight-semibold); line-height: 1.3; }
+.hk-pa__state { display: flex; align-items: center; gap: var(--hk-space-1); font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
+.hk-pa__dot { flex: none; inline-size: 0.4375rem; block-size: 0.4375rem; border-radius: var(--hk-radius-full); background: var(--hk-neutral-300); }
+.hk-pa__tab.is-on .hk-pa__state { color: var(--hk-color-success-text); }
+.hk-pa__tab.is-on .hk-pa__dot { background: var(--hk-color-success); }
+.hk-pa__panel { display: grid; align-content: start; min-inline-size: 0; }
+.hk-pa__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-4); padding: var(--hk-space-4) var(--hk-space-5); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-pa__title { margin: 0; font-size: var(--hk-text-body-lg, 1.0625rem); color: var(--hk-color-text-secondary); }
+.hk-pa__title strong { color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
+.hk-pa__price { padding: 2px var(--hk-space-3); border-radius: var(--hk-radius-full); background: var(--hk-color-bg-alt); font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
+.hk-pa__body { display: grid; gap: var(--hk-space-4); padding: var(--hk-space-5); }
+.hk-pa__group { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.hk-pa__label { margin-block-end: var(--hk-space-3); padding: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-pa__methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--hk-space-2); }
+.hk-pa__method { position: relative; display: grid; align-content: start; gap: var(--hk-space-1); padding: var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); background: var(--hk-color-bg-page); cursor: pointer; }
+.hk-pa__method:hover { border-color: var(--hk-color-border-interactive); }
+.hk-pa__method:has(input:checked) { border-color: var(--hk-color-action-primary); background: var(--hk-color-bg-brand-soft); box-shadow: inset 0 0 0 0.5px var(--hk-color-action-primary); }
+.hk-pa__method input:focus-visible { outline: none; }
+.hk-pa__method:has(input:focus-visible) { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+.hk-pa__method input { position: absolute; inset-block-start: var(--hk-space-3); inset-inline-end: var(--hk-space-3); inline-size: 1.125rem; block-size: 1.125rem; margin: 0; accent-color: var(--hk-color-action-primary); cursor: inherit; }
+.hk-pa__micon { display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; margin-block-end: var(--hk-space-2); border-radius: var(--hk-radius-sm, 6px); background: var(--hk-color-bg-alt); color: var(--hk-color-text-brand); }
+.hk-pa__micon .material-symbols-rounded { font-size: 1.375rem; }
+.hk-pa__mname { font-weight: var(--hk-weight-semibold); line-height: 1.3; padding-inline-end: var(--hk-space-5); }
+.hk-pa__mdesc { font-size: var(--hk-text-caption); line-height: 1.45; color: var(--hk-color-text-secondary); }
+.hk-pa__fixed { display: flex; align-items: center; gap: var(--hk-space-2); margin: 0; }
+.hk-pa__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-4); padding: var(--hk-space-3) var(--hk-space-5); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-pa__foot .hk-btn .material-symbols-rounded { font-size: 1.125rem; }
+.hk-pa__remove { padding: var(--hk-space-1) 0; border: 0; background: none; font: inherit; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-error-text); cursor: pointer; }
+.hk-pa__remove:hover { text-decoration: underline; text-underline-offset: 2px; }
+.hk-pa__remove:focus-visible { outline: var(--hk-focus-ring-width, 2px) solid var(--hk-color-focus-ring); outline-offset: 2px; border-radius: 2px; }
+@container (max-width: 37.99rem) {
+  .hk-pa { grid-template-columns: minmax(0, 1fr); }
+  .hk-pa__nav { padding: var(--hk-space-3); border-inline-end: 0; border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+  .hk-pa__tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hk-pa__name { overflow-wrap: anywhere; }
+  .hk-pa__tab { flex-direction: column; align-items: flex-start; gap: var(--hk-space-1); padding: var(--hk-space-2); }
+  .hk-pa__pic { display: none; }
+  .hk-pa__head, .hk-pa__body, .hk-pa__foot { padding-inline: var(--hk-space-4); }
+  .hk-pa__methods { grid-template-columns: minmax(0, 1fr); }
+  .hk-pa__method { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--hk-space-3); padding: var(--hk-space-3); }
+  .hk-pa__micon { grid-row: span 2; margin: 0; }
+}
+/* 3.9.6 — D-398: branding choice cards carry their description (the note under the cards is gone) */
+/* 3.9.9 — D-398: thin line icons on the Variant page's printing method tiles (client request; the font's lightest
+   weight, 200, with the 48 optical size for a fine stroke). Exception to the weight 300 default (D-158), these tiles only. */
+.hk-buy-brand .hk-opt__pic .material-symbols-rounded { font-size: 36px; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 48; }
+/* ==========================================================================
+   3.10.0 — Variant product page UI review (D-400)
+   ========================================================================== */
+/* A quantity below the minimum is for the customer to fix: shown in error, and the subtotal is greyed until it is met */
+.hk-pdp--standard .hk-cost__row dd.is-error { color: var(--hk-color-error-text); font-weight: var(--hk-weight-semibold); }
+.hk-pdp--standard .hk-cost__total.is-muted dd { color: var(--hk-color-text-muted); }
+/* One section gap before the product information tabs (the inner and outer product wrappers each added one) */
+.hk-pdp > .hk-container > .hk-pdp--standard { padding-block-end: 0; }
+/* Artwork: room between the upload, the design help choice and the sales line */
+.hk-pdp--standard #buy-art [data-help-toggle] { margin-block-start: 0; }
+/* Mobile print-area tabs keep one line per name, so the three tabs stay level */
+@container (max-width: 37.99rem) { .hk-pa__name { font-size: var(--hk-text-body-sm); white-space: nowrap; overflow-wrap: normal; } }
+/* Product information: the description and delivery text use the same width as the specifications */
+.hk-pdp-info__panel > .hk-prose { max-inline-size: 48rem; }
+/* D-400: the Variant page's area tabs are the configurator tabs (.hk-areas__nav / __tab) inside the .hk-pa frame */
+.hk-pa > .hk-areas__nav { align-self: stretch; }
+.hk-pa .hk-areas__pic .hk-opt__zone { fill: none; }
+.hk-pa .hk-areas__tab.is-on .hk-areas__pic .hk-opt__zone { fill: var(--hk-indigo-100); }
+@container (max-width: 37.99rem) { .hk-pa > .hk-areas__nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hk-pa .hk-areas__pic { display: none; } .hk-pa .hk-areas__tab { align-items: flex-start; padding-inline: var(--hk-space-3) var(--hk-space-5); } .hk-pa .hk-areas__name { font-size: var(--hk-text-body-sm); white-space: nowrap; } }
+@container (max-width: 19rem) { .hk-pa .hk-areas__tab { padding-inline: var(--hk-space-2); } .hk-pa .hk-areas__name { white-space: normal; padding-inline-end: var(--hk-space-3); } .hk-pa .hk-areas__state { overflow-wrap: normal; } }
+/* 3.10.2 — D-400: the branding cards use the standard .hk-rcard (title and description sizes as on the T-shirt and delivery cards); the compact overrides are removed */
+/* ==========================================================================
+   3.10.3 — Variant page matches the T-shirt page's common elements (D-401): font sizes and spacing
+   ========================================================================== */
+.hk-pdp--standard .hk-cfg-stage__body { gap: var(--hk-space-6); }               /* stage body rhythm as on the T-shirt page (24 px) */
+.hk-pdp--standard .hk-opt-group__value { color: var(--hk-color-text-brand); } /* chosen value in brand colour, as in the T-shirt option rows */
+.hk-pdp--standard .hk-cfg-group__title { margin-block-end: var(--hk-space-1); }
+.hk-pa:not(.hk-pa--single) { grid-template-columns: 13rem minmax(0, 1fr); }    /* D-413: not the single-area panel; wide enough for "Wrap-around" on one line (client) */
+.hk-pa .hk-areas__group { border-block-end: 0; }
+.hk-pa .hk-areas__group + .hk-areas__group { border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+@container (max-width: 37.99rem) { .hk-pa, .hk-pa:not(.hk-pa--single) { grid-template-columns: minmax(0, 1fr); } /* D-468: the D-413 :not() rule outranked this one, so narrow panels kept two columns */ .hk-pa .hk-areas__head, .hk-pa .hk-areas__group { padding-inline: var(--hk-space-4); } }
+/* 3.10.6 — D-403: area footer as on the T-shirt page (shaded bar with the Print on … checkbox), Next on the right */
+.hk-pa .hk-pa__foot { flex-wrap: nowrap; padding: var(--hk-space-4) var(--hk-space-5); background: var(--hk-color-bg-alt); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+@container (max-width: 37.99rem) { .hk-pa .hk-pa__foot { padding-inline: var(--hk-space-4); } }
+.hk-pa .hk-pa__foot .hk-check { flex: 1 1 auto; min-inline-size: 0; }
+.hk-pa .hk-pa__foot .hk-btn { flex: none; }
+@container (max-width: 37.99rem) { .hk-pa .hk-pa__foot { flex-wrap: wrap; } }
+
+/* v3.13.0 — CraftLine option rules (D-445): an option that the current choices rule out stays visible but unavailable;
+   the group's note says what it needs. */
+.hk-opt:has(input:disabled) { border-style: dashed; background: var(--hk-color-surface); color: var(--hk-color-disabled-text); cursor: not-allowed; box-shadow: none; }
+.hk-opt:has(input:disabled):hover { border-color: var(--hk-color-border); }
+[data-enq-rule][hidden] { display: none; }
+
+/* v3.13.0 — Several colours (D-447): the quantity split shows one row of sizes per colour, headed by its swatch. */
+.hk-size-split__colour { display: grid; gap: var(--hk-space-2); padding-block: var(--hk-space-3); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-size-split__colour:first-child { padding-block-start: 0; }
+.hk-size-split__colour-name { display: flex; align-items: center; gap: var(--hk-space-2); margin: 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-size-split__colour-name .hk-swatch__dot { inline-size: 1.25rem; block-size: calc(1.25rem / var(--hk-hex-ratio)); flex: none; }
+[data-split-toggle][aria-disabled='true'] { opacity: 0.6; cursor: not-allowed; }
+/* D-448: handling fee line under the printing method choice */
+.hk-areas__fee { display: flex; justify-content: space-between; gap: var(--hk-space-3); margin: var(--hk-space-2) 0 0; padding: var(--hk-space-2) var(--hk-space-3); border-radius: var(--hk-radius-md); background: var(--hk-color-bg-alt); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-areas__fee span:last-child { font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); text-align: end; }
+/* D-449: three delivery choices (HAK Plus delivery, collection, your own courier): one column, three from 768 px */
+@media (min-width: 768px) { .hk-rcards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* D-450: estimate actions (Download PDF, Email estimate, Save to your account) */
+.hk-estimate__actions { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); }
+@media (max-width: 479px) { .hk-estimate__actions > * { flex: 1 1 100%; } }
+/* v3.15.0 — Photo tiles for visual options (D-459): a picture of each choice (hooks, patches, holders), as tech scope p47
+   asks for visual selections. A value without a photo shows a labelled placeholder; the "none" choice shows a plain mark. */
+.hk-opts--photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--hk-space-3); }
+.hk-opt.hk-opt--photo { position: relative; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--hk-space-2); min-block-size: 0; padding: var(--hk-space-2) var(--hk-space-2) var(--hk-space-3); text-align: center; line-height: 1.3; }
+.hk-opt--photo .hk-opt__check { position: absolute; inset-block-start: var(--hk-space-2); inset-inline-end: var(--hk-space-2); z-index: 1; font-size: 20px; color: var(--hk-color-action-primary); background: var(--hk-color-surface); border-radius: 50%; }
+.hk-opt__photo { display: grid; place-items: center; align-content: center; gap: var(--hk-space-1); aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--hk-radius-md); background: var(--hk-color-surface-sunken); color: var(--hk-color-text-muted); font-size: var(--hk-text-caption); line-height: 1.3; }
+.hk-opt__photo img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.hk-opt__photo.is-empty { border: var(--hk-border-1) dashed var(--hk-color-border-strong); background: var(--hk-color-surface); }
+.hk-opt__photo .material-symbols-rounded { font-size: 28px; }
+.hk-opt__photo.is-none .material-symbols-rounded { font-size: 32px; }
+.hk-opt--photo:has(input:disabled) .hk-opt__photo { opacity: 0.5; }
+.hk-opt--photo .hk-opt__hint { font-size: var(--hk-text-caption); line-height: 1.4; } /* D-460: multi-choice tiles carry their description */
+@media (max-width: 379px) { .hk-opts--photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hk-space-2); } }
+
+/* ==========================================================================
+   D-468 (v3.17.0): Unified product page. The product page chooses the product only: a quantity per colour
+   (and size), packaging, Your estimate and the product-level actions (Add branding, Add to cart, Design it).
+   The step form is gone from Variant products; branding lives in the shared workspace (branding.css).
+   ========================================================================== */
+.hk-buy--unified { display: grid; gap: var(--hk-space-6); }
+.hk-buy-sel { display: grid; gap: var(--hk-space-4); }
+.hk-buy-sel__head { display: grid; gap: var(--hk-space-1); }
+.hk-buy-sel__title { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h5); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-buy-sel__lead { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+
+/* Quantity per variant (.hk-vq). One markup: a row per colour; with sizes, the rows line up as a matrix under a size
+   header when the column is wide enough, and become colour groups with a size grid when it is not. */
+.hk-vq { container-type: inline-size; display: grid; border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); }
+.hk-vq__row { display: grid; gap: var(--hk-space-3); align-items: center; padding: var(--hk-space-3) var(--hk-space-4); border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+.hk-vq > .hk-vq__row:first-child, .hk-vq__head + .hk-vq__row { border-block-start: 0; }
+.hk-vq__row.is-chosen { background: var(--hk-color-bg-brand-soft); }
+.hk-vq__row:first-of-type.is-chosen { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.hk-vq__colour { display: inline-flex; align-items: center; gap: var(--hk-space-3); min-inline-size: 0; }
+.hk-vq__name { font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-vq__thumb { display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--hk-radius-sm); background: var(--hk-color-bg-alt); overflow: hidden; flex: none; }
+.hk-vq__thumb img { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.hk-vq__cell { display: grid; gap: 2px; justify-items: stretch; min-inline-size: 0; }
+.hk-vq__input.hk-input { min-block-size: 2.5rem; padding-inline: var(--hk-space-2); text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.hk-vq__input::placeholder { color: var(--hk-color-text-muted); opacity: 0.7; }
+.hk-vq__input::-webkit-outer-spin-button, .hk-vq__input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.hk-vq__avail { font-size: var(--hk-text-caption); line-height: 1.3; color: var(--hk-color-text-muted); text-align: center; white-space: nowrap; }
+.hk-vq__cell.is-out .hk-vq__input { background: var(--hk-color-surface-sunken); border-style: dashed; cursor: not-allowed; }
+.hk-vq__cell.is-out .hk-vq__avail { color: var(--hk-color-text-muted); }
+.hk-vq__cell.is-error .hk-vq__input { border-color: var(--hk-color-border-error); box-shadow: 0 0 0 1px var(--hk-color-border-error); }
+.hk-vq__cell.is-error .hk-vq__avail { color: var(--hk-color-error-text); font-weight: var(--hk-weight-semibold); }
+.hk-vq__rowtotal { font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); text-align: end; font-variant-numeric: tabular-nums; color: var(--hk-color-text-primary); }
+/* Colour only: name and availability on the left, the quantity on the right */
+.hk-vq__row--line { grid-template-columns: minmax(0, 1fr) 7.5rem; }
+.hk-vq__row--line .hk-vq__cell { grid-template-columns: 1fr; }
+.hk-vq__row--line .hk-vq__avail { grid-row: 1; grid-column: 1; display: none; }
+.hk-vq__row--line { grid-template-areas: "colour qty" "avail qty"; row-gap: 0; }
+.hk-vq__row--line .hk-vq__colour { grid-area: colour; }
+.hk-vq__row--line .hk-vq__cell { display: contents; }
+.hk-vq__row--line .hk-vq__input { grid-area: qty; }
+.hk-vq__row--line .hk-vq__avail { display: block; grid-area: avail; text-align: start; padding-inline-start: calc(2.5rem + var(--hk-space-3)); }
+.hk-vq__row--line:not(:has(.hk-vq__thumb)) .hk-vq__avail { padding-inline-start: calc(1.5rem + var(--hk-space-3)); }
+.hk-vq__colour > .hk-swatch__dot { --hk-swatch-size: 1.5rem; }
+/* Matrix: header and rows share the columns (colour, one per size, total) */
+.hk-vq__head { display: none; }
+.hk-vq--matrix .hk-vq__head, .hk-vq--matrix .hk-vq__row { grid-template-columns: minmax(6.5rem, 1.3fr) repeat(var(--vq-cols), minmax(3rem, 1fr)) 3.25rem; column-gap: var(--hk-space-2); }
+.hk-vq--matrix .hk-vq__head { display: grid; padding: var(--hk-space-2) var(--hk-space-4); border-block-end: var(--hk-border-1) solid var(--hk-color-border); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); text-align: center; }
+.hk-vq--matrix .hk-vq__head > :first-child { text-align: start; }
+.hk-vq--matrix .hk-vq__head > :last-child { text-align: end; }
+.hk-vq--matrix .hk-vq__size { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Narrow column: each colour is a group, its sizes in a grid with their labels */
+@container (max-width: 33rem) {
+  .hk-vq--matrix .hk-vq__head { display: none; }
+  .hk-vq--matrix .hk-vq__row { grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); row-gap: var(--hk-space-3); }
+  .hk-vq--matrix .hk-vq__colour { grid-column: 1 / -1; grid-row: 1; }
+  .hk-vq--matrix .hk-vq__rowtotal { grid-column: 1 / -1; grid-row: 1; justify-self: end; }
+  .hk-vq--matrix .hk-vq__rowtotal::before { content: "Total "; font-weight: var(--hk-weight-regular); color: var(--hk-color-text-secondary); }
+  .hk-vq--matrix .hk-vq__size { position: static; inline-size: auto; block-size: auto; overflow: visible; clip: auto; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); text-align: center; }
+}
+.hk-vq__sum { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--hk-space-1) var(--hk-space-4); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-vq__sum strong { color: var(--hk-color-text-primary); }
+.hk-vq__moq { color: var(--hk-color-text-muted); }
+/* Actions: Add branding full width on top; the secondary actions share the row below */
+.hk-pdp-actions--unified { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hk-pdp-actions--unified > :first-child { grid-column: 1 / -1; }
+.hk-pdp-actions--unified > :only-child, .hk-pdp-actions--unified[style*="--acts:2"] > :nth-child(2) { grid-column: 1 / -1; }
+@media (max-width: 379px) { .hk-pdp-actions--unified > * { grid-column: 1 / -1; } }
+.hk-buy__note { display: grid; gap: var(--hk-space-1); margin: 0; font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
+.hk-buy__note > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--hk-space-1); }
+.hk-buy__note .material-symbols-rounded { font-size: 16px; color: var(--hk-color-text-muted); }
+.hk-buy__note .hk-link--btn { font-size: inherit; }
+
+/* D-471: colour-only rows show availability right beside the quantity box, not under the colour name far from it;
+   reserved stock is internal and not shown to customers. Narrow rows put it under the box. */
+.hk-vq__row--line { grid-template-columns: minmax(0, 1fr) auto 7.5rem; grid-template-areas: "colour avail qty"; column-gap: var(--hk-space-3); align-items: center; }
+.hk-vq__row--line .hk-vq__avail, .hk-vq__row--line:not(:has(.hk-vq__thumb)) .hk-vq__avail { padding-inline-start: 0; text-align: end; }
+@container (max-width: 24rem) {
+  .hk-vq__row--line { grid-template-columns: minmax(0, 1fr) 7.5rem; grid-template-areas: "colour qty" "colour avail"; row-gap: 2px; }
+  .hk-vq__row--line .hk-vq__avail { text-align: center; }
+}

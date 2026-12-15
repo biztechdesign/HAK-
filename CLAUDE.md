@@ -14,7 +14,7 @@ This file only points to the source of truth. The rules themselves live in `docu
 - Stack: HTML5, Tailwind CSS v3 (Play CDN, preflight off, `tailwind.config.js`), vanilla JavaScript.
 - Type: Gabarito (headings), Inter (everything else), IBM Plex Sans Arabic.
 - Icons: Material Symbols Rounded, fill 0, grade 0, weight 300. The client chose 300 (D-158), although some briefs say 200.
-- Hexagon (`--hk-hex`) is used only for category and occasion tiles, colour swatches and brand graphics. Checkboxes, radios, inputs, dropdowns, switches, buttons, pagination and quantity selectors keep their familiar shapes.
+- Hexagon (`--hk-hex`) is used only for category and occasion tiles, colour swatches and brand graphics. Checkboxes, radios, inputs, dropdowns, switches, buttons, pagination and quantity selectors keep their familiar shapes. One client-approved exception: the listing's Category filter uses the hexagon checkbox `.hk-check--hex` (D-362); no other control.
 - Do not reintroduce retired styles: circular colour swatches, `.hk-product`, `.hk-shop-card--v3/--v4` and page-specific card or swatch rules.
 - `components.css` is layered by version, so later blocks win. Fix the source rule instead of adding another override.
 - Bump the `?v=` query on changed CSS and JS in every HTML page.

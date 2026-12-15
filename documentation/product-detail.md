@@ -9,7 +9,7 @@ One page, one renderer and one layout. The product's `kind` chooses only the pur
 | Standard | [`product.html?sku=HK91`](../product.html?sku=HK91) (matte thermal bottle) | Catalogue products: pick colour and quantity, optionally add a logo, then add to cart or request a quote. No step flow. |
 | Configurable | [`product.html?sku=HAK-TS001`](../product.html?sku=HAK-TS001) (custom T-shirt, from the client's "T-Shirt Product Page — Editable Redesign 2026") | Made-to-order products with options that depend on each other, tiered quantities, artwork and delivery: four stages. |
 
-Saved copies for direct opening (D-261): [`product-standard.html`](../product-standard.html) and [`product-configurable.html`](../product-configurable.html). They are `product.html` with `data-pdp-sku` on the body; re-copy them whenever `product.html` changes.
+Saved copies for direct opening (D-261): [`product-standard.html`](../product-standard.html) (Variant product, HK91), [`product-configurableA.html`](../product-configurableA.html) (CraftLine Type A, Custom lanyard HAK-LY001) and [`product-configurableB.html`](../product-configurableB.html) (CraftLine Type B, Custom T-shirt HAK-TS001; was `product-configurable.html` until D-421). They are `product.html` with `data-pdp-sku` on the body; re-copy them whenever `product.html` changes.
 
 Every product in `catalogue.js` opens on the standard page; products without detail data fall back to what the catalogue holds (name, photo, colours, methods, price or "Price on request"). Listing cards now link here (`product.html?sku=…&colour=…`).
 
@@ -41,7 +41,7 @@ Every product in `catalogue.js` opens on the standard page; products without det
 - **Quantity:** tier table (soft indigo selected row) with unit price, product subtotal, production and delivery days in separate columns. Tiers below a method minimum (screen printing 50) are disabled. Custom quantities are quoted unless they equal a listed quantity. Size allocation (proposal). "What's included" list.
 - **Design:** artwork upload (empty, uploading with cancel, uploaded, replace, remove, error; an invalid replacement keeps the previous file), "I need help with my artwork" (continues as a quotation), special instructions.
 - **Delivery:** courier (customer address: emirate, area, street, phone) or collection from HAK Plus headquarters (address and hours shown separately, never as the customer's address). Courier unavailable state with a callback link.
-- **Your estimate (D-271):** quantity, unit price, printing, delivery and a prominent estimated total (“Including 5% VAT, excluding delivery”), then a collapsed **Review your configuration** list with Edit links. **Continue to checkout** (orange) and **Request mock-up** (outlined). Checkout is `aria-disabled` until every stage is complete; a hint names the next missing item and links to it, and pressing the button lists everything missing. Generate shareable quotation and Request a formal quote are text links under the actions (once each).
+- **Your estimate (D-271, D-311):** quantity, unit price, printing, customisation when chosen, production time, estimated dispatch, shipping and a prominent estimated total (“Including 5% VAT, excluding shipping”), a collapsed **View price breakdown**, then a collapsed **Review your configuration** list with Edit links. **Continue to checkout** (orange) and **Request mock-up** (outlined). Checkout is `aria-disabled` until every stage is complete; a hint names the next missing item and links to it, and pressing the button lists everything missing. Generate shareable quotation and Request a formal quote are text links under the actions (once each).
 - **Mobile:** sticky bar with the estimated total and the next step; it hides when the summary is on screen.
 - State is kept for the session and in the share link (`?cfg=`).
 
@@ -316,6 +316,42 @@ Screenshots (`screenshots/product-detail-v2360/`): `before-*` and `after-*` per 
 
 Client request: on the configurable product, keep every option in “1. Configure your product” open. All eight rows (style, fabric, weight, colour, sizes, method, position, additional options) now start open, choosing a value keeps them open, and each row's chevron still opens and closes that row alone; links to a missing option reopen its row. The step 1 instruction now reads “Choose each option. Required options are marked.” The catalogue (standard) product keeps one row open at a time. Tested at 1440, 390 and 320 px: all rows open on arrival and after a choice, independent toggling, no overflow, no console errors; the configurator flow (collapsing steps 2–4, review, jump links) is unchanged.
 
+## v2.55.0: configurable estimate transparency (D-311, 8 Dec 2026)
+
+Client brief "Update the existing HAK+ configurable product estimate section". The flow, stepper, stages, checkout gate, Review, Request mock-up and the quotation links are unchanged.
+
+| State | What the estimate shows |
+|---|---|
+| Incomplete | All rows and the total; Review "4 to complete"; Continue to checkout `aria-disabled`; hint "To continue to checkout, complete 4 more items. Next: step 1, choose a T-shirt colour." |
+| Complete | Review "Complete" with a check; checkout enabled; hint removed. |
+| Quantity / tier change | Unit price, production time, dispatch date and total follow the tier (100: AED 8.50, 5–7 days; 500: AED 6.50, 7–10 days). |
+| One position | Printing "Included, 1 position" (helper: method · position). |
+| Several positions | "1 included, 2 quoted"; breakdown "Additional print positions: Quoted"; total note adds "quoted charges". |
+| Embroidery | Row label "Embroidery" with the position. |
+| Screen printing | Breakdown "Setup: Quoted" (per colour, after artwork review). |
+| Customisation | Visible "Customisation: Quoted" with the options; same in the breakdown. |
+| Customisation in unit price | Printing in the breakdown reads "Included in unit price" and adds nothing. |
+| Shipping unknown / known | "Calculated at checkout" and "excluding shipping"; collection "No charge" (also in the breakdown); a numeric `charge` on a delivery method is added to the total. |
+| VAT | Breakdown "VAT (5%)" with the included amount (`vatOf`). |
+| Mock-up optional / required | Optional: the Request mock-up button only. Required (`mockup.required`, `?demo=mockup-required`): note under the actions, production "After mock-up approval", dispatch "If you order and approve the mock-up today". |
+| Quotation path | Custom quantity, design help or price on request: dispatch "Confirmed in your quotation", breakdown hidden when there is no amount, Request a quote replaces checkout (unchanged). |
+
+Dispatch = today + the longest production time of the tier in Monday-to-Friday working days (`?date=YYYY-MM-DD` for reviews). Public holidays are not known, so production and dispatch carry `data-proto`.
+
+## v2.56.0: standard estimate (D-312, 8 Dec 2026)
+
+Client brief "Update the existing HAK+ standard product estimate section". The standard card stays lighter than the configurable one: no Review, completion count, mock-up or approval steps, and Add to cart stays enabled (problems show when it is pressed, as before).
+
+| State | What the estimate shows |
+|---|---|
+| Single item / several | Quantity, unit price, Processing time "1 working day" (In stock, ready to pack), Estimated dispatch date, Shipping "Calculated at checkout", total "Including 5% VAT, excluding shipping". |
+| Quantity pricing | Unit price "Price for 100+ pieces" from `priceTiers` (none supplied; `?demo=qty-pricing`). |
+| Bulk | From 50 pieces: "Planning a bulk order? Request a quote and we confirm the price and dates for n pieces." under the buttons. |
+| More than limited stock, out of stock, sourced, made to order, price on request | Processing time and dispatch "Confirmed in your quotation"; actions as before. |
+| Branded | Printing "Quoted" (method · position); Production time "5–7 working days, after artwork approval"; dispatch "If you approve your artwork today"; total "On request"; breakdown: product price, printing quoted, VAT included in the product price. |
+| No branding | No printing row. |
+| Breakdown | Product price, VAT and the total only, unless printing applies. Hidden when there is no amount. |
+
 ## Backend and business-rule dependencies
 
 1. **Product API** with detail fields (description, specs, gallery per colour, downloads) per SKU.
@@ -335,7 +371,9 @@ Client request: on the configurable product, keep every option in “1. Configur
 14. **Product statuses** from the product system (in stock, made to order, sourced on request, out of stock) instead of prototype values.
 15. **Recommendations:** confirm whether “same branding method” is an acceptable related-products rule, or supply curated related products.
 16. **Checkout and cart integration** to decide whether configured products can be paid directly or always continue as a quotation.
-17. **Pricing service (D-271):** which charges are confirmed, estimated, on request or calculated at checkout, per row; a response time target, so the estimate's loading and error states can be switched on (today prices are calculated in the browser).
+17. **Standard fulfilment (D-312):** processing days for stocked items, production days for branded items, whether quantity price tiers exist (`priceTiers`), and the quantity from which a bulk quotation should be suggested (`rules.fulfilment`, all PROTOTYPE).
+17a. **Dispatch and mock-up rules (D-311):** HAK working calendar and public holidays, the cut-off time for "order today", whether production lead times differ by method, and whether a mock-up approval is required (`mockup.required`) and how long it adds.
+17b. **Pricing service (D-271):** which charges are confirmed, estimated, on request or calculated at checkout, per row; a response time target, so the estimate's loading and error states can be switched on (today prices are calculated in the browser).
 18. **Saved configurations (D-271):** server-side storage for a configuration and its review, so Edit links, the shareable estimate and a later quotation use one record; wishlist and compare persistence per account.
 19. **Artwork requirements content (D-271):** the definitive file rules, colour limits and print areas per method, for the Printing instructions tab that “Artwork requirements” opens.
 20. **Printing prices for catalogue products (D-273):** per method (and quantity, colours or position if they apply), as `branding.printPrice[method]`, before the standard estimate can show a branded total; until then printing stays “On request”. Also confirm whether catalogue prices include VAT for every product and how delivery is charged per emirate.

@@ -80,7 +80,6 @@ Design-review switches (not for customers):
 | Showroom address, hours and photo | Contact | Unknown. The card says to call for the address. |
 | Headquarters and showroom photos or map | Contact | None available. Each card shows a dashed "Map or storefront photo" slot (`data-co-place-media`); replace it with the real photo or map image. |
 | Online booking page | Contact | Unknown. Set `BOOKING_URL` in corporate.js: the button then opens the booking page in a new tab and the note reads "You will choose an available date and time on our booking page, which opens in a new tab." (the mock-up text). Until then it opens the meeting request form and says the team confirms by email. |
-| Callback endpoint | Contact | `ENDPOINTS.callback` in corporate.js. Until it exists a valid request shows an honest "wasn't sent" message with the phone number and email. |
 | Working days | Contact | The footer gives "9 AM to 6 PM" without days. |
 | Map | Contact | No embedded map. "Get directions" opens a Google Maps search for the footer address. Replace it with the exact pin link once HAK confirms it. |
 | Openings | Careers | The three roles and their details are illustrative, taken from the client design. Replace them with live vacancies, or leave the list empty to show the empty state. |
@@ -142,3 +141,9 @@ Not yet tested: screen readers (NVDA, VoiceOver), real touch devices, Safari and
 Screenshots: `documentation/screenshots/corporate-pages-v2220/` contains each page at desktop (1440), tablet (768) and mobile (390), plus the contact failure state, CV upload, empty openings and the design-system section.
 
 Section backgrounds (D-248): only the homepage's white, cool grey (`--hk-color-bg-alt`) and dark navy newsletter. The brief asked for "Explore open positions" in the Careers hero; with the shared banner it no longer appears there, and the openings sit one section below.
+
+**D-501 (15 Dec 2026):** the callback option and form were removed from Contact us; two options remain, Send a message and Book an online meeting.
+
+**D-525 (15 Dec 2026):** Book an online meeting shows its request form inside the tab (`data-co-form="meeting"`, endpoint `ENDPOINTS.meeting`), not in a popup. Buttons with `data-co-meeting-go` on this page lead to it. This replaces the notes above about the meeting dialog on Contact us.
+
+**D-526 (15 Dec 2026):** "Book an online meeting" on other pages links to `contact.html#meeting`, except on pages with work in progress (product, gift set, sample kit, cart, checkout, quote, registration), which keep the popup.

@@ -295,7 +295,8 @@
       const mega = document.getElementById(trigger.getAttribute('aria-controls'));
       const container = trigger.closest('[data-hk-mega-scope]') || trigger.closest('header') || document.body;
       let hoverTimer;
-      const open = () => { mega.classList.add('is-open'); trigger.setAttribute('aria-expanded', 'true'); mega.removeAttribute('inert'); };
+      // D-504: the pictures of every category load when the menu first opens, so switching category never shows a gap
+      const open = () => { $$('img[loading="lazy"]', mega).forEach((i) => { i.loading = 'eager'; }); mega.classList.add('is-open'); trigger.setAttribute('aria-expanded', 'true'); mega.removeAttribute('inert'); };
       const close = (returnFocus) => {
         mega.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); mega.setAttribute('inert', '');
         if (returnFocus) trigger.focus();
@@ -309,6 +310,12 @@
           el.addEventListener('mouseenter', () => { clearTimeout(hoverTimer); hoverTimer = setTimeout(open, 120); });
           el.addEventListener('mouseleave', () => { clearTimeout(hoverTimer); hoverTimer = setTimeout(() => close(false), 220); });
         });
+        // D-504: resting the pointer on a category shows it; the short delay lets the pointer cross others on its way
+        let tabTimer;
+        $$('[role="tab"]', mega).forEach((t) => {
+          t.addEventListener('mouseenter', () => { clearTimeout(tabTimer); tabTimer = setTimeout(() => { if (t.getAttribute('aria-selected') !== 'true') t.click(); }, 110); });
+          t.addEventListener('mouseleave', () => clearTimeout(tabTimer));
+        });
       }
       container.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mega.classList.contains('is-open')) { e.preventDefault(); close(true); } });
       container.addEventListener('focusout', (e) => {
@@ -316,7 +323,7 @@
         if (!mega.classList.contains('is-open') || !next) return;
         if (!mega.contains(next) && next !== trigger) close(false);
       });
-      document.addEventListener('click', (e) => { if (!mega.contains(e.target) && e.target !== trigger && !trigger.contains(e.target)) close(false); });
+      document.addEventListener('click', (e) => { if (!e.isTrusted) return; /* D-499: auto-advancing tabs click themselves; only a person's click closes the menu */ if (!mega.contains(e.target) && e.target !== trigger && !trigger.contains(e.target)) close(false); });
     });
   }
 
@@ -356,10 +363,17 @@
   /* ---------------------------------------------------------------------
      Wishlist toggle (front-end only)
      --------------------------------------------------------------------- */
+  // D-502: wishlist and compare are kept for this browser tab (session), shared by every page
+  const savedList = (key) => {
+    const read = () => { try { return JSON.parse(sessionStorage.getItem(key) || '[]'); } catch (e) { return []; } };
+    return { all: read, has: (sku) => read().includes(sku),
+      set(sku, on) { const l = read().filter((x) => x !== sku); if (on) l.push(sku); try { sessionStorage.setItem(key, JSON.stringify(l)); } catch (e) { /* storage unavailable */ } } };
+  };
   function initWishlist(root) {
     $$('[data-hk-wishlist]', root).forEach((btn) => {
       if (btn.dataset.hkBound) return; btn.dataset.hkBound = '1';
       const name = btn.dataset.name || 'product';
+      const inCard = btn.closest('[data-sku]'); if (inCard && savedList('hk-plp-wishlist').has(inCard.dataset.sku)) btn.setAttribute('aria-pressed', 'true');
       const sync = () => {
         const on = btn.getAttribute('aria-pressed') === 'true';
         btn.setAttribute('aria-label', on ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`);
@@ -369,7 +383,8 @@
         const on = btn.getAttribute('aria-pressed') !== 'true';
         btn.setAttribute('aria-pressed', String(on));
         sync();
-        toast(on ? `${name} saved to wishlist (demonstration — not stored).` : `${name} removed from wishlist.`, { type: on ? 'success' : 'info' });
+        const card = btn.closest('[data-sku]'); if (card) savedList('hk-plp-wishlist').set(card.dataset.sku, on);
+        toast(on ? `${name} saved to your wishlist.` : `${name} removed from your wishlist.`, { type: on ? 'success' : 'info' });
       });
     });
   }
@@ -444,6 +459,11 @@
         });
         if (err) { err.hidden = !errors.length; err.querySelector('span:last-child').textContent = errors.join(' '); }
         input.setAttribute('aria-invalid', String(errors.length > 0));
+        // D-320: once a file is chosen the zone folds to a compact Replace row
+        const title = zone.querySelector('.hk-file__title');
+        if (title && !title.dataset.label) title.dataset.label = title.textContent;
+        zone.classList.toggle('has-file', input.files.length > 0);
+        if (title) title.textContent = input.files.length ? (input.multiple ? 'Replace files' : 'Replace file') : title.dataset.label;
       };
       input.addEventListener('change', render);
       ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, () => zone.classList.add('is-dragover')));
@@ -455,7 +475,7 @@
      Form validation (front-end only; never fakes a submission)
      --------------------------------------------------------------------- */
   const messages = {
-    valueMissing: (f) => `Enter ${f.dataset.hkName || 'this field'}.`,
+    valueMissing: (f) => `${f.type === 'file' ? 'Add' : f.type === 'radio' || f.tagName === 'SELECT' ? 'Choose' : 'Enter'} ${f.dataset.hkName || 'this field'}.`,
     typeMismatch: (f) => (f.type === 'email' ? 'Enter an email address in the format name@company.com.' : `Enter a valid ${f.dataset.hkName || 'value'}.`),
     patternMismatch: (f) => f.dataset.hkPatternMsg || 'Check the format of this field.',
     rangeUnderflow: (f) => `Enter ${f.min} or more.`,
@@ -470,13 +490,15 @@
     return '';
   }
   function showFieldError(field, text) {
-    const errId = field.getAttribute('aria-errormessage') || `${field.id}-error`;
+    const errId = field.getAttribute('aria-errormessage') || `${field.id || `hk-${field.name}`}-error`;
     let err = document.getElementById(errId);
     const group = field.closest('.hk-input-group');
     if (!err) {
       err = document.createElement('p');
       err.id = errId; err.className = 'hk-field-msg hk-field-msg--error';
-      (group || field.closest('.hk-check') || field).insertAdjacentElement('afterend', err);
+      // v2.57.0: a radio group shows one message after the whole group (radio cards, radiogroup or fieldset)
+      const radioGroup = field.type === 'radio' && field.closest('.hk-rcards, [role="radiogroup"], fieldset');
+      (radioGroup || group || field.closest('.hk-check') || field).insertAdjacentElement('afterend', err);
     }
     if (text) {
       err.innerHTML = `<span class="material-symbols-rounded" aria-hidden="true">error</span><span>${escapeHTML(text)}</span>`;
@@ -492,14 +514,33 @@
       group && group.classList.remove('is-invalid');
     }
   }
+  /* v2.62.0 (D-318): check the fields of one part of a form (e.g. a checkout section) with the same messages
+     as the form submit. Radio groups once, through their first enabled radio. Returns the invalid fields. */
+  function checkFields(container) {
+    const seen = new Set();
+    const list = $$('input, select, textarea', container).filter((f) => f.type !== 'hidden' && !f.disabled && f.type !== 'search')
+      .filter((f) => f.type !== 'radio' || (!seen.has(f.name) && !!seen.add(f.name)));
+    return list.filter((f) => { const msg = fieldError(f); showFieldError(f, msg); return !!msg; });
+  }
   function initForms(root) {
+    // D-322: an empty floating date rests like an empty input (label inside); CSS reads .is-empty
+    $$('.hk-field--float input[type="date"]', root).forEach((f) => {
+      const sync = () => f.classList.toggle('is-empty', !f.value);
+      sync();
+      if (f.dataset.hkEmptyBound) return; f.dataset.hkEmptyBound = '1';
+      ['input', 'change', 'blur'].forEach((ev) => f.addEventListener(ev, sync));
+      if (f.form) f.form.addEventListener('reset', () => setTimeout(sync));
+    });
     $$('form[data-hk-validate]', root).forEach((form) => {
       if (form.dataset.hkBound) return; form.dataset.hkBound = '1';
       form.noValidate = true;
-      const fields = () => $$('input, select, textarea', form).filter((f) => f.type !== 'hidden' && !f.disabled && f.type !== 'search');
+      // Radio groups are validated once, through their first enabled radio (v2.57.0)
+      const fields = () => { const seen = new Set(); return $$('input, select, textarea', form).filter((f) => f.type !== 'hidden' && !f.disabled && f.type !== 'search')
+        .filter((f) => f.type !== 'radio' || (!seen.has(f.name) && !!seen.add(f.name))); };
       const summary = $('[data-hk-form-summary]', form);
       let attempted = false;
       fields().forEach((f) => {
+        if (f.type === 'radio') $$(`input[type="radio"][name="${f.name}"]`, form).forEach((r) => r !== f && r.addEventListener('change', () => { if (attempted) showFieldError(f, fieldError(f)); }));
         f.addEventListener('blur', () => { if (attempted || f.value) showFieldError(f, fieldError(f)); });
         f.addEventListener('input', () => { if (f.getAttribute('aria-invalid') === 'true') showFieldError(f, fieldError(f)); });
         f.addEventListener('change', () => { if (attempted) showFieldError(f, fieldError(f)); });
@@ -574,7 +615,7 @@
       const openPanel = () => { panel.hidden = false; input.setAttribute('aria-expanded', 'true'); };
       const closePanel = () => { panel.hidden = true; input.setAttribute('aria-expanded', 'false'); setActive(-1); };
       const announce = (text) => { if (status) status.textContent = text; };
-      const option = (html, data) => `<li role="option" id="${id('hk-opt')}" class="hk-search__option" data-value="${escapeHTML(data)}">${html}</li>`;
+      const option = (html, data, href) => `<li role="option" id="${id('hk-opt')}" class="hk-search__option" data-value="${escapeHTML(data)}"${href ? ` data-href="${escapeHTML(href)}"` : ''}>${html}</li>`;
 
       const renderEmpty = () => {
         const recent = store.get(recentKey, []);
@@ -602,8 +643,8 @@
           return;
         }
         panel.innerHTML = `
-          ${cats.length ? `<div class="hk-search__group" role="group" aria-label="Categories"><p class="hk-search__group-title" aria-hidden="true">Categories</p><ul class="hk-search__list" role="presentation">${cats.map((c) => option(`<span class="material-symbols-rounded" aria-hidden="true">category</span><span>${highlight(c.name, q)}</span>`, c.name)).join('')}</ul></div>` : ''}
-          ${prods.length ? `<div class="hk-search__group" role="group" aria-label="Products"><p class="hk-search__group-title" aria-hidden="true">${skuLike ? 'SKU matches' : 'Products'}</p><ul class="hk-search__list" role="presentation">${prods.map((p) => option(`<img class="hk-search__thumb" src="${p.img}" alt="" width="44" height="44" loading="lazy"><span><span>${highlight(p.name, q)}</span><span class="hk-search__meta">${highlight(p.sku, skuLike ? q.toUpperCase() : '')} · ${escapeHTML(p.category)}</span></span>`, p.name)).join('')}</ul></div>` : ''}
+          ${cats.length ? `<div class="hk-search__group" role="group" aria-label="Categories"><p class="hk-search__group-title" aria-hidden="true">Categories</p><ul class="hk-search__list" role="presentation">${cats.map((c) => option(`<span class="material-symbols-rounded" aria-hidden="true">category</span><span>${highlight(c.name, q)}</span>`, c.name, c.href)).join('')}</ul></div>` : ''}
+          ${prods.length ? `<div class="hk-search__group" role="group" aria-label="Products"><p class="hk-search__group-title" aria-hidden="true">${skuLike ? 'SKU matches' : 'Products'}</p><ul class="hk-search__list" role="presentation">${prods.map((p) => option(`<img class="hk-search__thumb" src="${p.img}" alt="" width="44" height="44" loading="lazy"><span><span>${highlight(p.name, q)}</span><span class="hk-search__meta">${highlight(p.sku, skuLike ? q.toUpperCase() : '')} · ${escapeHTML(p.category)}</span></span>${p.price ? `<span class="hk-search__price">${escapeHTML(p.price)}</span>` : ''}`, p.name, p.href)).join('')}</ul></div>` : ''}
           <div class="hk-search__footer"><button type="button" class="hk-btn hk-btn--link" data-all>View all results for “${escapeHTML(q)}”</button></div>`;
         $('[data-all]', panel).addEventListener('click', () => choose(q));
         announce(`${cats.length + prods.length} suggestions available. Use up and down arrows to review.`);
@@ -618,11 +659,13 @@
         panel.innerHTML = '<div class="hk-search__status"><span class="hk-spinner hk-spinner--sm" aria-hidden="true"></span>Searching…</div>';
         timer = setTimeout(() => renderResults(q), 220); // simulated latency to demonstrate the loading state
       };
-      const choose = (value) => {
+      const choose = (value, href) => {
         const recent = [value, ...store.get(recentKey, []).filter((r) => r !== value)].slice(0, 4);
         store.set(recentKey, recent);
         input.value = value;
         closePanel();
+        // D-502: a product opens its page, a category its listing, any other search the results on the listing page
+        if (window.HK.searchUrl) { location.href = href || `${window.HK.searchUrl}?q=${encodeURIComponent(value)}`; return; }
         toast(`Demonstration: this would open search results for “${value}”.`);
       };
 
@@ -638,11 +681,11 @@
         const all = options();
         if (e.key === 'ArrowDown') { e.preventDefault(); if (panel.hidden) update(); else setActive(Math.min(active + 1, all.length - 1)); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(Math.max(active - 1, -1)); }
-        else if (e.key === 'Enter') { e.preventDefault(); if (all[active]) choose(all[active].dataset.value); else if (input.value.trim()) choose(input.value.trim()); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (all[active]) choose(all[active].dataset.value, all[active].dataset.href); else if (input.value.trim()) choose(input.value.trim()); }
         else if (e.key === 'Escape') { if (!panel.hidden) { e.preventDefault(); closePanel(); } else if (input.value) { input.value = ''; clear.hidden = true; } }
       });
       panel.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in input
-      panel.addEventListener('click', (e) => { const opt = e.target.closest('[role="option"]'); if (opt) choose(opt.dataset.value); });
+      panel.addEventListener('click', (e) => { const opt = e.target.closest('[role="option"]'); if (opt) choose(opt.dataset.value, opt.dataset.href); });
       clear.addEventListener('click', () => { input.value = ''; input.focus(); update(); });
       wrap.addEventListener('focusout', (e) => { if (!wrap.contains(e.relatedTarget)) closePanel(); });
       closePanel();
@@ -746,11 +789,44 @@
     });
   }
 
+  /* D-383: an underline never runs under an icon (client, 10 Dec 2026: "fix this ui bug for all links.. This should
+     not be repeated"; first raised 3 Dec, see the D-106 arrow rule). Text decoration spreads to every in-flow
+     child of a link, flex items included, so a hover underline on "<icon>Edit" or "View all<arrow>" also ran
+     under the icon. Every text link or text button with an icon gets its bare text in .hk-link__text, and
+     components.css (D-383) underlines only that span. Runs once and on content added later (cart lines,
+     product modules, dialogs). Buttons styled as buttons (.hk-btn) never underline and are left alone. */
+  const LINK_TEXT_HOST = 'a:not(.hk-btn), button:not(.hk-btn)';
+  const LINK_ICON = '.material-symbols-rounded, .material-symbols-outlined, svg';
+  function wrapLinkText(scope) {
+    if (!scope || scope.nodeType !== 1) return;
+    const hosts = scope.matches(LINK_TEXT_HOST) ? [scope, ...scope.querySelectorAll(LINK_TEXT_HOST)] : scope.querySelectorAll(LINK_TEXT_HOST);
+    for (const h of hosts) {
+      if (![...h.children].some((c) => c.matches(LINK_ICON))) continue;
+      for (const t of [...h.childNodes]) {
+        if (t.nodeType !== 3 || !t.data.trim()) continue;
+        const span = document.createElement('span'); span.className = 'hk-link__text';
+        t.replaceWith(span); span.append(t);
+      }
+    }
+  }
+  let linkTextWatch = false;
+  function initLinkText(root) {
+    wrapLinkText(root === document ? document.body : root);
+    if (linkTextWatch || !window.MutationObserver) return;
+    linkTextWatch = true;
+    new MutationObserver((list) => {
+      for (const m of list) {
+        if (m.target.nodeType === 1 && m.target.matches(LINK_TEXT_HOST)) wrapLinkText(m.target);
+        for (const n of m.addedNodes) if (n.nodeType === 1) wrapLinkText(n.closest(LINK_TEXT_HOST) || n);
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
   function init(root = document) {
     initAnnouncements(root); initTabs(root); initAccordions(root); initDropdowns(root);
     initDialogs(root); initMobileNav(root); initMegaMenus(root); initSwatches(root);
     initWishlist(root); initSteppers(root); initControls(root); initForms(root);
-    initSearch(root); initImages(root); initButtons(root); initTickers(root); initCarousels(root);
+    initSearch(root); initImages(root); initButtons(root); initTickers(root); initCarousels(root); initLinkText(root);
   }
 
   /* =====================================================================
@@ -793,22 +869,47 @@
   const swatchDot = (c, size = 'xs') => { const x = colourOf(c); return x ? `<span class="hk-swatch__dot${size === 'xs' ? ' hk-swatch__dot--xs' : ''}" style="--swatch:${x.hex}" aria-hidden="true"></span>` : ''; };
 
   /* Badges: commercial badges only, highest priority first, two at most (D-265) */
+  // D-485 (client): only four commercial tags. Old keys (sale, offer, limited-stock, exclusive) in data are ignored.
   const BADGES = {
-    sale: ['sale', 'Sale'], offer: ['sale', 'Sale'], 'limited-stock': ['limited', 'Limited stock'], 'new-arrival': ['new', 'New arrival'], new: ['new', 'New arrival'],
-    'best-seller': ['bestseller', 'Best seller'], exclusive: ['exclusive', 'Exclusive'],
+    'new-arrival': ['new', 'New arrival'], new: ['new', 'New arrival'], 'best-seller': ['bestseller', 'Best seller'],
+    clearance: ['clearance', 'Clearance'], outlet: ['outlet', 'Outlet'],
   };
-  const BADGE_ORDER = ['sale', 'offer', 'limited-stock', 'new-arrival', 'new', 'best-seller', 'exclusive'];
+  const BADGE_ORDER = ['clearance', 'outlet', 'new-arrival', 'new', 'best-seller'];
   const BADGE_MAX = 2;
   function badgesHTML(keys, cls = '') {
-    const list = [...new Set([].concat(keys || []).filter((k) => BADGES[k]).map((k) => (k === 'offer' ? 'sale' : k === 'new' ? 'new-arrival' : k)))]
+    const list = [...new Set([].concat(keys || []).filter((k) => BADGES[k]).map((k) => (k === 'new' ? 'new-arrival' : k)))]
       .sort((a, b) => BADGE_ORDER.indexOf(a) - BADGE_ORDER.indexOf(b)).slice(0, BADGE_MAX);
     if (!list.length) return '';
     return `<div class="hk-shop-card__badges${cls ? ` ${cls}` : ''}">${list.map((k) => `<span class="hk-shop-card__badge hk-shop-card__badge--${BADGES[k][0]}">${BADGES[k][1]}</span>`).join('')}</div>`;
   }
 
+  /* Attribute tags as icons with a tooltip (D-358, PROPOSAL from the 9 Dec 2026 meeting; showcase only until HAK
+     approves an option). Each icon is focusable so keyboard and touch users get the tooltip too; its name is the
+     label, so screen readers never depend on the tooltip. Keys match catalogue.js `eco`. */
+  const ATTR_TAGS = {
+    'eco-friendly': ['eco', 'Eco-friendly', 'Made with lower-impact materials or processes'],
+    recycled: ['recycling', 'Recycled material', 'Made with recycled material'],
+    natural: ['forest', 'Natural material', 'Made from a natural material such as cork, bamboo or jute'],
+    // D-389: same tag component, one more value (prototype data on the organic cotton T-shirt; no certification implied)
+    organic: ['spa', 'Organic material', 'Made with organic material'],
+  };
+  let attrSeq = 0;
+  function attrTagsHTML(keys, place = 'media') {
+    const list = [...new Set([].concat(keys || []))].filter((k) => ATTR_TAGS[k]);
+    if (!list.length) return '';
+    return `<ul class="hk-attr-tags hk-attr-tags--${place}" role="list" aria-label="Product attributes">${list.map((k) => {
+      const [ic, name, tip] = ATTR_TAGS[k]; const id = `hk-attr-${++attrSeq}`;
+      return `<li class="hk-tooltip-wrap hk-attr-tags__item"><span class="hk-attr-tag" tabindex="0" role="img" aria-label="${name}" aria-describedby="${id}">${icon(ic)}</span><span class="hk-tooltip hk-attr-tags__tip" role="tooltip" id="${id}"><strong>${name}</strong> · ${tip}</span></li>`;
+    }).join('')}</ul>`;
+  }
+
   /* Prices. pr: { type fixed|from|promo|tiered|request|configure, value, was, unit, note } */
   const aed = (v) => `AED ${Number(v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+  // D-502 (BRD 11.0 P-WEB-01): HAK can hide a product's price from guests. Prototype control hk-proto-prices = login.
+  const pricesHidden = () => { try { return sessionStorage.getItem('hk-proto-prices') === 'login' && ['', 'guest', 'expired'].includes(sessionStorage.getItem('hk-proto-account') || ''); } catch (e) { return false; } };
+  const loginPriceHTML = () => `<p class="hk-price hk-price--request hk-price--login"><a class="hk-link" href="login.html?next=${encodeURIComponent(`${location.pathname.split('/').pop() || 'index.html'}${location.search}`)}">Sign in to see the price</a></p>`;
   function priceHTML(pr) {
+    if (pricesHidden()) return loginPriceHTML();
     const p = pr || { type: 'request' };
     if (p.type === 'request' || p.value == null && p.type !== 'configure') return '<p class="hk-price hk-price--request"><span class="hk-price__now">Price on request</span></p>';
     if (p.type === 'configure') return '<p class="hk-price hk-price--request"><span class="hk-price__now">Configure for price</span></p>';
@@ -825,7 +926,8 @@
     const o = typeof s === 'object' && s ? s : { key: s };
     const [cls, txt] = STOCK[o.key] || STOCK.in;
     // "on request" is dropped when the price row is too narrow (CSS container query), so the label stays beside the price
-    return `<span class="hk-stock hk-stock--${cls}">${o.detail ? `<span class="hk-stock__variant">${escapeHTML(o.detail)}:</span> ` : ''}${cls === 'sourced' && !o.detail ? 'Sourced<span class="hk-stock__more"> on request</span>' : o.detail ? txt.charAt(0).toLowerCase() + txt.slice(1) : txt}${o.qty ? ` <span class="hk-stock__qty">(${Number(o.qty).toLocaleString('en-US')} available)</span>` : ''}</span>`;
+    // v2.59.0: the text is one flex item, so the dot gap no longer doubles the spaces inside it
+    return `<span class="hk-stock hk-stock--${cls}"><span class="hk-stock__text">${o.detail ? `<span class="hk-stock__variant">${escapeHTML(o.detail)}:</span> ` : ''}${cls === 'sourced' && !o.detail ? 'Sourced<span class="hk-stock__more"> on request</span>' : o.detail ? txt.charAt(0).toLowerCase() + txt.slice(1) : txt}${o.qty ? ` <span class="hk-stock__qty">(${Number(o.qty).toLocaleString('en-US')} available)</span>` : ''}</span></span>`;
   }
 
   /* The product action follows real purchasing eligibility:
@@ -834,8 +936,22 @@
   const icon = (n) => `<span class="material-symbols-rounded" aria-hidden="true">${n}</span>`;
   function actionHTML(a, name) {
     const n = escapeHTML(name);
-    if (a.kind === 'customise') return `<a class="hk-shop-card__cta" href="${a.href}"><span data-label>Customise product</span></a>`;
+    if (a.kind === 'cart' && pricesHidden()) a = { ...a, kind: 'quote' };
+    // D-389: configurable products say "Configure product"; out-of-stock products with alternatives link to them
+    // D-408: product listing cards: one action that opens the product page, where colour, size, quantity and branding are chosen
+    if (a.kind === 'details') return `<a class="hk-shop-card__cta" href="${a.href}"><span data-label>View details</span><span class="sr-only"> of ${n}</span></a>`;
+    if (a.kind === 'customise') return `<a class="hk-shop-card__cta" href="${a.href}"><span data-label>Configure product</span></a>`;
+    if (a.kind === 'alternatives') return `<a class="hk-shop-card__cta hk-shop-card__cta--quote" href="${a.href}"><span data-label>View alternatives</span></a>`;
     if (a.kind === 'select') return a.href ? `<a class="hk-shop-card__cta hk-shop-card__cta--quote" href="${a.href}"><span data-label>Select options</span></a>` : `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote"${a.attrs ? ` ${a.attrs}` : ''}><span data-label>Select options</span></button>`;
+    // D-375/D-376: Sample Kit page only. Before a sample is in the kit: an "Add sample" button (aria-disabled with a reason
+    // in the note when a colour is needed, the variant is unavailable or the product maximum is reached). In the kit: a
+    // quantity stepper for the chosen variant. a = { kind, qty, max, atMax, disabled, label, note, noteId, qtyLabel, incLabel, decLabel }
+    if (a.kind === 'sample') {
+      const note = a.note ? `<p class="hk-shop-card__sample-note${a.noteAlert ? ' is-alert' : ''}" id="${a.noteId}">${escapeHTML(a.note)}</p>` : '';
+      const desc = a.note ? ` aria-describedby="${a.noteId}"` : '';
+      if (a.qty > 0) return `<div class="hk-stepper hk-shop-card__stepper"><button type="button" class="hk-stepper__btn" data-sk-step="down" aria-label="${escapeHTML(a.decLabel)}">${icon(a.qty === 1 ? 'delete' : 'remove', 'icon-20')}</button><input class="hk-stepper__input" type="number" inputmode="numeric" min="0" max="${a.max}" step="1" value="${a.qty}" aria-label="${escapeHTML(a.qtyLabel)}" data-sk-qty${desc}><button type="button" class="hk-stepper__btn" data-sk-step="up" aria-label="${escapeHTML(a.incLabel)}"${a.atMax ? ' aria-disabled="true"' : ''}>${icon('add', 'icon-20')}</button></div>${note}`;
+      return `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote hk-shop-card__cta--sample" data-name="${n}" data-sk-add${a.disabled ? ' aria-disabled="true"' : ''}${desc}><span data-label>${escapeHTML(a.label || 'Add sample')}</span></button>${note}`;
+    }
     if (a.kind === 'quote') return `<button type="button" class="hk-shop-card__cta hk-shop-card__cta--quote" data-hk-request-quote data-name="${n}" aria-pressed="false"><span data-label>Request a quote</span>${icon('request_quote')}</button>`;
     return `<button type="button" class="hk-shop-card__cta" data-hk-add-cart data-name="${n}" aria-pressed="false"><span data-label>Add to cart</span>${icon('add_shopping_cart')}</button>`;
   }
@@ -855,10 +971,14 @@
     const cmp = o.compare ? `<button type="button" class="hk-shop-card__action" aria-pressed="${!!o.compare.pressed}" aria-label="${o.compare.pressed ? 'Remove' : 'Add'} ${name} ${o.compare.pressed ? 'from' : 'to'} compare"${o.compare.attrs ? ` ${o.compare.attrs}` : ''}>${icon('compare_arrows')}</button>` : '';
     const qv = o.quickview ? `<button type="button" class="hk-shop-card__action" data-hk-quickview data-name="${name}" aria-label="Quick view: ${name}">${icon('center_focus_weak')}</button>` : '';
     const img = (src, alt) => `<img class="hk-shop-card__img${alt ? ' hk-shop-card__img--alt' : ''}" src="${src}" alt="" width="413" height="488" loading="lazy" decoding="async">`;
-    return `<li class="hk-shop-card hk-shop-card--v5 hk-shop-card--${v}${o.cls ? ` ${o.cls}` : ''}" data-sku="${escapeHTML(p.sku)}" aria-labelledby="${id}"${o.attrs ? ` ${o.attrs}` : ''}>
+    // D-484 (client): every card shows commercial tags as the gold folded ribbon and material tags (p.attrs) as round
+    // icons at the bottom start of the image. o.tagStyle / o.attrTags stay only for the retired D-358 options in the showcase.
+    const attrs = o.attrTags === false ? '' : attrTagsHTML(p.attrs, o.attrTags || 'media');
+    return `<li class="hk-shop-card hk-shop-card--v5 hk-shop-card--${v} hk-shop-card--tags-${o.tagStyle || 'ribbon'}${o.cls ? ` ${o.cls}` : ''}" data-sku="${escapeHTML(p.sku)}" aria-labelledby="${id}"${o.attrs ? ` ${o.attrs}` : ''}>
       <div class="hk-shop-card__media${p.alt ? ' has-alt' : ''}${o.mediaCls ? ` ${o.mediaCls}` : ''}">
         ${badgesHTML(p.badges)}
         ${img(p.img)}${p.alt ? img(p.alt, true) : ''}
+        ${attrs}
         <span class="hk-shop-card__fallback" aria-hidden="true">${icon('image_not_supported')}Image unavailable</span>
         ${wish || cmp || qv ? `<div class="hk-shop-card__actions">${qv}${wish}${cmp}</div>` : ''}
       </div>
@@ -879,20 +999,26 @@
      Giftmates (D-280): the registered Mr and Mrs Giftmate artwork, cropped from the client's source sheets
      (assets/images/giftmates/). Mrs Giftmate = discovery, gifting help and WhatsApp; Mr Giftmate =
      configuration, quotes, bulk orders, checkout and delivery. One primary placement per page.
-     giftmateHTML(pose, size): size avatar (56) | inline (64) | sidebar | empty | story; images are
+     giftmateHTML(pose, size): size mini (40, D-382) | avatar (56) | inline (64) | sidebar | empty | story; images are
      decorative (alt="") because the text beside them carries the meaning.
+     D-378 prominence sizes (half or full body, never cropped tighter than the source sheet):
+       compact = level 1, contextual help beside a short intro (4.5rem tall)
+       support = level 2, empty states and guidance (6.5–8rem)
+       feature = level 3, a successful outcome or brand moment (8.5–11rem)
+     Level 0 = no Giftmate (cards, steppers, checkout fields, payment, dense lists). o.hideSm hides it below 380 px.
      assistHTML(): the compact assistance block (.hk-assist--inline / --sidebar) with one text link.
      waHref(text): the verified WhatsApp number with a prefilled, non-personal message.
      --------------------------------------------------------------------- */
   const GIFTMATES = {
     'mrs-portrait': [192, 192], 'mr-portrait': [192, 192], 'mrs-waist': [251, 440], 'mrs-standing': [178, 560],
     'mr-standing': [173, 560], 'mr-computer': [600, 567], 'mr-phone': [257, 440], 'couple-standing': [375, 640],
+    'mr-question': [243, 480], 'couple-hands': [409, 560], 'mr-phone-portrait': [192, 192],
   };
   const WA_NUMBER = '971521294390';
   const waHref = (text = 'Hello HAK Plus, I\'d like help with corporate gifts.') => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
   function giftmateHTML(pose, size = 'avatar', o = {}) {
     const d = GIFTMATES[pose]; if (!d) return '';
-    return `<img class="hk-giftmate hk-giftmate--${size}${o.cls ? ` ${o.cls}` : ''}" src="assets/images/giftmates/${pose}.webp" alt="${escapeHTML(o.alt || '')}" width="${d[0]}" height="${d[1]}" loading="${o.eager ? 'eager' : 'lazy'}" decoding="async">`;
+    return `<img class="hk-giftmate hk-giftmate--${size}${o.hideSm ? ' hk-giftmate--hide-sm' : ''}${o.cls ? ` ${o.cls}` : ''}" src="assets/images/giftmates/${pose}.webp" alt="${escapeHTML(o.alt || '')}" width="${d[0]}" height="${d[1]}" loading="${o.eager ? 'eager' : 'lazy'}" decoding="async">`;
   }
   let assistSeq = 0;
   function assistHTML(o) {
@@ -910,13 +1036,28 @@
   }
 
   window.HK = Object.assign(window.HK || {}, { init, toast, openDialog, closeDialog, setLoading, setDisclosure, store, escapeHTML,
-    colours: COLOURS, colourOf, swatchesHTML, swatchDot, badgesHTML, priceHTML, stockHTML, actionHTML, productCard, aed,
-    giftmates: GIFTMATES, giftmateHTML, assistHTML, waHref });
+    colours: COLOURS, colourOf, swatchesHTML, swatchDot, badgesHTML, attrTagsHTML, priceHTML, stockHTML, actionHTML, productCard, aed,
+    giftmates: GIFTMATES, giftmateHTML, assistHTML, waHref, checkFields, pricesHidden, loginPriceHTML,
+    wishlist: savedList('hk-plp-wishlist'), compare: savedList('hk-plp-compare') });
   // WhatsApp button (D-280): one click still opens WhatsApp; hover/focus shows who answers (Mrs Giftmate, the HAK Plus team)
   const labelWhatsApp = () => document.querySelectorAll('.hk-whatsapp').forEach((a) => {
     if (a.querySelector('.hk-whatsapp__label')) return;
-    a.insertAdjacentHTML('beforeend', `<span class="hk-whatsapp__label" aria-hidden="true">${giftmateHTML('mrs-portrait', 'avatar')}Chat with our team</span>`);
+    a.insertAdjacentHTML('beforeend', `<span class="hk-whatsapp__label" aria-hidden="true">${giftmateHTML('mrs-portrait', 'avatar')}Chat with your Giftmate</span>`);
   });
+  // D-494 scroll hint: any sideways scroller (tables, tab bars) fades its clipped edge so hidden columns or tabs are
+  // evident. Classes: is-scrollable, is-start, is-end on the scroller (CSS in components.css).
+  const HINT_SEL = '.hk-tiers-wrap, .hk-tabs__list, [data-hk-scroll-hint]';
+  const hint = (el) => {
+    const max = el.scrollWidth - el.clientWidth; const x = Math.abs(el.scrollLeft);
+    el.classList.toggle('is-scrollable', max > 2); el.classList.toggle('is-start', x <= 2); el.classList.toggle('is-end', x >= max - 2);
+  };
+  const hintAll = () => document.querySelectorAll(HINT_SEL).forEach(hint);
+  HK.scrollHint = hintAll;
+  document.addEventListener('scroll', (e) => { const t = e.target; if (t instanceof Element && t.matches(HINT_SEL)) hint(t); }, true);
+  let hintT; const hintSoon = () => { clearTimeout(hintT); hintT = setTimeout(hintAll, 120); };
+  window.addEventListener('resize', hintSoon);
+  const startHints = () => { hintAll(); new MutationObserver(hintSoon).observe(document.body, { childList: true, subtree: true }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startHints); else startHints();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', labelWhatsApp); else labelWhatsApp();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
   else init();

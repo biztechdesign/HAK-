@@ -1,0 +1,651 @@
+/* ==========================================================================
+   HAK Plus — Branding workspace (v1.0.0, D-468)
+
+   The shared branding workspace of the unified product journey (client brief
+   "Unified product detail and branding journey", 14 Dec 2026). The product
+   page chooses the product and its quantities; "Add branding" opens this page
+   with that selection (sessionStorage hk-brand-draft).
+
+   One architecture for every product:
+     product context   the selection from the product page (colours, sizes, quantities)
+     print areas       product-specific areas (branding.areas), each configured on its own:
+                       on/off, printing method, print size, personalisation, artwork
+     personalisation   four modes per area (rules.personalisation):
+                       same      one artwork on every piece
+                       multiple  several artworks printed together on every piece (the quantity is never split)
+                       colour    one artwork per selected colour
+                       piece     one artwork per individual piece (bulk selection, review and correct)
+     review            one consolidated summary with Edit per area, confirmed and pending charges
+     actions           Add to cart (branded line) or Request a quote, per the product's permissions
+   A gift set (several products) adds one navigation level above the print areas; that extension comes in a
+   later phase and reuses the same components.
+
+   State: one object per product, kept in sessionStorage (hk-brand-{sku}); changing area, mode or the product
+   selection never deletes another area's settings or uploaded files. Files themselves are not kept after a
+   reload (prototype); their names are, and the cart line carries them.
+   Upload: HK.ArtworkUpload (artwork-upload.js) for single files; the per-piece list uses the same file rules.
+   Nothing is sent to Odoo or PrintXpand: the cart and quote are the simulated stores of commerce.js.
+   ========================================================================== */
+(function () {
+  'use strict';
+  const HK = window.HK; const C = window.HK_CATALOGUE; const D = window.HK_PRODUCTS;
+  if (!HK || !C || !D) return;
+  const CM = HK.commerce || null;
+  const R = D.rules;
+  const A = R.artwork;
+  const P = R.personalisation || { modes: ['same', 'multiple', 'colour', 'piece'], default: 'same', maxFiles: null };
+  const esc = HK.escapeHTML;
+  const params = new URLSearchParams(location.search);
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const icon = (n, cls = '') => `<span class="material-symbols-rounded${cls ? ` ${cls}` : ''}" aria-hidden="true">${n}</span>`;
+  const num = (v) => Number(v).toLocaleString('en-US');
+  const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
+  const money = (v) => `AED ${Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+  const session = {
+    get(k, d) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage full or blocked */ } },
+  };
+  const fileSize = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
+
+  /* ---- Mount: the product page (product.js) mounts the workspace in place, in branding mode (#branding).
+     opts: { m (resolved product), variants [{ colour, size, qty }], packaging, editLine, onBack() } ---- */
+  function mount(root, opts) {
+  const m = { ...opts.m };
+  const sku = m.sku;
+  const variants = opts.variants;
+  const editLine = opts.editLine || null;
+  const draft = { sku, packaging: opts.packaging || 'standard' };
+  const onBack = typeof opts.onBack === 'function' ? opts.onBack : () => {};
+  const ac = new AbortController(); // listeners live on the reused dialog: removed when this mount ends
+  const onClose = typeof opts.onClose === 'function' ? opts.onClose : onBack;
+  m.colours = arr(m.colours); m.method = arr(m.method);
+  const B = m.branding || {};
+  const AREAS = (Array.isArray(B.areas) && B.areas.length
+    ? B.areas.map((a) => ({ ...a, methods: arr(a.methods).filter((x) => m.method.includes(x)) })).filter((a) => a.methods.length)
+    : [{ id: 'logo', label: 'Logo', methods: m.method.slice(), pricing: 'quoted' }]);
+  const areaById = (id) => AREAS.find((a) => a.id === id);
+  const multiArea = AREAS.length > 1;
+  const methodName = (id) => (D.methods[id] || { label: (C.labels.method || {})[id] || id }).label;
+  const cLabel = (c) => (c && C.colours[c] ? C.colours[c].label : '');
+  const sizeLabel = (z) => (C.labels.sizes || {})[z] || String(z || '').toUpperCase();
+  const vLabel = (v) => [cLabel(v.colour), v.size ? sizeLabel(v.size) : ''].filter(Boolean).join(', ');
+  const total = variants.reduce((s, v) => s + Number(v.qty), 0);
+  const colours = [...new Set(variants.map((v) => v.colour).filter(Boolean))];
+  const colourQty = (c) => variants.filter((v) => v.colour === c).reduce((s, v) => s + Number(v.qty), 0);
+  const allow = CM ? CM.permissions(m) : { cart: true, quote: true };
+  const pr = CM ? CM.priceFor(m) : { value: m.price, list: 'public', label: 'List price' };
+  const moqBrand = (m.moq && m.moq.branded) || 1;
+  const help = arr((B.artwork && B.artwork.routes) || ['upload']).includes('designer');
+  const designFee = B.artwork ? B.artwork.designFee : null;
+  const MODES = {
+    // Generic icons (client, 14 Dec 2026): the same four for every product, no product-specific drawings
+    same: { title: 'Same artwork on all pieces', text: 'One artwork printed on every piece', icon: 'content_copy' },
+    multiple: { title: 'Multiple artworks', text: 'Several artworks together on every piece', icon: 'layers' },
+    colour: { title: 'Different artwork for each colour', text: 'A separate artwork for each colour', icon: 'palette' },
+    piece: { title: 'Different artwork on each piece', text: 'Artworks for individual pieces or groups', icon: 'fingerprint' },
+  };
+  const modeIds = arr(P.modes).filter((k) => MODES[k]);
+  const modeBlock = (k) => (k === 'colour' && colours.length < 2 ? 'Add a second colour to use this option' : '');
+  const UNIQUE_MAX = 5000; // prototype ceiling for one artwork per piece; larger orders go to the team
+
+  /* ---- Pictograms: product-specific areas and personalisation scenes, drawn from the product's shape ---- */
+  const BOTTLE = 'M20 4 H28 V9 H20 Z M19 9 H29 L31 13 V42 Q31 44 29 44 H19 Q17 44 17 42 V13 Z';
+  const TEE = (neck) => `M17 8 L8 12 L4 20 L10 24 L13 21 V42 H35 V21 L38 24 L44 20 L40 12 L31 8 ${neck} Z`;
+  const pic = (outline, zone) => `<svg viewBox="0 0 48 48" width="40" height="40" focusable="false"><path class="hk-opt__zone" d="${zone}"/><path class="hk-opt__line" d="${outline}"/></svg>`;
+  const AREA_PIC = {
+    'bottle-front': pic(BOTTLE, 'M20 20 H28 V32 H20 Z'),
+    'bottle-back': pic(`${BOTTLE} M35 14 A6 6 0 1 1 35 26 M35 26 L33 23 M35 26 L38 24.5`, 'M20 20 H28 V32 H20 Z'),
+    'bottle-wrap': pic(BOTTLE, 'M17 18 H31 V36 H17 Z'),
+    'tee-front': pic(TEE('Q24 14 17 8'), 'M18 19 H30 V30 H18 Z'),
+    'tee-back': pic(TEE('Q24 10.5 17 8'), 'M17 14 H31 V25 H17 Z'),
+    'tee-chest': pic(TEE('Q24 14 17 8'), 'M27 15.5 H32 V20.5 H27 Z'),
+    'tee-sleeve': pic(TEE('Q24 14 17 8'), 'M35 14.5 L40 12 L44 20 L38 24 L35 21 Z'),
+  };
+  /* ---- State: one object for the product, every area independent. Restored from the edited cart line, else
+     from this tab's last session for the product; a new area starts unprinted. ---- */
+  const blankArea = (a) => ({ on: false, method: '', size: a.sizes && a.sizes[0] ? a.sizes[0].id : '', mode: P.default || 'same', alloc: 'group', files: { same: [], multiple: [], colour: {}, piece: [], groups: [] } });
+  const saved = session.get(`hk-brand-${sku}`, null) || (editLine && editLine.rs && editLine.rs.ws) || null;
+  const ws = { active: AREAS[0].id, notes: '', help: false, areas: {} };
+  AREAS.forEach((a) => { ws.areas[a.id] = blankArea(a); });
+  if (saved && typeof saved === 'object') {
+    ws.notes = typeof saved.notes === 'string' ? saved.notes : '';
+    ws.help = !!saved.help;
+    if (areaById(saved.active)) ws.active = saved.active;
+    Object.entries(saved.areas || {}).forEach(([id, x]) => {
+      const a = areaById(id); if (!a || !x) return;
+      const t = ws.areas[id];
+      t.on = !!x.on; t.method = a.methods.includes(x.method) ? x.method : '';
+      if (x.size && (a.sizes || []).some((z) => z.id === x.size)) t.size = x.size;
+      if (MODES[x.mode]) t.mode = x.mode;
+      const f = x.files || {};
+      t.files = { same: arr(f.same).slice(0, 1), multiple: arr(f.multiple), colour: f.colour && typeof f.colour === 'object' ? f.colour : {}, piece: arr(f.piece), groups: arr(f.groups).filter((g) => g && (g.name || g.qty)).map((g) => ({ name: g.name || '', qty: Math.max(0, Math.floor(Number(g.qty)) || 0) })) };
+      t.alloc = x.alloc === 'unique' ? 'unique' : 'group';
+    });
+  }
+  if (!AREAS.some((a) => ws.areas[a.id].on)) { const a0 = AREAS[0]; if (!saved) { ws.areas[a0.id].on = true; ws.areas[a0.id].method = a0.methods.length === 1 ? a0.methods[0] : ''; } }
+  const save = () => session.set(`hk-brand-${sku}`, ws);
+  const on = () => AREAS.filter((a) => ws.areas[a.id].on);
+  // Overlapping areas (product data): an exclusive area (a wrap-around print) cannot be printed with the others.
+  // Turning one on turns the others off; their settings and files are kept.
+  function turnOn(a) {
+    const x = ws.areas[a.id]; x.on = true;
+    const off = a.exclusive ? AREAS.filter((o) => o.id !== a.id && ws.areas[o.id].on) : AREAS.filter((o) => o.exclusive && ws.areas[o.id].on);
+    off.forEach((o) => { ws.areas[o.id].on = false; });
+    if (off.length) HK.toast(`${a.exclusive ? `A ${a.label.toLowerCase()} print covers the whole product, so` : `${off[0].label} covers the whole product, so`} ${off.map((o) => o.label.toLowerCase()).join(' and ')} ${off.length > 1 ? 'are' : 'is'} now not printed. ${off.length > 1 ? 'Their' : 'Its'} settings are kept.`);
+  }
+  const clashNote = (a) => {
+    const others = a.exclusive ? AREAS.filter((o) => o.id !== a.id && ws.areas[o.id].on) : AREAS.filter((o) => o.exclusive && ws.areas[o.id].on);
+    if (!others.length || ws.areas[a.id].on) return '';
+    return a.exclusive ? `A ${a.label.toLowerCase()} print covers the whole product: printing here turns off the ${others.map((o) => o.label.toLowerCase()).join(' and ')}.` : `Printing here turns off the ${others[0].label.toLowerCase()} print, which covers the whole product.`;
+  };
+  // Pieces in a fixed order (by colour and size as selected), so per-piece artwork keeps its place
+  const pieces = (() => { const out = []; variants.forEach((v) => { for (let i = 0; i < Number(v.qty); i += 1) out.push({ n: out.length + 1, v }); }); return out; })();
+
+  /* ---- Artwork state per area, per mode ---- */
+  function artState(a) {
+    const x = ws.areas[a.id];
+    const f = x.files;
+    if (x.mode === 'same') return f.same.length ? { ok: true, text: 'Artwork uploaded', short: 'Artwork uploaded' } : { ok: false, text: 'Artwork required', short: 'Artwork required', msg: `${a.label}: upload your artwork.` };
+    if (x.mode === 'multiple') {
+      const n = f.multiple.length;
+      return n >= 2 ? { ok: true, text: `${n} artworks on every piece`, short: `${n} artworks on every piece` } : { ok: false, text: n ? '1 artwork uploaded, at least 2 required' : 'At least 2 artworks required', short: n ? '1 of 2 artworks uploaded' : 'Artworks required', msg: `${a.label}: multiple artworks need at least two files${n ? '; add another' : ''}.` };
+    }
+    if (x.mode === 'colour') {
+      const miss = colours.filter((c) => !f.colour[c]);
+      return !miss.length ? { ok: true, text: `Artwork for ${plural(colours.length, 'colour', 'colours')}`, short: `${colours.length} colour artworks` }
+        : { ok: false, text: `${colours.length - miss.length} of ${colours.length} colour artworks assigned`, short: `${colours.length - miss.length} of ${colours.length} colours assigned`, msg: `${a.label}: add artwork for ${miss.map((c) => cLabel(c).toLowerCase()).join(', ')}.` };
+    }
+    if (x.alloc !== 'unique') {
+      // Groups: each artwork gets a quantity; only rows with both a file and a quantity count as allocated
+      const rows = f.groups;
+      const valid = rows.filter((r) => r.name && r.qty > 0);
+      const alloc = valid.reduce((n, r) => n + r.qty, 0);
+      const noQty = rows.some((r) => r.name && !(r.qty > 0)); const noFile = rows.some((r) => !r.name && r.qty > 0);
+      const base = { alloc, valid, over: alloc > total };
+      if (!rows.some((r) => r.name)) return { ...base, ok: false, text: 'Artworks required', short: `0 of ${num(total)} pieces assigned`, msg: `${a.label}: upload your artworks and give each one a quantity.` };
+      if (alloc > total) return { ...base, ok: false, text: `${num(alloc)} of ${num(total)} pieces assigned`, short: `${num(alloc - total)} pieces over`, msg: `${a.label}: ${num(alloc)} pieces are assigned but the order has ${num(total)}. Reduce the quantities by ${num(alloc - total)}.` };
+      if (alloc === total && !noQty && !noFile) return { ...base, ok: true, text: `${plural(valid.length, 'artwork', 'artworks')}: ${valid.map((r) => num(r.qty)).join(' + ')} pieces`, short: `All ${num(total)} pieces assigned` };
+      return { ...base, ok: false, text: `${num(alloc)} of ${num(total)} pieces assigned`, short: `${num(alloc)} of ${num(total)} pieces assigned`, msg: noFile ? `${a.label}: add the artwork for every quantity you entered.` : noQty ? `${a.label}: give every artwork a quantity.` : `${a.label}: ${num(total - alloc)} of ${num(total)} pieces still need an artwork.` };
+    }
+    if (total > UNIQUE_MAX) return { ok: false, text: 'Too many pieces for unique artworks', short: 'Contact our team', msg: `${a.label}: unique artwork for more than ${num(UNIQUE_MAX)} pieces is arranged with our team. Assign artwork to groups instead, or contact us.` };
+    const have = f.piece.slice(0, total).filter(Boolean).length;
+    return have >= total ? { ok: true, text: `All ${num(total)} artworks assigned`, short: `All ${num(total)} artworks assigned` }
+      : { ok: false, text: `${num(have)} of ${num(total)} artworks assigned`, short: `${num(have)} of ${num(total)} artworks assigned`, msg: `${a.label}: ${num(total - have)} of ${num(total)} pieces still need artwork.` };
+  }
+  function problems(action) {
+    const out = [];
+    const list = on();
+    if (!list.length) { out.push({ area: AREAS[0].id, msg: multiArea ? 'Turn on printing for at least one print area.' : 'Turn on printing.' }); return out; }
+    list.forEach((a) => {
+      const x = ws.areas[a.id];
+      if (!x.method) out.push({ area: a.id, key: 'method', msg: `${a.label}: choose a printing method.` });
+      if (action === 'quote' || action === 'review') return;
+      if (modeBlock(x.mode)) out.push({ area: a.id, key: 'mode', msg: `${a.label}: ${MODES[x.mode].title.toLowerCase()} is not available. ${modeBlock(x.mode)}` });
+      else if (!ws.help) { const s = artState(a); if (!s.ok) out.push({ area: a.id, key: 'art', msg: s.msg }); }
+    });
+    if (action !== 'quote' && action !== 'review' && total < moqBrand) out.push({ key: 'moq', msg: `Branded orders need at least ${plural(moqBrand, 'piece', 'pieces')}. Change your quantities on the product page.` });
+    return out;
+  }
+
+  /* ---- Popup (v2.0.0): fixed header (product context), scrolling body (configuration or review), sticky footer
+     (price state and the next action). The dialog element is the product page's; this fills it. ---- */
+  // Header thumbnail: the image of the first selected colour when the gallery has one, else the main image
+  const own = (m.gallery || []).find((g) => g.colour && g.colour === colours[0]);
+  const img = (own && own.src) || (m.gallery && m.gallery[0] && m.gallery[0].src) || (C.imagePath + m.img);
+  const sizeBits = (c) => variants.filter((v) => v.colour === c && v.size).map((v) => `${sizeLabel(v.size)} ${num(v.qty)}`);
+  const hasSizes = variants.some((v) => v.size);
+  const selShort = colours.length ? colours.slice(0, 3).map((c) => `${cLabel(c)} ${num(colourQty(c))}`).join(' · ') + (colours.length > 3 ? ` · +${colours.length - 3} more` : '') : '';
+  const selMore = hasSizes || colours.length > 3 ? `<details class="hk-bwd__more"><summary>${hasSizes ? 'Sizes' : 'All colours'}${icon('expand_more')}</summary><ul role="list">${colours.map((c) => `<li>${HK.swatchDot(c)}<span><strong>${esc(cLabel(c))} ${num(colourQty(c))}</strong>${hasSizes ? ` <span class="hk-text-muted">${esc(sizeBits(c).join(' · '))}</span>` : ''}</span></li>`).join('')}</ul></details>` : '';
+  // Header (D-478): one row. Thumbnail | title, product name, quantity with colour swatches | Edit selection, close
+  const selChips = colours.slice(0, 4).map((c) => `<span class="hk-bwd__chip">${HK.swatchDot(c)}<span>${esc(cLabel(c))} <strong>${num(colourQty(c))}</strong></span></span>`).join('') + (colours.length > 4 ? `<span class="hk-bwd__chip">+${colours.length - 4} more</span>` : '');
+  root.innerHTML = `<header class="hk-bwd__head">
+      <span class="hk-bwd__media"><img src="${esc(img)}" alt="" width="56" height="56"></span>
+      <div class="hk-bwd__id">
+        <h2 class="hk-bwd__title" id="bwd-title">Customise your product</h2>
+        <p class="hk-bwd__name">${esc(m.name)}</p>
+        <div class="hk-bwd__sel"><strong class="hk-bwd__qty">${plural(total, 'piece', 'pieces')}</strong>${selChips}${selMore}</div>
+      </div>
+      <div class="hk-bwd__hacts">
+        <button type="button" class="hk-btn hk-btn--secondary hk-btn--sm hk-bwd__edit" data-bw-back>${icon('edit')}<span>Edit selection</span></button>
+        <button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-dialog__close" data-bw-close aria-label="Close. Your branding is kept">${icon('close')}</button>
+      </div>
+    </header>
+    <div class="hk-bwd__body" data-bw-body>
+      <div class="hk-bwd__view" data-bw-view="config">
+        <div data-bw-areas></div>
+        <section class="hk-bwd__extra" aria-label="Instructions and artwork help">
+          <div class="hk-bwd__notes" data-bw-notes><label class="hk-areas__label" for="bw-notes">Branding instructions <span class="hk-label__opt">(optional)</span></label>
+            <textarea class="hk-textarea hk-textarea--grow" id="bw-notes" rows="2" maxlength="800" placeholder="Logo placement, print colours or special instructions.">${esc(ws.notes)}</textarea></div>
+          <div class="hk-bwd__extra-row">${help ? `<div class="hk-bwd__help"><label class="hk-check"><input type="checkbox" data-bw-help data-hk-bound="1"${ws.help ? ' checked' : ''}><span>I need help with my artwork</span></label><p class="hk-opt-group__help" data-bw-helpnote${ws.help ? '' : ' hidden'}${designFee == null ? ' data-proto' : ''}>Our designers prepare your artwork. Design charge ${designFee != null ? money(designFee) : 'confirmed by our team'}.</p></div>` : ''}
+          <p class="hk-bwd__contact">${icon('support_agent')}<span>Need a combination not offered here? <a class="hk-link" href="${esc(HK.waHref ? HK.waHref(`Hello HAK Plus, I need help with the branding of ${m.name} (${m.sku}).`) : 'contact.html')}" target="_blank" rel="noopener"><span class="hk-link__text">Ask our team</span><span class="sr-only"> on WhatsApp (opens in a new tab)</span></a></span></p></div>
+        </section>
+      </div>
+      <div class="hk-bwd__view" data-bw-view="review" hidden tabindex="-1" aria-labelledby="bw-review-title"></div>
+    </div>
+    <footer class="hk-bwd__foot">
+      <div class="hk-alert hk-alert--warning hk-bwd__alert" role="alert" data-bw-alert hidden></div>
+      <div class="hk-bwd__bar">
+        <dl class="hk-bwd__price" data-bw-price></dl>
+        <div class="hk-bwd__acts" data-bw-actions></div>
+      </div>
+    </footer>
+    <p class="sr-only" role="status" aria-live="polite" data-bw-live></p>`;
+  let view = 'config';
+  const live = (t) => { $('[data-bw-live]').textContent = t; };
+
+  /* ---- Print area panel: tabs (several areas) and the active area's settings ---- */
+  const uploaders = [];
+  function areaTabs() {
+    return `<div class="hk-areas__nav" role="tablist" aria-label="Print areas" aria-orientation="vertical">${AREAS.map((o) => {
+      const sel = o.id === ws.active; const x = ws.areas[o.id]; const oOn = x.on;
+      const s = oOn ? artState(o) : null;
+      const state = !oOn ? 'Not printed' : !x.method ? 'Printing method required' : `${methodName(x.method)}`;
+      return `<button type="button" class="hk-areas__tab${oOn ? ' is-on' : ' is-off'}${oOn && x.method && (s.ok || ws.help) ? ' is-done' : oOn ? ' is-todo' : ''}" role="tab" id="bw-tab-${o.id}" aria-controls="bw-panel" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" data-bw-tab="${o.id}"><span class="hk-areas__pic" aria-hidden="true">${(o.pic && AREA_PIC[o.pic]) || icon('crop_free')}</span><span class="hk-areas__text"><span class="hk-areas__name">${esc(o.label)}</span><span class="hk-areas__state">${esc(state)}${oOn && x.method ? `<span class="hk-bw__tabart${s.ok ? ' is-ok' : ''}">${esc(s.short)}</span>` : ''}</span></span><span class="hk-areas__mark" aria-hidden="true">${oOn && x.method && (s.ok || ws.help) ? icon('check_circle') : ''}</span></button>`;
+    }).join('')}</div>`;
+  }
+  function modeCards(a) {
+    const x = ws.areas[a.id];
+    return `<fieldset class="hk-areas__group"><legend class="hk-areas__label">Personalisation</legend>
+      <div class="hk-pers" role="presentation">${modeIds.map((k) => {
+        const why = modeBlock(k);
+        return `<label class="hk-pers__card${why ? ' is-disabled' : ''}"><input type="radio" name="bw-mode" value="${k}"${x.mode === k ? ' checked' : ''}${why ? ' disabled' : ''} data-hk-bound="1" aria-describedby="bw-mode-${k}-d"><span class="hk-pers__icon" aria-hidden="true">${icon(MODES[k].icon)}</span><span class="hk-pers__title">${esc(MODES[k].title)}</span><span class="hk-pers__text" id="bw-mode-${k}-d">${esc(why || MODES[k].text)}</span></label>`;
+      }).join('')}</div></fieldset>`;
+  }
+  function artBlock(a) {
+    const x = ws.areas[a.id];
+    const head = (t, aside = '') => `<div class="hk-bw-art__head"><p class="hk-areas__label" id="bw-art-${a.id}">${t}</p>${aside}</div>`;
+    const fmt = `<span class="hk-bw-art__fmt">${esc(A.label)}, up to ${A.maxMB} MB each</span>`;
+    const fmtShort = '';
+    if (x.mode === 'same') return `<div class="hk-bw-art">${head('Artwork upload', fmtShort)}<div data-up="same:0"></div></div>`;
+    if (x.mode === 'multiple') {
+      const n = x.files.multiple.length; const max = P.maxFiles;
+      return `<div class="hk-bw-art">${head('Artwork upload', `<span class="hk-bw-art__count">${plural(n, 'artwork', 'artworks')} uploaded</span>`)}
+        <p class="hk-bw-art__note">${icon('layers')}<span>Every one of the ${plural(total, 'piece', 'pieces')} gets <strong>all</strong> the artworks below in the ${esc(a.label.toLowerCase())} area.</span></p>
+        <div class="hk-bw-art__list">${x.files.multiple.map((f, i) => `<div data-up="multiple:${i}"></div>`).join('')}${n < 2 || x.adding ? `<div data-up="multiple:${n}"></div>` : ''}</div>
+        ${n >= 1 && !x.adding && (max == null || n < max) ? `<p><button type="button" class="hk-btn hk-btn--secondary hk-btn--sm" data-bw-add-file>${icon('add')}<span>Add another artwork</span></button></p>` : ''}
+        <p class="hk-help" style="margin:0">Placement of each artwork can go in your branding instructions.</p></div>`;
+    }
+    if (x.mode === 'colour') {
+      const extra = Object.keys(x.files.colour).filter((c) => !colours.includes(c));
+      return `<div class="hk-bw-art">${head('Artwork upload')}
+        <div class="hk-bw-art__list">${colours.map((c) => `<div class="hk-bw-art__colour"><p class="hk-bw-art__cname">${HK.swatchDot(c)}<span>${esc(cLabel(c))}</span><span class="hk-text-muted">${plural(colourQty(c), 'piece', 'pieces')}</span></p><div data-up="colour:${c}"></div></div>`).join('')}</div>
+        ${extra.length ? `<p class="hk-opt-group__note hk-opt-group__note--warning">${icon('info')}<span>Artwork for ${extra.map((c) => cLabel(c).toLowerCase()).join(', ')} is kept but not used: ${extra.length === 1 ? 'that colour is' : 'those colours are'} no longer in your selection.</span></p>` : ''}</div>`;
+    }
+    // Two ways to assign (client, 14 Dec 2026): groups of pieces (proposed default) or a unique artwork per piece
+    const uniqueOff = total > UNIQUE_MAX;
+    const how = `<div class="hk-bw-art__head"><p class="hk-areas__label" id="bw-art-${a.id}">Artwork upload</p><div class="hk-segmented hk-bw-seg" role="radiogroup" aria-label="Assign artwork">${[['group', 'By quantity'], ['unique', 'Per piece']].map(([k, t]) => `<label class="hk-segmented__btn"><input type="radio" name="bw-alloc" value="${k}"${(x.alloc || 'group') === k ? ' checked' : ''}${k === 'unique' && uniqueOff ? ' disabled' : ''} data-hk-bound="1"><span>${t}</span></label>`).join('')}</div></div><p class="hk-opt-group__help hk-bw-how__help">${x.alloc === 'unique' ? 'Upload one artwork for every piece. Files are assigned in order.' : 'Upload each artwork and enter how many pieces get it.'}${uniqueOff ? ` Per piece is arranged with our team above ${num(UNIQUE_MAX)} pieces.` : ''}</p>`;
+    if (x.alloc === 'unique') return `<div class="hk-bw-art">${how}<div data-bw-pieces></div></div>`;
+    const rows = x.files.groups.length ? x.files.groups : [{ name: '', qty: 0 }];
+    return `<div class="hk-bw-art">${how}
+      <div class="hk-bw-alloc" data-bw-gsum>${groupSum(a)}</div>
+      <ul class="hk-bw-grows" role="list" aria-label="Artworks and quantities">${rows.map((r, i) => `<li class="hk-bw-grow"><div class="hk-bw-grow__file" data-up="group:${i}"></div>
+        <div class="hk-bw-grow__qty"><label class="hk-label" for="bw-gq-${a.id}-${i}">Pieces</label><input class="hk-input hk-input--sm" type="number" inputmode="numeric" min="1" max="${total}" step="1" id="bw-gq-${a.id}-${i}" value="${r.qty || ''}" placeholder="0" data-bw-gq="${i}">${!r.name && x.files.groups.length > 1 ? `<button type="button" class="hk-btn hk-btn--ghost hk-btn--icon hk-btn--sm" data-bw-grm="${i}" aria-label="Remove this row">${icon('delete_outline')}</button>` : ''}</div></li>`).join('')}</ul>
+      ${x.files.groups.some((r) => r.name) && !x.files.groups.some((r) => !r.name) ? `<p style="margin:0"><button type="button" class="hk-btn hk-btn--secondary hk-btn--sm" data-bw-gadd>${icon('add')}<span>Add another artwork</span></button></p>` : ''}
+      </div>`;
+  }
+  // Allocation summary for groups: allocated, remaining (or over) and one progress bar
+  function groupSum(a) {
+    const st = artState(a); const al = st.alloc || 0; const rem = total - al;
+    const cls = st.over ? ' is-over' : al === total && st.ok ? ' is-done' : '';
+    return `<p class="hk-bw-alloc__text${cls}"><span><strong>${num(al)}</strong> of ${plural(total, 'piece', 'pieces')} assigned</span><span class="hk-bw-alloc__rem">${rem > 0 ? `${num(rem)} remaining` : rem < 0 ? `${num(-rem)} too many` : st.ok ? `${icon('check_circle')}Complete` : ''}</span></p>
+      <div class="hk-bw-pieces__bar${cls}" role="progressbar" aria-label="Pieces allocated" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${Math.min(al, total)}"><span style="inline-size:${total ? Math.min(100, (al / total) * 100) : 0}%"></span></div>`;
+  }
+  function renderAreas() {
+    uploaders.length = 0;
+    const box = $('[data-bw-areas]');
+    const focusSel = document.activeElement && box.contains(document.activeElement) ? (document.activeElement.name ? `[name="${document.activeElement.name}"][value="${document.activeElement.value}"]` : document.activeElement.dataset.bwTab ? `[data-bw-tab="${document.activeElement.dataset.bwTab}"]` : document.activeElement.matches('[data-bw-on]') ? '[data-bw-on]' : '') : '';
+    const a = areaById(ws.active); const x = ws.areas[a.id];
+    const methods = `<fieldset class="hk-areas__group"><legend class="hk-areas__label">Printing method</legend>
+        <div class="hk-opts hk-bw-methods">${a.methods.map((id) => `<label class="hk-opt hk-opt--method"><input type="radio" name="bw-method" value="${id}"${x.method === id ? ' checked' : ''} data-hk-bound="1"><span class="hk-opt__pic" aria-hidden="true">${icon((D.methods[id] || {}).icon || 'approval')}</span><span class="hk-opt__label">${esc(methodName(id))}</span><span class="hk-opt__check material-symbols-rounded" aria-hidden="true">check_circle</span></label>`).join('')}</div>
+        ${x.method && (D.methods[x.method] || {}).note ? `<p class="hk-opt-group__help">${esc(D.methods[x.method].note)}</p>` : ''}</fieldset>`;
+    const sizes = a.sizes && a.sizes.length ? `<fieldset class="hk-areas__group"><legend class="hk-areas__label">Print size</legend><div class="hk-opts">${a.sizes.map((z) => `<label class="hk-opt"><input type="radio" name="bw-size" value="${z.id}"${x.size === z.id ? ' checked' : ''} data-hk-bound="1"><span class="hk-opt__check material-symbols-rounded" aria-hidden="true">check</span><span class="hk-opt__label">${esc(z.label)}</span></label>`).join('')}</div></fieldset>` : '';
+    const i = AREAS.indexOf(a); const nextA = AREAS[i + 1];
+    const pricing = a.pricing === 'included' ? 'Included in the unit price' : 'Quoted after artwork review';
+    // One switch per area turns printing on or off (unprinted areas keep their settings and files)
+    const toggle = multiArea ? `<button type="button" class="hk-switch hk-bwd__switch" role="switch" aria-checked="${x.on}" data-bw-on><span class="hk-switch__track" aria-hidden="true"></span><span>Print on the ${esc(a.label.toLowerCase())}</span></button>` : '';
+    // Two groups with their own heading: Printing (method, size) and Artwork (personalisation, upload)
+    // One column of sections, each with its own heading (D-476: no Printing / Artwork parent headings)
+    const body = x.on ? `<div class="hk-bwd-grp">${methods}${x.method ? `${sizes}${modeCards(a)}${artBlock(a)}` : ''}</div>`
+      : `<div class="hk-bw__off">${icon('format_paint')}<p>The ${esc(a.label.toLowerCase())} is not printed. Turn on <strong>Print on the ${esc(a.label.toLowerCase())}</strong> to set it up.${x.method ? ' Your earlier settings for this area are kept.' : ''}${clashNote(a) ? `<br><span class="hk-bw__clash">${esc(clashNote(a))}</span>` : ''}</p></div>`;
+    const panel = `<div class="hk-areas__head hk-bwd__ahead"><div class="hk-bwd__aname"><p class="hk-areas__title">${!multiArea && a.pic && AREA_PIC[a.pic] ? `<span class="hk-bwd__apic" aria-hidden="true">${AREA_PIC[a.pic]}</span>` : ''}<strong>${esc(a.label)}</strong></p><span class="hk-areas__price ${a.pricing === 'included' ? 'is-included' : 'is-quoted'}"${a.src === 'proto' ? ' data-proto' : ''}>${esc(pricing)}</span></div>${toggle}</div>
+      ${body}
+      ${nextA ? `<div class="hk-areas__foot hk-pa__foot hk-bwd__afoot"><button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-bw-next="${nextA.id}">Next area: ${esc(nextA.label)}${icon('arrow_forward', 'icon-dir')}</button></div>` : ''}`;
+    box.innerHTML = multiArea
+      ? `<div class="hk-pa hk-bw-pa">${areaTabs()}<div class="hk-pa__panel" role="tabpanel" id="bw-panel" aria-labelledby="bw-tab-${a.id}">${panel}</div></div>`
+      : `<div class="hk-pa hk-pa--single hk-bw-pa"><div class="hk-pa__panel">${panel}</div></div>`;
+    // Uploaders: one HK.ArtworkUpload per file slot; a stored file shows as attached (its name is kept)
+    $$('[data-up]', box).forEach((el) => {
+      const [mode, k] = el.dataset.up.split(':');
+      const id = `bw-up-${a.id}-${mode}-${k}`;
+      const label = mode === 'colour' ? `Artwork for ${cLabel(k)}, ${a.label}` : mode === 'multiple' || mode === 'group' ? `Artwork ${Number(k) + 1}, ${a.label}` : `Artwork, ${a.label}`;
+      let init = true;
+      const u = HK.ArtworkUpload(el, { id, compact: true, label, onChange: (status, f) => {
+        if (init) return;
+        const files = ws.areas[a.id].files;
+        if (status === 'uploading') return;
+        const rec = f ? { name: f.name } : null;
+        if (mode === 'same') files.same = rec ? [rec] : [];
+        else if (mode === 'colour') { if (rec) files.colour[k] = rec; else delete files.colour[k]; }
+        else if (mode === 'multiple') { const idx = Number(k); if (rec) { files.multiple[idx] = rec; ws.areas[a.id].adding = false; } else files.multiple.splice(idx, 1); files.multiple = files.multiple.filter(Boolean); }
+        else if (mode === 'group') {
+          // A new artwork row suggests the quantity still unallocated; the customer can change it
+          const idx = Number(k); const g = files.groups;
+          if (rec) { const rem = Math.max(0, total - g.filter((r, j) => j !== idx && r.name && r.qty > 0).reduce((n, r) => n + r.qty, 0)); if (g[idx]) g[idx].name = rec.name; else g[idx] = { name: rec.name, qty: rem }; if (!g[idx].qty) g[idx].qty = rem; }
+          else g.splice(idx, 1);
+        }
+        save(); refresh(mode === 'multiple' || mode === 'group' || status === 'empty');
+      } });
+      const cur = mode === 'same' ? x.files.same[0] : mode === 'colour' ? x.files.colour[k] : mode === 'group' ? (x.files.groups[Number(k)] && x.files.groups[Number(k)].name ? x.files.groups[Number(k)] : null) : x.files.multiple[Number(k)];
+      if (cur) u.assign({ name: cur.name, note: 'Uploaded · not reviewed yet' });
+      init = false;
+      uploaders.push(u);
+    });
+    if (x.on && x.method && x.mode === 'piece' && x.alloc === 'unique') renderPieces(a);
+    if (focusSel) { const el = $(focusSel, box); if (el) el.focus({ preventScroll: true }); }
+  }
+
+  /* ---- Per-piece artwork (proposal: bulk selection and in-order matching need HAK's upload service). Files are
+     matched to the pieces still missing artwork, in order; every match can be replaced or removed. Long lists
+     are paged and searchable; nothing is assigned silently to another colour or size. ---- */
+  const pv = { page: 0, q: '', missing: false, open: null };
+  const PAGE = 10;
+  const validate = (f) => {
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (!A.formats.includes(ext)) return `${f.name}: not a supported file type.`;
+    if (f.size > A.maxMB * 1024 * 1024) return `${f.name}: ${fileSize(f.size)} is over ${A.maxMB} MB.`;
+    if (!f.size) return `${f.name}: the file is empty.`;
+    return '';
+  };
+  function renderPieces(a) {
+    const box = $('[data-bw-pieces]'); if (!box) return;
+    const list = ws.areas[a.id].files.piece;
+    const have = list.slice(0, total).filter(Boolean).length;
+    const extra = list.slice(total).filter(Boolean).length;
+    if (pv.open == null) pv.open = total <= 10;
+    const rows = pieces.filter((p) => {
+      const f = list[p.n - 1];
+      if (pv.missing && f) return false;
+      if (!pv.q) return true;
+      const q = pv.q.toLowerCase();
+      return String(p.n) === q || `piece ${p.n}`.includes(q) || vLabel(p.v).toLowerCase().includes(q) || (f && f.name.toLowerCase().includes(q));
+    });
+    const pages = Math.max(1, Math.ceil(rows.length / PAGE)); if (pv.page >= pages) pv.page = pages - 1;
+    const slice = rows.slice(pv.page * PAGE, pv.page * PAGE + PAGE);
+    const accept = A.formats.map((x) => `.${x}`).join(',');
+    const flag = tried && tried !== 'review' && tried !== 'quote';
+    box.innerHTML = `<div class="hk-bw-pieces">
+        <div class="hk-bw-alloc"><p class="hk-bw-alloc__text${have >= total ? ' is-done' : ''}"><span><strong>${num(have)}</strong> of ${plural(total, 'piece', 'pieces')} assigned</span><span class="hk-bw-alloc__rem">${have >= total ? `${icon('check_circle')}Complete` : `${num(total - have)} remaining`}</span></p><div class="hk-bw-pieces__bar${have >= total ? ' is-done' : ''}" role="progressbar" aria-label="Artworks assigned" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${have}"><span style="inline-size:${total ? (have / total) * 100 : 0}%"></span></div></div>
+        ${have < total ? `<label class="hk-upload__zone hk-bw-bulk" data-bw-drop><span class="hk-upload__icon" aria-hidden="true">${icon('upload')}</span><span class="hk-upload__title">Drag and drop up to ${plural(total - have, 'file', 'files')}, or <span class="hk-link">browse files</span></span><span class="hk-upload__meta">${esc(A.label)}, up to ${A.maxMB} MB each. Each file is assigned to the next piece without artwork${colours.length > 1 || variants.some((v) => v.size) ? ', in the colour and size order listed' : ''}.</span><input type="file" multiple accept="${accept}" data-bw-bulk class="sr-only"></label>` : ''}
+        <div class="hk-alert hk-alert--error" role="alert" data-bw-bulk-err hidden></div>
+        ${extra ? `<p class="hk-opt-group__note hk-opt-group__note--warning">${icon('info')}<span>${plural(extra, 'file is', 'files are')} kept but not assigned to a piece, because your quantity is now ${num(total)}.</span></p>` : ''}
+        <details class="hk-bw-manage"${pv.open ? ' open' : ''}><summary>${icon('expand_more')}<span>Manage artwork allocation</span><span class="hk-bw-manage__hint">Check or change the artwork of each piece</span></summary>
+        <div class="hk-bw-manage__body">
+        <div class="hk-bw-pieces__tools">
+          <div class="hk-field" style="margin:0"><label class="hk-label sr-only" for="bw-pq">Find a piece or file</label><input class="hk-input hk-input--sm" id="bw-pq" type="search" placeholder="Find a piece, colour or file" value="${esc(pv.q)}" data-bw-pq></div>
+          <label class="hk-check"><input type="checkbox" data-bw-pmiss data-hk-bound="1"${pv.missing ? ' checked' : ''}><span>Not assigned only</span></label>
+        </div>
+        <ul class="hk-bw-pieces__list" role="list" aria-label="Artwork for each piece">${slice.map((p) => {
+          const f = list[p.n - 1];
+          return `<li class="hk-bw-piece${f ? ' has-file' : flag ? ' is-error' : ''}"><span class="hk-bw-piece__n">Piece ${num(p.n)}</span><span class="hk-bw-piece__v">${p.v.colour ? HK.swatchDot(p.v.colour) : ''}${esc(vLabel(p.v))}</span>
+            <span class="hk-bw-piece__file">${f ? `${icon('check_circle')}<span>${esc(f.name)}</span>` : `${icon(flag ? 'error_outline' : 'radio_button_unchecked')}<span>Not assigned</span>`}</span>
+            <span class="hk-bw-piece__acts"><label class="hk-btn hk-btn--ghost hk-btn--sm">${icon(f ? 'published_with_changes' : 'upload')}<span class="hk-upload__act-label">${f ? 'Replace' : 'Upload'}</span><input type="file" class="sr-only" accept="${accept}" data-bw-piece="${p.n}" aria-label="${f ? 'Replace' : 'Upload'} artwork for piece ${p.n}"></label>${f ? `<button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-bw-piece-rm="${p.n}" aria-label="Remove artwork from piece ${p.n}">${icon('delete_outline')}<span class="hk-upload__act-label">Remove</span></button>` : ''}</span></li>`;
+        }).join('') || `<li class="hk-bw-piece hk-bw-piece--none">${pv.missing ? 'Every piece has artwork.' : 'No piece or file matches your search.'}</li>`}</ul>
+        ${pages > 1 ? `<nav class="hk-bw-pieces__pager" aria-label="Pieces pages"><button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-bw-pg="-1"${pv.page === 0 ? ' disabled' : ''}>${icon('chevron_left', 'icon-dir')}<span>Previous</span></button><span>Page ${pv.page + 1} of ${pages}</span><button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-bw-pg="1"${pv.page >= pages - 1 ? ' disabled' : ''}><span>Next</span>${icon('chevron_right', 'icon-dir')}</button></nav>` : ''}
+        </div></details>
+      </div>`;
+    const dz = $('[data-bw-drop]', box);
+    if (dz) {
+      ['dragenter', 'dragover'].forEach((t) => dz.addEventListener(t, (e) => { e.preventDefault(); dz.classList.add('is-drag'); }));
+      ['dragleave', 'drop'].forEach((t) => dz.addEventListener(t, () => dz.classList.remove('is-drag')));
+      dz.addEventListener('drop', (e) => { e.preventDefault(); addPieceFiles(a, Array.from((e.dataTransfer && e.dataTransfer.files) || [])); });
+    }
+    const md = $('.hk-bw-manage', box); if (md) md.addEventListener('toggle', () => { pv.open = md.open; });
+  }
+  function addPieceFiles(a, files, at) {
+    const list = ws.areas[a.id].files.piece;
+    const errs = []; let placed = 0;
+    files.forEach((f) => {
+      const e = validate(f); if (e) { errs.push(e); return; }
+      let i = at != null ? at - 1 : -1;
+      if (i < 0) { i = list.slice(0, total).findIndex((x) => !x); if (i < 0 && list.length < total) i = list.length; }
+      if (i < 0 || i >= total) { errs.push(`${f.name}: every piece already has artwork.`); return; }
+      list[i] = { name: f.name, size: f.size }; placed += 1; at = null;
+    });
+    for (let j = 0; j < list.length; j += 1) if (list[j] === undefined) list[j] = null;
+    save(); refresh(true);
+    const eb = $('[data-bw-bulk-err]');
+    if (eb) { eb.hidden = !errs.length; eb.innerHTML = errs.length ? `${icon('error')}<div><p style="margin:0">${plural(errs.length, 'file was', 'files were')} not added:</p><ul style="margin:0;padding-inline-start:var(--hk-space-5)">${errs.slice(0, 6).map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>` : ''; }
+    live(`${plural(placed, 'file', 'files')} added. ${errs.length ? `${errs.length} not added.` : ''}`);
+  }
+
+  /* ---- Charges: one price state, used by the footer (short) and the review (rows) ---- */
+  function charges() {
+    const list = on();
+    const unit = pr.value; const sub = unit != null ? unit * total : null;
+    const pack = draft && draft.packaging && draft.packaging !== 'standard' ? draft.packaging : (editLine && editLine.packaging) || 'standard';
+    const rows = [
+      ['Product subtotal', sub != null ? money(sub) : 'On request', unit != null ? `${plural(total, 'piece', 'pieces')} × ${money(unit)}` : '', sub != null ? '' : 'is-pending'],
+      ...list.filter((a) => ws.areas[a.id].method).map((a) => [`Printing: ${esc(a.label.toLowerCase())}`, a.pricing === 'included' ? 'Included' : 'Quoted', esc(methodName(ws.areas[a.id].method)), a.pricing === 'included' ? 'is-muted' : 'is-pending']),
+      ...(list.some((a) => ws.areas[a.id].mode !== 'same') ? [['Personalisation', 'Quoted', 'Confirmed with your artwork', 'is-pending']] : []),
+      ...(pack !== 'standard' ? [['Packaging', 'Quoted', esc((CM && CM.PACKAGING[pack]) || pack), 'is-pending']] : []),
+      ...(ws.help ? [['Design service', designFee != null ? money(designFee) : 'To be confirmed', 'Fixed charge', designFee != null ? '' : 'is-pending']] : []),
+    ];
+    return { sub, rows, pending: rows.some((r) => r[3] === 'is-pending'), quotedBranding: list.some((a) => ws.areas[a.id].method && a.pricing !== 'included') };
+  }
+  function renderFoot() {
+    const c = charges();
+    $('[data-bw-price]').innerHTML = `<div><dt>Quantity</dt><dd>${plural(total, 'piece', 'pieces')}</dd></div>
+      <div class="hk-bwd__sub"><dt>${c.pending ? 'Product subtotal' : 'Estimated total'}</dt><dd${c.sub != null && C.demoPrices ? ' data-proto' : ''}>${c.sub != null ? money(c.sub) : 'On request'}</dd></div>
+      <div><dt>Branding</dt><dd class="is-muted">${!on().some((a) => ws.areas[a.id].method) ? 'Not set up yet' : c.quotedBranding ? 'Quoted after artwork review' : 'Included'}</dd></div>`;
+    const acts = [];
+    if (view === 'config') acts.push(`<button type="button" class="hk-btn hk-btn--lg" data-bw-next="review">${icon('fact_check')}<span>Review branding</span></button>`);
+    else if (!doneMsg) {
+      acts.push(`<button type="button" class="hk-btn hk-btn--lg hk-btn--ghost" data-bw-view-go="config">${icon('arrow_back', 'icon-dir')}<span>Back to branding</span></button>`);
+      if (allow.quote && !editLine) acts.push(`<button type="button" class="hk-btn hk-btn--lg hk-btn--secondary" data-bw-quote>${icon('request_quote')}<span data-label>Request a quote</span></button>`);
+      if (allow.cart && pr.value != null) acts.push(`<button type="button" class="hk-btn hk-btn--lg" data-bw-cart>${icon(editLine ? 'sync' : 'add_shopping_cart')}<span data-label>${editLine ? 'Update cart item' : 'Add to cart'}</span></button>`);
+    } else acts.push(`<button type="button" class="hk-btn hk-btn--lg hk-btn--secondary" data-bw-close>Close</button>`);
+    $('[data-bw-actions]').innerHTML = acts.join('');
+    const al = $('[data-bw-alert]');
+    if (!al.hidden && tried) { const still = problems(tried); if (!still.length) al.hidden = true; else al.querySelector('ul').innerHTML = probItems(still); }
+  }
+  let doneMsg = '';
+  // Each problem names its area and, from the review, takes the customer straight there
+  const probItems = (ps) => ps.map((p) => `<li>${esc(p.msg)}${p.area && view === 'review' ? ` <button type="button" class="hk-link hk-link--btn" data-bw-edit="${p.area}"><span class="hk-link__text">Go to ${esc((areaById(p.area) || {}).label || 'area').toLowerCase()}</span></button>` : ''}</li>`).join('');
+  // Review details for the artwork of an area: groups with their quantities, unique artworks behind a disclosure
+  function artDetails(a) {
+    const x = ws.areas[a.id];
+    if (x.mode === 'piece' && x.alloc !== 'unique') { const g = x.files.groups.filter((r) => r.name); return g.length ? `<ul class="hk-bwd-rv__files" role="list">${g.map((r) => `<li>${icon('draft')}<span>${esc(r.name)}</span><strong>${plural(r.qty || 0, 'piece', 'pieces')}</strong></li>`).join('')}</ul>` : ''; }
+    if (x.mode === 'piece') { const f = x.files.piece.slice(0, total).map((v, i) => (v ? { n: i + 1, name: v.name } : null)).filter(Boolean); return f.length ? `<details class="hk-bwd__more"><summary>Show the artwork of each piece${icon('expand_more')}</summary><ul role="list" class="hk-bwd-rv__files">${f.slice(0, 20).map((v) => `<li><span>Piece ${num(v.n)}</span><span>${esc(v.name)}</span></li>`).join('')}${f.length > 20 ? `<li class="hk-text-muted">and ${num(f.length - 20)} more</li>` : ''}</ul></details>` : ''; }
+    if (x.mode === 'multiple' && x.files.multiple.length) return `<ul class="hk-bwd-rv__files" role="list">${x.files.multiple.map((r) => `<li>${icon('draft')}<span>${esc(r.name)}</span></li>`).join('')}</ul>`;
+    if (x.mode === 'colour') { const c = colours.filter((k) => x.files.colour[k]); return c.length ? `<ul class="hk-bwd-rv__files" role="list">${c.map((k) => `<li>${HK.swatchDot(k)}<span>${esc(x.files.colour[k].name)}</span><strong>${esc(cLabel(k))} · ${plural(colourQty(k), 'piece', 'pieces')}</strong></li>`).join('')}</ul>` : ''; }
+    return '';
+  }
+  function renderReviewView() {
+    const box = $('[data-bw-view="review"]');
+    const list = on(); const c = charges();
+    const row = (r) => `<div class="hk-cost__row"><dt>${r[0]}${r[2] ? `<small>${r[2]}</small>` : ''}</dt><dd${r[3] ? ` class="${r[3]}"` : ''}>${r[1]}</dd></div>`;
+    box.innerHTML = `${doneMsg}<div class="hk-bwd-rv">
+      <div class="hk-bwd-rv__main">
+        <h3 class="hk-bwd-rv__title" id="bw-review-title">Review your branding</h3>
+        <section class="hk-bwd-rv__card" aria-label="Product selection"><div class="hk-bwd-rv__chead"><p class="hk-bwd-rv__cname">${esc(m.name)}</p><button type="button" class="hk-link hk-link--btn" data-bw-back>${icon('edit')}<span class="hk-link__text">Edit</span><span class="sr-only"> quantities</span></button></div>
+          <p class="hk-bwd-rv__meta">${plural(total, 'piece', 'pieces')}${colours.length ? ` · ${esc(colours.map((x) => `${cLabel(x)} ${num(colourQty(x))}`).join(' · '))}` : ''}</p>
+          ${hasSizes ? `<details class="hk-bwd__more"><summary>Sizes${icon('expand_more')}</summary><ul role="list">${colours.map((x) => `<li>${HK.swatchDot(x)}<span><strong>${esc(cLabel(x))}</strong> <span class="hk-text-muted">${esc(sizeBits(x).join(' · '))}</span></span></li>`).join('')}</ul></details>` : ''}</section>
+        ${list.length ? list.map((a) => {
+          const x = ws.areas[a.id]; const st = artState(a);
+          const size = x.size && a.sizes ? (a.sizes.find((z) => z.id === x.size) || {}).label : '';
+          return `<section class="hk-bwd-rv__card" aria-label="${esc(a.label)}"><div class="hk-bwd-rv__chead">${a.pic && AREA_PIC[a.pic] ? `<span class="hk-bwd-rv__pic" aria-hidden="true">${AREA_PIC[a.pic]}</span>` : ''}<p class="hk-bwd-rv__cname">${esc(a.label)}</p><button type="button" class="hk-link hk-link--btn" data-bw-edit="${a.id}">${icon('edit')}<span class="hk-link__text">Edit</span><span class="sr-only"> ${esc(a.label)}</span></button></div>
+            <dl class="hk-bwd-rv__spec"><div><dt>Printing</dt><dd>${x.method ? esc(methodName(x.method)) + (size ? ` · ${esc(size)}` : '') : '<span class="is-missing">Not chosen</span>'}</dd></div>
+            ${x.method ? `<div><dt>Personalisation</dt><dd>${esc(MODES[x.mode].title)}${x.mode === 'piece' ? `<small class="hk-bwd-rv__sub">${x.alloc === 'unique' ? 'Unique artwork for each piece' : 'Artwork for groups of pieces'}</small>` : ''}</dd></div><div><dt>Artwork</dt><dd class="${st.ok ? 'is-ok' : ws.help ? '' : 'is-missing'}">${esc(st.ok ? st.text : ws.help ? 'Design help requested' : st.text)}</dd></div>` : ''}</dl>${x.method ? artDetails(a) : ''}</section>`;
+        }).join('') : '<p class="hk-bwd-rv__none">No print area is turned on yet.</p>'}
+        ${ws.notes ? `<section class="hk-bwd-rv__card" aria-label="Branding instructions"><div class="hk-bwd-rv__chead"><p class="hk-bwd-rv__cname">Branding instructions</p><button type="button" class="hk-link hk-link--btn" data-bw-edit="notes">${icon('edit')}<span class="hk-link__text">Edit</span><span class="sr-only"> instructions</span></button></div><p class="hk-bwd-rv__notes">${esc(ws.notes)}</p></section>` : ''}
+      </div>
+      <aside class="hk-bwd-rv__side"><section class="hk-order-sum hk-order-sum--estimate" aria-labelledby="bw-cost-title"><h3 class="hk-cost__title" id="bw-cost-title">Your estimate</h3>
+        <div class="hk-cost hk-cost--flat"><dl class="hk-cost__rows" style="margin:0">${c.rows.map(row).join('')}</dl><dl style="margin:0"><div class="hk-cost__total"><dt>${c.pending ? 'Product subtotal' : 'Estimated total'}<small>${c.sub != null ? `Includes ${R.vat.rate * 100}% VAT. ` : ''}${c.pending ? 'Not the final total: quoted charges are confirmed by our team after artwork review, plus shipping.' : 'Excludes shipping.'}</small></dt><dd${c.sub != null ? (C.demoPrices ? ' data-proto' : '') : ' class="is-request"'}>${c.sub != null ? money(c.sub) : 'On request'}</dd></div></dl></div></section></aside>
+    </div>`;
+  }
+  function renderReview() { renderFoot(); if (view === 'review') renderReviewView(); }
+  function setView(v, focus = true) {
+    view = v; doneMsg = v === 'review' ? doneMsg : '';
+    $('[data-bw-view="config"]').hidden = v !== 'config'; $('[data-bw-view="review"]').hidden = v !== 'review';
+    $('[data-bw-alert]').hidden = true; tried = '';
+    renderReview();
+    $('[data-bw-body]').scrollTop = 0;
+    if (focus) { if (v === 'review') $('#bw-review-title').setAttribute('tabindex', '-1'), $('#bw-review-title').focus(); else { const t = $(`[data-bw-tab="${ws.active}"]`) || $('[name="bw-method"]') || $('[data-bw-on]'); if (t) t.focus(); } }
+    live(v === 'review' ? 'Review your branding.' : 'Branding settings.');
+  }
+  let tried = '';
+  function refresh(full) {
+    if (full) renderAreas();
+    else {
+      const nav = $('.hk-areas__nav'); if (nav) { const f = document.activeElement && nav.contains(document.activeElement) ? document.activeElement.dataset.bwTab : null; nav.outerHTML = areaTabs(); if (f) $(`[data-bw-tab="${f}"]`).focus(); }
+      const xa = ws.areas[ws.active];
+      if (xa.mode === 'piece' && xa.alloc === 'unique') renderPieces(areaById(ws.active));
+      const gs = $('[data-bw-gsum]'); if (gs && xa.mode === 'piece') gs.innerHTML = groupSum(areaById(ws.active));
+    }
+    renderReview();
+  }
+  function showErrors(action) {
+    tried = action;
+    const probs = problems(action);
+    const al = $('[data-bw-alert]');
+    renderReview();
+    if (!probs.length) { al.hidden = true; return true; }
+    al.hidden = false;
+    al.innerHTML = `${icon('warning')}<div><p style="margin:0;font-weight:var(--hk-weight-semibold)">Before you continue</p><ul style="margin:var(--hk-space-1) 0 0;padding-inline-start:var(--hk-space-5)">${probItems(probs)}</ul></div>`;
+    const p0 = probs[0];
+    if (view === 'review') { al.setAttribute('tabindex', '-1'); al.focus(); return false; }
+    if (p0.area && p0.area !== ws.active) { ws.active = p0.area; renderAreas(); }
+    const t = p0.key === 'method' ? $('[name="bw-method"]') : p0.key === 'art' ? $('.hk-bw-art input[type=file], .hk-bw-art button') : p0.area ? $('[data-bw-on]') : null;
+    if (t) { t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); } else al.focus && al.scrollIntoView({ block: 'center' });
+    return false;
+  }
+  // The cart line: the product selection plus every printed area with its settings (rs.v 4). rs.ws keeps the
+  // workspace state, so Edit in the cart reopens the same configuration.
+  function lineData() {
+    const list = on().filter((a) => ws.areas[a.id].method);
+    const areas = list.map((a) => {
+      const x = ws.areas[a.id]; const s = artState(a);
+      const names = x.mode === 'same' ? x.files.same.map((f) => f.name) : x.mode === 'multiple' ? x.files.multiple.map((f) => f.name) : x.mode === 'colour' ? colours.map((c) => (x.files.colour[c] || {}).name).filter(Boolean) : x.alloc !== 'unique' ? x.files.groups.filter((r) => r.name).map((r) => r.name) : x.files.piece.slice(0, total).filter(Boolean).map((f) => f.name);
+      return { alloc: x.mode === 'piece' ? (x.alloc === 'unique' ? 'unique' : 'group') : undefined, groups: x.mode === 'piece' && x.alloc !== 'unique' ? x.files.groups.filter((r) => r.name).map((r) => ({ name: r.name, qty: r.qty })) : undefined, id: a.id, label: a.label, method: x.method, methodLabel: methodName(x.method), size: x.size || '', sizeLabel: x.size && a.sizes ? (a.sizes.find((z) => z.id === x.size) || {}).label || '' : '', mode: x.mode, modeLabel: MODES[x.mode].title, pricing: a.pricing || 'quoted', art: { complete: s.ok, text: s.text, count: names.length, files: names.slice(0, 50) } };
+    });
+    const complete = areas.every((a) => a.art.complete);
+    const artwork = { route: ws.help ? 'designer' : 'upload', file: complete ? 'Artwork for every print area' : '', help: ws.help, label: 'Artwork', status: complete ? 'Uploaded, not reviewed yet' : ws.help ? 'Design help requested' : 'Artwork needed' };
+    const v0 = variants[0] || {};
+    const pack = (draft && draft.sku === sku && draft.packaging) || (editLine && editLine.packaging) || 'standard';
+    return {
+      sku: m.sku, colour: v0.colour || null, size: variants.length === 1 ? v0.size || null : null, qty: total, packaging: pack,
+      branding: { method: areas.map((a) => `${a.label}: ${a.methodLabel}`).join(', '), position: plural(areas.length, 'print area', 'print areas') },
+      rs: { v: 4, variants: variants.map((v) => ({ ...v })), areas, artwork, art: { artwork }, notes: ws.notes, designFee: ws.help ? { amount: designFee } : null, ws: JSON.parse(JSON.stringify(ws)), unit: pr.value, priceList: pr.list, at: new Date().toISOString() },
+    };
+  }
+  const added = (html) => { doneMsg = `<div class="hk-alert hk-alert--success hk-buy__added hk-bwd__done" role="status" tabindex="-1" data-bw-added>${html}</div>`; renderReviewView(); renderFoot(); const b = $('[data-bw-added]'); b.focus(); $('[data-bw-body]').scrollTop = 0; };
+  let busy = false;
+
+  /* ---- Events ---- */
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-bw-back]')) { onBack(); return; }
+    if (e.target.closest('[data-bw-close]')) { onClose(); return; }
+    const vg = e.target.closest('[data-bw-view-go]'); if (vg) { setView(vg.dataset.bwViewGo); return; }
+    const sw = e.target.closest('[data-bw-on]');
+    if (sw) {
+      const a = areaById(ws.active); const x = ws.areas[a.id];
+      if (!x.on) turnOn(a); else { x.on = false; HK.toast(`The ${a.label.toLowerCase()} is not printed. Its settings and files are kept.`); }
+      if (x.on && !x.method && a.methods.length === 1) x.method = a.methods[0];
+      save(); refresh(true); return;
+    }
+    const tab = e.target.closest('[data-bw-tab]');
+    if (tab) { ws.active = tab.dataset.bwTab; pv.page = 0; save(); renderAreas(); $(`[data-bw-tab="${ws.active}"]`).focus(); return; }
+    const nx = e.target.closest('[data-bw-next]');
+    if (nx) {
+      if (nx.dataset.bwNext === 'review') { if (showErrors('review')) setView('review'); return; }
+      ws.active = nx.dataset.bwNext; pv.page = 0; save(); renderAreas(); const t = $(`[data-bw-tab="${ws.active}"]`); if (t) { t.focus(); t.scrollIntoView({ block: 'nearest' }); } return;
+    }
+    const ed = e.target.closest('[data-bw-edit]');
+    if (ed) {
+      setView('config', false);
+      if (ed.dataset.bwEdit === 'notes') { const t = $('#bw-notes'); t.scrollIntoView({ block: 'center' }); t.focus({ preventScroll: true }); return; }
+      ws.active = ed.dataset.bwEdit; save(); renderAreas(); const t = $(`[data-bw-tab="${ws.active}"]`) || $('[name="bw-method"]'); if (t) t.focus(); return;
+    }
+    if (e.target.closest('[data-bw-gadd]')) {
+      const g = ws.areas[ws.active].files.groups; const al = g.filter((r) => r.name && r.qty > 0).reduce((n, r) => n + r.qty, 0);
+      g.push({ name: '', qty: Math.max(0, total - al) }); save(); renderAreas(); renderReview();
+      const u = uploaders[uploaders.length - 1]; if (u) u.focus(); return;
+    }
+    const grm = e.target.closest('[data-bw-grm]');
+    if (grm) { ws.areas[ws.active].files.groups.splice(Number(grm.dataset.bwGrm), 1); save(); refresh(true); live('Row removed.'); return; }
+    if (e.target.closest('[data-bw-add-file]')) { ws.areas[ws.active].adding = true; renderAreas(); const u = uploaders[uploaders.length - 1]; if (u) u.focus(); return; }
+    const pg = e.target.closest('[data-bw-pg]');
+    if (pg) { pv.page += Number(pg.dataset.bwPg); renderPieces(areaById(ws.active)); const l = $('.hk-bw-pieces__list'); if (l) l.scrollIntoView({ block: 'nearest' }); return; }
+    const prm = e.target.closest('[data-bw-piece-rm]');
+    if (prm) { const n = Number(prm.dataset.bwPieceRm); ws.areas[ws.active].files.piece[n - 1] = null; save(); refresh(false); live(`Artwork removed from piece ${n}.`); return; }
+    const cartBtn = e.target.closest('[data-bw-cart]');
+    if (cartBtn) {
+      if (busy || !showErrors('cart')) return;
+      busy = true; HK.setLoading(cartBtn, true);
+      setTimeout(() => {
+        busy = false; HK.setLoading(cartBtn, false);
+        if (CM) { if (editLine) CM.cart.update(editLine.id, lineData()); else CM.cart.add(lineData()); CM.syncBadge(); }
+        added(`${icon('check_circle')}<div><p style="margin:0;font-weight:var(--hk-weight-semibold)">${editLine ? 'Cart item updated' : 'Added to your cart'}</p><p style="margin:0">${esc(`${m.name}, ${plural(total, 'piece', 'pieces')}, ${plural(on().length, 'print area', 'print areas')}`)}. Printing is quoted, so it shows as pending in your cart.</p>
+          <p class="hk-buy__added-actions"><a class="hk-btn hk-btn--sm" href="cart.html">${icon('shopping_cart')}<span>View cart</span></a><a class="hk-btn hk-btn--secondary hk-btn--sm" href="products.html?category=${encodeURIComponent(m.cat || '')}"><span>Continue shopping</span></a></p></div>`);
+      }, 600);
+      return;
+    }
+    if (e.target.closest('[data-bw-quote]')) {
+      if (!showErrors('quote')) return;
+      if (CM) { CM.cart.addQuote(lineData()); CM.syncBadge(); }
+      added(`${icon('check_circle')}<div><p style="margin:0;font-weight:var(--hk-weight-semibold)">Added to your quote basket</p><p style="margin:0">${esc(`${m.name}, ${plural(total, 'piece', 'pieces')}`)} with your branding. Your quote basket is separate from your cart.</p>
+        <p class="hk-buy__added-actions"><a class="hk-btn hk-btn--sm" href="quote.html">${icon('request_quote')}<span>View quote basket</span></a></p></div>`);
+    }
+  }, { signal: ac.signal });
+  root.addEventListener('keydown', (e) => {
+    const t = e.target.closest && e.target.closest('[data-bw-tab]'); if (!t) return;
+    const ids = AREAS.map((a) => a.id); const i = ids.indexOf(t.dataset.bwTab);
+    const rtl = document.dir === 'rtl';
+    const d = { ArrowDown: 1, ArrowUp: -1, ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
+    const j = e.key === 'Home' ? 0 : e.key === 'End' ? ids.length - 1 : d != null ? (i + d + ids.length) % ids.length : null;
+    if (j == null) return;
+    e.preventDefault(); ws.active = ids[j]; save(); renderAreas(); $(`[data-bw-tab="${ws.active}"]`).focus();
+  }, { signal: ac.signal });
+  root.addEventListener('change', (e) => {
+    const x = ws.areas[ws.active]; const a = areaById(ws.active);
+    if (e.target.name === 'bw-method') { x.method = e.target.value; if (!x.on) turnOn(a); save(); refresh(true); return; }
+    if (e.target.name === 'bw-size') { x.size = e.target.value; save(); refresh(false); return; }
+    if (e.target.name === 'bw-alloc') { x.alloc = e.target.value; pv.page = 0; save(); refresh(true); live(x.alloc === 'unique' ? 'Unique artwork for each piece. Your groups are kept.' : 'Artwork for groups of pieces. Your unique artworks are kept.'); return; }
+    if (e.target.name === 'bw-mode') {
+      // Switching mode never deletes files: each mode keeps its own, and the artwork is checked again
+      const had = artState(a).ok; x.mode = e.target.value; pv.page = 0; save(); refresh(true);
+      if (had && !artState(a).ok) live(`${MODES[x.mode].title}: this mode needs its own artwork. Your files for the other mode are kept.`);
+      return;
+    }
+    if (e.target.matches('[data-bw-help]')) { ws.help = e.target.checked; const hn = $('[data-bw-helpnote]'); if (hn) hn.hidden = !ws.help; save(); refresh(false); return; }
+    if (e.target.matches('[data-bw-bulk]')) { addPieceFiles(a, Array.from(e.target.files || [])); return; }
+    if (e.target.matches('[data-bw-piece]')) { const f = e.target.files && e.target.files[0]; if (f) addPieceFiles(a, [f], Number(e.target.dataset.bwPiece)); return; }
+    if (e.target.matches('[data-bw-pmiss]')) { pv.missing = e.target.checked; pv.page = 0; renderPieces(a); $('[data-bw-pmiss]').focus(); }
+  }, { signal: ac.signal });
+  root.addEventListener('input', (e) => {
+    if (e.target.id === 'bw-notes') { ws.notes = e.target.value; save(); renderReview(); }
+    if (e.target.matches('[data-bw-gq]')) {
+      const g = ws.areas[ws.active].files.groups; const i = Number(e.target.dataset.bwGq);
+      if (!g[i]) g[i] = { name: '', qty: 0 };
+      g[i].qty = Math.max(0, Math.floor(Number(e.target.value)) || 0);
+      save(); refresh(false);
+    }
+    if (e.target.matches('[data-bw-pq]')) { pv.q = e.target.value.trim(); pv.page = 0; const pos = e.target.selectionStart; renderPieces(areaById(ws.active)); const i = $('[data-bw-pq]'); i.focus(); try { i.setSelectionRange(pos, pos); } catch (err) { /* search input */ } }
+  }, { signal: ac.signal });
+  // Selection changed since the branding was last set up: allocations that depend on colours or piece counts are
+  // re-checked (artState follows the current selection) and the customer is told which areas to look at
+  const sig = JSON.stringify(variants.map((v) => [v.colour, v.size || '', Number(v.qty)]));
+  if (ws.sig && ws.sig !== sig) {
+    const hit = on().filter((a) => ['colour', 'piece'].includes(ws.areas[a.id].mode));
+    if (hit.length) HK.toast(`Your quantities changed. Check the artwork for the ${hit.map((a) => a.label.toLowerCase()).join(' and ')}: it is matched to colours or pieces.`);
+  }
+  ws.sig = sig;
+  renderAreas();
+  renderReview();
+  save();
+  return { destroy() { ac.abort(); root.innerHTML = ''; }, focus() { const t = $('#bwd-title', root); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } } };
+  }
+  HK.BrandingWorkspace = { mount };
+})();

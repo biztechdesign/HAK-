@@ -28,7 +28,7 @@
     fill('ds-card-variants', [
       H.productCard({ ...base, sku: 'HK296', name: 'Tumbler with cork bottom', img: `${P}hk296-dentro-tumblers.webp`, badges: ['new-arrival'], colours: ['black', 'white'], selected: '', price: { type: 'fixed', value: 28 } }, { variant: 'compact', id: 'ds-v1' }),
       H.productCard(base, { variant: 'standard', id: 'ds-v2', quickview: true, compare: { pressed: false } }),
-      H.productCard({ ...base, alt: `${P}hk467-brawny-bottles.webp`, badges: ['sale', 'best-seller', 'new-arrival'], price: { type: 'promo', value: 27.5, was: 32 } }, { variant: 'expanded', id: 'ds-v3', compare: { pressed: true } }),
+      H.productCard({ ...base, alt: `${P}hk467-brawny-bottles.webp`, badges: ['clearance', 'best-seller', 'new-arrival'], price: { type: 'promo', value: 27.5, was: 32 } }, { variant: 'expanded', id: 'ds-v3', compare: { pressed: true } }),
     ].map((c, i) => labelled(['Compact', 'Standard', 'Expanded'][i], c)).join(''));
     fill('ds-card-actions', [
       H.productCard({ ...base, sku: 'HK0449', name: 'MagSafe power bank', img: `${P}hk0449-cogent-power-bank.webp`, badges: [], colours: ['black'], specs: 'Plastic', price: { type: 'fixed', value: 65 } }, { variant: 'compact', id: 'ds-a1' }),
@@ -44,7 +44,7 @@
     fill('ds-plp-states', [
       H.productCard({ ...base, selected: '' , action: { kind: 'select', attrs: 'data-ds-demo="Choose a colour first."' } }, { variant: 'expanded', id: 'ds-p1', compare: { pressed: false } }),
       H.productCard({ ...base, sku: 'HK0422', name: 'Reusable coffee cup with silicone band', img: `${P}hk0422-chalice-tumblers.webp`, badges: [], colours: ['black', 'red', 'blue'], specs: 'Plastic and silicone', selected: '', stock: { key: 'in', detail: 'Red' }, price: { type: 'fixed', value: 18 } }, { variant: 'expanded', id: 'ds-p2', compare: { pressed: false } }),
-      H.productCard({ ...base, sku: 'HK467', name: 'Stainless steel sports bottle with spout lid', img: `${P}hk467-brawny-bottles.webp`, badges: ['limited-stock'], colours: ['black', 'white'], specs: 'Stainless steel', selected: '', stock: 'out', action: { kind: 'quote' } }, { variant: 'expanded', id: 'ds-p3', compare: { pressed: true } }),
+      H.productCard({ ...base, sku: 'HK467', name: 'Stainless steel sports bottle with spout lid', img: `${P}hk467-brawny-bottles.webp`, badges: ['new-arrival'], colours: ['black', 'white'], specs: 'Stainless steel', selected: '', stock: 'out', action: { kind: 'quote' } }, { variant: 'expanded', id: 'ds-p3', compare: { pressed: true } }),
     ].join(''));
     fill('ds-shop-cards', [
       H.productCard(base, { variant: 'standard', id: 'ds-s1', quickview: true, compare: { pressed: false } }),
@@ -57,9 +57,20 @@
     fill('ds-rtl-card', ar);
 
     // Badges
-    fill('ds-badge-demo', ['sale', 'limited-stock', 'new-arrival', 'best-seller', 'exclusive'].map((k) => H.badgesHTML([k])).join('')
-      + '<span class="hk-shop-card__badges"><span class="hk-shop-card__badge hk-shop-card__badge--out">Out of stock</span></span>'
+    fill('ds-badge-demo', ['new-arrival', 'best-seller', 'clearance', 'outlet'].map((k) => H.badgesHTML([k])).join('')
       + '<span class="hk-tag"><span class="material-symbols-rounded" aria-hidden="true">eco</span>Recycled material</span><span class="hk-tag">Made in the UAE</span>');
+
+    // D-358: product tag options for approval (same three products in each option)
+    const tagProducts = [
+      { ...base, sku: 'HK0432', name: 'Recycled stainless steel bullet bottle 750 ml', img: `${P}hk0432-cruet-bottle.webp`, badges: ['new-arrival'], attrs: ['recycled', 'eco-friendly'], colours: ['black'], specs: '750 ml · recycled stainless steel', price: { type: 'fixed', value: 45 } },
+      { ...base, sku: 'HK296', name: 'Tumbler with cork bottom', img: `${P}hk296-dentro-tumblers.webp`, badges: ['sale', 'best-seller'], attrs: ['natural'], colours: ['black', 'white'], selected: '', specs: 'Stainless steel and cork', price: { type: 'promo', value: 24, was: 28 } },
+      { ...base, sku: 'HK0406', name: 'Cork wireless charger', img: `${P}hk0406-cosmo-charger.webp`, badges: ['limited-stock'], attrs: ['natural', 'eco-friendly'], colours: ['cork'], specs: 'Cork', price: { type: 'request' }, stock: 'low', action: { kind: 'quote' } },
+    ];
+    // D-484: the approved style is the HK.productCard default (gold/indigo/rust/teal ribbons + round material icons)
+    tagProducts[0].badges = ['new-arrival']; tagProducts[1].badges = ['best-seller']; tagProducts[2].badges = ['clearance'];
+    tagProducts.push({ ...tagProducts[0], sku: 'HK0432', badges: ['outlet'], attrs: ['recycled'] });
+    fill('ds-tagopt-ribbon', tagProducts.map((p, i) => H.productCard(p, { variant: 'standard', id: `ds-tag-${i}` })).join(''));
+    if (H.init) H.init(document.getElementById('tag-options'));
 
     // Swatches
     const sw = (list, o) => H.swatchesHTML(list, o);

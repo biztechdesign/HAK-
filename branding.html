@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Add branding | HAK Plus</title>
+  <!-- D-468 (14 Dec 2026): branding now happens on the product page itself (product.html#branding).
+       This address only forwards older links there; the product page checks the selection. -->
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search); var sku = q.get('sku'); var line = q.get('line');
+      location.replace(sku ? 'product.html?sku=' + encodeURIComponent(sku) + (line ? '&line=' + encodeURIComponent(line) : '') + '#branding' : 'products.html');
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="products.html">Continue to the products</a></p>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /* ==========================================================================
    HAK Plus — Product listing page (v2.13.0, D-216)
-   One filter state drives everything: the sidebar, the "Shop by occasion"
+   One filter state drives everything: the sidebar, the subcategory
    pills, the active-filter chips, the mobile drawer, sorting, pagination and
    the URL (so a filtered page can be shared, bookmarked or reopened with Back).
    Data comes from catalogue.js (prototype). Nothing here calls a backend:
@@ -35,18 +35,46 @@
     { key: 'units', title: 'Units available', open: true, range: true },
     { key: 'price', title: 'Price (AED)', open: true, range: true },
     { key: 'colour', title: 'Colour', open: true, colour: true, get: (p) => arr(p.colours) },
+    // D-389: apparel attributes; cats = only on these category pages (and their subcategories)
+    { key: 'style', title: 'Style', cats: ['apparel'], get: (p) => arr(p.style) },
+    { key: 'sizes', title: 'Size', cats: ['apparel'], get: (p) => arr(p.sizes) },
+    { key: 'fit', title: 'Fit', cats: ['apparel'], get: (p) => arr(p.fit) },
     { key: 'level', title: 'Gift level', get: (p) => arr(p.level) },
     { key: 'festival', title: 'Festival or event', get: (p) => arr(p.festival) },
-    { key: 'purpose', title: 'Purpose', get: (p) => arr(p.purpose) },
+    { key: 'purpose', title: 'Application', get: (p) => arr(p.purpose) }, // D-406: uses such as Corporate uniforms; a product can have several
     { key: 'method', title: 'Printing technique', get: (p) => arr(p.method) },
     { key: 'material', title: 'Main material', get: (p) => arr(p.material) },
     { key: 'size', title: 'Item size', get: (p) => arr(p.size) },
     { key: 'gsm', title: 'Grammage', get: (p) => arr(p.gsm) },
-    { key: 'badge', title: 'Product label', get: (p) => arr(p.badge) },
+    { key: 'badge', title: 'Product label', get: (p) => arr(p.badge).filter((k) => C.labels.badge[k]) }, // D-485: retired tags (Sale) never become a filter value
     { key: 'eco', title: 'Sustainability', get: (p) => arr(p.eco) },
     { key: 'brand', title: 'Brand', get: (p) => arr(p.brand) },
   ];
   const LIST_KEYS = FACETS.filter((f) => !f.range).map((f) => f.key);
+  /* D-389: data-driven page context. A subcategory page (D-371: a category with exactly one subcategory chosen) whose
+     catalogue subInfo has `facets` becomes its own listing: the subcategory is its scope (filters, counts, chips and
+     Clear all keep it), and the config sets the filter groups and their order (open = expanded first), group titles,
+     the collection row, the card spec line and the marketing section. A category can carry the same keys. Pages without
+     a config keep the defaults below, so new listing pages (bottles, pens…) need data, not new code or CSS. */
+  function subPageOf(s) {
+    const cat = s.cat && !s.q ? catBySlug[s.cat] : null;
+    if (!cat || s.f.sub.size !== 1) return null;
+    const key = [...s.f.sub][0]; const si = cat.subInfo && cat.subInfo[key];
+    // D-406: every subcategory page is its own scope (Bottles as T-shirts): same breadcrumb, filters and Clear all;
+    // a subcategory without its own facet list keeps the default filters, minus Category
+    return cat.subs[key] ? { key, ...(si || {}) } : null;
+  }
+  function pageCfg(s) { const sp = subPageOf(s); if (sp) return sp; const cat = s.cat && !s.q ? catBySlug[s.cat] : null; return cat && cat.facets ? cat : null; }
+  const lockedSub = (s) => { const sp = subPageOf(s); return sp ? sp.key : ''; };
+  const scopeKey = (s) => `${s.cat}|${s.q}|${lockedSub(s)}`;
+  function facetsFor(s) {
+    const cfg = pageCfg(s);
+    if (cfg && cfg.facets) return cfg.facets.map((k) => FACETS.find((f) => f.key === k)).filter(Boolean);
+    if (cfg) return FACETS.filter((f) => f.key !== 'sub' && (!f.cats || f.cats.includes(s.cat)));
+    return FACETS.filter((f) => !f.cats || f.cats.includes(s.cat));
+  }
+  const facetTitle = (f, s) => { const cfg = pageCfg(s); return (cfg && cfg.titles && cfg.titles[f.key]) || f.title; };
+  const facetOpen = (f, s) => { const cfg = pageCfg(s); return cfg && cfg.open ? cfg.open.includes(f.key) : true; };
   const RANGE_KEYS = FACETS.filter((f) => f.range).map((f) => f.key);
   /* Range filters (price D-223, units available D-269): one slider + min/max boxes each.
      value(p) returns null when the product has no figure; those products are hidden while that range is set. */
@@ -114,7 +142,7 @@
   const priceOf = (p) => (C.demoPrices && p.price != null && p.type !== 'quote' && p.stock !== 'quote' ? p.price : null);
   const haystack = (p) => [p.name, p.sku, catBySlug[p.cat] && catBySlug[p.cat].label, p.sub && catBySlug[p.cat].subs[p.sub],
     ...arr(p.material).map((m) => C.labels.material[m]), ...arr(p.colours).map((c) => C.colours[c] && C.colours[c].label)].join(' ').toLowerCase();
-  const inScope = (p, s) => (!s.cat || p.cat === s.cat) && (!s.q || s.q.toLowerCase().split(/\s+/).every((t) => haystack(p).includes(t)));
+  const inScope = (p, s) => (!s.cat || p.cat === s.cat) && (!lockedSub(s) || p.sub === lockedSub(s)) && (!s.q || s.q.toLowerCase().split(/\s+/).every((t) => haystack(p).includes(t)));
   const matches = (p, s, skip) => {
     for (const f of FACETS) {
       if (f.key === skip) continue;
@@ -132,22 +160,28 @@
   };
   const scope = (s) => C.products.filter((p) => inScope(p, s));
   const results = (s) => scope(s).filter((p) => matches(p, s));
+  // D-359 (temporary, until HAK chooses a tag option): the recommended order starts with three products that carry
+  // both a text tag and an eco attribute, so the three option cards each show both kinds of tag
+  const TAG_DEMO = ['HK530', 'HK296', 'HK466'];
+  const pinRank = (p) => { const i = TAG_DEMO.indexOf(p.sku); return i < 0 ? TAG_DEMO.length : i; };
   const sorters = {
-    recommended: (a, b) => a.order - b.order,
+    recommended: (a, b) => pinRank(a) - pinRank(b) || a.order - b.order,
     best: (a, b) => (b.badge === 'best-seller') - (a.badge === 'best-seller') || a.order - b.order,
     newest: (a, b) => a.newRank - b.newRank || a.order - b.order,
     'price-asc': (a, b) => (priceOf(a) ?? Infinity) - (priceOf(b) ?? Infinity) || a.order - b.order,
     'price-desc': (a, b) => (priceOf(b) ?? -Infinity) - (priceOf(a) ?? -Infinity) || a.order - b.order,
     name: (a, b) => a.name.localeCompare(b.name, 'en'),
   };
-  const selectedCount = (s) => LIST_KEYS.reduce((n, k) => n + s.f[k].size, 0) + RANGE_KEYS.filter((k) => rangeOn(s, k)).length;
+  // The subcategory a subcategory page is scoped to is not a filter (D-389)
+  const selectedCount = (s) => LIST_KEYS.reduce((n, k) => n + s.f[k].size, 0) + RANGE_KEYS.filter((k) => rangeOn(s, k)).length - (lockedSub(s) ? 1 : 0);
 
   /* ---------------------------------------------------------------------
      Elements
      --------------------------------------------------------------------- */
   const el = {
     crumbs: $('[data-plp-crumbs]'), title: $('[data-plp-title]'), lead: $('[data-plp-lead]'), media: $('[data-plp-media]'),
-    occWrap: $('[data-plp-occasions-wrap]'), occ: $('[data-plp-occasions]'),
+    about: $('[data-plp-about]'), aboutText: $('[data-plp-about-text]'), aboutToggle: $('[data-plp-about-toggle]'),
+    
     sidebar: $('[data-plp-sidebar]'), form: $('[data-plp-form]'), groups: $('[data-plp-groups]'), clears: $$('[data-plp-clear]'),
     count: $('[data-plp-count]'), status: $('[data-plp-status]'), chips: $('[data-plp-chips]'), grid: $('[data-plp-grid]'),
     empty: $('[data-plp-empty]'), error: $('[data-plp-error]'), pages: $('[data-plp-pages]'), pagination: $('[data-plp-pagination]'), range: $('[data-plp-range]'),
@@ -166,27 +200,112 @@
   /* ---------------------------------------------------------------------
      Intro, breadcrumb, document title
      --------------------------------------------------------------------- */
+  /* The subcategory page (D-371): a category with exactly one subcategory chosen, from a homepage tile
+     (?category=drinkware&sub=bottles), a link from another page or the sidebar Category filter */
+  const subOf = (s) => (s.cat && !s.q && s.f.sub.size === 1 ? [...s.f.sub][0] : '');
+  let introKey = null;
   function renderIntro() {
     const cat = state.cat ? catBySlug[state.cat] : null;
+    const sub = cat ? subOf(state) : '';
+    const subLabel = sub && cat.subs[sub];
+    const key = `${state.cat}|${sub}|${state.q}`;
+    if (key === introKey) return;
+    introKey = key;
     const crumb = (href, label) => `<li><a href="${href}">${esc(label)}</a></li>`;
     let trail = crumb('index.html', 'Home');
+    let seo = null;
     if (state.q) {
       trail += `${crumb('products.html', 'Products')}<li><span aria-current="page">Search results</span></li>`;
       el.title.textContent = `Search results for “${state.q}”`;
       el.media.hidden = true;
     } else {
       const info = cat || C.all;
-      trail += cat ? `${crumb('products.html', 'Products')}<li><span aria-current="page">${esc(cat.label)}</span></li>` : '<li><span aria-current="page">Products</span></li>';
-      el.title.textContent = info.label;
-      el.lead.textContent = info.text;
+      const subInfo = (subLabel && cat.subInfo && cat.subInfo[sub]) || null;
+      if (subLabel) trail += `${crumb('products.html', 'Products')}${crumb(`products.html?category=${cat.slug}`, cat.label)}<li><span aria-current="page">${esc(subLabel)}</span></li>`;
+      else trail += cat ? `${crumb('products.html', 'Products')}<li><span aria-current="page">${esc(cat.label)}</span></li>` : '<li><span aria-current="page">Products</span></li>';
+      el.title.textContent = subLabel || info.label;
+      el.lead.textContent = (subInfo && subInfo.text) || info.text;
       el.media.hidden = false;
       const img = $('img', el.media);
-      const src = info.banner || info.img;
+      const src = (subInfo && subInfo.banner) || info.banner || info.img;
       if (img.getAttribute('src') !== src) img.src = src;
+      // D-406, D-518: a subcategory page shows its own text, then its category's, then general sentences, up to about five lines
+      seo = fiveLines([...(subLabel ? arr(subInfo && subInfo.seo) : []), ...arr(info.seo), ...arr(C.moreText)]);
+      el.media.toggleAttribute('data-proto', !!(subInfo && subInfo.bannerProto));
     }
+    renderStory(state.q ? null : pageCfg(state));
     el.crumbs.innerHTML = trail;
-    document.title = `${state.q ? `Search: ${state.q}` : (cat ? cat.label : 'Products')} | HAK Plus`;
+    document.title = `${state.q ? `Search: ${state.q}` : (subLabel ? `${subLabel} – ${cat.label}` : (cat ? cat.label : 'Products'))} | HAK Plus`;
+    renderAbout(seo);
   }
+  /* D-389: marketing section under the grid, before the newsletter, from the page config (title, paragraphs, link) */
+  function renderStory(cfg) {
+    const box = $('[data-plp-story]');
+    if (!box) return;
+    const m = cfg && cfg.marketing;
+    box.hidden = !m;
+    if (!m) return;
+    $('[data-plp-story-title]', box).textContent = m.title;
+    $('[data-plp-story-text]', box).innerHTML = arr(m.paras).map((t) => `<p>${esc(t)}</p>`).join('');
+    const a = $('[data-plp-story-link]', box);
+    a.hidden = !m.link;
+    if (m.link) { a.href = m.link.href; $('.hk-link__text', a).textContent = m.link.label; }
+  }
+  /* D-518: every listing text is about five lines on a desktop screen, so Read more always has two lines to open.
+     Whole sentences are added in order while they fit; a sentence that is too long is passed over for a shorter one. */
+  const TEXT_MAX = 800;
+  function fiveLines(parts) {
+    let out = '';
+    parts.join(' ').match(/[^.]+\.(?=\s|$)/g).map((x) => x.trim()).forEach((x) => { if (out.length + x.length + 1 <= TEXT_MAX) out += `${out ? ' ' : ''}${x}`; });
+    return [out];
+  }
+  /* "About" text under the banner (D-371, client: SEO content on category pages, "click more to see more"):
+     three lines (D-406, was two) with Read more beside the text, then the rest. Only search results have no text. */
+  // D-406: closed, the text runs the full banner width for three lines and ends "… Read more" on the third line;
+  // open, the paragraphs show in full with Read less after the last one
+  let aboutParas = [];
+  function clampAbout() {
+    if (!el.about || el.about.hidden || !aboutParas.length) return;
+    const t = el.aboutText; const btn = el.aboutToggle;
+    const hadFocus = document.activeElement === btn;
+    if (el.about.classList.contains('is-open')) {
+      t.innerHTML = aboutParas.map((x) => `<p>${esc(x)}</p>`).join('');
+      t.lastElementChild.append(' ', btn); btn.hidden = false;
+    } else {
+      const full = aboutParas.join(' ');
+      const para = document.createElement('p'); const span = document.createElement('span');
+      para.append(span, ' ', btn); t.replaceChildren(para);
+      const max = parseFloat(getComputedStyle(t).lineHeight) * 3 + 2;
+      span.textContent = full; btn.hidden = true;
+      if (para.offsetHeight > max) {
+        btn.hidden = false;
+        const cut = (n) => `${full.slice(0, n).replace(/[\s,.;:]+\S*$/, '')}…`;
+        let lo = 0; let hi = full.length;
+        while (lo < hi) { const mid = (lo + hi + 1) >> 1; span.textContent = cut(mid); if (para.offsetHeight <= max) lo = mid; else hi = mid - 1; }
+        span.textContent = cut(lo);
+      }
+    }
+    if (hadFocus) btn.focus({ preventScroll: true });
+  }
+  function renderAbout(paras) {
+    if (!el.about) return;
+    aboutParas = arr(paras).filter(Boolean);
+    el.about.hidden = !aboutParas.length;
+    if (!aboutParas.length) return;
+    el.about.classList.toggle('is-open', false);
+    el.aboutToggle.setAttribute('aria-expanded', 'false');
+    el.aboutToggle.textContent = 'Read more';
+    clampAbout();
+  }
+  if (el.aboutToggle) el.aboutToggle.addEventListener('click', () => {
+    const open = !el.about.classList.contains('is-open');
+    el.about.classList.toggle('is-open', open);
+    el.aboutToggle.setAttribute('aria-expanded', String(open));
+    el.aboutToggle.textContent = open ? 'Read less' : 'Read more';
+    clampAbout();
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(clampAbout); // measure again with the web font
+  if (el.about && 'ResizeObserver' in window) { let w = 0; new ResizeObserver(([e]) => { const nw = Math.round(e.contentRect.width); if (nw !== w) { w = nw; clampAbout(); } }).observe(el.about); }
 
   /* ---------------------------------------------------------------------
      Filter groups (built per scope, updated in place)
@@ -194,9 +313,10 @@
   const MORE_AFTER = 6;
   function buildFilters() {
     const s = state;
-    builtScope = `${s.cat}|${s.q}`;
+    builtScope = scopeKey(s);
     const pool = scope(s);
-    const html = FACETS.map((f) => {
+    const html = facetsFor(s).map((f) => {
+      const title = facetTitle(f, s);
       const id = `pf-${f.key}`;
       let body = '';
       if (f.range) {
@@ -228,23 +348,24 @@
             const c = C.colours[v] || { hex: '#ccc' };
             return `<button type="button" class="hk-filter__colour hk-plp-colour"${more} data-facet="colour" data-value="${esc(v)}" aria-pressed="false"><span class="hk-swatch__dot" style="--swatch:${c.hex}" aria-hidden="true"></span><span>${lbl}</span><span class="hk-plp-option__count" data-plp-count-for><span class="sr-only">, </span><span data-n></span><span class="sr-only"> products</span></span></button>`;
           }
-          return `<label class="hk-check hk-plp-option"${more}><input type="checkbox" name="${f.key}" value="${esc(v)}" data-facet="${f.key}"><span class="hk-plp-option__label">${lbl}</span><span class="hk-plp-option__count" data-plp-count-for><span class="sr-only">, </span><span data-n></span><span class="sr-only"> products</span></span></label>`;
+          // D-362: the Category facet uses the hexagon checkbox (client); other facets keep the square
+          return `<label class="hk-check${f.key === 'sub' ? ' hk-check--hex' : ''} hk-plp-option"${more}><input type="checkbox" name="${f.key}" value="${esc(v)}" data-facet="${f.key}"><span class="hk-plp-option__label">${lbl}</span><span class="hk-plp-option__count" data-plp-count-for><span class="sr-only">, </span><span data-n></span><span class="sr-only"> products</span></span></label>`;
         }).join('');
         const moreBtn = values.length > MORE_AFTER ? `<button type="button" class="hk-btn--link hk-plp-more" data-plp-more-toggle aria-expanded="false" aria-controls="${id}-list"><span data-label>Show ${values.length - MORE_AFTER} more</span><span class="material-symbols-rounded icon-20" aria-hidden="true">expand_more</span></button>` : '';
         body = f.colour
-          ? `<div class="hk-filter__colours" id="${id}-list" role="group" aria-label="${f.title}">${opts}</div>${moreBtn}`
-          : `<fieldset class="hk-plp-fieldset"><legend class="sr-only">${f.title}</legend><div class="hk-filter__options" id="${id}-list">${opts}</div></fieldset>${moreBtn}`;
+          ? `<div class="hk-filter__colours" id="${id}-list" role="group" aria-label="${title}">${opts}</div>${moreBtn}`
+          : `<fieldset class="hk-plp-fieldset"><legend class="sr-only">${title}</legend><div class="hk-filter__options" id="${id}-list">${opts}</div></fieldset>${moreBtn}`;
       }
-      const open = true; // every filter group starts open (client, D-225); shoppers can still collapse one
+      // Every filter group starts open (client, D-225), except on a configured page, which lists its open groups (D-389)
+      const open = facetOpen(f, s);
       return `<div class="hk-accordion__item hk-filter hk-plp-group" data-plp-group="${f.key}">
-        <h3 class="hk-accordion__heading"><button type="button" class="hk-accordion__trigger" aria-expanded="${open}" aria-controls="${id}" id="${id}-t"><span class="hk-plp-group__name">${f.title}<span class="hk-plp-group__count" data-plp-group-count hidden></span></span><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
+        <h3 class="hk-accordion__heading"><button type="button" class="hk-accordion__trigger" aria-expanded="${open}" aria-controls="${id}" id="${id}-t"><span class="hk-plp-group__name">${title}<span class="hk-plp-group__count" data-plp-group-count hidden></span></span><span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
         <div class="hk-accordion__panel" id="${id}" role="region" aria-labelledby="${id}-t"><div><div class="hk-plp-group__body">
-          <button type="button" class="hk-btn--link hk-plp-reset" data-plp-reset="${f.key}" hidden>Reset <span class="sr-only">${f.title}</span></button>${body}</div></div></div>
+          <button type="button" class="hk-btn--link hk-plp-reset" data-plp-reset="${f.key}" hidden>Reset <span class="sr-only">${title}</span></button>${body}</div></div></div>
       </div>`;
     }).join('');
     el.groups.innerHTML = html;
     if (window.HK && window.HK.init) window.HK.init(el.groups);
-    buildOccasions();
   }
   function updateFilters() {
     const s = live();
@@ -284,29 +405,6 @@
       badge.setAttribute('aria-label', `${active} selected`);
       $('[data-plp-reset]', group).hidden = !active;
     });
-    syncOccasions();
-  }
-
-  /* Occasion pills: shortcuts into the Festival and Purpose filters */
-  function buildOccasions() {
-    const pool = scope(state);
-    const items = C.occasions.filter((o) => pool.some((p) => arr(p[o.key]).includes(o.value)));
-    el.occWrap.hidden = !items.length;
-    const hex = (occ, label, icon, tone) => `<button type="button" class="hk-plp-occ" style="--_tone:var(--hk-cat-${tone}-icon)" data-plp-occ="${occ}" aria-pressed="false"><span class="hk-plp-occ__icon" aria-hidden="true"><span class="material-symbols-rounded">${icon}</span></span><span class="hk-plp-occ__name">${esc(label)}</span><span class="hk-plp-occ__count" data-plp-occ-count></span></button>`;
-    el.occ.innerHTML = hex('all', 'All', 'apps', 2) + items.map((o) => hex(`${o.key}:${o.value}`, C.labels[o.key][o.value], o.icon || 'redeem', o.tone || 2)).join('');
-    el.occ.scrollLeft = 0; requestAnimationFrame(() => { if (typeof occArrows === 'function') occArrows(); });
-  }
-  function syncOccasions() {
-    const s = state;
-    // Counts: what each occasion would show with the other filters kept and no occasion chosen (D-221)
-    const base = clone(s); base.f.festival = new Set(); base.f.purpose = new Set();
-    const pool = scope(base).filter((p) => matches(p, base));
-    $$('[data-plp-occ]', el.occ).forEach((b) => {
-      const [k, v] = b.dataset.plpOcc.split(':');
-      b.setAttribute('aria-pressed', String(k === 'all' ? !s.f.festival.size && !s.f.purpose.size : s.f[k].has(v)));
-      const n = k === 'all' ? pool.length : pool.filter((p) => arr(p[k]).includes(v)).length;
-      $('[data-plp-occ-count]', b).textContent = `${n} ${n === 1 ? 'product' : 'products'}`;
-    });
   }
 
   /* ---------------------------------------------------------------------
@@ -315,8 +413,11 @@
   const IMG = C.imagePath;
   const SW_MAX = 6;
   // Shared commerce components (main.js, D-265): this page passes data, HK builds the markup
-  const priceSpec = (p) => { const v = priceOf(p); return v == null ? { type: 'request' } : { type: 'fixed', value: v }; };
-  const STOCK_KEY = { in: 'in', mto: 'mto', quote: 'sourced', out: 'out' };
+  // D-360: a configurable product's price is its lowest tier, so it reads "From"
+  // D-389: priceBasis names the quantity the starting price needs ("From AED 5.50 at 1,000+ pieces"), so it never reads as a single-piece price
+  const priceSpec = (p) => { const v = priceOf(p); return v == null ? { type: 'request' } : p.priceFrom && p.priceBasis ? { type: 'tiered', value: v, note: p.priceBasis } : { type: p.priceFrom ? 'from' : 'fixed', value: v }; };
+  // D-390: listing cards never show quantities, and limited stock reads "In stock" (exact availability is on the product page)
+  const STOCK_KEY = { in: 'in', low: 'in', mto: 'mto', quote: 'sourced', out: 'out' };
   // Family-level stock by default; with a colour filter on, the matching variant's stock where the data has it
   const stockSpec = (p) => {
     const key = STOCK_KEY[p.stock] || 'in';
@@ -324,7 +425,12 @@
     if (want.length === 1 && p.colourStock && p.colourStock[want[0]]) return { key: STOCK_KEY[p.colourStock[want[0]]] || p.colourStock[want[0]], detail: C.colours[want[0]].label };
     return { key };
   };
+  // D-389: a subcategory can name the attributes on its card spec line (T-shirts: fabric · weight); p.specs overrides
+  const cardSpecKeys = (p) => { const c = catBySlug[p.cat]; const si = c && c.subInfo && p.sub && c.subInfo[p.sub]; return si && si.cardSpecs; };
   const attrLine = (p) => {
+    if (p.specs) return p.specs;
+    const keys = cardSpecKeys(p);
+    if (keys) return keys.map((k) => arr(p[k]).map((v) => valueLabel(k, v, state)).join(' or ')).filter(Boolean).join(' · ');
     const parts = [];
     if (p.size) parts.push(C.labels.size[p.size]);
     const mats = arr(p.material).slice(0, 2).map((m) => C.labels.material[m]);
@@ -334,12 +440,21 @@
   };
   // Product detail page (v2.14.0, D-217): product.html?sku=…&colour=…
   const pdpHref = (p, pick) => `product.html?sku=${encodeURIComponent(p.sku)}${pick ? `&colour=${pick}` : ''}`;
+  const altHref = (p) => { const q = new URLSearchParams({ category: p.cat }); if (p.sub) q.set('sub', p.sub); const use = arr(p.purpose)[0]; if (use) q.set('purpose', use); q.set('stock', 'in,mto'); return `products.html?${q.toString().replace(/%2C/g, ',')}`; };
   // Context-sensitive action from real purchasing eligibility
+  const CARD_DETAILS = true;
   function actionSpec(p) {
     const pick = chosen[p.sku];
+    // D-408: every listing card's action is View details (the product page, with the chosen colour); buying,
+    // options and quotes happen there. The eligibility rules below stay for a later return to card actions.
+    if (CARD_DETAILS) return { kind: 'details', href: pdpHref(p, pick) };
+    // D-389: out of stock with alternatives → the same collection, in stock or made to order
+    if (p.stock === 'out' && p.alternatives) return { kind: 'alternatives', href: altHref(p) };
     if (p.stock === 'out' || p.type === 'quote' || p.stock === 'quote') return { kind: 'quote' };
     if (p.type === 'custom') return { kind: 'customise', href: pdpHref(p) };
     if (priceOf(p) == null) return { kind: 'quote' };
+    // D-389: products sold in sizes need a size (and colour) on the product page; the card never adds an arbitrary variant
+    if (arr(p.sizes).length > 1) return { kind: 'select', href: pdpHref(p, pick) };
     if (p.type === 'variant' && !pick) return { kind: 'select', attrs: `data-plp-select="${p.sku}"` };
     return { kind: 'cart' };
   }
@@ -347,13 +462,14 @@
   const action = (p) => HK.actionHTML(actionSpec(p), actionName(p));
   const wish = () => new Set(session.get('hk-plp-wishlist', []));
   const compareList = () => session.get('hk-plp-compare', []);
+  // D-484: the D-359 tag option slots are gone; every card uses the approved gold ribbon and round material icons (HK.productCard default)
   function card(p) {
     const pick = chosen[p.sku];
     const inCompare = compareList().includes(p.sku);
     return HK.productCard({
       sku: p.sku, brand: p.brand, name: p.name, href: pdpHref(p, pick),
       img: IMG + ((pick && p.colourImg && p.colourImg[pick]) || p.img), alt: p.alt ? IMG + p.alt : '',
-      badges: p.badges || (p.badge ? [p.badge] : []), specs: attrLine(p),
+      badges: p.badges || (p.badge ? [p.badge] : []), attrs: arr(p.eco), specs: attrLine(p),
       colours: arr(p.colours).map((c) => ({ value: c, label: C.colours[c].label, hex: C.colours[c].hex })), selected: pick,
       price: priceSpec(p), stock: stockSpec(p), action: actionSpec(p), actionName: actionName(p),
     }, {
@@ -371,7 +487,8 @@
   function renderChips() {
     const s = state;
     const chips = [];
-    LIST_KEYS.forEach((k) => s.f[k].forEach((v) => chips.push({ k, v, label: `${k === 'colour' ? 'Colour: ' : ''}${valueLabel(k, v, s)}` })));
+    const locked = lockedSub(s);
+    LIST_KEYS.forEach((k) => s.f[k].forEach((v) => { if (!(k === 'sub' && v === locked)) chips.push({ k, v, label: `${k === 'colour' ? 'Colour: ' : ''}${valueLabel(k, v, s)}` }); }));
     RANGE_KEYS.forEach((k) => { if (rangeOn(s, k)) chips.push({ k, v: '', label: RANGES[k].chip(s.r[k].min, s.r[k].max) }); });
     el.chips.hidden = !chips.length;
     el.chips.innerHTML = chips.map((c) => `<span class="hk-chip">${c.k === 'colour' ? HK.swatchDot(c.v) : ''}${esc(c.label)}<button type="button" class="hk-chip__remove" data-plp-chip="${c.k}" data-value="${esc(c.v)}" aria-label="Remove filter: ${esc(c.label)}"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></span>`).join('')
@@ -407,7 +524,8 @@
   let firstRender = true;
   function render({ announce = true } = {}) {
     const s = state;
-    if (builtScope !== `${s.cat}|${s.q}`) { renderIntro(); buildFilters(); }
+    if (builtScope !== scopeKey(s)) buildFilters();
+    renderIntro();
     const list = results(s).sort(sorters[s.sort]);
     const total = list.length;
     const pages = Math.max(1, Math.ceil(total / C.pageSize));
@@ -447,6 +565,7 @@
     // Recovery: the filters whose removal would bring results back
     const tips = [];
     LIST_KEYS.forEach((k) => s.f[k].forEach((v) => {
+      if (k === 'sub' && v === lockedSub(s)) return;
       const t = clone(s); t.f[k].delete(v);
       const n = results(t).length;
       if (n) tips.push(`<button type="button" class="hk-filter-chip" data-plp-chip="${k}" data-value="${esc(v)}">Remove “${esc(valueLabel(k, v, s))}” (${n})</button>`);
@@ -548,28 +667,6 @@
       updateFilters();
     }
   });
-  /* Occasion row scrolls sideways; arrows appear only when there is more in that direction (D-226) */
-  const occArrows = () => {
-    const max = el.occ.scrollWidth - el.occ.clientWidth;
-    const x = Math.abs(el.occ.scrollLeft);
-    $$('[data-plp-occ-step]').forEach((btn) => { btn.hidden = btn.dataset.plpOccStep === '-1' ? x <= 2 : x >= max - 2; });
-  };
-  $$('[data-plp-occ-step]').forEach((btn) => btn.addEventListener('click', () => {
-    const rtl = getComputedStyle(el.occ).direction === 'rtl';
-    const step = Number(btn.dataset.plpOccStep) * el.occ.clientWidth * 0.8 * (rtl ? -1 : 1);
-    el.occ.scrollBy({ left: step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }));
-  el.occ.addEventListener('scroll', occArrows, { passive: true });
-  if ('ResizeObserver' in window) new ResizeObserver(occArrows).observe(el.occ); else window.addEventListener('resize', occArrows);
-  el.occ.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-plp-occ]');
-    if (!b) return;
-    const [k, v] = b.dataset.plpOcc.split(':');
-    const next = clone(state);
-    if (k === 'all') { next.f.festival.clear(); next.f.purpose.clear(); } else if (next.f[k].has(v)) next.f[k].delete(v); else next.f[k].add(v);
-    next.page = 1;
-    commit(next);
-  });
   document.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-plp-chip]');
     if (chip && root.contains(chip)) {
@@ -582,7 +679,7 @@
       if (wasInChips) (el.chips.querySelector('.hk-chip__remove') || el.resultsTitle).focus({ preventScroll: true });
       return;
     }
-    if (e.target.closest('[data-plp-clear]')) { const next = blank(); next.cat = state.cat; next.q = state.q; next.sort = state.sort; next.view = state.view; commit(next); el.resultsTitle.focus({ preventScroll: true }); return; }
+    if (e.target.closest('[data-plp-clear]')) { const next = blank(); next.cat = state.cat; next.q = state.q; next.sort = state.sort; next.view = state.view; if (lockedSub(state)) next.f.sub.add(lockedSub(state)); commit(next); el.resultsTitle.focus({ preventScroll: true }); return; }
     const pg = e.target.closest('[data-plp-page]');
     if (pg && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); const next = clone(state); next.page = Number(pg.dataset.plpPage); commit(next, { push: true, toTop: true }); }
   });
@@ -679,7 +776,7 @@
     const go = e.target.closest('[data-plp-compare-go]');
     if (go) {
       if (go.getAttribute('aria-disabled') === 'true') { toast('Add at least two products to compare.', { type: 'info' }); return; }
-      toast(`The comparison page (/compare?products=${compareList().join(',').toLowerCase()}) is planned for a later phase of the prototype.`);
+      location.href = 'compare.html';
     }
   });
 

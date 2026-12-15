@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+  <!-- Order history: an order list with status ticks, a shipped parcel and a delivery pin -->
+  <rect x="40" y="18" width="170" height="186" rx="14" fill="#FFFFFF"/>
+  <rect x="58" y="34" width="82" height="10" rx="5" fill="#252B70"/>
+  <rect x="58" y="51" width="54" height="7" rx="3.5" fill="#B8BEE5"/>
+  <g>
+    <rect x="54" y="72" width="142" height="34" rx="9" fill="#F1F3FF"/>
+    <circle cx="72" cy="89" r="9" fill="#1FAE55"/><path d="M67.5 89l3 3 6-6" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="88" y="82" width="58" height="7" rx="3.5" fill="#2D3487"/><rect x="88" y="94" width="38" height="5" rx="2.5" fill="#B8BEE5"/>
+    <rect x="156" y="83" width="30" height="12" rx="6" fill="#8EE4AB"/>
+  </g>
+  <g>
+    <rect x="54" y="114" width="142" height="34" rx="9" fill="#F1F3FF"/>
+    <circle cx="72" cy="131" r="9" fill="#FF6524"/><path d="M72 126v5.5l3.5 2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="88" y="124" width="50" height="7" rx="3.5" fill="#2D3487"/><rect x="88" y="136" width="44" height="5" rx="2.5" fill="#B8BEE5"/>
+    <rect x="156" y="125" width="30" height="12" rx="6" fill="#FFD0B5"/>
+  </g>
+  <g>
+    <rect x="54" y="156" width="142" height="34" rx="9" fill="#F1F3FF"/>
+    <circle cx="72" cy="173" r="9" fill="#7B5CFF"/><path d="M68 173h8M72 169v8" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="88" y="166" width="62" height="7" rx="3.5" fill="#2D3487"/><rect x="88" y="178" width="34" height="5" rx="2.5" fill="#B8BEE5"/>
+    <rect x="156" y="167" width="30" height="12" rx="6" fill="#FFC83D"/>
+  </g>
+  <!-- parcel -->
+  <path d="M206 122l46-20 46 20-46 20z" fill="#FFE08A"/>
+  <path d="M206 122v52l46 22v-54z" fill="#FF7A2F"/>
+  <path d="M298 122v52l-46 22v-54z" fill="#FF6524"/>
+  <path d="M229 112l46 20v14l-9-4v-14l-46-20z" fill="#FFD0B5"/>
+  <path d="M262 168l26-12" stroke="#FFD0B5" stroke-width="4" stroke-linecap="round"/>
+  <!-- delivery pin -->
+  <path d="M262 18c-14 0-24 10-24 23 0 17 24 39 24 39s24-22 24-39c0-13-10-23-24-23z" fill="#FFC83D"/>
+  <circle cx="262" cy="41" r="9" fill="#2D3487"/>
+</svg>

@@ -19,7 +19,7 @@
     // External online store (Zoho Commerce). Destination NOT supplied yet — never invent it.
     commerce: { url: null, label: 'Shop online' },
     // 'review' shows provisional content and labels for internal review; 'customer' previews the public view.
-    mode: params.get('mode') === 'customer' ? 'customer' : 'review',
+    mode: params.get('mode') === 'review' ? 'review' : 'customer', // D-502: the on-page switch was removed (client); ?mode=review still works
     // Override the date to test campaign windows, e.g. ?date=2027-02-10
     today: params.get('date') ? new Date(`${params.get('date')}T12:00:00`) : new Date(),
     sections: {
@@ -74,6 +74,29 @@
       { name: 'Colour pencils', sku: 'HK0356', category: 'Stationery', img: 'hk0356-llapis-pencils.webp' },
       { name: 'Pen stand', sku: 'HK466', category: 'Stationery', img: 'hk466-trencher-pen-stand.webp' },
     ],
+    // D-365: more catalogue items so every category tab in "Popular with our clients" has a full row
+    // (names, SKUs, photos and colours as in catalogue.js). Popularity per category is NOT confirmed.
+    extra: [
+      { name: 'Recycled stainless steel bullet bottle 750 ml', sku: 'HK0432', category: 'Drinkware', img: 'hk0432-cruet-bottle.webp', colours: ['Black'] },
+      { name: 'Stainless steel sports bottle with spout lid', sku: 'HK467', category: 'Drinkware', img: 'hk467-brawny-bottles.webp', colours: ['Black', 'White'] },
+      { name: 'Ceramic mug with cork base', sku: 'HK295', category: 'Drinkware', img: 'hk295-fysis-mugs.webp', colours: ['Navy', 'White', 'Black'] },
+      { name: 'Reusable coffee cup with silicone band', sku: 'HK0422', category: 'Drinkware', img: 'hk0422-chalice-tumblers.webp', colours: ['Black', 'Red', 'Blue'] },
+      { name: 'Cork wireless charger', sku: 'HK0406', category: 'Gadgets', img: 'hk0406-cosmo-charger.webp', colours: ['Cork'] },
+      { name: 'Bamboo wireless charging pad', sku: 'HK0443', category: 'Gadgets', img: 'hk0443-cozy-charger.webp', colours: ['Black'] },
+      { name: 'Mini Bluetooth speaker with clip', sku: 'HK0506', category: 'Gadgets', img: 'hk0506-retentir-speaker.webp', colours: ['Black', 'White', 'Navy'] },
+      { name: 'Notebook, card holder and keychain gift set', sku: 'HK0511', category: 'Gift sets', img: 'hk0511-astoria-gift-set.webp', colours: ['Black'] },
+      { name: 'Twin cup gift set', sku: 'HK534', category: 'Gift sets', img: 'hk534-barakah-gift-set.webp', colours: ['Black'] },
+    ],
+  };
+  // Category tabs in "Popular with our clients" (D-365, D-366): category names as the client said them in the
+  // 9 Dec 2026 meeting. label = tab text, match = which homepage products belong.
+  const SHOPPING_BAGS = ['HK0052', 'HK0047', 'HK0049']; // cotton and jute carry bags (catalogue.js subs cotton, jute)
+  const POPULAR_TABS = {
+    drinkware: { label: 'Drinkware', match: (p) => p.category === 'Drinkware' },
+    gadgets: { label: 'Gadgets', match: (p) => p.category === 'Gadgets' },
+    stationery: { label: 'Stationery', match: (p) => p.category === 'Stationery' },
+    'shopping-bags': { label: 'Shopping bags', match: (p) => SHOPPING_BAGS.includes(p.sku) },
+    'gift-sets': { label: 'Gift sets', match: (p) => p.category === 'Gift sets' },
   };
   // DUMMY AED prices (not HAK Plus prices) so the price row can be reviewed. Remove when real prices exist.
   const demoPrices = {
@@ -83,10 +106,11 @@
     HK539: { price: 30 }, HK533: { price: 140 }, HK536: { price: 18 }, HK0514: { price: 55 },
     HK0459: { price: 4.5, priceWas: 6 }, HK0047: { price: 11, priceWas: 14 }, HK182: { price: 5, priceWas: 7 }, HK317: { price: 13.5, priceWas: 18 },
     HK0049: { price: 12, priceWas: 15 }, HK183: { price: 4, priceWas: 5.5 }, HK0356: { price: 9, priceWas: 12 }, HK466: { price: 22, priceWas: 28 },
+    HK0432: { price: 45 }, HK467: { price: 26 }, HK295: { price: 24 }, HK0406: { price: 58 }, HK0443: { price: 52 }, HK0506: { price: 38 }, HK0511: { price: 95 },
   };
   // DEMO stock types (D-133): sourced items have no live stock, so they are quote-only (BRD Doc 12 §4.3).
   // Replace with the system's product type / stock flags.
-  const demoSourced = ['HK494', 'HK0422', 'HK0047', 'HK0447'];
+  const demoSourced = ['HK494', 'HK0422', 'HK0047', 'HK0447', 'HK534'];
   Object.values(products).flat().forEach((p) => { if (p.stock == null) p.stock = demoSourced.includes(p.sku) ? 'sourced' : 'in'; });
   if (CONFIG.demoPrices) Object.values(products).flat().forEach((p) => { if (p.price == null && demoPrices[p.sku]) Object.assign(p, demoPrices[p.sku]); });
   const categories = ['Drinkware', 'Bags', 'Gadgets', 'Stationery', 'Apparel', 'Lanyards and accessories', 'Gift sets', 'Promotional products', 'Kids'];
@@ -100,11 +124,17 @@
     { name: 'Hardcover backpack', sku: 'HK0426', category: 'Bags', img: 'hk0426-batoh-backpack.webp' },
     { name: 'Recycled stainless steel bullet bottle 750 ml', sku: 'HK0432', category: 'Drinkware', img: 'hk0432-cruet-bottle.webp' },
   ];
+  const CAT_SLUG = { Drinkware: 'drinkware', Bags: 'bags', Gadgets: 'gadgets', Stationery: 'stationery', Apparel: 'apparel', 'Lanyards and accessories': 'lanyards', 'Gift sets': 'gift-sets', 'Promotional products': 'promotional', Kids: 'kids' };
   window.HK = window.HK || {};
   window.HK.searchData = [
-    ...categories.map((c) => ({ type: 'category', name: c })),
-    ...[...products.featured, ...products.new, ...extraSearch].map((p) => ({ type: 'product', name: p.name, sku: p.sku, category: p.category, img: IMG + p.img })),
+    ...categories.map((c) => ({ type: 'category', name: c, href: `products.html?category=${CAT_SLUG[c]}` })),
+    ...[...products.featured, ...products.new, ...extraSearch].filter((p, i, all) => all.findIndex((x) => x.sku === p.sku) === i).map((p) => {
+      const pr = p.price != null ? p.price : (demoPrices[p.sku] || {}).price;
+      return { type: 'product', name: p.name, sku: p.sku, category: p.category, img: IMG + p.img, href: `product.html?sku=${encodeURIComponent(p.sku)}`,
+        price: window.HK.pricesHidden && window.HK.pricesHidden() ? 'Sign in to see the price' : pr == null || demoSourced.includes(p.sku) ? 'Price on request' : window.HK.aed(pr) };
+    }),
   ];
+  window.HK.searchUrl = 'products.html'; // D-502: search results open on the listing page
 
   /* ---------------------------------------------------------------------
      Product cards: the shared component (HK.productCard in main.js, D-265),
@@ -118,14 +148,13 @@
   const card = (p, badge) => {
     const sourced = p.stock === 'sourced';
     return window.HK.productCard({
-      sku: p.sku, name: p.name, href: '#', img: IMG + p.img,
+      sku: p.sku, name: p.name, href: `product.html?sku=${encodeURIComponent(p.sku)}`, img: IMG + p.img,
       badges: BADGE_KEY[badge] ? [BADGE_KEY[badge]] : [], colours: p.colours || [],
       price: p.price == null || sourced ? { type: 'request' } : { type: 'fixed', value: Number(p.price) },
       stock: sourced ? 'sourced' : 'in', action: { kind: sourced ? 'quote' : 'cart' },
     }, {
       variant: 'standard', id: `hp-p${++n}`, quickview: true,
-      nameAttrs: `data-route="product/${esc(p.sku.toLowerCase().replace(/\s+/g, '-'))}"`,
-      compare: { pressed: false, attrs: `data-hk-compare data-name="${esc(p.name)}"` },
+      compare: { pressed: window.HK.compare.has(p.sku), attrs: `data-hk-compare data-name="${esc(p.name)}"` },
     });
   };
   $$('[data-hk-products]').forEach((list) => {
@@ -139,9 +168,27 @@
       if (window.HK && typeof window.HK.init === 'function') window.HK.init(list);
       return;
     }
-    const badge = { new: 'New', offers: 'Offer' }[key] || '';
+    if (key.startsWith('cat:')) {
+      // Category tab (D-365): that category's products, tagged ones first, eight at most
+      const tabDef = POPULAR_TABS[key.slice(4)];
+      const seen = new Set();
+      const items = [];
+      [[products.featured, 'Best seller'], [products.new, 'New arrival'], [products.offers, 'Offer'], [products.extra, '']].forEach(([arr, tag]) => arr.forEach((p) => {
+        if (tabDef && tabDef.match(p) && !seen.has(p.sku) && items.length < 8) { seen.add(p.sku); items.push(card(p, tag)); }
+      }));
+      list.innerHTML = items.join('');
+      // A tab whose panel would be empty is hidden (Tabs guideline)
+      const panel = list.closest('[role="tabpanel"]');
+      const tab = panel && document.getElementById(panel.getAttribute('aria-labelledby'));
+      if (tab && !items.length) tab.hidden = true;
+      if (window.HK && typeof window.HK.init === 'function') window.HK.init(list);
+      return;
+    }
+    const badge = { new: 'New arrival', offers: 'Offer' }[key] || '';
+    // New products (D-499): start with the items the Popular row above does not already show
+    const row = key === 'new' ? [...products.new.slice(4), ...products.new.slice(0, 4)] : products[key] || [];
     // Auto-sliding row (D-99): all eight per tab, four visible on desktop
-    list.innerHTML = (products[key] || []).map((p) => card(p, badge)).join('');
+    list.innerHTML = row.map((p) => card(p, badge)).join('');
     if (window.HK && typeof window.HK.init === 'function') window.HK.init(list);
   });
   // Event index: preview on hover for mouse users (tabs still work by click and keyboard)
@@ -221,17 +268,7 @@
       if (!reduced) setInterval(advance, interval);
     });
     // Hidden tab panels measure 0 wide; refresh carousel controls when a tab is shown
-    $$('#featured [role="tab"]').forEach((t) => t.addEventListener('click', () => requestAnimationFrame(() => window.dispatchEvent(new Event('resize')))));
-    // "View all" under the product tabs follows the selected tab (D-112)
-    const more = $('[data-hk-featured-more]');
-    const moreFor = { 'fp-t1': ['products/best-sellers', 'View all best sellers'], 'fp-t2': ['products/new-arrivals', 'View all new arrivals'], 'fp-t3': ['products/offers', 'View all offers'] };
-    const syncMore = () => {
-      const sel = $('#featured [role="tab"][aria-selected="true"]');
-      const m = sel && moreFor[sel.id];
-      if (more && m) { more.dataset.route = m[0]; more.textContent = m[1]; }
-    };
-    $$('#featured [role="tab"]').forEach((t) => { t.addEventListener('click', () => setTimeout(syncMore, 0)); t.addEventListener('keyup', () => setTimeout(syncMore, 0)); });
-    syncMore();
+    $$('#featured [role="tablist"]').forEach((l) => l.addEventListener('hk:tab-change', () => requestAnimationFrame(() => window.dispatchEvent(new Event('resize')))));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startSliders); else startSliders();
 
@@ -407,7 +444,7 @@
       ac.setAttribute('aria-pressed', String(on));
       ac.querySelector('.material-symbols-rounded').textContent = on ? 'check' : 'add_shopping_cart';
       ac.querySelector('[data-label]').textContent = on ? 'Added to cart' : 'Add to cart';
-      const cart = document.querySelector('.hk-tool[data-route="cart"]');
+      const cart = document.querySelector('.hk-tool[data-hk-cart-link]');
       if (cart) {
         const n = Math.max(0, (parseInt(cart.dataset.count, 10) || 0) + (on ? 1 : -1));
         cart.dataset.count = n;
@@ -431,10 +468,12 @@
     if (qv) { window.HK.toast(`Quick view for ${qv.dataset.name} is planned for a later phase of the prototype.`); return; }
     const cmp = e.target.closest('[data-hk-compare]');
     if (cmp) {
-      const on = cmp.getAttribute('aria-pressed') !== 'true';
+      const on = cmp.getAttribute('aria-pressed') !== 'true'; const sku = cmp.closest('[data-sku]').dataset.sku;
+      if (on && window.HK.compare.all().length >= 4) { window.HK.toast('You can compare up to 4 products. Remove one on the Compare page first.', { type: 'warning' }); return; }
+      window.HK.compare.set(sku, on);
       cmp.setAttribute('aria-pressed', String(on));
       cmp.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${cmp.dataset.name} ${on ? 'from' : 'to'} compare`);
-      window.HK.toast(on ? `${cmp.dataset.name} added to compare (demonstration — not stored).` : `${cmp.dataset.name} removed from compare.`, { type: on ? 'success' : 'info' });
+      window.HK.toast(on ? `${cmp.dataset.name} added to compare.` : `${cmp.dataset.name} removed from compare.`, { type: on ? 'success' : 'info' });
     }
   });
 
@@ -467,8 +506,6 @@
         assist.classList.remove('hk-assist--no-media');
       } else assist.classList.toggle('hk-assist--no-media', !review);
     }
-    const btn = $('[data-hk-review-toggle]');
-    if (btn) { btn.setAttribute('aria-pressed', String(review)); $('[data-label]', btn).textContent = review ? 'Internal review view' : 'Customer view'; }
   }
   function applyCampaigns() {
     $$('[data-hk-campaign]').forEach((el) => { if (!inWindow(el)) el.hidden = true; });
@@ -579,8 +616,7 @@
     t.addEventListener('focusout', () => { pause = false; });
     setInterval(() => { const next = $('[data-hk-ticker-next]', t); if (!pause && !document.hidden && next && !t.classList.contains('is-single')) next.click(); }, 6000);
   });
-  /* Shop by category filter (D-140): the chosen group's tiles get the orange hexagon outline,
-     the rest fade back (on phones the rest are hidden). "All" clears it. */
+  /* Shop by category (D-365, 9 Dec 2026 meeting): no filter tabs; every tile links to its listing page. */
   const catGrid = $('[data-hk-cat-grid]');
   /* A label that wraps keeps the full column width; shrink it to its text so the arrow stays beside it (D-215) */
   if (catGrid && window.ResizeObserver) {
@@ -597,25 +633,6 @@
     const fit = new ResizeObserver((entries) => entries.forEach((e) => fitName(e.target)));
     cards.forEach((li) => fit.observe(li));
     if (document.fonts) document.fonts.ready.then(() => cards.forEach(fitName));
-  }
-  const catChips = $$('[data-hk-cat-filter]');
-  if (catGrid && catChips.length) {
-    const status = document.createElement('p');
-    status.className = 'sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
-    catGrid.after(status);
-    catChips.forEach((chip) => chip.addEventListener('click', () => {
-      const key = chip.dataset.hkCatFilter;
-      catChips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-      let count = 0;
-      $$('.hk-cat-card', catGrid).forEach((li) => {
-        const on = key !== 'all' && (li.dataset.groups || '').split(' ').includes(key);
-        li.classList.toggle('is-match', on);
-        li.classList.toggle('is-dim', key !== 'all' && !on);
-        if (on) count += 1;
-      });
-      catGrid.toggleAttribute('data-filtered', key !== 'all');
-      status.textContent = key === 'all' ? 'Showing all categories' : `${count} ${chip.textContent} categories highlighted`;
-    }));
   }
   /* Gifts by need (D-141, D-262): six panels, one always open. Desktop: each collapsed panel is a button
      (aria-expanded). Below 1024 px a pill tablist drives the same panels. Click, tap or keyboard only:
@@ -683,18 +700,6 @@
     setDir(rtl);
     if (rtl) window.HK.toast('Arabic translation is in progress. You are seeing the right-to-left layout.', { type: 'info' });
   }));
-  const cb = $('#callback-form');
-  if (cb) prototypeSubmit(cb, '[data-hk-callback-status]', 'Details are valid', 'This is a prototype, so no callback request has been sent.');
-
-  /* ---------------------------------------------------------------------
-     Review / customer view switch (prototype tool only)
-     --------------------------------------------------------------------- */
-  const toggle = $('[data-hk-review-toggle]');
-  if (toggle) toggle.addEventListener('click', () => {
-    CONFIG.mode = CONFIG.mode === 'review' ? 'customer' : 'review';
-    applyVisibility();
-    window.HK.toast(CONFIG.mode === 'review' ? 'Internal review view: provisional content and labels are shown.' : 'Customer view: provisional-only sections and labels are hidden.');
-  });
 
   applyCampaigns();
   applyVisibility();

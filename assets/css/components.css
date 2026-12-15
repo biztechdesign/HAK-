@@ -89,7 +89,8 @@
 
 .hk-btn:disabled, .hk-btn[aria-disabled='true'] {
   --_bg: var(--hk-color-disabled-surface); --_bg-hover: var(--hk-color-disabled-surface); --_bg-active: var(--hk-color-disabled-surface);
-  --_fg: var(--hk-color-disabled-text); --_border: transparent; cursor: not-allowed;
+  /* D-347: neutral-500 text and a visible edge, so a disabled button still reads as a button */
+  --_fg: var(--hk-neutral-500); --_border: var(--hk-color-disabled-border); cursor: not-allowed;
 }
 .hk-btn--ghost:disabled, .hk-btn--secondary:disabled { --_bg: transparent; --_bg-hover: transparent; --_border: var(--hk-color-disabled-border); }
 
@@ -251,7 +252,7 @@
 .hk-check input:checked { background-color: var(--hk-color-action-primary); border-color: var(--hk-color-action-primary);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
 .hk-check input[type='radio']:checked { background-image: none; box-shadow: inset 0 0 0 4px var(--hk-color-surface); }
-.hk-check input:indeterminate { background-color: var(--hk-color-action-primary); border-color: var(--hk-color-action-primary);
+.hk-check input[type='checkbox']:indeterminate { /* v2.60.0: checkboxes only; an unanswered radio group also matches :indeterminate (D-316) */ background-color: var(--hk-color-action-primary); border-color: var(--hk-color-action-primary);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E"); }
 .hk-check input:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
 .hk-check input[aria-invalid='true'] { border-color: var(--hk-color-border-error); }
@@ -270,7 +271,7 @@
   inline-size: 1.125rem; block-size: 1.125rem; border-radius: 50%; background: var(--hk-neutral-0); box-shadow: var(--hk-shadow-1);
   transition: transform var(--hk-duration-standard) var(--hk-ease-standard);
 }
-.hk-switch[aria-checked='true'] .hk-switch__track { background: var(--hk-color-action-primary); }
+.hk-switch[aria-checked='true'] .hk-switch__track { background: var(--hk-color-success); } /* D-480: on = success colour */
 .hk-switch[aria-checked='true'] .hk-switch__track::after { transform: translateX(1.25rem); }
 [dir='rtl'] .hk-switch[aria-checked='true'] .hk-switch__track::after { transform: translateX(-1.25rem); }
 .hk-switch:disabled { cursor: not-allowed; color: var(--hk-color-disabled-text); }
@@ -278,7 +279,7 @@
 
 /* Quantity stepper */
 .hk-stepper {
-  display: inline-flex; align-items: stretch; border: var(--hk-border-1) solid var(--hk-input-border);
+  display: inline-flex; align-self: flex-start; align-items: stretch; border: var(--hk-border-1) solid var(--hk-input-border);
   border-radius: var(--hk-input-radius); background: var(--hk-color-surface); block-size: var(--hk-input-h);
 }
 .hk-stepper:focus-within { border-color: var(--hk-color-border-interactive); box-shadow: 0 0 0 1px var(--hk-color-border-interactive); }
@@ -312,6 +313,11 @@
   border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); font-size: var(--hk-text-body-sm);
 }
 .hk-file__item span:nth-child(2) { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* File chosen (D-320): the drop zone folds to one compact row (Replace file · formats); the file list below shows what was added */
+.hk-file.has-file { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: var(--hk-space-1) var(--hk-space-3); padding: var(--hk-space-3) var(--hk-space-4); min-block-size: var(--hk-touch-target); text-align: start; border-style: solid; border-color: var(--hk-color-border); background: var(--hk-color-surface); }
+.hk-file.has-file > .material-symbols-rounded { font-size: 20px; color: var(--hk-color-text-brand); }
+.hk-file.has-file .hk-file__title { color: var(--hk-color-text-link, var(--hk-color-text-brand)); }
+.hk-file.has-file ~ .hk-file__list { margin-block-start: var(--hk-space-2); }
 
 .hk-form-grid { display: grid; gap: var(--hk-gap-field) var(--hk-space-6); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) { .hk-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hk-form-grid > .hk-span-full { grid-column: 1 / -1; } }
@@ -329,6 +335,11 @@
 .hk-badge--brand { background: var(--hk-indigo-50); color: var(--hk-indigo-600); }
 .hk-badge--accent { background: var(--hk-orange-50); color: var(--hk-orange-800); }
 .hk-badge--eco { background: var(--hk-green-50); color: var(--hk-green-800); }
+/* D-452: status colours (user). info = being worked on, warning = needs your action, success = done, error = declined or failed */
+.hk-badge--info { background: var(--hk-color-info-bg); color: var(--hk-color-info-text); }
+.hk-badge--warning { background: var(--hk-color-warning-bg); color: var(--hk-color-warning-text); }
+.hk-badge--success { background: var(--hk-color-success-bg); color: var(--hk-color-success-text); }
+.hk-badge--error { background: var(--hk-color-error-bg); color: var(--hk-color-error-text); }
 .hk-badge--solid { background: var(--hk-indigo-500); color: var(--hk-neutral-0); }
 .hk-badge--offer { background: var(--hk-orange-500); color: var(--hk-neutral-900); }
 
@@ -517,11 +528,12 @@
   overflow: hidden; margin: auto;
 }
 .hk-dialog[open] { display: flex; flex-direction: column; animation: hk-dialog-in var(--hk-duration-moderate) var(--hk-ease-enter); }
+.hk-dialog > form { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; } /* a form popup scrolls its body, so the footer actions stay in view */
 .hk-dialog::backdrop { background: var(--hk-color-overlay); animation: hk-fade-in var(--hk-duration-standard) linear; }
 .hk-dialog--lg { inline-size: min(var(--hk-modal-w-lg), calc(100vw - 2rem)); }
 .hk-dialog__header {
   display: flex; align-items: flex-start; justify-content: space-between; gap: var(--hk-space-4);
-  padding: var(--hk-space-5) var(--hk-space-6); border-block-end: var(--hk-border-1) solid var(--hk-color-border);
+  padding: var(--hk-space-3) var(--hk-space-6); border-block-end: var(--hk-border-1) solid var(--hk-color-border);
 }
 .hk-dialog__title { font-family: var(--hk-font-heading); font-size: var(--hk-text-h5); font-weight: var(--hk-weight-bold); line-height: var(--hk-leading-h5); padding-block-start: var(--hk-space-2); }
 .hk-dialog__close { margin-block: -2px; margin-inline-end: calc(var(--hk-space-2) * -1); }
@@ -694,6 +706,7 @@
 }
 .hk-search__option[aria-selected='true'], .hk-search__option:hover { background: var(--hk-color-interactive-hover-brand); }
 .hk-search__option > .material-symbols-rounded { font-size: 20px; color: var(--hk-color-text-muted); }
+.hk-search__price { margin-inline-start: auto; flex: none; font-weight: var(--hk-weight-semibold); white-space: nowrap; } /* D-502 */
 .hk-search__option mark { background: none; color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
 .hk-search__thumb { inline-size: 2.75rem; block-size: 2.75rem; flex-shrink: 0; border-radius: var(--hk-radius-base); background: var(--hk-color-bg-product); padding: 4px; object-fit: contain; }
 .hk-search__meta { display: block; font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); font-variant-numeric: tabular-nums; }
@@ -786,7 +799,7 @@
   display: none;
 }
 .hk-mega.is-open { display: block; animation: hk-surface-in var(--hk-duration-standard) var(--hk-ease-enter); }
-.hk-mega__inner { display: grid; grid-template-columns: 15rem minmax(0, 1fr) 17rem; gap: var(--hk-space-8); padding-block: var(--hk-space-8); }
+.hk-mega__inner { display: grid; grid-template-columns: 14rem minmax(0, 1fr) 14rem; gap: var(--hk-space-8); padding-block: var(--hk-space-8); }
 .hk-mega__parents { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 2px; border-inline-end: var(--hk-border-1) solid var(--hk-color-border-subtle); padding-inline-end: var(--hk-space-4); }
 .hk-mega__parent {
   display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-2); inline-size: 100%;
@@ -796,15 +809,93 @@
 .hk-mega__parent .material-symbols-rounded { font-size: 18px; color: var(--hk-color-text-muted); }
 .hk-mega__parent:hover { background: var(--hk-color-interactive-hover); }
 .hk-mega__parent[aria-selected='true'] { background: var(--hk-color-selected); color: var(--hk-color-selected-text); }
-.hk-mega__panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--hk-space-6) var(--hk-space-8); align-content: start; }
+.hk-mega__panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 18rem; gap: var(--hk-space-6) var(--hk-space-8); align-content: start; }
 .hk-mega__panel-head { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: var(--hk-space-4); }
 .hk-mega__group-title { font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); margin-block-end: var(--hk-space-2); }
 .hk-mega__links { list-style: none; padding: 0; display: grid; gap: 2px; }
 .hk-mega__links a { display: inline-flex; min-block-size: 2rem; align-items: center; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
 .hk-mega__links a:hover { color: var(--hk-color-text-brand); text-decoration: underline; text-underline-offset: 0.2em; }
-.hk-mega__feature { display: flex; flex-direction: column; gap: var(--hk-space-3); }
-.hk-mega__feature .hk-media { --hk-ratio: 4 / 3; }
-@media (max-width: 1279px) { .hk-mega__inner { grid-template-columns: 13rem minmax(0, 1fr); } .hk-mega__feature { display: none; } }
+/* D-504: Products mega menu (.hk-mega--v3). Category column wide enough for every name on one line, picture tiles for the
+   subcategories, one feature card, and quick links with the sample kit. The plain rules above serve the design system sample.
+   Kept to about 27rem so the open menu fits a 1366 x 768 laptop without scrolling. */
+.hk-mega--v3 { max-block-size: calc(100dvh - 9rem); overflow-y: auto; overscroll-behavior: contain; border-block-end: 0; border-end-start-radius: var(--hk-card-radius); border-end-end-radius: var(--hk-card-radius); box-shadow: var(--hk-shadow-4); }
+.hk-mega--v3 .hk-mega__inner { grid-template-columns: 17.5rem minmax(0, 1fr) 19rem; gap: 0; padding-block: 0; min-block-size: 26.5rem; }
+.hk-mega--v3 .hk-mega__parents { gap: 2px; margin: 0; padding-block: var(--hk-space-4); padding-inline: 0; border-inline-end: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+.hk-mega--v3 .hk-mega__parent { position: relative; justify-content: flex-start; gap: var(--hk-space-3); min-block-size: 2.5rem; padding-inline: var(--hk-space-4) var(--hk-space-3); border-radius: 0; font-weight: var(--hk-weight-medium); white-space: nowrap; transition: background-color var(--hk-duration-fast) var(--hk-ease-standard), color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-mega--v3 .hk-mega__parent > .material-symbols-rounded:first-child { flex: none; font-size: 22px; color: var(--hk-color-text-brand); }
+.hk-mega__parent-name { flex: 1; }
+.hk-mega--v3 .hk-mega__parent .hk-mega__parent-chev { flex: none; font-size: 18px; color: var(--hk-color-text-muted); }
+.hk-mega--v3 .hk-mega__parent[aria-selected='true'] { background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand); font-weight: var(--hk-weight-semibold); }
+.hk-mega--v3 .hk-mega__parent[aria-selected='true'] .hk-mega__parent-chev { color: var(--hk-color-action-primary); }
+/* D-522: the selected category looks like the current page in the account menu (.hk-acct-nav__link): square, edge to edge, 4 px bar */
+.hk-mega--v3 .hk-mega__parent[aria-selected='true']::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 4px; background: var(--hk-color-action-primary); }
+.hk-mega__panels { padding: var(--hk-space-5) var(--hk-space-8); }
+.hk-mega--v3 .hk-mega__parents > li { flex: 1 1 auto; display: flex; max-block-size: 3.125rem; }
+.hk-mega--v3 .hk-mega__panel { display: flex; flex-direction: column; gap: var(--hk-space-4); block-size: 100%; }
+.hk-mega--v3 .hk-mega__panel[hidden] { display: none; }
+.hk-mega--v3 .hk-mega__panel-head { align-items: flex-end; }
+.hk-mega__title { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h5); font-weight: var(--hk-weight-semibold); line-height: 1.3; color: var(--hk-color-text-primary); }
+.hk-mega__text { margin: 2px 0 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-mega--v3 .hk-mega__panel-head > a { flex: none; white-space: nowrap; }
+/* One tile for every category (user, 15 Dec 2026): compact row, one fixed height, however many subcategories there are.
+   Free height stays below the tiles, so the banner keeps its place. No large or medium variants. */
+.hk-mega__tiles { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 4.125rem; align-content: start; gap: var(--hk-space-2) var(--hk-space-3); margin: 0; padding: 0; list-style: none; }
+.hk-mega__tile { display: flex; align-items: center; gap: var(--hk-space-3); block-size: 100%; padding: var(--hk-space-2); border: var(--hk-border-1) solid var(--hk-color-border-subtle); border-radius: var(--hk-card-radius); background: var(--hk-color-surface); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); line-height: 1.35; color: var(--hk-color-text-primary); text-decoration: none; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard), box-shadow var(--hk-duration-fast) var(--hk-ease-standard), color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-mega__tile-pic { flex: none; display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: var(--hk-radius-base); background: var(--hk-color-bg-alt); overflow: hidden; }
+.hk-mega__tile-pic img { display: block; inline-size: 100%; block-size: 100%; padding: 4px; object-fit: contain; mix-blend-mode: multiply; }
+.hk-mega__tile-pic .material-symbols-rounded { font-size: 26px; color: var(--hk-color-text-brand); }
+.hk-mega__tile:hover { border-color: var(--hk-color-action-primary); box-shadow: var(--hk-shadow-2); color: var(--hk-color-text-brand); }
+.hk-mega__tile-name { flex: 1; min-inline-size: 0; }
+/* Banner: the listing page banner in small (photo, indigo shade, white text). Same fixed height in every category */
+.hk-mega__feature { position: relative; isolation: isolate; flex: none; block-size: 5.5rem; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--hk-space-6); padding-inline: var(--hk-space-6); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-brand-deep); color: var(--hk-color-text-inverse); text-decoration: none; }
+.hk-mega__feature > img { position: absolute; inset: 0; z-index: -2; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: scale var(--hk-duration-standard) var(--hk-ease-standard); }
+.hk-mega__feature:hover > img { scale: 1.03; }
+.hk-mega__feature::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, color-mix(in srgb, var(--hk-indigo-900) 84%, transparent) 0%, color-mix(in srgb, var(--hk-indigo-900) 72%, transparent) 55%, color-mix(in srgb, var(--hk-indigo-900) 34%, transparent) 100%); }
+[dir='rtl'] .hk-mega__feature::before { transform: scaleX(-1); }
+.hk-mega__feature-body { display: grid; gap: var(--hk-space-1); font-size: var(--hk-text-body-sm); line-height: 1.45; color: color-mix(in srgb, var(--hk-color-text-inverse) 92%, transparent); }
+.hk-mega__feature-body strong { font-family: var(--hk-font-heading); font-size: var(--hk-text-body-lg); font-weight: var(--hk-weight-semibold); line-height: 1.25; color: var(--hk-color-text-inverse); text-wrap: balance; }
+.hk-mega__feature-cta { display: inline-flex; align-items: center; gap: var(--hk-space-2); min-block-size: 2.5rem; padding-inline: var(--hk-space-4); border-radius: var(--hk-radius-base); background: var(--hk-color-surface); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); white-space: nowrap; color: var(--hk-color-text-brand); }
+.hk-mega__feature-cta .material-symbols-rounded { font-size: 18px; transition: translate var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-mega__feature:hover .hk-mega__feature-cta .material-symbols-rounded { translate: 3px 0; }
+[dir='rtl'] .hk-mega__feature:hover .hk-mega__feature-cta .material-symbols-rounded { translate: -3px 0; }
+.hk-mega__quick { display: flex; flex-direction: column; padding-block: var(--hk-space-5); padding-inline-start: var(--hk-space-6); border-inline-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+.hk-mega--v3 .hk-mega__quick .hk-mega__group-title { margin: 0 0 var(--hk-space-1); font-family: var(--hk-font-heading); font-size: var(--hk-text-h5); line-height: 1.3; }
+.hk-mega__quick-list { list-style: none; margin: 0 0 var(--hk-space-3); padding: 0; display: grid; }
+.hk-mega__quick-list li + li { border-block-start: var(--hk-border-1) solid var(--hk-color-border-subtle); }
+.hk-mega__quick-link { display: flex; align-items: center; gap: var(--hk-space-3); min-block-size: 2.5rem; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); text-decoration: none; transition: color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-mega__quick-link > .material-symbols-rounded:first-child { flex: none; display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--hk-radius-base); background: var(--hk-color-bg-brand-soft); font-size: 18px; color: var(--hk-color-text-brand); transition: background-color var(--hk-duration-fast) var(--hk-ease-standard), color var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-mega__quick-link > .icon-dir { margin-inline-start: auto; font-size: 18px; color: var(--hk-color-text-muted); }
+.hk-mega__quick-link:hover { color: var(--hk-color-text-brand); }
+.hk-mega__quick-link:hover > .material-symbols-rounded:first-child { background: var(--hk-color-action-primary); color: var(--hk-color-text-inverse); }
+/* Sample kit: the dark card of the menu, with the brand honeycomb (shared ::before rule further down) */
+.hk-mega__kit { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: space-between; gap: var(--hk-space-2); flex: 1 1 auto; padding: var(--hk-space-4); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-brand-deep); color: var(--hk-color-text-inverse); }
+.hk-mega__kit p, .hk-mega__kit ol { margin: 0; }
+.hk-mega__kit-title { font-family: var(--hk-font-heading); font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); line-height: 1.3; color: inherit; }
+.hk-mega__kit-steps { display: grid; gap: var(--hk-space-1); padding: 0; list-style: none; counter-reset: kit; font-size: var(--hk-text-body-sm); line-height: 1.4; }
+.hk-mega__kit-steps li { display: flex; align-items: center; gap: var(--hk-space-3); counter-increment: kit; }
+.hk-mega__kit-steps li::before { content: counter(kit); flex: none; display: grid; place-items: center; inline-size: 1.125rem; block-size: 1.25rem; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--hk-orange-300); font-size: 11px; font-weight: var(--hk-weight-semibold); color: var(--hk-indigo-900); }
+.hk-mega__kit .hk-btn { inline-size: 100%; white-space: nowrap; }
+.hk-mega--v3 :is(a, button):focus-visible { outline-offset: -2px; }
+.hk-mega__kit .hk-btn:focus-visible { outline-color: var(--hk-neutral-0); outline-offset: 2px; }
+/* Narrower menus: the description gets its own full-width line, so every category heading has the same height */
+@media (max-width: 1319px) {
+  .hk-mega--v3 .hk-mega__panel-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 var(--hk-space-4); }
+  .hk-mega--v3 .hk-mega__panel-head > div { display: contents; }
+  .hk-mega--v3 .hk-mega__text { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 1279px) {
+  .hk-mega--v3 .hk-mega__inner { grid-template-columns: 16.25rem minmax(0, 1fr) 15rem; }
+  .hk-mega--v3 .hk-mega__parent { gap: var(--hk-space-2); padding-inline: var(--hk-space-3) var(--hk-space-1); }
+  .hk-mega__panels { padding-inline: var(--hk-space-5); }
+  .hk-mega__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 3.125rem; gap: var(--hk-space-2); }
+  .hk-mega__tile { padding: var(--hk-space-1) var(--hk-space-2); }
+  .hk-mega__tile-pic { inline-size: 2.5rem; block-size: 2.5rem; }
+  .hk-mega__feature { gap: var(--hk-space-4); padding-inline: var(--hk-space-5); }
+  .hk-mega__feature-body strong { font-size: var(--hk-text-body); }
+  .hk-mega__kit { padding: var(--hk-space-4); }
+  .hk-mega__quick { padding-inline-start: var(--hk-space-5); }
+}
+@media (prefers-reduced-motion: reduce) { .hk-mega.is-open { animation: none; } .hk-mega__feature > img, .hk-mega__feature-cta .material-symbols-rounded, .hk-mega__tile, .hk-mega__tile-pic img, .hk-mega__quick-link, .hk-mega__quick-link .material-symbols-rounded, .hk-mega--v3 .hk-mega__parent { transition: none; } }
 
 /* Mobile navigation (inside .hk-dialog--drawer) */
 .hk-mnav { display: flex; flex-direction: column; block-size: 100%; }
@@ -3209,6 +3300,9 @@ main .hk-section-head, .hk-split-head { margin-block-end: var(--hk-space-8); }
 }
 .hk-footer--light .hk-footer__title { font-family: var(--hk-font-body); font-size: var(--hk-text-body-lg); font-weight: var(--hk-weight-bold); margin-block-end: var(--hk-space-3); }
 .hk-footer--light { padding-block-end: var(--hk-space-6); border-block-start: 0; }
+/* D-327: a trust strip that closes the page sits straight on the footer; the footer's own top padding is the only gap */
+.hk-section--page-end { padding-block: 0; }
+main:has(> .hk-section--page-end:last-child) + .hk-footer--light { margin-block-start: 0; }
 @media (min-width: 640px) { .hk-recipient-card { min-block-size: 20rem; } }
 .hk-recipient-card__list { padding-block-start: var(--hk-space-3); }
 .hk-recipient-card__cta { margin-block-start: var(--hk-space-4); }
@@ -3431,13 +3525,14 @@ main .hk-section-head, .hk-split-head { margin-block-end: var(--hk-space-8); }
   .hk-bulk-card--mascot .hk-bulk-card__head, .hk-bulk-card--mascot > p { padding-inline-end: 0; }
 }
 
-/* D-119: bulk-order buttons stack at the bottom of the card. From 1280 px (cards side by side) the bottom margin
-   matches what sits under "Become a reseller" (12 px gap + 44 px login link) minus what sits under "Request a quote"
-   (12 px gap + 48 px button), so both first buttons start at the same height. */
+/* D-119: bulk-order buttons stack at the bottom of the card. (The 1280 px bottom margin that lined them up with
+   "Become a reseller" was dropped in D-426: the samples strip of D-424 changed the card height.) */
 .hk-bulk-card--v2 .hk-bulk-card__actions { display: grid; gap: var(--hk-space-3); margin-block-start: auto; padding-block-start: var(--hk-space-6); }
 .hk-bulk-card--v2 .hk-bulk-card__actions .hk-btn { inline-size: 100%; }
+/* v3.12.7 (D-426): from 640 px the two buttons are content width, both as wide as the longer one, so the Giftmate pair has clear space beside them; phones keep full-width buttons */
+@media (min-width: 640px) { .hk-bulk-card--v2 .hk-bulk-card__actions { grid-template-columns: max-content; justify-content: start; } }
 @media (max-width: 479px) { .hk-bulk-card--v2 .hk-bulk-card__actions .hk-btn { flex: none; } }
-@media (min-width: 1280px) { .hk-bulk-card--v2 .hk-bulk-card__actions { margin-block-end: calc(var(--hk-touch-target) - var(--hk-btn-h-lg)); } }
+
 
 /* D-123: certifications live inside the About card (the separate strip is removed).
    Placeholder seals until the genuine marks are supplied; 2 x 2 on wider cards, 1 column on narrow phones. */
@@ -3722,8 +3817,8 @@ main .hk-section-head, .hk-split-head { margin-block-end: var(--hk-space-8); }
 .hk-header__search .hk-input-group:focus-within { background: var(--hk-color-surface); border-color: var(--hk-color-border-interactive); }
 .hk-header__search .hk-input-group__icon { padding-inline-start: var(--hk-space-4); }
 
-/* Nav row: Products without the chevron; pill buttons on the right */
-.hk-nav__mega-btn .hk-nav__chev { display: none; }
+/* Nav row: Products shows a chevron again, so it reads as a menu (D-504); pill buttons on the right */
+.hk-nav__mega-btn .hk-nav__chev { margin-inline-end: -4px; }
 .hk-nav__pill { border-radius: var(--hk-radius-full); padding-inline: var(--hk-space-5); }
 .hk-nav__pill .material-symbols-rounded { font-size: 20px; }
 .hk-nav__list > li.hk-nav__meeting + li { margin-inline-start: calc(var(--hk-space-3) - var(--hk-space-8)); }
@@ -4914,17 +5009,17 @@ main > .hk-catalogue-full {
 /* v1.3.3 — Catalogue band pattern: fine outline hexagons (echo of the category hexagons), fading in towards the cover (D-174) */
 main > .hk-catalogue-full { position: relative; isolation: isolate;
   background-image: radial-gradient(60% 120% at 85% 50%, color-mix(in srgb, var(--hk-indigo-500) 55%, transparent) 0%, transparent 70%); background-size: auto; }
-main > .hk-catalogue-full::before, main > .hk-co-ahead::before {
+main > .hk-catalogue-full::before, main > .hk-co-ahead::before, .hk-acct-banner::before, .hk-mega__kit::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1'%3E%3Cpath d='M28 1 L54 16 L54 46 L28 61 L2 46 L2 16 Z'/%3E%3Cpath d='M0 64 L0 94 M56 64 L56 94 M28 61 L28 64'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 56px 97px;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 30%, #000 75%); mask-image: linear-gradient(90deg, transparent 0%, transparent 30%, #000 75%);
 }
-[dir='rtl'] main > .hk-catalogue-full::before, [dir='rtl'] main > .hk-co-ahead::before { -webkit-mask-image: linear-gradient(270deg, transparent 0%, transparent 30%, #000 75%); mask-image: linear-gradient(270deg, transparent 0%, transparent 30%, #000 75%); }
-@media (max-width: 767px) { main > .hk-catalogue-full::before, main > .hk-co-ahead::before { -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 35%, #000 80%); mask-image: linear-gradient(180deg, transparent 0%, transparent 35%, #000 80%); } }
+[dir='rtl'] main > .hk-catalogue-full::before, [dir='rtl'] main > .hk-co-ahead::before, [dir='rtl'] .hk-acct-banner::before, [dir='rtl'] .hk-mega__kit::before { -webkit-mask-image: linear-gradient(270deg, transparent 0%, transparent 30%, #000 75%); mask-image: linear-gradient(270deg, transparent 0%, transparent 30%, #000 75%); }
+@media (max-width: 767px) { main > .hk-catalogue-full::before, main > .hk-co-ahead::before, .hk-acct-banner::before { -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 35%, #000 80%); mask-image: linear-gradient(180deg, transparent 0%, transparent 35%, #000 80%); } }
 
-/* v1.3.4 — Catalogue pattern (shared with the About us "Building for tomorrow" band, D-302): a true honeycomb (pointy-top hexagons sharing edges, 30 px side), replacing the broken tile of v1.3.3 (D-174) */
-main > .hk-catalogue-full::before, main > .hk-co-ahead::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='51.9615' height='90' viewBox='0 0 51.9615 90'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1' opacity='.09'%3E%3Cpath d='M25.981 0.000 L51.962 15.000 L51.962 45.000 L25.981 60.000 L0.000 45.000 L0.000 15.000 Z'/%3E%3Cpath d='M0.000 45.000 L25.981 60.000 L25.981 90.000 L0.000 105.000 L-25.981 90.000 L-25.981 60.000 Z'/%3E%3Cpath d='M51.962 45.000 L77.942 60.000 L77.942 90.000 L51.962 105.000 L25.981 90.000 L25.981 60.000 Z'/%3E%3Cpath d='M0.000 -45.000 L25.981 -30.000 L25.981 0.000 L0.000 15.000 L-25.981 0.000 L-25.981 -30.000 Z'/%3E%3Cpath d='M51.962 -45.000 L77.942 -30.000 L77.942 0.000 L51.962 15.000 L25.981 0.000 L25.981 -30.000 Z'/%3E%3C/g%3E%3C/svg%3E"); background-size: 51.9615px 90px; }
+/* v1.3.4 — Catalogue pattern (shared with the About us "Building for tomorrow" band, D-302, and the My Account page banner, D-434): a true honeycomb (pointy-top hexagons sharing edges, 30 px side), replacing the broken tile of v1.3.3 (D-174) */
+main > .hk-catalogue-full::before, main > .hk-co-ahead::before, .hk-acct-banner::before, .hk-mega__kit::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='51.9615' height='90' viewBox='0 0 51.9615 90'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1' opacity='.09'%3E%3Cpath d='M25.981 0.000 L51.962 15.000 L51.962 45.000 L25.981 60.000 L0.000 45.000 L0.000 15.000 Z'/%3E%3Cpath d='M0.000 45.000 L25.981 60.000 L25.981 90.000 L0.000 105.000 L-25.981 90.000 L-25.981 60.000 Z'/%3E%3Cpath d='M51.962 45.000 L77.942 60.000 L77.942 90.000 L51.962 105.000 L25.981 90.000 L25.981 60.000 Z'/%3E%3Cpath d='M0.000 -45.000 L25.981 -30.000 L25.981 0.000 L0.000 15.000 L-25.981 0.000 L-25.981 -30.000 Z'/%3E%3Cpath d='M51.962 -45.000 L77.942 -30.000 L77.942 0.000 L51.962 15.000 L25.981 0.000 L25.981 -30.000 Z'/%3E%3C/g%3E%3C/svg%3E"); background-size: 51.9615px 90px; }
 
 /* v1.3.5 — wider open-and-closed catalogue artwork gets a wider art column (D-175) */
 .hk-catalogue-full__img { inline-size: min(100%, 38rem); }
@@ -5073,7 +5168,12 @@ main > #printing-methods { background: var(--hk-color-bg-alt); padding-block: cl
 .hk-btn-soft { min-block-size: var(--hk-btn-h-md); padding-inline: var(--hk-space-5); }
 .hk-btn-soft .material-symbols-rounded { font-size: 18px; }
 /* Shared states */
-.hk-btn:disabled, .hk-btn[aria-disabled='true'], .hk-btn-soft[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+/* D-344: disabled buttons use the disabled surface and text tokens only (no extra opacity, which made
+   filled buttons look missing); soft buttons have no disabled tokens, so they keep the opacity. */
+.hk-btn:disabled { cursor: not-allowed; pointer-events: none; }
+/* D-347: aria-disabled buttons stay clickable so they can say what is missing (checkout, compare); scripts decide what a click does */
+.hk-btn[aria-disabled='true'] { cursor: not-allowed; }
+.hk-btn-soft[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 .hk-btn[aria-busy='true'] { cursor: progress; }
 .hk-btn:focus-visible, .hk-btn-soft:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
 :is(.hk-hero2, .hk-catalogue-full, .hk-reseller-card, .hk-newsletter--dark) :is(.hk-btn, .hk-btn-soft):focus-visible { outline-color: var(--hk-neutral-0); }
@@ -5146,6 +5246,8 @@ main > #printing-methods { background: var(--hk-color-bg-alt); padding-block: cl
 }
 /* v1.7.6 — no focus ring on the programmatic skip-link target (main, tabindex -1); it drew a line around the whole page (D-189) */
 main[tabindex="-1"]:focus, main[tabindex="-1"]:focus-visible, [tabindex="-1"]:not(a, button, input, select, textarea, [role]):focus-visible { outline: none; }
+/* D-323: status messages focused by script (added-to-quote, demonstration results) are not controls: no focus ring either */
+[tabindex="-1"]:is([role="status"], [role="alert"], .hk-alert):focus-visible { outline: none; }
 
 /* ==========================================================================
    v1.8.0 — Client round, 2 Dec 2026 (D-190). Tokens only.
@@ -5567,7 +5669,7 @@ ul.hk-trust-strip[role='list'] { padding: var(--hk-space-3) 13rem; }
 .hk-cat-card, .hk-cat-cards[data-filtered] > li.hk-cat-card.is-match { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto fit-content(58%) auto minmax(0, 1fr); }
 .hk-cat-card > .hk-cat-card__media { grid-column: 1 / -1; }
 .hk-cat-card > .hk-cat-card__icon, .hk-cat-card > .hk-cat-card__name, .hk-cat-card > .hk-cat-card__arrow { --_row: 85cqi; --_ico: clamp(1.5rem, 15cqi, 2.25rem); --_arr: clamp(1rem, 9cqi, 1.25rem); }
-.hk-cat-card > .hk-cat-card__icon { grid-column: 2; z-index: 1; display: grid; place-items: center; overflow: hidden; justify-self: start; inline-size: var(--_ico); aspect-ratio: 1; margin-block-start: calc(var(--_row) - var(--_ico) / 2); border-radius: 50%; background: color-mix(in srgb, var(--_icon) 36%, var(--hk-neutral-0)); color: color-mix(in srgb, var(--_icon) 50%, var(--hk-neutral-900)); }
+.hk-cat-card > .hk-cat-card__icon { grid-column: 2; z-index: 1; display: grid; place-items: center; overflow: hidden; justify-self: start; inline-size: var(--_ico); aspect-ratio: 1; margin-block-start: calc(var(--_row) - var(--_ico) / 2); border-radius: 50%; background: var(--_disc, color-mix(in srgb, var(--_icon) 36%, var(--hk-neutral-0))); color: var(--_on-disc, color-mix(in srgb, var(--_icon) 50%, var(--hk-neutral-900))); }
 .hk-cat-card > .hk-cat-card__icon .material-symbols-rounded { inline-size: 1em; overflow: hidden; font-size: clamp(16px, 10cqi, 22px); }
 .hk-cat-card > .hk-cat-card__name { grid-column: 3; justify-self: start; align-items: center; justify-content: flex-start; max-inline-size: none; margin: 0; margin-block-start: calc(var(--_row) - 1.35em); margin-inline: 3cqi 2cqi; text-align: start; }
 .hk-cat-card > .hk-cat-card__arrow { grid-column: 4; justify-self: start; inline-size: var(--_arr); aspect-ratio: 1; margin: 0; margin-block-start: calc(var(--_row) - var(--_arr) / 2); }
@@ -5760,6 +5862,19 @@ ul.hk-trust-strip[role='list'] { padding: var(--hk-space-3) 13rem; }
   .hk-shop-card--v5 .hk-shop-card__row .hk-stock { white-space: nowrap; }
 }
 @container (max-width: 17.5rem) { .hk-stock__more { display: none; } }
+/* D-415: "Price on request" never breaks over two lines; when it and the stock label do not fit side by side, the stock label moves below it */
+.hk-shop-card .hk-price--request .hk-price__now { white-space: nowrap; }
+.hk-shop-card--v5 .hk-shop-card__row:has(.hk-price--request) { flex-wrap: wrap; row-gap: 2px; }
+.hk-shop-card--v5 .hk-shop-card__row:has(.hk-price--request) .hk-price { min-inline-size: auto; }
+/* D-416: on a card whose price is on request, the price and the stock label sit side by side. The row keeps
+   them on one line with a 6 px minimum gap; on a narrow row both labels step down one size (14 px / 12 px) instead of
+   the stock label moving below. A row too narrow even for that (about 13 rem for "Made to order") still wraps (D-415). */
+.hk-shop-card--v5 .hk-shop-card__row:has(.hk-price--request) { column-gap: 6px; }
+@media (min-width: 640px) { .hk-shop-card--v5 .hk-shop-card__row:has(.hk-price--request) { flex-direction: row; } }
+@container (max-width: 15rem) {
+  .hk-shop-card--v5 .hk-price--request .hk-price__now { font-size: var(--hk-text-body-sm); }
+  .hk-shop-card--v5 .hk-shop-card__row:has(.hk-price--request) .hk-stock { font-size: 0.75rem; gap: 5px; }
+}
 
 @media (prefers-reduced-motion: reduce) { .hk-shop-card__img, .hk-shop-card--v5 .hk-shop-card__action { transition: none; } .hk-shop-card--v5:hover .hk-shop-card__img { transform: none; } }
 
@@ -5818,6 +5933,13 @@ ul.hk-trust-strip[role='list'] { padding: var(--hk-space-3) 13rem; }
 .hk-giftmate--empty { inline-size: 5.5rem; block-size: 5.5rem; background: var(--hk-color-surface); }
 .hk-giftmate--sidebar { inline-size: auto; block-size: 7.5rem; }
 .hk-giftmate--story { inline-size: auto; block-size: clamp(13rem, 10.5rem + 6vw, 18rem); }
+/* D-378 prominence sizes (see HK.giftmateHTML): level 1 compact, level 2 support, level 3 feature. Static art, no motion. */
+.hk-giftmate--compact { inline-size: auto; block-size: 4.5rem; flex: none; }
+/* D-382 mini: a 40 px portrait in a cool-grey circle for transactional dialogs (never a full-body figure there) */
+.hk-giftmate--mini { inline-size: 2.5rem; block-size: 2.5rem; flex: none; border-radius: var(--hk-radius-full); background: var(--hk-color-bg-alt); object-fit: cover; }
+.hk-giftmate--support { inline-size: auto; block-size: clamp(6.5rem, 5.75rem + 2vw, 8rem); flex: none; }
+.hk-giftmate--feature { inline-size: auto; max-inline-size: 100%; block-size: clamp(8.5rem, 7rem + 4vw, 11rem); object-fit: contain; flex: none; }
+@media (max-width: 379px) { .hk-giftmate--hide-sm { display: none; } }
 
 /* D-294: one global assistance surface: the cool neutral of "Your estimate" (--hk-color-bg-alt), no border, no shadow, card radius */
 .hk-assist.hk-assist--inline, .hk-assist.hk-assist--sidebar {
@@ -5846,7 +5968,7 @@ ul.hk-trust-strip[role='list'] { padding: var(--hk-space-3) 13rem; }
   background: var(--hk-color-surface); color: var(--hk-color-text-primary); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); white-space: nowrap;
   opacity: 0; visibility: hidden; transform: translateY(-50%); pointer-events: none; transition: opacity var(--hk-duration-standard) var(--hk-ease-standard), visibility 0s linear var(--hk-duration-standard);
 }
-.hk-whatsapp__label .hk-giftmate { inline-size: 2.25rem; block-size: 2.25rem; }
+.hk-whatsapp__label .hk-giftmate { inline-size: 3rem; block-size: 3rem; } /* D-502: larger portrait */
 [dir='rtl'] .hk-whatsapp__label { padding: var(--hk-space-1) var(--hk-space-1) var(--hk-space-1) var(--hk-space-4); }
 @media (hover: hover) { .hk-whatsapp:hover .hk-whatsapp__label { opacity: 1; visibility: visible; transition-delay: 0s; } }
 .hk-whatsapp:focus-visible .hk-whatsapp__label { opacity: 1; visibility: visible; transition-delay: 0s; }
@@ -5894,3 +6016,354 @@ ul.hk-trust-strip[role='list'] { padding: var(--hk-space-3) 13rem; }
 .hk-assist--sidebar .hk-assist__body { display: block; }
 .hk-assist--sidebar .hk-assist__text { margin-block-start: var(--hk-space-1); }
 .hk-assist--sidebar .hk-assist__cta { display: inline-block; margin-block-start: var(--hk-space-2); }
+
+/* ==========================================================================
+   v2.60.0 — Floating label on selects and date inputs (D-316).
+   Same outlined field as .hk-field--float inputs: 48 px, the label on the top border.
+   Put the <label> after the control. Lets long forms (registration) mix text, select and date
+   fields in one row with aligned tops.
+   D-322 (v2.66.0): an empty select (its value="" option chosen) or an empty date rests like an empty
+   text input: label inside the field, the "Select …" text or date mask hidden. Focused or filled,
+   the label sits on the border as before. main.js marks empty dates with .is-empty.
+   ========================================================================== */
+.hk-field--float .hk-select { block-size: var(--hk-input-h); min-block-size: var(--hk-input-h); font-size: var(--hk-text-body); }
+.hk-field--float .hk-select ~ .hk-label,
+.hk-field--float .hk-input[type='date'] ~ .hk-label { inset-block-start: 0; font-size: 0.75rem; font-weight: var(--hk-weight-medium); color: var(--_float-label-active); background: var(--_float-bg); }
+.hk-field--float .hk-select:focus-visible { outline: none; border-color: var(--hk-color-border-interactive); box-shadow: 0 0 0 1px var(--hk-color-border-interactive); }
+.hk-field--float .hk-select[aria-invalid='true'] ~ .hk-label { color: var(--hk-color-border-error); }
+.hk-field--float .hk-select:has(> option[value='']:checked):not(:focus),
+.hk-field--float .hk-input[type='date'].is-empty:not(:focus) { color: transparent; }
+.hk-field--float .hk-select option { color: var(--hk-color-text-primary); }
+.hk-field--float .hk-select:has(> option[value='']:checked):not(:focus) ~ .hk-label,
+.hk-field--float .hk-input[type='date'].is-empty:not(:focus) ~ .hk-label { inset-block-start: calc(var(--hk-input-h) / 2); font-size: 0.9375rem; font-weight: var(--hk-weight-regular); color: var(--_float-label); background: transparent; }
+.hk-field--float .hk-select[aria-invalid='true']:has(> option[value='']:checked):not(:focus) ~ .hk-label,
+.hk-field--float .hk-input[type='date'][aria-invalid='true'].is-empty:not(:focus) ~ .hk-label { color: var(--hk-color-border-error); }
+
+/* 2.75.0 — Floating-label select and textarea (D-245 rules, moved from corporate.css in D-332 so the
+   gift set, quote, checkout and registration forms get them too) */
+.hk-field--float-select .hk-select { block-size: var(--hk-input-h); padding-inline-start: var(--hk-space-4); background-color: transparent; }
+.hk-field--float-select > .hk-label { inset-block-start: 0; font-size: 0.75rem; font-weight: var(--hk-weight-medium); color: var(--_float-label-active); background: var(--_float-bg); }
+.hk-field--float-select .hk-select:focus-visible { outline: none; border-color: var(--hk-color-border-interactive); box-shadow: 0 0 0 1px var(--hk-color-border-interactive); }
+.hk-field--float-select .hk-select[aria-invalid='true'] ~ .hk-label,
+.hk-field--float-textarea .hk-textarea[aria-invalid='true'] ~ .hk-label { color: var(--hk-color-border-error); }
+.hk-field--float-textarea .hk-textarea { padding: var(--hk-space-4); background: transparent; }
+.hk-field--float-textarea .hk-textarea::placeholder { color: transparent; }
+.hk-field--float-textarea .hk-textarea:focus-visible { outline: none; border-color: var(--hk-color-border-interactive); box-shadow: 0 0 0 1px var(--hk-color-border-interactive); }
+.hk-field--float-textarea > .hk-label { inset-block-start: 1.5rem; }
+.hk-field--float-textarea .hk-textarea:focus ~ .hk-label,
+.hk-field--float-textarea .hk-textarea:not(:placeholder-shown) ~ .hk-label { inset-block-start: 0; font-size: 0.75rem; font-weight: var(--hk-weight-medium); color: var(--_float-label-active); background: var(--_float-bg); }
+
+/* ==========================================================================
+   2.87.0 — Add-on cards, shared (D-347): checkout order add-ons and the product configurator's additional options.
+   Moved unchanged from checkout.css (D-318, D-334).
+   ========================================================================== */
+/* Order-level add-ons: checkbox with an indented detail block */
+.hk-addons { display: grid; gap: var(--hk-space-3); margin: 0; padding: 0; list-style: none; }
+/* D-318: checkbox + title on the left, status (Quoted) at the end; note and detail aligned under the title */
+.hk-addon { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--hk-space-2) var(--hk-space-4); padding: var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-card-radius); }
+.hk-addon > .hk-check { gap: var(--hk-space-2); font-weight: var(--hk-weight-medium); }
+.hk-addon > :not(.hk-check):not(.hk-addon__status) { grid-column: 1 / -1; }
+.hk-addon__status { grid-column: 2; grid-row: 1; }
+.hk-addon:has(> .hk-check input:checked) { border-color: var(--hk-color-border-interactive); background: var(--hk-color-bg-brand-soft); }
+.hk-addon:has(> .hk-check input:disabled) { background: var(--hk-color-surface-sunken); }
+.hk-addon:has(> .hk-check input:disabled) > .hk-check { color: var(--hk-color-text-secondary); cursor: not-allowed; }
+.hk-addon:has(> .hk-check input:disabled) > .hk-check input { border-color: var(--hk-color-disabled-border, var(--hk-color-border-strong)); background-color: var(--hk-color-surface); cursor: not-allowed; }
+.hk-addon:has(> .hk-check input:disabled) .hk-addon__status { display: none; }
+.hk-addon__note { display: flex; align-items: flex-start; gap: var(--hk-space-1); margin: 0; padding-inline-start: calc(1.25rem + var(--hk-space-2)); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); line-height: 1.5; color: var(--hk-color-text-secondary); }
+.hk-addon__note:not(:empty)::before { content: 'lock'; font-family: 'Material Symbols Rounded'; font-size: 16px; line-height: 1.2; font-weight: 300; }
+.hk-addon__note:empty { display: none; }
+/* D-334: plain description of an add-on (no lock icon; the note above is for reasons it is unavailable) */
+.hk-addon__desc { grid-column: 1 / -1; margin: 0; padding-inline-start: calc(1.25rem + var(--hk-space-2)); font-size: var(--hk-text-caption); line-height: 1.5; color: var(--hk-color-text-secondary); }
+.hk-addon__detail { display: grid; gap: var(--hk-space-3); padding-inline-start: calc(1.25rem + var(--hk-space-2)); }
+.hk-addon__detail[hidden] { display: none; }
+.hk-addon__charge { justify-self: start; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); color: var(--hk-color-warning-text); }
+/* ==========================================================================
+   v2.98.0 — D-358 Product tag options (PROPOSAL, 9 Dec 2026 meeting).
+   Showcase only until HAK chooses one: live pages pass no tagStyle / attrTags,
+   so nothing here changes them. Built by HK.productCard({ tagStyle, attrTags })
+   and HK.attrTagsHTML(). Colours stay the approved badge tokens.
+   ========================================================================== */
+/* Icon attribute tags (shared by every option) */
+.hk-attr-tags { display: flex; flex-wrap: wrap; gap: var(--hk-space-1); margin: 0; padding: 0; list-style: none; }
+.hk-attr-tag { display: inline-grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: var(--hk-radius-full); background: var(--hk-color-surface); color: var(--hk-green-800); box-shadow: var(--hk-shadow-1); cursor: default; }
+.hk-attr-tag .material-symbols-rounded { font-size: 18px; }
+.hk-attr-tag:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 2px; }
+/* Tooltip opens upwards from the icon's start edge, so it stays inside the card image */
+.hk-attr-tags .hk-attr-tags__tip { inset-inline-start: 0; translate: none; max-inline-size: 12rem; inline-size: max-content; font-weight: var(--hk-weight-regular); }
+.hk-attr-tags .hk-attr-tags__tip strong { font-weight: var(--hk-weight-semibold); }
+[dir='rtl'] .hk-attr-tags .hk-attr-tags__tip { translate: none; }
+.hk-attr-tags--media, .hk-attr-tags--capsule { position: absolute; inset-block-end: var(--hk-space-3); inset-inline-start: var(--hk-space-3); z-index: 2; }
+/* D-361: icon tags always sit on the product image (client); the in-body "inline" row is retired */
+/* Capsule: the icons grouped in one white pill on the image */
+.hk-attr-tags--capsule { gap: 0; padding: 2px; border-radius: var(--hk-radius-full); background: var(--hk-color-surface); box-shadow: var(--hk-shadow-1); }
+.hk-attr-tags--capsule .hk-attr-tag { inline-size: 1.75rem; block-size: 1.75rem; box-shadow: none; }
+
+/* Option A — notched ribbon: flush with the image's start edge, V-notch tail */
+.hk-shop-card--tags-notch .hk-shop-card__badges { inset-inline-start: 0; }
+.hk-shop-card--tags-notch .hk-shop-card__badges .hk-shop-card__badge { border-radius: 0; padding-block: var(--hk-space-1); padding-inline: 0.75rem 1.25rem; clip-path: polygon(0 0, 100% 0, calc(100% - 0.5rem) 50%, 100% 100%, 0 100%); }
+[dir='rtl'] .hk-shop-card--tags-notch .hk-shop-card__badges .hk-shop-card__badge { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.5rem 50%); }
+
+/* Option B — corner sash: one diagonal band across the top start corner (highest-priority badge only) */
+.hk-shop-card--tags-sash .hk-shop-card__badges { inset-block-start: 0; inset-inline-start: 0; inline-size: 7.5rem; block-size: 7.5rem; max-inline-size: none; overflow: hidden; }
+.hk-shop-card--tags-sash .hk-shop-card__badges .hk-shop-card__badge { position: absolute; inset-block-start: 1.5rem; inset-inline-start: -2.25rem; inline-size: 10rem; padding: var(--hk-space-1) 0; border-radius: 0; text-align: center; transform: rotate(-45deg); box-shadow: 0 1px 2px rgb(16 20 40 / 0.2); }
+[dir='rtl'] .hk-shop-card--tags-sash .hk-shop-card__badges .hk-shop-card__badge { transform: rotate(45deg); }
+.hk-shop-card--tags-sash .hk-shop-card__badges .hk-shop-card__badge ~ .hk-shop-card__badge { display: none; }
+
+/* Option C — folded ribbon: wraps over the card's start edge, with a darker fold underneath */
+.hk-shop-card--tags-fold .hk-shop-card__media { overflow: visible; }
+.hk-shop-card--tags-fold .hk-shop-card__badges { inset-inline-start: -0.375rem; gap: var(--hk-space-2); }
+.hk-shop-card--tags-fold .hk-shop-card__badges .hk-shop-card__badge { position: relative; inset: auto; border-radius: 0; border-start-end-radius: var(--hk-radius-sm); border-end-end-radius: var(--hk-radius-sm); padding-inline: 0.75rem; }
+.hk-shop-card--tags-fold .hk-shop-card__badges .hk-shop-card__badge::after { content: ''; position: absolute; inset-block-start: 100%; inset-inline-start: 0; inline-size: 0.375rem; block-size: 0.375rem; background: inherit; filter: brightness(0.55); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+[dir='rtl'] .hk-shop-card--tags-fold .hk-shop-card__badges .hk-shop-card__badge::after { clip-path: polygon(0 0, 100% 0, 0 100%); }
+@media (max-width: 479px) {
+  .hk-shop-card--tags-notch .hk-shop-card__badges, .hk-shop-card--tags-sash .hk-shop-card__badges { inset-inline-start: 0; }
+  .hk-shop-card--tags-sash .hk-shop-card__badges { inset-block-start: 0; }
+  .hk-shop-card--tags-fold .hk-shop-card__badges { inset-inline-start: -0.375rem; }
+  .hk-attr-tags--media, .hk-attr-tags--capsule { inset-block-end: var(--hk-space-2); inset-inline-start: var(--hk-space-2); }
+}
+/* ==========================================================================
+   v3.1.0 — D-493 Hexagon checkbox for every checkbox (client request, 14 Dec 2026). Replaces D-362, which kept
+   the hexagon to the listing's Category filter. Still a native checkbox (keyboard, screen readers, forms
+   unchanged); the hexagon is an SVG background so the outline follows the shape. Colours match the tokens:
+   border-strong #858E9E, action-primary #2D3487, border-error #DC2626, disabled #EDEFF4 / #E2E5EB.
+   .hk-check--hex is kept as a no-op alias. Radios stay circles. The dark newsletter has its own colours.
+   ========================================================================== */
+:is(.hk-check input[type='checkbox'], .hk-qr-table__pick) { appearance: none; -webkit-appearance: none; flex-shrink: 0; inline-size: 1.25rem; block-size: 1.375rem; margin: -1px 0 0; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 1.5 18.5 6.25v9.5L10 20.5 1.5 15.75v-9.5z' fill='white' stroke='%23858E9E' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+:is(.hk-check:hover input[type='checkbox'], .hk-qr-table__pick:hover):not(:disabled):not(:checked):not(:indeterminate):not([aria-invalid='true']) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 1.5 18.5 6.25v9.5L10 20.5 1.5 15.75v-9.5z' fill='white' stroke='%232D3487' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+:is(.hk-check input[type='checkbox'], .hk-qr-table__pick):checked { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 1.5 18.5 6.25v9.5L10 20.5 1.5 15.75v-9.5z' fill='%232D3487' stroke='%232D3487' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M6 11.25l2.75 2.75L14 8.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+:is(.hk-check input[type='checkbox'], .hk-qr-table__pick):indeterminate { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 1.5 18.5 6.25v9.5L10 20.5 1.5 15.75v-9.5z' fill='%232D3487' stroke='%232D3487' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M6.5 11h7' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+:is(.hk-check input[type='checkbox'], .hk-qr-table__pick)[aria-invalid='true'] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 1.5 18.5 6.25v9.5L10 20.5 1.5 15.75v-9.5z' fill='white' stroke='%23DC2626' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+:is(.hk-check input[type='checkbox'], .hk-qr-table__pick):disabled { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 1.5 18.5 6.25v9.5L10 20.5 1.5 15.75v-9.5z' fill='%23EDEFF4' stroke='%23E2E5EB' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"); cursor: not-allowed; }
+:is(.hk-check input[type='checkbox'], .hk-qr-table__pick):focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 1px; }
+.hk-addon:has(> .hk-check input:disabled) > .hk-check input[type='checkbox'] { background-color: transparent; }
+/* Dark newsletter: field #26294E, outline #C5C9DF (white on hover), checked orange-500 #F36A35 */
+.hk-newsletter--dark .hk-check input[type='checkbox'], .hk-newsletter--spectrum .hk-check input[type='checkbox'] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 1.5 18.5 6.25v9.5L10 20.5 1.5 15.75v-9.5z' fill='%2326294E' stroke='%23C5C9DF' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; border: 0; }
+.hk-newsletter--dark .hk-check:hover input[type='checkbox']:not(:disabled):not(:checked):not(:indeterminate):not([aria-invalid='true']) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 1.5 18.5 6.25v9.5L10 20.5 1.5 15.75v-9.5z' fill='%2326294E' stroke='white' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.hk-newsletter--dark .hk-check input[type='checkbox']:checked { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 1.5 18.5 6.25v9.5L10 20.5 1.5 15.75v-9.5z' fill='%23F36A35' stroke='%23F36A35' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M6 11.25l2.75 2.75L14 8.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+@media (forced-colors: active) { :is(.hk-check input[type='checkbox'], .hk-qr-table__pick) { forced-color-adjust: none; } }
+/* ==========================================================================
+   v3.0.7 — D-367 "Popular with our clients": the category tabs use the Shop by category filter pills
+   (.hk-filter-chip, D-197) and "View all" sits centred below the products (.hk-cat-more). Still a real
+   tablist: role="tab" + aria-selected, so the selected pill gets the same indigo fill and check icon.
+   ========================================================================== */
+.hk-filter-chip[role='tab'][aria-selected='true'] { border-color: var(--hk-color-action-primary); background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); }
+.hk-filter-chip[role='tab'][aria-selected='true']::before {
+  content: 'check_circle'; content: 'check_circle' / ''; inline-size: 1em; overflow: hidden; font: 400 20px/1 'Material Symbols Rounded'; font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; -webkit-font-smoothing: antialiased;
+}
+/* D-499: a tab with a category colour code carries it as a 2 px border, selected or not */
+.hk-filter-chip[role='tab'][data-hk-cat], .hk-filter-chip[role='tab'][data-hk-cat][aria-selected='true'] { border: 2px solid var(--_cat); }
+.hk-popular-tabs__list { margin-block-end: var(--hk-space-6); }
+#featured .hk-split-head { margin-block-end: var(--hk-space-5); }
+/* D-368 (v3.0.8): Shop by category — "View all products" on the right of the title row at every width
+   (wraps under the title only when both don't fit); replaces the centred button below the tiles. */
+#categories .hk-section-head { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+#categories .hk-section-head__action { flex: none; }
+/* D-369 (v3.0.9): "Popular with our clients" — category pills on the right of the title row. A wrapping
+   flex row: when title and pills don't fit side by side they drop under the title, left-aligned; phones
+   keep the sideways-scrolling pill row from .hk-filter-chips. */
+.hk-popular-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-4) var(--hk-space-8); margin-block-end: var(--hk-space-8); }
+.hk-popular-head .hk-popular-tabs__list { margin-block-end: 0; }
+@media (max-width: 639px) { .hk-popular-head .hk-popular-tabs__list { inline-size: calc(100% + 2 * var(--hk-page-gutter)); max-inline-size: none; } }
+/* D-383 (v3.2.0): an underline never runs under an icon, on every link. main.js wraps the text of any text link or
+   text button that carries an icon in .hk-link__text. The link keeps its own underline rules (at rest and on hover),
+   but its line is made transparent, because a decoration on the link spreads to every child, the icon included;
+   the text span takes the same line from the link (inherit) and draws it in the text colour. So links that
+   underline still do, under the words only, and links that don't still don't. Plain .hk-link stays text only (D-106). */
+:is(a, button):has(> .hk-link__text) { text-decoration-color: transparent !important; }
+:is(a, button):has(> .hk-link__text) > .hk-link__text { text-decoration-line: inherit; text-decoration-style: inherit; text-decoration-thickness: inherit; text-decoration-color: currentColor; }
+
+/* ==========================================================================
+   v3.8.0 (D-390) — Prototype reviewer controls, shared by every page that has them
+   (moved from checkout.css: the product page, cart, checkout and confirmation use them too)
+   ========================================================================== */
+/* PROTOTYPE ONLY (not part of the website): reviewer controls, visibly separate from the page */
+.hk-proto { position: fixed; inset-inline-start: var(--hk-space-4); inset-block-end: var(--hk-space-4); z-index: var(--hk-z-sticky); max-inline-size: min(22rem, calc(100vw - 2 * var(--hk-space-4))); border: var(--hk-border-1) dashed var(--hk-neutral-500); border-radius: var(--hk-radius-base); background: var(--hk-neutral-50); font-size: var(--hk-text-caption); box-shadow: var(--hk-shadow-2); }
+.hk-proto__toggle { display: flex; align-items: center; gap: var(--hk-space-2); min-block-size: 2.75rem; padding-inline: var(--hk-space-3); cursor: pointer; font-weight: var(--hk-weight-semibold); list-style: none; }
+.hk-proto__toggle::-webkit-details-marker { display: none; }
+.hk-proto__body { display: grid; gap: var(--hk-space-3); max-block-size: 70vh; overflow: auto; padding: 0 var(--hk-space-3) var(--hk-space-3); }
+.hk-proto__note { margin: 0; color: var(--hk-color-text-secondary); }
+.hk-proto__group { display: grid; gap: var(--hk-space-1); margin: 0; padding: 0; border: 0; }
+.hk-proto__group legend { margin-block-end: var(--hk-space-1); font-weight: var(--hk-weight-semibold); }
+.hk-proto .hk-check { font-size: var(--hk-text-caption); }
+.hk-proto__payload pre { max-block-size: 14rem; overflow: auto; margin: var(--hk-space-2) 0 0; padding: var(--hk-space-2); background: var(--hk-color-surface); border-radius: var(--hk-radius-base); font-size: 11px; white-space: pre-wrap; word-break: break-word; }
+@media (max-width: 1023px) { body.has-sk-bar .hk-proto { inset-block-end: 5.5rem; } }
+
+/* ==========================================================================
+   v3.13.0 — Giftmate Assist (D-430): one contextual, non-modal floating card
+   Built only by assets/js/giftmate-assist.js. Beside the WhatsApp button on desktop and tablet, above the
+   WhatsApp and back-to-top buttons on phones; no overlay, no focus move, no scroll lock. One Giftmate per card,
+   always the same image area (waist-up pose, 6rem wide), rising a little above the card's top edge.
+   ========================================================================== */
+.hk-gm-assist {
+  position: fixed; z-index: var(--hk-z-sticky); inset-block-end: var(--hk-space-6); inset-inline-end: calc(var(--hk-space-6) + 3.5rem + var(--hk-space-3));
+  inline-size: min(23rem, calc(100vw - 2 * var(--hk-space-4))); min-block-size: 9.5rem;
+  padding: var(--hk-space-4) var(--hk-space-4) var(--hk-space-4) calc(6rem + var(--hk-space-4));
+  background: var(--hk-color-surface); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-lg); box-shadow: var(--hk-shadow-4);
+  opacity: 0; transform: translateY(var(--hk-space-3));
+  transition: opacity var(--hk-duration-moderate) var(--hk-ease-enter), transform var(--hk-duration-moderate) var(--hk-ease-enter);
+}
+.hk-gm-assist.is-in { opacity: 1; transform: none; }
+.hk-gm-assist.is-out { opacity: 0; transform: translateY(var(--hk-space-2)); transition-duration: var(--hk-duration-standard); transition-timing-function: var(--hk-ease-exit); }
+.hk-gm-assist.is-measuring { visibility: hidden; transition: none; }
+.hk-gm-assist.is-suspended { visibility: hidden; opacity: 0; pointer-events: none; transition-duration: var(--hk-duration-fast); }
+.hk-gm-assist__figure { position: absolute; inset-block-end: 0; inset-inline-start: var(--hk-space-2); inline-size: 6rem; pointer-events: none; }
+.hk-gm-assist .hk-giftmate--assist { inline-size: 100%; block-size: auto; max-block-size: 10.5rem; object-fit: contain; object-position: 50% 100%; }
+.hk-gm-assist__body { display: grid; gap: var(--hk-space-1); }
+.hk-gm-assist__title { margin: 0; padding-inline-end: var(--hk-space-8); font-family: var(--hk-font-heading); font-size: var(--hk-text-body-lg); font-weight: var(--hk-weight-semibold); line-height: 1.3; color: var(--hk-color-text-primary); }
+.hk-gm-assist__text { margin: 0; font-size: var(--hk-text-body-sm); line-height: 1.5; color: var(--hk-color-text-secondary); }
+.hk-gm-assist__note { display: flex; gap: var(--hk-space-1); align-items: flex-start; margin: var(--hk-space-1) 0 0; font-size: var(--hk-text-caption); line-height: 1.45; color: var(--hk-color-text-muted); }
+.hk-gm-assist__note .material-symbols-rounded { font-size: 1rem; margin-block-start: 0.1em; }
+.hk-gm-assist__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-2) var(--hk-space-4); margin-block-start: var(--hk-space-3); }
+.hk-gm-assist__cta { min-block-size: var(--hk-touch-target); }
+.hk-gm-assist__alt { min-block-size: var(--hk-touch-target); padding: 0; border: 0; background: none; font: inherit; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); cursor: pointer; }
+.hk-gm-assist__close { position: absolute; inset-block-start: var(--hk-space-1); inset-inline-end: var(--hk-space-1); }
+/* Phones: full width above the WhatsApp and back-to-top buttons. Not a shrunken desktop card: the Giftmate sits beside
+   the heading and text at the top (rising above the edge), and the note and the button use the full width below. */
+.hk-gm-assist--stack { inset-inline: var(--hk-space-4); inline-size: auto; min-block-size: 0; padding: var(--hk-space-4); }
+.hk-gm-assist--stack .hk-gm-assist__figure { inset-block: calc(var(--hk-space-4) * -1) auto; inset-inline-start: var(--hk-space-4); inline-size: 4rem; }
+.hk-gm-assist--stack .hk-giftmate--assist { max-block-size: 7rem; object-position: 50% 0; }
+.hk-gm-assist--stack .hk-gm-assist__body { grid-template-columns: 4rem minmax(0, 1fr); column-gap: var(--hk-space-3); }
+.hk-gm-assist--stack .hk-gm-assist__title, .hk-gm-assist--stack .hk-gm-assist__text { grid-column: 2; }
+.hk-gm-assist--stack .hk-gm-assist__text { min-block-size: 3rem; }
+.hk-gm-assist--stack .hk-gm-assist__note, .hk-gm-assist--stack .hk-gm-assist__actions { grid-column: 1 / -1; }
+.hk-gm-assist--stack .hk-gm-assist__title { font-size: var(--hk-text-body); }
+@media (prefers-reduced-motion: reduce) { .hk-gm-assist, .hk-gm-assist.is-out { transform: none; transition: opacity var(--hk-duration-fast) linear; } }
+@media print { .hk-gm-assist { display: none; } }
+/* Showcase only (design-system.html#giftmates): the same card in the page flow */
+.hk-gm-assist--static { position: relative; inset: auto; z-index: auto; opacity: 1; transform: none; transition: none; }
+
+/* ---- Price figures (D-474) ----
+   Client: prices looked too widely spaced. Proportional lining figures and slight negative tracking on every
+   price and money figure; large totals a little tighter. Arabic keeps 0 tracking. Applied to children too, because em tracking resolves on the element that declares it. */
+html body .hk-price, html body .hk-price *, html body .hk-price__value, html body .hk-price__value *, html body .hk-price__now, html body .hk-price__now *, html body .hk-price__was, html body .hk-price__was *, html body .hk-pdp-price__amount, html body .hk-pdp-price__amount *, html body .hk-pdp-price__live, html body .hk-pdp-price__live *, html body .hk-pdp-from__price, html body .hk-pdp-from__price *, html body .hk-buy__price, html body .hk-buy__price *, html body .hk-buy__amount, html body .hk-buy__amount *, html body .hk-areas__price, html body .hk-areas__price *, html body .hk-pa__price, html body .hk-pa__price *, html body .hk-rcard__price, html body .hk-rcard__price *, html body .hk-cost__total, html body .hk-cost__total *, html body .hk-cost__row--total, html body .hk-cost__row--total *, html body .hk-cfg-bar__total, html body .hk-cfg-bar__total *, html body .hk-cfg-steps__price, html body .hk-cfg-steps__price *, html body .hk-cart-line__figure--total, html body .hk-cart-line__figure--total *, html body .hk-cart-chip--total, html body .hk-cart-chip--total *, html body .hk-concept-line__prices, html body .hk-concept-line__prices *, html body .hk-size-split__total, html body .hk-size-split__total *, html body .hk-sk-line__price, html body .hk-sk-line__price *, html body .hk-sk-opt__total, html body .hk-sk-opt__total *, html body .hk-sk-req__total, html body .hk-sk-req__total *, html body .hk-sk-sum__total, html body .hk-sk-sum__total *, html body .hk-vq__rowtotal, html body .hk-vq__rowtotal *, html body .hk-bwd__price dd, html body .hk-bwd__price dd * { letter-spacing: var(--hk-tracking-price); font-variant-numeric: lining-nums proportional-nums; }
+html body .hk-buy__amount, html body .hk-buy__amount *, html body .hk-pdp-price__amount, html body .hk-pdp-price__amount *, html body .hk-cost__total, html body .hk-cost__total *, html body .hk-sk-sum__total, html body .hk-sk-sum__total *, html body .hk-cfg-bar__total, html body .hk-cfg-bar__total * { letter-spacing: var(--hk-tracking-price-lg); }
+:lang(ar) { --hk-tracking-price: 0; --hk-tracking-price-lg: 0; }
+
+/* ---- Hexagon icon tile (D-477, from the account tile D-345) ----
+   Brand rule: when an icon needs a background, the background is the brand hexagon (--hk-hex), pointy top.
+   Sizes: default 44 px tall; --sm 36 px. Soft indigo by default; selected or active = filled royal indigo. */
+.hk-hex-icon { display: inline-grid; place-items: center; flex: none; block-size: 2.75rem; inline-size: calc(2.75rem * var(--hk-hex-ratio)); background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand);
+  -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat; }
+.hk-hex-icon .material-symbols-rounded { font-size: 22px; }
+.hk-hex-icon--sm { block-size: 2.25rem; inline-size: calc(2.25rem * var(--hk-hex-ratio)); }
+.hk-hex-icon--sm .material-symbols-rounded { font-size: 18px; }
+.hk-hex-icon.is-active { background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); }
+
+/* ---- Product card tags (D-484, client decision on the D-358 options) ----
+   Commercial tags: a ribbon with bold text, flush with the image's start edge, a slanted end and a darker fold
+   underneath its start. Colours per tag (client reference): New arrival gold with navy text, Best seller indigo,
+   Clearance rust, Outlet teal. Only these four tags exist (D-485). Two at most (HK.badgesHTML).
+   Material tags (Eco-friendly, Recycled, Natural, Organic): unchanged round icons at the bottom start of the image (D-361). */
+/* D-486: the ribbon wraps over the image's start edge (6 px overhang into the card's 9 px padding) and folds behind it */
+/* The product page gallery (.hk-gallery) uses the same ribbon, so a product has one tag style everywhere */
+.hk-shop-card--tags-ribbon .hk-shop-card__media { overflow: visible; }
+:is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges { inset-block-start: var(--hk-space-3); inset-inline-start: -0.375rem; gap: var(--hk-space-2); max-inline-size: calc(100% - 3.5rem); }
+:is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge { position: relative; inset: auto; max-inline-size: 100%; padding-block: 0.3125rem; padding-inline: 0.625rem 1.125rem; border-radius: 0; border-start-start-radius: 2px;
+  background: var(--hk-rb-bg, var(--hk-badge-new-ribbon)); color: var(--hk-rb-text, var(--hk-badge-new-ribbon-text)); font-size: 0.75rem; font-weight: var(--hk-weight-bold); line-height: 1.2; white-space: nowrap; overflow: visible;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.625rem) 100%, 0.375rem 100%, 0.375rem calc(100% + 0.375rem), 0 calc(100% + 0.375rem)); }
+:is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge::after { content: ''; position: absolute; inset-block-start: 100%; inset-inline-start: 0; inline-size: 0.375rem; block-size: 0.375rem; background: var(--hk-rb-fold, color-mix(in srgb, var(--hk-rb-bg) 55%, #000)); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+[dir='rtl'] :is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge { clip-path: polygon(0 0, 100% 0, 100% calc(100% + 0.375rem), calc(100% - 0.375rem) calc(100% + 0.375rem), calc(100% - 0.375rem) 100%, 0.625rem 100%); }
+[dir='rtl'] :is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge::after { clip-path: polygon(0 0, 100% 0, 0 100%); }
+@media (max-width: 479px) { :is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges { inset-block-start: var(--hk-space-2); inset-inline-start: -0.375rem; max-inline-size: calc(100% - 2.75rem); } :is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge { padding-block: 0.25rem; padding-inline: 0.5rem 0.875rem; font-size: 0.6875rem; } } /* D-494: on 120 px phone cards the full tag fits (reserve only the wishlist button) */
+@media (forced-colors: active) { :is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge { border: 1px solid CanvasText; clip-path: none; } :is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge::after { display: none; } }
+:is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge--new { --hk-rb-bg: var(--hk-badge-new-ribbon); --hk-rb-text: var(--hk-badge-new-ribbon-text); --hk-rb-fold: var(--hk-badge-new-ribbon-fold); }
+:is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge--bestseller { --hk-rb-bg: var(--hk-badge-bestseller-ribbon); --hk-rb-text: var(--hk-badge-bestseller-ribbon-text); --hk-rb-fold: var(--hk-badge-bestseller-ribbon-fold); }
+:is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge--clearance { --hk-rb-bg: var(--hk-badge-clearance-ribbon); --hk-rb-text: var(--hk-badge-clearance-ribbon-text); --hk-rb-fold: var(--hk-badge-clearance-ribbon-fold); }
+:is(.hk-shop-card--tags-ribbon, .hk-gallery) .hk-shop-card__badges .hk-shop-card__badge--outlet { --hk-rb-bg: var(--hk-badge-outlet-ribbon); --hk-rb-text: var(--hk-badge-outlet-ribbon-text); --hk-rb-fold: var(--hk-badge-outlet-ribbon-fold); }
+.hk-shop-card__badge--clearance { background: var(--hk-badge-clearance-ribbon); color: var(--hk-badge-clearance-ribbon-text); }
+.hk-shop-card__badge--outlet { background: var(--hk-badge-outlet-ribbon); color: var(--hk-badge-outlet-ribbon-text); }
+
+/* D-494 Scroll hint (HK.scrollHint in main.js): a sideways scroller fades the edge that hides content */
+:is(.hk-tiers-wrap, .hk-tabs__list, [data-hk-scroll-hint]).is-scrollable:not(.is-end) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 2.5rem), transparent); }
+:is(.hk-tiers-wrap, .hk-tabs__list, [data-hk-scroll-hint]).is-scrollable:not(.is-start):not(.is-end) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
+:is(.hk-tiers-wrap, .hk-tabs__list, [data-hk-scroll-hint]).is-scrollable.is-end:not(.is-start) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem); mask-image: linear-gradient(90deg, transparent, #000 2.5rem); }
+[dir='rtl'] :is(.hk-tiers-wrap, .hk-tabs__list, [data-hk-scroll-hint]).is-scrollable:not(.is-end) { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 2.5rem), transparent); }
+[dir='rtl'] :is(.hk-tiers-wrap, .hk-tabs__list, [data-hk-scroll-hint]).is-scrollable:not(.is-start):not(.is-end) { -webkit-mask-image: linear-gradient(270deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(270deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
+[dir='rtl'] :is(.hk-tiers-wrap, .hk-tabs__list, [data-hk-scroll-hint]).is-scrollable.is-end:not(.is-start) { -webkit-mask-image: linear-gradient(270deg, transparent, #000 2.5rem); mask-image: linear-gradient(270deg, transparent, #000 2.5rem); }
+
+/* D-494 Card buttons on two-column phone grids (cards about 104 px wide): no icon, smaller text, side padding,
+   centred; a label that still needs two lines stays inside the same 44 px height, so a row of buttons stays even */
+@media (max-width: 479px) {
+  .hk-shop-card__cta, .hk-shop-card__cta--quote { padding-inline: var(--hk-space-2); font-size: var(--hk-text-caption); line-height: 1.2; text-align: center; white-space: normal; text-wrap: balance; }
+  .hk-shop-card__cta .material-symbols-rounded { display: none; }
+}
+
+/* D-494: below 480 px only the heading sits beside the Giftmate pair (pair unchanged, D-292); the text below it runs
+   the full card width instead of a 110 px column */
+@media (max-width: 479px) {
+  .hk-bulk-card--mascot:not(.hk-bulk-card--giftmate) .hk-bulk-card__head { min-block-size: calc(var(--mascot-w) - var(--hk-space-2)); }
+  .hk-bulk-card--mascot:not(.hk-bulk-card--giftmate) > p { padding-inline-end: 0; }
+}
+
+/* D-494: on narrow phones the "(optional)" tag of a floating label is smaller, so labels like
+   "Delivery instructions (optional)" fit their field */
+@media (max-width: 399px) { .hk-field--float .hk-label__opt { margin-inline-start: 2px; font-size: var(--hk-text-caption); } }
+
+/* D-494: in a narrow card (fixed prices stack price over stock there) "Price on request" stacks too, so the price and
+   stock lines sit level across a row of cards */
+@container (max-width: 13rem) { .hk-shop-card--v5 .hk-shop-card__row:has(.hk-price--request) { flex-direction: column; align-items: flex-start; row-gap: 2px; } }
+
+/* ==========================================================================
+   D-499 — Main category colour codes (client, 15 Dec 2026). data-hk-cat on an element gives its category colour
+   (--_cat) and the icon colour that reads on it (--_cat-on); components decide where it shows.
+   ========================================================================== */
+[data-hk-cat='gadgets'] { --_cat: var(--hk-category-gadgets); --_cat-on: var(--hk-category-gadgets-on); }
+[data-hk-cat='drinkware'] { --_cat: var(--hk-category-drinkware); --_cat-on: var(--hk-category-drinkware-on); }
+[data-hk-cat='stationery'] { --_cat: var(--hk-category-stationery); --_cat-on: var(--hk-category-stationery-on); }
+[data-hk-cat='apparel'] { --_cat: var(--hk-category-apparel); --_cat-on: var(--hk-category-apparel-on); }
+[data-hk-cat='gift-sets'] { --_cat: var(--hk-category-gift-sets); --_cat-on: var(--hk-category-gift-sets-on); }
+[data-hk-cat='promotional'] { --_cat: var(--hk-category-promotional); --_cat-on: var(--hk-category-promotional-on); }
+[data-hk-cat='bags'] { --_cat: var(--hk-category-bags); --_cat-on: var(--hk-category-bags-on); }
+/* Shop by category: icon disc in the exact colour; the hover outline uses it too */
+.hk-cat-card[data-hk-cat] { --_icon: var(--_cat); --_disc: var(--_cat); --_on-disc: var(--_cat-on); }
+/* Main category row: solid brand hexagon, icon, name. Seven in a row from 1024 px, four and three, three on phones */
+.hk-cat-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--hk-space-6) 0; }
+.hk-cat-row > li { flex: 0 0 calc(100% / 3); min-inline-size: 0; }
+.hk-cat-row__item { display: flex; flex-direction: column; align-items: center; gap: var(--hk-space-3); padding-inline: var(--hk-space-1); border-radius: var(--hk-radius-base); color: var(--hk-color-text-primary); text-align: center; text-decoration: none; }
+.hk-cat-row__hex { display: grid; place-items: center; inline-size: clamp(5rem, 24vw, 7rem); aspect-ratio: var(--hk-hex-ratio); background: var(--_cat); color: var(--_cat-on); -webkit-mask: var(--hk-hex) center / 100% 100% no-repeat; mask: var(--hk-hex) center / 100% 100% no-repeat; transition: transform var(--hk-duration-standard) var(--hk-ease-standard); }
+.hk-cat-row__hex .material-symbols-rounded { font-size: 40px; --ms-opsz: 40; }
+.hk-cat-row__name { font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); line-height: 1.35; }
+.hk-cat-row__item:hover .hk-cat-row__hex { transform: scale(1.05); }
+.hk-cat-row__item:hover .hk-cat-row__name { color: var(--hk-color-text-brand); }
+.hk-cat-row__item:focus-visible { outline: var(--hk-focus-ring-width) solid var(--hk-color-focus-ring); outline-offset: 4px; }
+@media (min-width: 640px) { .hk-cat-row > li { flex-basis: 25%; } }
+@media (min-width: 1024px) { .hk-cat-row > li { flex-basis: calc(100% / 7); } .hk-cat-row__hex { inline-size: 7.5rem; } }
+@media (prefers-reduced-motion: reduce) { .hk-cat-row__hex { transition: none; } .hk-cat-row__item:hover .hk-cat-row__hex { transform: none; } }
+@media (forced-colors: active) { .hk-cat-row__hex, .hk-cat-card > .hk-cat-card__icon { forced-color-adjust: none; } }
+
+/* ==========================================================================
+   Hexagon icon backgrounds, whole site (D-506). RULE: a shape behind an icon is always the brand hexagon, never a square,
+   rounded square or circle, file upload included. The holders keep their own size and colours; this clips them to --hk-hex.
+   New icon holder: use .hk-hex-icon, or add its class to the first list.
+   ========================================================================== */
+/* --hk-hex stretches to its box; this copy keeps the hexagon's proportions inside a square holder */
+:root { --hk-hex-fit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='24' stroke-linejoin='round'/%3E%3C/svg%3E"); --hk-hex-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='18' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); --hk-hex-line-sm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='12' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); --hk-hex-line-focus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); }
+:is(.hk-mega__quick-link, .hk-resource, .hk-co-service, .hk-co-info__item, .hk-co-upload__file) > .material-symbols-rounded:first-child,
+:is(.hk-mega__tile-pic, .hk-upload__thumb, .hk-cart-line__media, .hk-bw-product__media, .hk-bwd__media, .hk-acct-thumb, .hk-concept-line__media):has(> .material-symbols-rounded:only-child),
+.hk-upload__icon, .hk-empty__icon, .hk-print-card__icon, .hk-occ-card__go, .hk-event-row__icon, .hk-newsletter__icon,
+.hk-cat-card > .hk-cat-card__icon, .hk-plp-occ__icon, .hk-attr-tag, .hk-timeline__mark, .hk-co-perk__icon, .hk-co-team__wa-icon,
+.hk-art-route__icon, .hk-pa__micon, .hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num,
+.hk-footer__social a, .hk-carousel__btn, .hk-hero2__arrow, .hk-gallery__btn, .hk-shop-card__action, .hk-btn--icon.hk-btn--neutral, .hk-viewtoggle button {
+  -webkit-mask: var(--hk-hex-fit) center / 100% 100% no-repeat; mask: var(--hk-hex-fit) center / 100% 100% no-repeat;
+}
+/* Outlined holders: the outline follows the hexagon and takes the holder's own border colour in every state */
+:where(.hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num, .hk-footer__social a, .hk-carousel__btn, .hk-hero2__arrow, .hk-gallery__btn, .hk-shop-card__action, .hk-btn--icon.hk-btn--neutral, .hk-viewtoggle button) { position: relative; }
+:is(.hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num, .hk-footer__social a, .hk-carousel__btn, .hk-hero2__arrow, .hk-gallery__btn, .hk-shop-card__action, .hk-btn--icon.hk-btn--neutral, .hk-viewtoggle button:focus-visible)::after {
+  content: ''; position: absolute; inset: calc(var(--_bw, 1px) * -1); box-sizing: border-box; pointer-events: none;
+  border: 0.625rem solid; border-color: var(--_line, inherit);
+  -webkit-mask: var(--_ring, var(--hk-hex-line)) center / 100% 100% no-repeat; mask: var(--_ring, var(--hk-hex-line)) center / 100% 100% no-repeat;
+}
+:is(.hk-steps-ind--nav .hk-steps-ind__mark, .hk-cfg-steps__num) { --_bw: 1.5px; }
+.hk-cfg-progress__dot { --_bw: 2px; }
+:is(.hk-shop-card__action, .hk-viewtoggle button) { --_bw: 0px; }
+:is(.hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num)::after { --_ring: var(--hk-hex-line-sm); }
+.hk-shop-card__action { --_line: var(--hk-neutral-300); }
+.hk-shop-card__action:is(:hover, [aria-pressed='true']) { --_line: var(--hk-color-action-primary); }
+/* Keyboard focus: an outline would be clipped, so the hexagon itself turns white with a thick ring */
+:is(.hk-footer__social a, .hk-carousel__btn, .hk-hero2__arrow, .hk-gallery__btn, .hk-shop-card__action, .hk-btn--icon.hk-btn--neutral, .hk-viewtoggle button):focus-visible { background: var(--hk-color-surface) !important; color: var(--hk-color-text-brand) !important; }
+:is(.hk-footer__social a, .hk-carousel__btn, .hk-hero2__arrow, .hk-gallery__btn, .hk-shop-card__action, .hk-btn--icon.hk-btn--neutral, .hk-viewtoggle button):focus-visible::after { --_ring: var(--hk-hex-line-focus); border-color: var(--hk-color-focus-ring); }
+/* WhatsApp button: its label sits outside the shape, so the hexagon is a layer behind the icon */
+.hk-whatsapp, .hk-whatsapp:hover { background: none; box-shadow: none; filter: drop-shadow(0 4px 8px rgba(16, 19, 47, 0.22)); }
+.hk-whatsapp::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--hk-color-whatsapp); -webkit-mask: var(--hk-hex-fit) center / 100% 100% no-repeat; mask: var(--hk-hex-fit) center / 100% 100% no-repeat; }
+.hk-whatsapp:hover::before { background: var(--hk-color-whatsapp-hover); }

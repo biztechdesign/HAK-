@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+  <!-- Account overview: a dashboard window with company tile, key figures and a chart -->
+  <rect x="30" y="22" width="250" height="176" rx="14" fill="#FFFFFF"/>
+  <rect x="30" y="22" width="250" height="34" rx="14" fill="#FFC83D"/>
+  <rect x="30" y="42" width="250" height="14" fill="#FFC83D"/>
+  <circle cx="50" cy="39" r="4" fill="#38A3F5"/><circle cx="63" cy="39" r="4" fill="#B8BEE5"/><circle cx="76" cy="39" r="4" fill="#B8BEE5"/>
+  <rect x="46" y="70" width="34" height="34" rx="8" fill="#2D3487"/>
+  <path d="M55 92h16M55 86h16M58 80h10" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <rect x="90" y="74" width="92" height="9" rx="4.5" fill="#252B70"/>
+  <rect x="90" y="90" width="60" height="7" rx="3.5" fill="#B8BEE5"/>
+  <rect x="46" y="118" width="64" height="48" rx="9" fill="#F1F3FF"/>
+  <rect x="56" y="128" width="26" height="9" rx="4.5" fill="#2D3487"/><rect x="56" y="145" width="40" height="6" rx="3" fill="#B8BEE5"/>
+  <rect x="120" y="118" width="64" height="48" rx="9" fill="#F1F3FF"/>
+  <rect x="130" y="128" width="20" height="9" rx="4.5" fill="#2D3487"/><rect x="130" y="145" width="36" height="6" rx="3" fill="#B8BEE5"/>
+  <rect x="194" y="70" width="70" height="96" rx="9" fill="#F1F3FF"/>
+  <rect x="204" y="132" width="10" height="24" rx="3" fill="#38A3F5"/>
+  <rect x="219" y="118" width="10" height="38" rx="3" fill="#7B5CFF"/>
+  <rect x="234" y="104" width="10" height="52" rx="3" fill="#2D3487"/>
+  <rect x="249" y="88" width="10" height="68" rx="3" fill="#FF6524"/>
+  <rect x="204" y="80" width="34" height="7" rx="3.5" fill="#B8BEE5"/>
+  <rect x="46" y="176" width="138" height="8" rx="4" fill="#F1F3FF"/>
+  <circle cx="278" cy="176" r="22" fill="#1FAE55"/>
+  <path d="M268 176l7 7 13-14" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

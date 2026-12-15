@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CraftLine Type A and Type B, on our pages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #1E2A5A; --orange: #F26B38; --text: #1F2228; --muted: #5B6270; --line: #E3E6EC; --bg: #F5F7FA; --a: #6B4FBB; --b: #1F7A5C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 Inter, system-ui, sans-serif; color: var(--text); background: #fff; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1, h2, h3 { font-family: Gabarito, Inter, sans-serif; color: var(--navy); line-height: 1.2; margin: 0; }
+  h1 { font-size: clamp(28px, 4vw, 40px); }
+  h2 { font-size: 26px; margin-block: 0 8px; }
+  h3 { font-size: 18px; }
+  p { margin: 0; }
+  .lead { font-size: 18px; color: var(--muted); margin-top: 12px; max-width: 70ch; }
+  .key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+  .key div { border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .key strong { display: block; font-family: Gabarito, sans-serif; font-size: 20px; margin-bottom: 4px; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 10px; color: #fff; margin-bottom: 8px; }
+  .tag--a { background: var(--a); } .tag--b { background: var(--b); }
+  .big { font-family: Gabarito, sans-serif; font-size: 22px; color: var(--navy); margin-top: 32px; padding: 20px 24px; background: var(--bg); border-radius: 12px; }
+  .big b { color: var(--orange); }
+  section.step { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .step__intro { color: var(--muted); max-width: 80ch; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 20px; align-items: start; }
+  .col h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .shot { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: auto; max-height: 820px; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .none { border: 1px dashed #B8BEC9; border-radius: 12px; padding: 32px 24px; color: var(--muted); background: #fff; }
+  ul.diff { margin: 14px 0 0; padding-left: 20px; }
+  ul.diff li { margin-top: 6px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .flow span { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: #fff; font-size: 15px; }
+  .flow i { font-style: normal; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 12px; border-bottom: 1px solid var(--line); }
+  thead th { background: var(--bg); font-family: Gabarito, sans-serif; color: var(--navy); font-size: 16px; }
+  tbody th { font-weight: 600; width: 18%; }
+  .note { margin-top: 16px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 760px) { .cols, .key { grid-template-columns: minmax(0, 1fr); } .shot { max-height: 560px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>CraftLine Type A and Type B, on our pages</h1>
+  <p class="lead">Both pages use the same building blocks: numbered steps, option rows, an artwork upload and a summary box. The difference is not how many options there are. It is whether the page can put a price on the product, and so how the journey ends.</p>
+
+  <div class="key">
+    <div><span class="tag tag--a">Type A</span><strong>Custom lanyard: guided enquiry</strong><p>The customer describes what they need. Our sales team prices it and sends a quotation. No price on the page.</p><p class="note">product-configurableA.html</p></div>
+    <div><span class="tag tag--b">Type B</span><strong>Custom T-shirt: priced configurator</strong><p>Every choice has a known price. The page shows the price per piece and the total, and the customer orders at checkout.</p><p class="note">product-configurableB.html</p></div>
+  </div>
+
+  <p class="big">Type A ends in <b>Request a quote</b>. Type B ends in <b>Continue to checkout</b>.</p>
+
+  <section class="step" aria-labelledby="s1">
+    <h2 id="s1">Step 1: Choose the product options</h2>
+    <p class="step__intro">This step looks almost the same on both pages. This is where the options from your screenshot (print sides, length, packaging, sample) would go. Adding them does not change the page type.</p>
+    <div class="cols">
+      <div class="col"><h3><span class="tag tag--a">A</span> 1. Build your lanyard</h3><div class="shot"><img src="a-stage-1.png" alt="Type A step 1: material, width, hook or attachment, strap colour and add-ons"></div>
+        <ul class="diff"><li>Short list: width, attachment, colour, add-ons.</li><li>Choices limit each other (3-in-1 and buckle need 20 mm).</li><li>No price beside any option.</li></ul></div>
+      <div class="col"><h3><span class="tag tag--b">B</span> 1. Configure your product</h3><div class="shot"><img src="b-stage-1.png" alt="Type B step 1: style, fabric, weight, colours, sizes and print areas"></div>
+        <ul class="diff"><li>Longer list: style, fabric, weight, colours, sizes, print areas.</li><li>Each print area has its own method and size; one area is included in the price, extra areas are quoted.</li><li>The handling fee is shown under the printing method.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <h2 id="s2">Step 2: Quantity (the biggest visible difference)</h2>
+    <p class="step__intro">Type A asks for a number. Type B shows a price table: the unit price, subtotal, production time and delivery time for each quantity. The price table in your second screenshot is this Type B table.</p>
+    <div class="cols">
+      <div class="col"><h3><span class="tag tag--a">A</span> 2. Quantity</h3><div class="shot"><img src="a-stage-2.png" alt="Type A step 2: a plain quantity field"></div>
+        <ul class="diff"><li>A plain quantity field.</li><li>"The minimum order quantity is confirmed in your quotation."</li></ul></div>
+      <div class="col"><h3><span class="tag tag--b">B</span> 2. Choose quantity</h3><div class="shot"><img src="b-stage-2.png" alt="Type B step 2: quantity table with unit price, subtotal, production and delivery"></div>
+        <ul class="diff"><li>Price tiers from 10 to 1,000+ pieces, or a custom quantity.</li><li>Split the quantity by size, and by colour when there are several colours.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s3">
+    <h2 id="s3">Step 3: Branding and artwork</h2>
+    <p class="step__intro">Both pages have the same upload. On Type A, the free-text box is where the price comes from. On Type B it is only a note to production.</p>
+    <div class="cols">
+      <div class="col"><h3><span class="tag tag--a">A</span> 3. Branding</h3><div class="shot"><img src="a-stage-3.png" alt="Type A step 3: printing method, artwork upload and Describe your requirements"></div>
+        <ul class="diff"><li>Printing method is optional: "our team recommends a method".</li><li>Artwork is optional and can follow later.</li><li><strong>Describe your requirements</strong> is what sales price the request from.</li></ul></div>
+      <div class="col"><h3><span class="tag tag--b">B</span> 3. Customise your design</h3><div class="shot"><img src="b-stage-3.png" alt="Type B step 3: artwork upload, design help and special instructions"></div>
+        <ul class="diff"><li>Artwork upload, or ask for design help, is needed to go to checkout.</li><li>Design help turns the order into a quotation.</li><li>Special instructions are a note only.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s4">
+    <h2 id="s4">Step 4: Delivery</h2>
+    <p class="step__intro">Type B needs the delivery choice to work out dates and the shipping charge. Type A has no delivery step: delivery is agreed in the quotation.</p>
+    <div class="cols">
+      <div class="col"><h3><span class="tag tag--a">A</span> No delivery step</h3><div class="none">Delivery, dates and charges are part of the quotation from our sales team.</div></div>
+      <div class="col"><h3><span class="tag tag--b">B</span> 4. Delivery and shipping</h3><div class="shot"><img src="b-stage-4.png" alt="Type B step 4: HAK Plus delivery, collection or your own courier, with production and delivery times"></div>
+        <ul class="diff"><li>HAK Plus delivery, collection, or your own courier.</li><li>Production time, delivery time and the delivery charge.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s5">
+    <h2 id="s5">The summary box and how each page ends</h2>
+    <p class="step__intro">This is where the two types really differ. Type A's summary says "Your request" and the price is "On request". Type B's summary says "Your estimate" with a unit price and an estimated total.</p>
+    <div class="cols">
+      <div class="col"><h3><span class="tag tag--a">A</span> Your request</h3><div class="shot"><img src="a-enq-summary.png" alt="Type A summary: Your request, price On request, Request a quote button"></div>
+        <div class="flow" aria-label="Type A journey"><span>Request a quote</span><i>→</i><span>Confirmation</span><i>→</i><span>Sales team prices it</span><i>→</i><span>Customer accepts the quotation</span><i>→</i><span>Order</span></div></div>
+      <div class="col"><h3><span class="tag tag--b">B</span> Your estimate</h3><div class="shot"><img src="b-cfg-summary.png" alt="Type B summary: Your estimate with unit price and estimated total, Continue to checkout button"></div>
+        <div class="flow" aria-label="Type B journey"><span>Continue to checkout</span><i>→</i><span>Order placed</span></div>
+        <p class="note">The customer can also share, download, email or save the estimate, or ask for a formal quote.</p></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s6">
+    <h2 id="s6">What your two screenshots would change</h2>
+    <table>
+      <thead><tr><th scope="col">If we add…</th><th scope="col">Where it goes</th><th scope="col">Is the lanyard still Type A?</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">The nine options (screenshot 1)</th><td>Step 1, as more option rows</td><td><strong>Yes.</strong> The lanyard has more choices, but the price still comes from the sales team.</td></tr>
+        <tr><th scope="row">The price table (screenshot 2)</th><td>Step 2, replacing the quantity field</td><td><strong>No.</strong> With prices and a total, the page needs a delivery step and checkout. It becomes Type B, so lanyards would move to the T-shirt configurator.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Which way to go depends on HAK's answer on lanyard pricing (D-422): the tech scope says lanyards are quoted by sales, and Doc 12 says they have a price calculator. The prices in the second screenshot are not confirmed, and most of its totals are wrong.</p>
+  </section>
+</main>
+</body>
+</html>

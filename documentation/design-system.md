@@ -23,7 +23,7 @@ Do not reintroduce retired styles (listed under "Commerce components") or create
 ### Global commerce components and hexagonal identity (D-265, 7 Dec 2026)
 - **One product card** for every product interface: `HK.productCard()`, variants compact (recommendations), standard (homepage) and expanded (listing). Anatomy: image → badges → wishlist/compare → code (and brand) → name → specifications → hexagonal swatches → price → stock → action.
 - **Hexagonal colour swatches** are the only colour-selection control (cards, filters, product detail, configurator, and future quick view, comparison, cart, wishlist, reseller, customisation and catalogue tools). Sizes xs 14 / sm 20 / md 24 / lg 36 px; 1 px edge for light colours; selected = indigo hexagon ring.
-- **Badges:** five commercial badges in dark semantic fills, two at most per product, priority sale → limited stock → new arrival → best seller → exclusive. Attribute tags (`.hk-tag`) never on images.
+- **Badges (D-484, D-509):** on product cards and the product page image, commercial tags are folded ribbons (New arrival gold with navy text, Best seller indigo, Clearance rust, Outlet teal; only these four, D-485), two at most, priority clearance → outlet → new arrival → best seller; material tags are round green icons at the bottom start of the image. Attribute tags (`.hk-tag`) never on images.
 - **Price and stock:** one presentation (`HK.priceHTML`, `HK.stockHTML`): fixed, from, promotional, quantity-based, on request; in stock, limited, made to order, sourced on request, out of stock. Cards show family-level stock; product pages show variant-level stock.
 - **Product images:** 1:1 on `--hk-neutral-50`, white information area, 12 % padding, `contain`, multiply blend.
 - **Hexagonal identity:** one geometry (`--hk-hex`: regular, pointy top, 0.866 : 1, rounded corners). Use it for category and occasion tiles, colour swatches, collection discovery where appropriate, brand illustrations, decorative graphics and selected promotional compositions. **Not** for checkboxes (rounded square), radios (circle), inputs, dropdowns, switches, buttons, pagination or quantity selectors; extending it to a functional control needs its own evaluation and approval.
@@ -37,6 +37,7 @@ Do not reintroduce retired styles (listed under "Commerce components") or create
 
 ### Colour exceptions (D-143)
 - **Photo-matched tints:** `--hk-tint-blush`, `--hk-tint-mist`, `--hk-tint-periwinkle` and `--hk-tint-clay` may be used only directly behind the photograph they were sampled from, so a text panel and its photo read as one surface.
+- **Main category colour codes (client, D-499):** `--hk-category-gadgets` #9B4722, `-drinkware` #3277BC, `-stationery` #8BCA84, `-apparel` #EE9E69, `-gift-sets` #F2BC1A, `-promotional` #AE99C8, `-bags` #B2B3B4, applied with `data-hk-cat`. Only to identify a category (icon discs, `.hk-cat-row`, category tab borders), never for text, buttons or status.
 - **Third-party brand colour:** `--hk-color-whatsapp` (and its hover) only on the WhatsApp chat button.
 
 ### Shape
@@ -48,10 +49,11 @@ Do not reintroduce retired styles (listed under "Commerce components") or create
 - **Canvas:** white, with **two full-width deep-navy bands**: the hero (directly under the header) and the catalogue band. Every other section sits in the container.
 - **Header:**
   - **Top bar:** one rotating announcement; Track order | Catalogue 2025–26 | Resellers; an outlined pill language switch.
-  - **Main bar:** 72 px, with a grey pill search and the Account, Compare, Wishlist and Cart tools.
-  - **Nav row:** 48 px. Home, About us, Products (mega menu), Catalogue, Request a Quote, Contact us. The active link has a 3 px orange underline on the row's bottom edge. The two pill actions sit on the right.
+  - **Main bar:** 72 px, with a grey pill search and the Account, Compare, Wishlist, Quotes and Cart tools (Quotes and Cart each have their own count, D-502).
+  - **Nav row:** 48 px. Home, About us, Products (mega menu), Catalogue, Contact us. The active link has a 3 px orange underline on the row's bottom edge. "Book an online meeting" sits on the right. No "Request a Quote" or "Request a callback" in any header, menu or general section (D-501); Request a quote is only a product's order action.
+  - **Mega menu (D-499):** categories, then the category's links with its image place (`.hk-mega__media`), then Quick links: Latest products, Best sellers, Your design, Clearance products. Same markup on every page. Subcategory tiles have one compact style and height in every category (D-508).
 - **Section headings:** a Gabarito H2 in navy (`--hk-indigo-700`) on the left, and the "View all …" link (or carousel arrows) on the right. **No eyebrow and no description** on section headings (D-142). Small labels inside cards (reseller, bulk order, About) are allowed.
-- **Section order (D-190):** hero → campaign strip → trust strip → Shop by category → Festivals and occasions → Corporate events → Gifts by need → Popular with our clients → Printing methods → Current offers → Catalogue → How it works → Reseller and bulk order → About → Blog → Newsletter.
+- **Section order (D-190):** hero → campaign strip → trust strip → Shop by category → Main categories (D-499) → Festivals and occasions → Corporate events → Gifts by need → Popular with our clients → New products (D-499) → Printing methods → Current offers → Catalogue → How it works → Reseller and bulk order → About → Blog → Newsletter.
 
 ### Components
 - **Hero (D-190):** the three-banner `.hk-showcase` in the container, one large navy banner and two stacked tiles. The `.hk-hero2` slider described below is no longer on the homepage.
@@ -77,6 +79,8 @@ Do not reintroduce retired styles (listed under "Commerce components") or create
 - **Footer:** columns are Marketing Materials, Our Company, Our Services, and Customer Support & Contact. The legal row has Privacy, Terms and Cookie policy.
 - **Newsletter / dark-surface form (D-172, honeycomb D-200):** solid `--hk-indigo-800` panel; 48 px fields with an 8 px radius, a slightly lighter navy fill, a soft indigo border and indigo-100 labels; a clean notch behind the floating label; orange-300 focus; a rectangular `--hk-orange-500` CTA with dark-ink text.
 - **Floating actions:** the WhatsApp button, with back-to-top above it.
+- **Radio cards and card rows (D-432, all pages):** no icon beside a radio button; content in cards placed side by side always starts at the top, never centred vertically.
+- **Numbered sections (D-431):** checkout, quote request and registration write the number into the title, "1. Your details", as the product page steps do; no number circle and no tick in its place.
 
 ### Typography scale (D-148; replaces the D-144 to D-146 card sizes)
 | Role | Element and font | Desktop / mobile | Weight | Line height |
@@ -132,16 +136,39 @@ Do not reintroduce retired styles (listed under "Commerce components") or create
 - Built for every variant (standard, configurable, made to order, sourced on request, future) by the shared `shellHTML()` / `identityHTML()` / `toolsHTML()` in product.js; details in component-guidelines.md and product-detail.md.
 
 ### Product listing (D-216)
-- **Page:** white canvas; breadcrumb, then a rounded photo banner with the H1 and one line centred in white over a brand-indigo shade (plain indigo for search; D-224); "Shop by occasion" (no visible title) is a single scrolling row of fixed-size small hexagons with round arrows from 768 px (D-226), in the homepage category style (icon chip, name and product count; chosen = filled brand indigo with white text; scrolls sideways below 1024 px, D-220, D-221); sidebar from 1024 px, drawer below.
+- **Page:** white canvas; breadcrumb, then a rounded photo banner with the H1 and one line centred in white over a brand-indigo shade (plain indigo for search; D-224); no occasion row on All products or search (removed, D-513; occasions are sidebar filters); category pages show their subcategories as a single scrolling row of small hexagons with round arrows from 768 px (D-226, D-371); sidebar from 1024 px, drawer below.
 - **Filters:** shown only when products in view have the attribute; counts on every option, empty options disabled, price as a two-handle slider plus AED Min and Max boxes (D-223), 6 options then "Show N more", Reset per group, Clear all. One state for pills, sidebar, chips, drawer and URL.
 - **Listing card:** homepage card v5 + attribute line + the product's own swatches (max 5, then "+N"). One badge at most. Action by product type: Add to cart, Select options, Customise product or Request a quote; never Add to cart before a required choice.
 - **Toolbar:** one full-width row above the filters and the grid: "Filters" over the sidebar; "Showing 1–24 of N products", sort and view over the grid; no divider (D-228, D-230).
 - **Grid:** columns follow the results width (1 → 2 → 3 → 4), never more than 4 per row; 24 per page; numbered pagination.
 
+### Cart and checkout (D-313)
+- Follow component-guidelines.md → "v2.57.0 — Cart and checkout". Sourced items go to the quote basket, never to checkout; unknown charges read Quoted or Calculated at checkout; orange only for Continue to checkout and Place order; one Mr Giftmate assist block beside the summary; every prototype outcome says nothing was sent.
+
+### Sign in and registration (D-316)
+- Follow component-guidelines.md → "v2.60.0 — Sign in and registration". Registration fields and options come from Doc 12 Appendix B only; company accounts are drafts until HAK Plus verifies them; no password on the form (set-password email); Sign in is indigo, orange only for Submit registration / Create account; selects and dates use the floating label in long forms; one Mrs Giftmate help block per page.
+
+### Cart refinement (D-317)
+- Follow component-guidelines.md → "v2.61.0 — Cart refinement". Cart columns are fixed so rows line up; "Quoted" is a brand badge, never amber; amber is for warnings only.
+
+### Guided checkout and confirmation (D-507, four steps since D-511, current)
+- Follow component-guidelines.md → "Guided checkout (D-507)". Checkout has four numbered steps; one is open at a time with one Mr Giftmate in its header, and finished steps fold to one line with Edit; the confirmation page shows both Giftmates for a success and one for a pending or failed payment. This replaces "never into a wizard" (D-318) and the assist block beside the checkout summary (D-313).
+- The quote request follows the same pattern in three steps: Items, Delivery, Your details (D-519).
+- A sum with open charges is never called a total: "Confirmed so far", then "Total to pay" once everything is confirmed.
+
+### Checkout refinement (D-318)
+- Follow component-guidelines.md → "v2.62.0 — Checkout refinement". One section pattern with upcoming, current and complete states; completed sections fold to a summary with Edit, never into a wizard; amber only for "Needs attention" and "Not completed".
+
+### Sign-in refinement (D-319)
+- Follow component-guidelines.md → "v2.63.0 — Sign-in refinement". Sign in is the only primary action; Create an account is secondary and Register as a reseller is a text link.
+
+### Registration refinement (D-320)
+- Follow component-guidelines.md → "v2.64.0 — Registration refinement". One open section at a time; the others fold to a summary with Edit; collapse with `.is-collapsed`, never `[hidden]`; submit stays enabled and validation runs on submit.
+
 ### Giftmate brand characters (D-280)
 - **Source:** the registered Mr and Mrs Giftmate sheets only, cropped into `assets/images/giftmates/`. Never redrawn, recoloured, restyled, AI-generated or given new poses; missing poses are requested from the client.
 - **Roles:** Mrs Giftmate for discovery, product help, branding help and WhatsApp; Mr Giftmate for configuration, quotations, bulk orders, checkout and delivery; both together for the brand introduction (About us) and, later, order confirmation.
-- **Placement:** one primary Giftmate per page (homepage bulk card, which keeps its original animated pair and must not be changed (D-292), listing sidebar, standard product assistance, configurable product assistance, About “Meet your Giftmates”, Contact team panel). The listing empty state and the WhatsApp label are separate supporting placements. Never in product cards, navigation, filters, forms, payment fields, tables or near prices.
+- **Placement:** one primary Giftmate per page (homepage bulk card, which keeps its original animated pair and must not be changed (D-292), listing sidebar, standard product assistance, configurable product assistance, About “Meet your Giftmates”, Contact team panel). The listing empty state and the WhatsApp label are separate supporting placements. The Giftmate Assist floating card (D-430, at most one per tab session, `documentation/giftmate-assist.md`) is a separate, temporary placement; it uses Mr Giftmate for branding help, per the brief. Never in product cards, navigation, filters, forms, payment fields, tables or near prices.
 - **Assistance surface (D-294):** every assistance block (product pages, listing sidebar) is the one global `.hk-assist` component on the cool neutral `--hk-color-bg-alt`, with no border, shadow or gradient, Gabarito h6 title, Inter body-sm text and an indigo `.hk-link--editorial`; it stays secondary to the purchase actions.
 - **Copy:** helpful and plain (“Need help choosing?”, “Get gifting assistance”). Never presented as an AI assistant or chatbot; never shown before an order is truly confirmed.
 - **Built by** `HK.giftmateHTML(pose, size)` and `HK.assistHTML({...})` in main.js; images are decorative (`alt=""`) beside text that carries the meaning, except the About composition, which has descriptive alt text. Showcase: design-system.html#giftmates.
@@ -251,7 +278,7 @@ Functional: success `#15803D` (text `#166534`, bg `#EDF7F0`), warning `#B45309` 
 
 ## 5. Iconography
 
-Material Symbols Rounded only. The font is loaded as a variable font with `wght` pinned at **200**, `FILL 0..1` and `GRAD 0`, so the thin stroke is genuine rather than a CSS weight override.
+Material Symbols Rounded only. The font is loaded as a variable font with `wght` **200..300**, `FILL 0..1` and `GRAD 0`. Icons render at **weight 300** everywhere, including the branding popup (D-158; D-477 confirmed 300 after 200 looked too thin).
 
 | Class | Size | opsz | Use |
 |---|---|---|---|
@@ -263,6 +290,7 @@ Material Symbols Rounded only. The font is loaded as a variable font with `wght`
 | `.icon-40` / `.icon-48` | 40/48 | 40/48 | Feature illustrations |
 
 - `.icon-fill` is for active states only (e.g. a saved wishlist item).
+- **Icon backgrounds are hexagons (D-477, brand rule).** When an icon needs a background tile, use the brand hexagon (`.hk-hex-icon`, mask `--hk-hex`, pointy top, width = height × `--hk-hex-ratio`), never a rounded square or a circle. Default 44 px tall (22 px icon), `--sm` 36 px (18 px icon). Soft indigo fill with an indigo icon; hover `indigo-100`; selected or active = filled royal indigo with a white icon; disabled = neutral fill, muted icon. Examples: account quick actions and figure cards (D-345, D-438), branding personalisation cards. Icon-only buttons and carousel controls keep their circles (D-186).
 - `.icon-dir` mirrors directional icons in RTL.
 - Decorative icons get `aria-hidden="true"`. Icon-only buttons carry `aria-label`.
 - The showcase checks that every catalogued ligature renders: 64 of 64 pass.

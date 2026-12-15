@@ -19,9 +19,9 @@
   const params = new URLSearchParams(location.search);
   const DEMO = params.get('demo') || '';
   // Set to the real endpoints when the backend exists (see documentation/corporate-pages.md).
-  const ENDPOINTS = { contact: null, callback: null, apply: null };
-  // Contact us, "Book an online meeting" (D-270): the external booking page. While null, the button opens
-  // the meeting request form (#meeting-dialog) and the note says the team confirms by email.
+  const ENDPOINTS = { contact: null, apply: null, meeting: null };
+  // Contact us, "Book an online meeting" (D-270, D-525): the external booking page. While null, the panel
+  // shows the meeting request form; with an address, the panel shows a link to the booking page instead.
   const BOOKING_URL = null;
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const icon = (n) => `<span class="material-symbols-rounded" aria-hidden="true">${n}</span>`;
@@ -107,6 +107,7 @@
     const v = f.validity; const n = f.dataset.coName || 'this field';
     if (v.valueMissing) return `${f.dataset.coVerb || 'Enter'} ${n}.`;
     if (v.typeMismatch) return f.type === 'email' ? 'Enter an email address in the format name@company.com.' : `Enter a valid ${n}.`;
+    if (v.rangeUnderflow) return 'Choose today or a later date.';
     if (v.patternMismatch) return f.dataset.coPatternMsg || 'Check the format of this field.';
     if (v.tooShort) return `Use at least ${f.minLength} characters.`;
     if (v.tooLong) return `Use ${f.maxLength} characters or fewer.`;
@@ -175,13 +176,14 @@
         const first = esc(($('[name="firstName"]', form) || {}).value || '');
         if (ok) {
           if (kind === 'apply') report('success', 'Application sent', `Thank you${first ? `, ${first}` : ''}. We have received your application and will contact you if your experience matches the role.`);
-          else if (kind === 'callback') report('success', 'Request sent', `Thank you${first ? `, ${first}` : ''}. Our team will call you back during working hours.`);
+          else if (kind === 'meeting') report('success', 'Meeting requested', 'Thank you. Our team will confirm the date and time by email.');
           else report('success', 'Message sent', `Thank you${first ? `, ${first}` : ''}. Our team will reply by email during working hours.`);
           return;
         }
+        if (kind === 'meeting' && !endpoint) { report('info', 'Your details are complete', 'This is a prototype, so no meeting request has been sent. On the live site our team confirms the meeting by email.'); return; }
         const retry = '<button type="button" class="hk-btn hk-btn--sm" data-co-retry>Try again</button>';
         if (kind === 'apply') report('error', 'Your application wasn’t sent', 'Online applications aren’t connected yet, so nothing has been sent or stored. Your details and CV are still in the form.', `${retry}<a class="hk-btn hk-btn--sm hk-btn--secondary" href="contact.html">Contact us</a>`);
-        else if (kind === 'callback') report('error', 'Your request wasn’t sent', 'Online callback requests aren’t connected yet, so nothing has been sent. Your details are still in the form. You can also call <a class="hk-link" href="tel:+971521294390" dir="ltr">+971 52 129 4390</a> or email <a class="hk-link" href="mailto:enquiries@hakplus.com">enquiries@hakplus.com</a>.', retry);
+        else if (kind === 'meeting') report('error', 'Your meeting request wasn’t sent', 'Your details are still in the form. You can also call <a class="hk-link" href="tel:+971521294390" dir="ltr">+971 52 129 4390</a>.', retry);
         else report('error', 'Your message wasn’t sent', 'Online messages aren’t connected yet, so nothing has been sent. Your details are still in the form. You can also email <a class="hk-link" href="mailto:enquiries@hakplus.com">enquiries@hakplus.com</a> or call <a class="hk-link" href="tel:+971521294390" dir="ltr">+971 52 129 4390</a>.', retry);
         const r = $('[data-co-retry]', status); if (r) r.addEventListener('click', () => form.requestSubmit ? form.requestSubmit() : submit.click());
       };
@@ -214,7 +216,7 @@
   $$('form[data-co-form]').forEach(initForm);
 
   /* Contact us ways to connect (D-270): the option pills show one panel at a time.
-     Deep links: contact.html#meeting, #callback (or ?mode=meeting). */
+     Deep links: contact.html#meeting (or ?mode=meeting). */
   const modes = $('[data-co-modes]');
   if (modes) {
     const radios = $$('input[name="contact-mode"]', modes);
@@ -231,13 +233,33 @@
     }));
     showMode(params.get('mode') || location.hash.slice(1) || 'message');
     window.addEventListener('hashchange', () => showMode(location.hash.slice(1)));
+    // D-525: on this page the header and menu buttons lead to the form in the card, not to a popup
+    const goMeeting = (smooth) => {
+      showMode('meeting');
+      setTimeout(() => {
+        modes.scrollIntoView({ block: 'start', behavior: !smooth || reduced() ? 'auto' : 'smooth' });
+        $('#meeting-panel-title').focus({ preventScroll: true });
+      }, 50);
+    };
+    $$('[data-co-meeting-go]').forEach((b) => b.addEventListener('click', () => {
+      const menu = b.closest('dialog'); if (menu && menu.open) menu.close();
+      goMeeting(true);
+    }));
+    // D-526: the header, menu and footer links on other pages arrive with #meeting
+    if (location.hash === '#meeting') {
+      if (document.readyState === 'complete') goMeeting(); else window.addEventListener('load', () => goMeeting(), { once: true });
+    }
     if (BOOKING_URL) {
       const a = $('[data-co-booking]', modes);
       a.href = BOOKING_URL; a.target = '_blank'; a.rel = 'noopener'; a.hidden = false;
-      $('[data-co-booking-fallback]', modes).hidden = true;
+      $('form[data-co-form="meeting"]', modes).hidden = true;
       $('[data-co-booking-note]', modes).textContent = 'You will choose an available date and time on our booking page, which opens in a new tab.';
     }
   }
+
+  /* ---------------- Careers: Giftmate help beside the application (D-364, one placement per page) ---------------- */
+  const coAssist = $('[data-co-assist]');
+  if (coAssist && window.HK && HK.assistHTML) coAssist.innerHTML = HK.assistHTML({ pose: 'mrs-portrait', title: 'Questions about a role?', text: 'Ask us before you apply. We’re happy to help.', cta: 'Contact us', href: 'contact.html' });
 
   /* ---------------- Careers: openings, role preselection ---------------- */
   const applyForm = $('#apply-form');

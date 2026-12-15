@@ -29,55 +29,7 @@ main.hk-plp > section + section { margin-block-start: 0; }
 .hk-plp-banner__lead { margin: var(--hk-space-3) auto 0; max-inline-size: 40rem; font-size: var(--hk-text-body); line-height: var(--hk-leading-body); color: color-mix(in srgb, var(--hk-color-text-inverse) 90%, transparent); text-wrap: pretty; }
 @media (min-width: 768px) { .hk-plp-banner { padding-inline: var(--hk-space-10); } .hk-plp-banner__lead { font-size: var(--hk-text-body-lg); } }
 
-/* 02 Shop by occasion: the shared filter pill ------------------------- */
-.hk-plp-occasions { padding-block-end: var(--hk-space-6); }
 .hk-plp-label { margin: 0 0 var(--hk-space-3); font-family: var(--hk-font-body); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
-/* Shop by occasion: small hexagons in one row, the homepage category tile in miniature (D-220).
-   Same rounded hexagon mask, white fill, thin outline and coloured icon chip; pressed = filter on. */
-.hk-plp-occasions__list {
-  --_hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47' preserveAspectRatio='none'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='24' stroke-linejoin='round'/%3E%3C/svg%3E");
-  display: flex; gap: var(--hk-space-2); margin: 0 calc(var(--hk-page-gutter) * -1); padding: 5px var(--hk-page-gutter);
-  overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--hk-page-gutter);
-}
-.hk-plp-occasions__list::-webkit-scrollbar { display: none; }
-@media (min-width: 768px) { .hk-plp-occasions__list { margin-inline: 0; padding-inline: 5px; scroll-padding-inline: 5px; } }
-.hk-plp-occ {
-  position: relative; isolation: isolate; flex: 0 0 6.25rem; aspect-ratio: 0.866; scroll-snap-align: start;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--hk-space-2);
-  padding: 0 var(--hk-space-3); border: 0; background: none; color: var(--hk-color-text-primary); cursor: pointer; text-align: center;
-}
-/* fixed tile width (D-226): the row scrolls instead of squeezing the hexagons */
-@media (min-width: 768px) { .hk-plp-occ { flex-basis: 7.5rem; } }
-@media (min-width: 1280px) { .hk-plp-occ { flex-basis: 8.5rem; } }
-.hk-plp-occ::before, .hk-plp-occ::after { content: ''; position: absolute; -webkit-mask: var(--_hex) center / 100% 100% no-repeat; mask: var(--_hex) center / 100% 100% no-repeat; }
-.hk-plp-occ::before { inset: 0; z-index: -1; background: var(--hk-neutral-0); transition: background-color var(--hk-duration-fast) var(--hk-ease-standard); }
-.hk-plp-occ::after { inset: -1px; z-index: -2; background: var(--hk-neutral-300); transition: background-color var(--hk-duration-fast) var(--hk-ease-standard), inset var(--hk-duration-fast) var(--hk-ease-standard); }
-.hk-plp-occ__icon { display: grid; place-items: center; flex: none; inline-size: 2.25rem; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--_tone) 36%, var(--hk-neutral-0)); color: color-mix(in srgb, var(--_tone) 50%, var(--hk-neutral-900)); }
-.hk-plp-occ__icon .material-symbols-rounded { inline-size: 1em; overflow: hidden; font-size: 20px; }
-.hk-plp-occ__name { font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); line-height: 1.25; text-wrap: balance; }
-@media (min-width: 1280px) { .hk-plp-occ__name { font-size: var(--hk-text-body-sm); } }
-.hk-plp-occ:hover::after { background: var(--hk-indigo-300); }
-.hk-plp-occ:hover .hk-plp-occ__name { color: var(--hk-color-text-brand); }
-.hk-plp-occ[aria-pressed='true']::before { background: var(--hk-indigo-50); }
-.hk-plp-occ[aria-pressed='true']::after { inset: -2px; background: var(--hk-color-action-primary); }
-.hk-plp-occ[aria-pressed='true'] .hk-plp-occ__name { color: var(--hk-color-text-brand); }
-.hk-plp-occ:focus-visible { outline: none; }
-.hk-plp-occ:focus-visible::after { inset: -4px; background: var(--hk-color-focus-ring); }
-@media (prefers-reduced-motion: reduce) { .hk-plp-occ::before, .hk-plp-occ::after { transition: none; } }
-/* D-221: product count under each name; the chosen occasion is filled with the brand indigo; tiles sit closer */
-.hk-plp-occasions__list { gap: var(--hk-space-1); }
-.hk-plp-occ { gap: 0; }
-.hk-plp-occ__icon { inline-size: 2rem; margin-block-end: var(--hk-space-2); background: color-mix(in srgb, var(--_tone) 18%, var(--hk-neutral-0)); color: color-mix(in srgb, var(--_tone) 70%, var(--hk-neutral-900)); }
-.hk-plp-occ__icon .material-symbols-rounded { font-size: 18px; }
-.hk-plp-occ__count { margin-block-start: 2px; font-size: var(--hk-text-caption); line-height: 1.3; color: var(--hk-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (min-width: 1280px) { .hk-plp-occ__icon { inline-size: 2.25rem; } .hk-plp-occ__icon .material-symbols-rounded { font-size: 20px; } }
-.hk-plp-occ[aria-pressed='true']::before { background: var(--hk-color-action-primary); }
-.hk-plp-occ[aria-pressed='true']:hover::before { background: var(--hk-color-action-primary-hover); }
-.hk-plp-occ[aria-pressed='true']::after { inset: -1px; background: var(--hk-color-action-primary); }
-.hk-plp-occ[aria-pressed='true'] .hk-plp-occ__name { color: var(--hk-color-action-primary-text); }
-.hk-plp-occ[aria-pressed='true'] .hk-plp-occ__count { color: color-mix(in srgb, var(--hk-color-action-primary-text) 80%, transparent); }
-.hk-plp-occ[aria-pressed='true'] .hk-plp-occ__icon { background: color-mix(in srgb, var(--hk-neutral-0) 18%, transparent); color: var(--hk-color-action-primary-text); }
-.hk-plp-occ[aria-pressed='true']:focus-visible::after { inset: -4px; background: var(--hk-color-focus-ring); }
 
 /* 03 Layout: sidebar from 1024 px ------------------------------------- */
 .hk-plp-listing { padding-block-end: calc(var(--hk-section-y) + var(--hk-space-8)); }
@@ -96,7 +48,7 @@ main.hk-plp > section + section { margin-block-start: 0; }
 .hk-plp-group .hk-accordion__trigger { font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
 .hk-plp-group__name { display: inline-flex; align-items: center; gap: var(--hk-space-2); }
 /* D-222: "Shop by occasion" uses exactly the filter group title style (Inter, body-sm, semibold, primary text) */
-.hk-plp-occasions .hk-plp-label, .hk-plp-group__name { font-family: var(--hk-font-body); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); line-height: 1.3; letter-spacing: normal; color: var(--hk-color-text-primary); text-rendering: auto; }
+.hk-plp-group__name { font-family: var(--hk-font-body); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); line-height: 1.3; letter-spacing: normal; color: var(--hk-color-text-primary); text-rendering: auto; }
 .hk-plp-group__count { display: inline-grid; place-items: center; min-inline-size: 1.25rem; block-size: 1.25rem; padding-inline: 0.375rem; border-radius: var(--hk-radius-full); background: var(--hk-color-action-primary); color: var(--hk-color-action-primary-text); font-size: 0.75rem; font-weight: var(--hk-weight-semibold); font-variant-numeric: tabular-nums; }
 .hk-plp-group__count[hidden] { display: none; }
 .hk-plp-group__body { position: relative; padding-block-end: var(--hk-space-4); }
@@ -247,15 +199,6 @@ body.has-compare-tray .hk-whatsapp, body.has-compare-tray .hk-backtop { translat
 
 @media (prefers-reduced-motion: reduce) { .hk-plp-colour { transition: none; } }
 
-/* D-226: occasion row arrows (homepage carousel button, floating over the row ends; hidden on phones, where the row is swiped) */
-.hk-plp-occasions { padding-block-start: var(--hk-space-2); }
-.hk-plp-occ-scroll { position: relative; }
-.hk-plp-occ-scroll__btn { position: absolute; inset-block-start: 50%; z-index: 2; translate: 0 -50%; box-shadow: var(--hk-shadow-2); border-color: var(--hk-color-border); }
-.hk-plp-occ-scroll__btn--prev { inset-inline-start: calc(var(--hk-space-3) * -1); }
-.hk-plp-occ-scroll__btn--next { inset-inline-end: calc(var(--hk-space-3) * -1); }
-.hk-plp-occ-scroll__btn[hidden] { display: none; }
-@media (max-width: 767px) { .hk-plp-occ-scroll__btn { display: none; } }
-
 /* D-226: shorter banner */
 .hk-plp-banner { min-block-size: clamp(8rem, 6rem + 5vw, 11.5rem); padding-block: var(--hk-space-6); }
 .hk-plp-banner__title { font-size: var(--hk-text-h2); }
@@ -280,8 +223,6 @@ body.has-compare-tray .hk-whatsapp, body.has-compare-tray .hk-backtop { translat
 
 /* D-229: occasion row sits closer to the banner and ends with a divider before the toolbar */
 .hk-plp-intro { padding-block-end: var(--hk-space-3); }
-.hk-plp-occasions { padding-block: 0; }
-.hk-plp-occ-scroll { padding-block-end: var(--hk-space-5); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
 .hk-plp-listing { padding-block-start: var(--hk-space-2); }
 
 /* D-230: no divider under the toolbar row (client); the occasion row divider stays */
@@ -291,3 +232,24 @@ body.has-compare-tray .hk-whatsapp, body.has-compare-tray .hk-backtop { translat
 /* D-280: gifting assistance under the filters (desktop sidebar) */
 .hk-plp-sidebar__assist { margin-block-start: var(--hk-space-6); }
 .hk-plp-sidebar__assist:empty { display: none; }
+/* D-359 (temporary): labels the three tag option cards; remove with the B/C slots once HAK chooses (D-358) */
+/* D-371: category text under the banner (SEO): three lines, then Read more opens the rest */
+/* D-406: full banner width; closed = three lines ending "… Read more" (listing.js clampAbout) */
+.hk-plp-about { margin-block-start: var(--hk-space-5); }
+.hk-plp-about[hidden] { display: none; }
+.hk-plp-about__text { color: var(--hk-color-text-secondary); font-size: var(--hk-text-body); line-height: var(--hk-leading-body); }
+.hk-plp-about__text p { margin: 0; }
+.hk-plp-about__text p + p { margin-block-start: var(--hk-space-3); }
+.hk-plp-about__toggle { display: inline; padding: 0; border: 0; background: none; font: inherit; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); white-space: nowrap; cursor: pointer; }
+.hk-plp-about__toggle[hidden] { display: none; }
+
+/* D-389: subcategory marketing content ("Custom T-shirts for your business"): under the grid, before the newsletter.
+   Plain editorial text on the page background, one column of readable width; content from the page config. */
+.hk-plp-story { margin-block-start: var(--hk-space-12); padding-block-start: var(--hk-space-8); border-block-start: 1px solid var(--hk-color-border); max-inline-size: 60rem; }
+.hk-plp-story[hidden] { display: none; }
+.hk-plp-story__title { margin: 0 0 var(--hk-space-4); }
+.hk-plp-story__text { color: var(--hk-color-text-secondary); font-size: var(--hk-text-body); line-height: var(--hk-leading-body); }
+.hk-plp-story__text p { margin: 0; }
+.hk-plp-story__text p + p { margin-block-start: var(--hk-space-3); }
+.hk-plp-story__link { margin-block-start: var(--hk-space-4); }
+.hk-plp-story__link[hidden] { display: none; }

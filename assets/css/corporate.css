@@ -278,21 +278,11 @@ a.hk-co-info__value:hover { color: var(--hk-color-text-link); text-decoration-co
 /* In the form every topic stays visible: chips wrap on phones instead of the homepage side-scroll */
 .hk-co-topics .hk-filter-chips { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
 
-/* D-245: brand floating-label fields (D-115/D-116) on the Contact and Careers forms.
+/* D-245: brand floating-label fields (D-115/D-116) on the Contact and Careers forms (shared rules now in components.css).
    Inputs use .hk-field--float unchanged; the same outlined, notched label is extended here to the
    select (label always raised, as a select always shows a value) and the message textarea. */
 .hk-co-form .hk-form-grid { row-gap: var(--hk-space-5); }
-.hk-field--float-select .hk-select { block-size: var(--hk-input-h); padding-inline-start: var(--hk-space-4); background-color: transparent; }
-.hk-field--float-select > .hk-label { inset-block-start: 0; font-size: 0.75rem; font-weight: var(--hk-weight-medium); color: var(--_float-label-active); background: var(--_float-bg); }
-.hk-field--float-select .hk-select:focus-visible { outline: none; border-color: var(--hk-color-border-interactive); box-shadow: 0 0 0 1px var(--hk-color-border-interactive); }
-.hk-field--float-select .hk-select[aria-invalid='true'] ~ .hk-label,
-.hk-field--float-textarea .hk-textarea[aria-invalid='true'] ~ .hk-label { color: var(--hk-color-border-error); }
-.hk-field--float-textarea .hk-textarea { padding: var(--hk-space-4); background: transparent; }
-.hk-field--float-textarea .hk-textarea::placeholder { color: transparent; }
-.hk-field--float-textarea .hk-textarea:focus-visible { outline: none; border-color: var(--hk-color-border-interactive); box-shadow: 0 0 0 1px var(--hk-color-border-interactive); }
-.hk-field--float-textarea > .hk-label { inset-block-start: 1.5rem; }
-.hk-field--float-textarea .hk-textarea:focus ~ .hk-label,
-.hk-field--float-textarea .hk-textarea:not(:placeholder-shown) ~ .hk-label { inset-block-start: 0; font-size: 0.75rem; font-weight: var(--hk-weight-medium); color: var(--_float-label-active); background: var(--_float-bg); }
+/* Select and textarea floating labels moved to components.css v2.75.0 (D-332) */
 .hk-field--float .hk-co-count { margin-block-start: var(--hk-space-2); }
 .hk-field--float .hk-label__opt { margin-inline-start: var(--hk-space-1); }
 /* Contact us banner (the listing page's .hk-plp-banner): tighter gap to the form below */
@@ -441,7 +431,7 @@ a.hk-co-info__value:hover { color: var(--hk-color-text-link); text-decoration-co
 .hk-co-modes__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-space-3); }
 /* Three across only when the card is wide enough for two-line labels (container query: card width, not viewport) */
 .hk-co-help { container-type: inline-size; }
-@container (min-width: 36rem) { .hk-co-modes__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 36rem) { .hk-co-modes__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .hk-opt.hk-co-mode { display: flex; gap: var(--hk-space-3); min-block-size: 3.5rem; padding: var(--hk-space-2) var(--hk-space-4); line-height: 1.3; }
 .hk-co-mode__icon { flex-shrink: 0; font-size: 22px; color: var(--hk-color-text-secondary); }
 .hk-co-mode:has(input:checked) .hk-co-mode__icon { color: var(--hk-indigo-700); }
@@ -450,7 +440,8 @@ a.hk-co-info__value:hover { color: var(--hk-color-text-link); text-decoration-co
 
 .hk-co-mode-panel { padding-block-start: var(--hk-space-6); }
 .hk-co-mode-panel[hidden] { display: none; }
-.hk-co-mode-panel > .hk-co-form__intro { margin-block-end: var(--hk-space-5); }
+.hk-co-mode-panel .hk-co-form__intro { margin-block-end: var(--hk-space-5); }
+.hk-co-mode-panel__title:focus { outline: none; }
 .hk-co-mode-panel__title { margin: 0 0 var(--hk-space-2); }
 .hk-co-mode-panel__lead { max-inline-size: 34rem; margin: 0 0 var(--hk-space-6); font-size: var(--hk-text-body-sm); line-height: var(--hk-leading-body); color: var(--hk-color-text-secondary); }
 .hk-co-mode-panel .hk-co-form__footer { margin-block-start: var(--hk-space-6); }
@@ -674,3 +665,13 @@ main > .hk-co-ahead::before { opacity: 0.5; }
 @media (min-width: 560px) { .hk-co-gm__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 768px) { .hk-co-gm__item + .hk-co-gm__item { margin-block-start: var(--hk-space-16); } }
 @media (min-width: 1024px) { .hk-co-gm { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--hk-space-12); } }
+
+/* D-494: on narrow phones a long figure (10,000+) must not run into its neighbour */
+@media (max-width: 479px) { .hk-co-stats, .hk-co-figures .hk-co-stats { column-gap: var(--hk-space-4); } .hk-co-who .hk-co-figures { padding-inline: var(--hk-space-5); } .hk-co-stat__value { font-size: clamp(1.75rem, 1.1rem + 3.2vw, 2.25rem); } }
+
+/* D-494: three contact methods in a medium-width row (tablet): icon and tick on top, label on its own line below,
+   so all three labels wrap the same way instead of one fitting and two wrapping beside the icon */
+@container (min-width: 36rem) and (max-width: 51.99rem) {
+  .hk-opt.hk-co-mode { flex-wrap: wrap; align-content: flex-start; row-gap: var(--hk-space-2); padding-block: var(--hk-space-3); }
+  .hk-co-mode .hk-opt__label { order: 3; flex: 1 0 100%; }
+}
