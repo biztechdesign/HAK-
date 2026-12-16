@@ -290,7 +290,7 @@ Material Symbols Rounded only. The font is loaded as a variable font with `wght`
 | `.icon-40` / `.icon-48` | 40/48 | 40/48 | Feature illustrations |
 
 - `.icon-fill` is for active states only (e.g. a saved wishlist item).
-- **Icon backgrounds are hexagons (D-477, brand rule).** When an icon needs a background tile, use the brand hexagon (`.hk-hex-icon`, mask `--hk-hex`, pointy top, width = height × `--hk-hex-ratio`), never a rounded square or a circle. Default 44 px tall (22 px icon), `--sm` 36 px (18 px icon). Soft indigo fill with an indigo icon; hover `indigo-100`; selected or active = filled royal indigo with a white icon; disabled = neutral fill, muted icon. Examples: account quick actions and figure cards (D-345, D-438), branding personalisation cards. Icon-only buttons and carousel controls keep their circles (D-186).
+- **Icon backgrounds are hexagons (D-477, brand rule).** When an icon needs a background tile, use the brand hexagon (`.hk-hex-icon`, mask `--hk-hex`, pointy top, width = height × `--hk-hex-ratio`), never a rounded square or a circle. Default 44 px tall (22 px icon), `--sm` 36 px (18 px icon). Soft indigo fill with an indigo icon; hover `indigo-100`; selected or active = filled royal indigo with a white icon; disabled = neutral fill, muted icon. Examples: account quick actions and figure cards (D-345, D-438), branding personalisation cards. Icon-only buttons and carousel controls are never hexagons: they keep their own round or 8 px shape (D-186, confirmed by the user in D-548).
 - `.icon-dir` mirrors directional icons in RTL.
 - Decorative icons get `aria-hidden="true"`. Icon-only buttons carry `aria-label`.
 - The showcase checks that every catalogued ligature renders: 64 of 64 pass.

@@ -6334,37 +6334,28 @@ html body .hk-buy__amount, html body .hk-buy__amount *, html body .hk-pdp-price_
    Hexagon icon backgrounds, whole site (D-506). RULE: a shape behind an icon is always the brand hexagon, never a square,
    rounded square or circle, file upload included. The holders keep their own size and colours; this clips them to --hk-hex.
    New icon holder: use .hk-hex-icon, or add its class to the first list.
+   Only for decorative icons. Buttons and links that are just an icon (arrows, wishlist, compare, expand, grid/list, back to top,
+   social, WhatsApp, play) keep their normal round or rounded shape (D-548).
    ========================================================================== */
 /* --hk-hex stretches to its box; this copy keeps the hexagon's proportions inside a square holder */
-:root { --hk-hex-fit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='24' stroke-linejoin='round'/%3E%3C/svg%3E"); --hk-hex-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='18' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); --hk-hex-line-sm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='12' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); --hk-hex-line-focus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='8' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); }
+:root { --hk-hex-fit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='24' stroke-linejoin='round'/%3E%3C/svg%3E"); --hk-hex-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='18' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); --hk-hex-line-sm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47'%3E%3Cmask id='m'%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' fill='%23fff' stroke='%23fff' stroke-width='24' stroke-linejoin='round'/%3E%3Cpath d='M50 13.86 88 35.8v43.87L50 101.61 12 79.67V35.8z' stroke='%23000' stroke-width='12' stroke-linejoin='round'/%3E%3C/mask%3E%3Cpath mask='url(%23m)' d='M0 0h100v115.47H0z'/%3E%3C/svg%3E"); }
 :is(.hk-resource, .hk-co-service, .hk-co-info__item, .hk-co-upload__file) > .material-symbols-rounded:first-child,
 :is(.hk-mega__tile-pic, .hk-upload__thumb, .hk-cart-line__media, .hk-bw-product__media, .hk-bwd__media, .hk-acct-thumb, .hk-concept-line__media):has(> .material-symbols-rounded:only-child),
-.hk-upload__icon, .hk-empty__icon, .hk-print-card__icon, .hk-occ-card__go, .hk-event-row__icon, .hk-newsletter__icon,
+.hk-upload__icon, .hk-empty__icon, .hk-print-card__icon, .hk-event-row__icon, .hk-newsletter__icon,
 .hk-cat-card > .hk-cat-card__icon, .hk-plp-occ__icon, .hk-attr-tag, .hk-timeline__mark, .hk-co-perk__icon, .hk-co-team__wa-icon,
-.hk-art-route__icon, .hk-pa__micon, .hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num,
-.hk-footer__social a, .hk-carousel__btn, .hk-hero2__arrow, .hk-gallery__btn, .hk-shop-card__action, .hk-btn--icon.hk-btn--neutral, .hk-viewtoggle button {
+.hk-art-route__icon, .hk-pa__micon, .hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num {
   -webkit-mask: var(--hk-hex-fit) center / 100% 100% no-repeat; mask: var(--hk-hex-fit) center / 100% 100% no-repeat;
 }
 /* Outlined holders: the outline follows the hexagon and takes the holder's own border colour in every state */
-:where(.hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num, .hk-footer__social a, .hk-carousel__btn, .hk-hero2__arrow, .hk-gallery__btn, .hk-shop-card__action, .hk-btn--icon.hk-btn--neutral, .hk-viewtoggle button) { position: relative; }
-:is(.hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num, .hk-footer__social a, .hk-carousel__btn, .hk-hero2__arrow, .hk-gallery__btn, .hk-shop-card__action, .hk-btn--icon.hk-btn--neutral, .hk-viewtoggle button:focus-visible)::after {
+:where(.hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num) { position: relative; }
+:is(.hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num)::after {
   content: ''; position: absolute; inset: calc(var(--_bw, 1px) * -1); box-sizing: border-box; pointer-events: none;
   border: 0.625rem solid; border-color: var(--_line, inherit);
   -webkit-mask: var(--_ring, var(--hk-hex-line)) center / 100% 100% no-repeat; mask: var(--_ring, var(--hk-hex-line)) center / 100% 100% no-repeat;
 }
 :is(.hk-steps-ind--nav .hk-steps-ind__mark, .hk-cfg-steps__num) { --_bw: 1.5px; }
 .hk-cfg-progress__dot { --_bw: 2px; }
-:is(.hk-shop-card__action, .hk-viewtoggle button) { --_bw: 0px; }
 :is(.hk-steps-ind__mark, .hk-cfg-steps__num, .hk-cfg-progress__dot, .hk-gs-step__num)::after { --_ring: var(--hk-hex-line-sm); }
-.hk-shop-card__action { --_line: var(--hk-neutral-300); }
-.hk-shop-card__action:is(:hover, [aria-pressed='true']) { --_line: var(--hk-color-action-primary); }
-/* Keyboard focus: an outline would be clipped, so the hexagon itself turns white with a thick ring */
-:is(.hk-footer__social a, .hk-carousel__btn, .hk-hero2__arrow, .hk-gallery__btn, .hk-shop-card__action, .hk-btn--icon.hk-btn--neutral, .hk-viewtoggle button):focus-visible { background: var(--hk-color-surface) !important; color: var(--hk-color-text-brand) !important; }
-:is(.hk-footer__social a, .hk-carousel__btn, .hk-hero2__arrow, .hk-gallery__btn, .hk-shop-card__action, .hk-btn--icon.hk-btn--neutral, .hk-viewtoggle button):focus-visible::after { --_ring: var(--hk-hex-line-focus); border-color: var(--hk-color-focus-ring); }
-/* WhatsApp button: its label sits outside the shape, so the hexagon is a layer behind the icon */
-.hk-whatsapp, .hk-whatsapp:hover { background: none; box-shadow: none; filter: drop-shadow(0 4px 8px rgba(16, 19, 47, 0.22)); }
-.hk-whatsapp::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--hk-color-whatsapp); -webkit-mask: var(--hk-hex-fit) center / 100% 100% no-repeat; mask: var(--hk-hex-fit) center / 100% 100% no-repeat; }
-.hk-whatsapp:hover::before { background: var(--hk-color-whatsapp-hover); }
 
 /* ==========================================================================
    D-531: Requirements summary (.hk-attrs, HK.attrsHTML). Label above value; whitespace separates the attributes.

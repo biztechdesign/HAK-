@@ -40,7 +40,7 @@ main.hk-pdp-page > section + section { margin-block-start: 0; }
 .hk-pdp-id__title { margin: 0; color: var(--hk-indigo-800); text-wrap: balance; }
 .hk-pdp-id__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-2) var(--hk-space-4); margin-block-start: var(--hk-space-3); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-muted); }
 .hk-pdp-id__meta .hk-stock { font-size: var(--hk-text-body-sm); }
-.hk-pdp-id__sku { font-variant-numeric: tabular-nums; }
+.hk-pdp-id__sku { font-weight: var(--hk-weight-semibold); color: var(--hk-indigo-800); font-variant-numeric: tabular-nums; } /* D-547: easy to find and quote */
 .hk-pdp-id__summary { margin: var(--hk-space-4) 0 0; max-inline-size: 38rem; font-size: var(--hk-text-body); line-height: var(--hk-leading-body); color: var(--hk-color-text-secondary); }
 
 /* 03 Gallery (shared) --------------------------------------------------- */
@@ -486,8 +486,8 @@ legend.hk-opt-group__head + * { clear: both; }
 .hk-pdp-price:empty { display: none; }
 .hk-pdp-price__line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--hk-space-1) var(--hk-space-2); margin: 0; color: var(--hk-color-text-primary); }
 .hk-pdp-price__from { font-size: var(--hk-text-body); font-weight: var(--hk-weight-medium); color: var(--hk-color-text-secondary); }
-.hk-pdp-price__amount { font-size: var(--hk-text-h3); font-weight: var(--hk-weight-semibold); line-height: 1.1; font-variant-numeric: tabular-nums lining-nums; }
-.hk-pdp-price__amount small { margin-inline-end: 0.2em; font-size: 0.55em; font-weight: var(--hk-weight-semibold); }
+.hk-pdp-price__amount { font-size: var(--hk-text-h2); font-weight: var(--hk-weight-semibold); line-height: 1.1; color: var(--hk-indigo-800); font-variant-numeric: tabular-nums lining-nums; }
+.hk-pdp-price__amount small { direction: ltr; margin-inline-end: 0.25em; font-size: 1em; font-weight: inherit; } /* D-547: AED the same size as the figure */
 .hk-pdp-price__amount--request { font-size: var(--hk-text-h4); color: var(--hk-color-text-secondary); }
 .hk-pdp-price__unit { font-size: var(--hk-text-body); color: var(--hk-color-text-secondary); }
 .hk-pdp-price__cond { margin: var(--hk-space-2) 0 0; font-size: var(--hk-text-body-sm); line-height: 1.55; color: var(--hk-color-text-secondary); }
