@@ -858,6 +858,15 @@ Files: `checkout.html`, `order-confirmation.html`, `assets/css/checkout-guided.c
 - **Products** in an article are `HK.productCard` compact cards, four at most, chosen by code.
 - **Content:** sample copy stays free of figures, client names and claims. Reading time is counted from the text, never typed in.
 
+## Campaign and collection pages (D-550)
+
+- **One layout** for every occasion, event and campaign: `campaign.html?campaign=<slug>`, content in `campaign-data.js`. Never build a separate page for one campaign; add an entry.
+- **Panel `.hk-campaign-hero`:** one tone (`--navy`, `--sand`, `--blush`, or lavender by default) and one photo that fades into it. No text on the photo, no eyebrow, one date line (`__when`). `--uae` adds the flag line and is for UAE National Day only.
+- **Filter row `.hk-campaign-bar`:** `.hk-filter-chip` buttons that open a shared `.hk-popover` with `.hk-check` rows and counts; chosen values are `.hk-chip` below. For short collections only; the full listing keeps its sidebar.
+- **Products** are `HK.productCard` with View details. No offer badge or price cut without an approved price.
+- **Quote band `.hk-campaign-cta`:** one question, one sentence, Request a quote first. Once per page.
+- **Other collections** are the homepage occasion tile in `.hk-campaign-tiles`; `--events` sets five tiles as two and three.
+
 ## Marketing materials (D-534)
 
 - **File card `.hk-mkt-card`:** one card for anything a visitor takes away: media, title, code and category, one action on the bottom line. Modifiers: `--cover` (4:5, category colour line), `--flyer` with `.hk-mkt-sheet` (sample sheet with "Your logo" and "Your contact details"), `--video` (16:10, hexagon play mark). Not for products to buy: those stay `HK.productCard`.
