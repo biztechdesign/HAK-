@@ -14,11 +14,11 @@
 
   <link rel="stylesheet" href="assets/css/tokens.css?v=2.33.0">
   <link rel="stylesheet" href="assets/css/styles.css?v=2.12.2">
-  <link rel="stylesheet" href="assets/css/components.css?v=3.29.0">
+  <link rel="stylesheet" href="assets/css/components.css?v=3.36.0">
   <link rel="stylesheet" href="assets/css/home.css?v=2.15.0">
-  <link rel="stylesheet" href="assets/css/listing.css?v=3.13.0">
+  <link rel="stylesheet" href="assets/css/listing.css?v=3.15.0">
   <link rel="stylesheet" href="assets/css/journey.css?v=1.3.0">
-  <link rel="stylesheet" href="assets/css/campaign.css?v=1.0.0">
+  <link rel="stylesheet" href="assets/css/campaign.css?v=1.1.0">
 
   <!-- Tailwind CSS v3 Play CDN for the prototype; replace with compiled CSS in production -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
@@ -203,6 +203,7 @@
             <li><a class="hk-mega__quick-link" href="products.html?badge=new-arrival">Latest products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
             <li><a class="hk-mega__quick-link" href="products.html?badge=best-seller">Best sellers<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
             <li><a class="hk-mega__quick-link" href="choice-concepts.html" data-hk-account-link>Your design<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+            <li><a class="hk-mega__quick-link" href="brandyours.html">BrandYours<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
             <li><a class="hk-mega__quick-link" href="#" data-route="clearance-sale">Clearance products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
           </ul>
           <div class="hk-mega__kit">
@@ -217,34 +218,11 @@
 
   <main id="main" tabindex="-1" class="hk-campaign-page" data-campaign-page>
 
-    <!-- A · All occasions and events (campaign.html without a name, or with an unknown one) -->
-    <div class="hk-campaign-index" data-campaign-index hidden>
-      <section class="hk-plp-intro" aria-labelledby="campaigns-title">
-        <div class="hk-container">
-          <nav class="hk-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><span aria-current="page">Occasions and events</span></li></ol></nav>
-          <div class="hk-plp-banner">
-            <div class="hk-plp-banner__media"><img src="assets/images/banners/hero-navy-gift-set.webp" alt="" width="1484" height="1060"></div>
-            <div class="hk-plp-banner__text">
-              <h1 class="hk-plp-banner__title" id="campaigns-title">Gifts for occasions and events</h1>
-              <p class="hk-plp-banner__lead">Find gifts by the date you are celebrating or the event you are planning.</p>
-            </div>
-          </div>
-          <p class="hk-alert hk-alert--info" data-campaign-missing role="status" style="margin-block-start:var(--hk-space-5)" hidden>We couldn’t find that collection. Choose one below.</p>
-        </div>
-      </section>
-      <section class="hk-occasions--v2" id="occasions" aria-labelledby="campaigns-occasions">
-        <div class="hk-container"><h2 class="hk-h2" id="campaigns-occasions">Gifts for the dates that matter</h2><ul class="hk-campaign-tiles" role="list" data-campaign-occasions></ul></div>
-      </section>
-      <section class="hk-occasions--v2" id="events" aria-labelledby="campaigns-events">
-        <div class="hk-container"><h2 class="hk-h2" id="campaigns-events">Branded merchandise <span class="hk-nowrap">for every event</span></h2><ul class="hk-campaign-tiles hk-campaign-tiles--events" role="list" data-campaign-events></ul></div>
-      </section>
-    </div>
-
-    <!-- B · One campaign or collection, filled from campaign-data.js -->
+    <!-- One campaign or collection (?campaign=<slug>), filled from campaign-data.js. There is no overview page: visitors come from the homepage (D-551) -->
     <div data-campaign hidden>
       <section class="hk-campaign-top" aria-labelledby="campaign-title">
         <div class="hk-container">
-          <nav class="hk-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><a href="campaign.html#occasions" data-campaign-group>Occasions</a></li><li><span aria-current="page" data-campaign-crumb></span></li></ol></nav>
+          <nav class="hk-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><a href="index.html#occasions" data-campaign-group>Occasions</a></li><li><span aria-current="page" data-campaign-crumb></span></li></ol></nav>
           <div class="hk-campaign-hero" data-campaign-hero>
             <div class="hk-campaign-hero__text">
               <h1 class="hk-campaign-hero__title" id="campaign-title" data-campaign-title></h1>
@@ -292,7 +270,7 @@
 
       <section class="hk-section hk-occasions--v2" aria-labelledby="campaign-more">
         <div class="hk-container">
-          <div class="hk-split-head hk-split-head--v2"><div class="hk-split-head__title"><h2 class="hk-h2" id="campaign-more">More collections</h2></div><div class="hk-split-head__aside"><a class="hk-btn-soft" href="campaign.html">View all collections<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+          <div class="hk-split-head hk-split-head--v2"><div class="hk-split-head__title"><h2 class="hk-h2" id="campaign-more">More collections</h2></div></div>
           <ul class="hk-campaign-tiles" role="list" data-campaign-more></ul>
         </div>
       </section>
@@ -338,7 +316,7 @@
         <div class="hk-footer__cols hk-footer__cols--v3">
           <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Marketing Materials<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Marketing Materials</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="marketing-materials.html#catalogues">HAK catalogue</a></li><li><a class="hk-link--footer" href="marketing-materials.html#your-catalogue">White-labelled catalogue</a></li><li><a class="hk-link--footer" href="marketing-materials.html#flyers">White-label flyers</a></li><li><a class="hk-link--footer" href="marketing-materials.html#image-bank">Image bank</a></li><li><a class="hk-link--footer" href="marketing-materials.html#videos">Product videos</a></li></ul></div>
           <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Company<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Company</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="about.html">About HAK Plus</a></li><li><a class="hk-link--footer" href="index.html#certifications">Certifications</a></li><li><a class="hk-link--footer" href="#" data-route="sustainability">Sustainability</a></li><li><a class="hk-link--footer" href="blog.html">Blogs</a></li><li><a class="hk-link--footer" href="careers.html">Careers</a></li><li><a class="hk-link--footer" href="#" data-route="help">How the website works</a></li><li><a class="hk-link--footer" href="#" data-route="delivery-information">Delivery information</a></li><li><a class="hk-link--footer" href="#" data-route="returns-policy">Returns policy</a></li></ul></div>
-          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Services<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Services</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="index.html#printing">Printing techniques</a></li><li><a class="hk-link--footer" href="contact.html#meeting">Book an online meeting</a></li><li><a class="hk-link--footer" href="sample-kit.html">Sample kit</a></li><li><a class="hk-link--footer" href="#" data-route="offers">Special offers</a></li><li><a class="hk-link--footer" href="#" data-route="offers/clearance">Clearance sale</a></li><li><a class="hk-link--footer" href="#" data-hk-commerce-link>Shop online<span class="sr-only"> (external online store)</span></a></li><li><a class="hk-link--footer" href="login.html">Reseller sign-in</a></li><li><a class="hk-link--footer" href="register.html?type=reseller">Register as a reseller</a></li></ul></div>
+          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Services<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Services</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="index.html#printing">Printing techniques</a></li><li><a class="hk-link--footer" href="brandyours.html">BrandYours</a></li><li><a class="hk-link--footer" href="contact.html#meeting">Book an online meeting</a></li><li><a class="hk-link--footer" href="sample-kit.html">Sample kit</a></li><li><a class="hk-link--footer" href="#" data-route="offers">Special offers</a></li><li><a class="hk-link--footer" href="#" data-route="offers/clearance">Clearance sale</a></li><li><a class="hk-link--footer" href="#" data-hk-commerce-link>Shop online<span class="sr-only"> (external online store)</span></a></li><li><a class="hk-link--footer" href="login.html">Reseller sign-in</a></li><li><a class="hk-link--footer" href="register.html?type=reseller">Register as a reseller</a></li></ul></div>
           <div class="hk-footer__col hk-footer__col--contact" id="footer-contact"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Customer Support &amp; Contact<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Customer Support &amp; Contact</p>
             <ul class="hk-footer__links hk-footer__contact" role="list">
               <li><span class="material-symbols-rounded" aria-hidden="true">location_on</span><address><strong>HAK headquarters</strong><br>Warehouse 1, 2, 3, Wadi Al Rafesa St, opposite Alma Supermarket, Industrial Area 17, Sharjah, United Arab Emirates</address></li>
@@ -406,6 +384,7 @@
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="products.html?badge=new-arrival"><span>Latest products</span><span class="material-symbols-rounded" aria-hidden="true">new_releases</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="products.html?badge=best-seller"><span>Best sellers</span><span class="material-symbols-rounded" aria-hidden="true">trending_up</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="choice-concepts.html" data-hk-account-link><span>Your design</span><span class="material-symbols-rounded" aria-hidden="true">design_services</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="brandyours.html"><span>BrandYours</span><span class="material-symbols-rounded" aria-hidden="true">approval</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="#" data-route="clearance-sale"><span>Clearance products</span><span class="material-symbols-rounded" aria-hidden="true">sell</span></a></li>
           </ul>
         </div>
@@ -436,12 +415,14 @@
     <div class="hk-dialog__body"><div data-hk-booking></div></div>
   </dialog>
 
-  <script src="assets/js/main.js?v=3.17.0"></script>
+  <script src="assets/js/main.js?v=3.24.0"></script>
   <script src="assets/js/booking.js?v=1.0.0"></script>
   <script src="assets/js/home.js?v=2.62.0"></script>
-  <script src="assets/js/catalogue.js?v=3.15.0"></script>
+  <script src="assets/js/catalogue.js?v=3.16.0"></script>
+  <script src="assets/js/product-data.js?v=3.21.0"></script>
+  <script src="assets/js/commerce.js?v=3.20.0"></script>
   <script src="assets/js/campaign-data.js?v=1.0.0"></script>
-  <script src="assets/js/campaign.js?v=1.0.0"></script>
+  <script src="assets/js/campaign.js?v=1.1.0"></script>
   <script src="assets/js/journey.js?v=1.0.1"></script>
 </body>
 </html>

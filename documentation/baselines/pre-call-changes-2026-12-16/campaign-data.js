@@ -1,0 +1,88 @@
+/* ==========================================================================
+   HAK Plus — campaign and collection pages (campaign.html?campaign=<slug>). PROTOTYPE content, not client data.
+   In production Marketing sets these fields in the CMS; products come from the product attributes in the ERP.
+   type      occasion | event | campaign (only a campaign has live dates and ends)
+   when      the date on the panel; live: { from, until, forward } only for campaigns
+   tone      lavender | navy | sand | blush; optional line: 'uae'
+   skus      sample selection, in order; tags: adds every product with that use or festival after them
+   pick      the colour a card opens with
+   ========================================================================== */
+(() => {
+  'use strict';
+  const O = 'assets/images/occasions/'; const E = 'assets/images/events/';
+  const campaigns = [
+    { slug: 'uae-national-day', type: 'occasion', name: 'UAE National Day', when: '2 and 3 December', tone: 'sand', line: 'uae',
+      img: `${O}uae-national-day.webp`, w: 750, h: 1000, pos: '50% 72%', card: 'Gifts in the colours of the UAE flag.',
+      title: 'UAE National Day gifts', lead: 'Bottles, bags, caps and lanyards in red, green, white and black, ready for your logo.',
+      head: 'Celebrate in the colours of the flag', text: 'Give every team member something to carry on the day. Choose one colour for the whole company, or mix all four across departments, branches and guests.',
+      cta: ['Ordering for the whole company?', 'Send us your quantities, sizes and delivery date. We will prepare one quotation for everything.'],
+      skus: ['HK91', 'HK0049', 'HK317', 'HK182', 'HK0422', 'HK467', 'HK394', 'HK0516', 'HK183', 'HAK-TS001', 'HAK-TS002', 'HK0052'], pick: { HK91: 'red' }, more: ['new-year', 'ramadan', 'diwali', 'corporate-anniversaries'] },
+    { slug: 'ramadan', type: 'occasion', name: 'Ramadan and Eid', when: 'Dates follow the moon sighting', tone: 'navy',
+      img: `${O}ramadan-and-eid.webp`, w: 750, h: 1000, pos: '50% 62%', card: 'Hampers and gifts for the holy month.',
+      title: 'Ramadan and Eid gifts with meaning', lead: 'Gift sets, drinkware and desk pieces for clients, partners and teams.',
+      head: 'Thoughtful gifts for clients and teams', text: 'Share the spirit of the holy month with gifts people use every day. Start with a ready gift set, or choose single pieces and add your company logo.',
+      cta: ['Gifting for a large team?', 'Tell us how many people you are gifting and when you need the gifts. We will suggest sets and prepare a quotation.'],
+      skus: ['HK534', 'HK474', 'HK533', 'HK0511', 'HK295', 'HK296', 'HK0472', 'HK0107', 'HK0471', 'HK466', 'HK91', 'HK0459'], more: ['uae-national-day', 'diwali', 'womens-day', 'new-year'] },
+    { slug: 'christmas', type: 'occasion', name: 'Christmas', when: '25 December', tone: 'sand', img: `${O}christmas.webp`, w: 750, h: 1000, pos: '50% 60%', card: 'Year-end gifts for clients and teams.',
+      title: 'Christmas gifts for clients and teams', lead: 'Gift sets, drinkware and desk pieces, branded for your company.',
+      head: 'Close the year with a thank you', text: 'Choose a boxed set for key clients and useful everyday pieces for the team. Your logo can be printed or engraved, depending on the product.',
+      cta: ['Planning gifts for the whole team?', 'Send us your list and delivery date, and we will prepare a quotation.'],
+      skus: ['HK296', 'HK0511', 'HK533', 'HK534', 'HK0472', 'HK295', 'HK474', 'HK0447', 'HK494', 'HK0422'], more: ['new-year', 'chinese-new-year', 'ramadan', 'corporate-anniversaries'] },
+    { slug: 'new-year', type: 'occasion', name: 'New Year', when: '1 January', tone: 'navy', img: `${O}new-year.webp`, w: 750, h: 1000, pos: '50% 62%', card: 'Desk essentials to start the year.',
+      title: 'New Year gifts for a fresh start', lead: 'Notebooks, organisers and chargers for the first day back at work.',
+      head: 'Desk essentials to start the year', text: 'A good notebook or a tidy desk is a useful way to begin. Put your company logo on pieces your team will keep within reach all year.',
+      cta: ['Need them on desks in January?', 'Share your quantities and delivery date, and we will prepare a quotation.'],
+      skus: ['HK494', 'HK0107', 'HK0446', 'HK0471', 'HK0472', 'HK466', 'HK0443', 'HK0459', 'HK394', 'HK540', 'HK0447'], more: ['chinese-new-year', 'christmas', 'ramadan', 'corporate-meetings'] },
+    { slug: 'chinese-new-year', type: 'occasion', name: 'Chinese New Year', when: '6 February 2027', tone: 'blush', img: `${O}chinese-new-year.webp`, w: 750, h: 1000, pos: '50% 70%', card: 'Lucky red gifts for the lunar year.',
+      title: 'Chinese New Year gifts', lead: 'Red bottles, bags and cups, with boxed sets for partners.',
+      head: 'Red gifts for the lunar year', text: 'Start with the colour of the season, then add a boxed set for your closest partners. Every piece can carry your company logo.',
+      cta: ['Gifting partners this season?', 'Tell us who you are gifting and how many pieces you need. We will prepare a quotation.'],
+      skus: ['HK91', 'HK0049', 'HK0422', 'HK533', 'HK0472', 'HK0449', 'HK317', 'HK182', 'HK534'], pick: { HK91: 'red' }, more: ['new-year', 'ramadan', 'womens-day', 'christmas'] },
+    { slug: 'womens-day', type: 'occasion', name: 'International Women’s Day', when: '8 March', tone: 'lavender', img: `${O}international-womens-day.webp`, w: 750, h: 1000, pos: '50% 62%', card: 'Gifts to celebrate the women on your team.',
+      title: 'International Women’s Day gifts', lead: 'Mugs, notebooks and gift sets to thank the women on your team.',
+      head: 'A thank you worth keeping', text: 'Choose a gift that will be used long after the day itself. Pair a mug with a notebook, or give a ready set in its own box.',
+      cta: ['Celebrating the whole team?', 'Send us your quantities and delivery date, and we will prepare a quotation.'],
+      skus: ['HK295', 'HK0107', 'HK474', 'HK534', 'HK0446', 'HK296', 'HK0052', 'HK0406', 'HK538'], more: ['mothers-day', 'ramadan', 'new-year', 'corporate-anniversaries'] },
+    { slug: 'mothers-day', type: 'occasion', name: 'Mother’s Day', when: '21 March', tone: 'blush', img: 'assets/images/gifts/1400/premium-gifts.webp', w: 1400, h: 591, pos: '50% 50%', tile: 'assets/images/products/hk295-fysis-mugs.webp', card: 'Thoughtful gifts your team can share at home.',
+      title: 'Mother’s Day gifts', lead: 'Cups, mugs and natural materials your team can take home.',
+      head: 'Gifts to share at home', text: 'Help your team say thank you at home. These pieces are simple, useful and easy to wrap, with your company logo if you want it.',
+      cta: ['Ordering for many families?', 'Tell us how many gifts you need and when. We will prepare a quotation.'],
+      skus: ['HK295', 'HK534', 'HK474', 'HK0047', 'HK0052', 'HK296', 'HK0406', 'HK0107'], more: ['womens-day', 'ramadan', 'new-year', 'christmas'] },
+    { slug: 'diwali', type: 'occasion', name: 'Diwali', when: '29 October 2027', tone: 'sand', img: 'assets/images/gifts/1400/elite-gifts.webp', w: 1400, h: 591, pos: '60% 50%', tile: `${O}diwali.webp`, card: 'Festive gifts for the festival of lights.',
+      title: 'Diwali gifts for teams and partners', lead: 'Boxed gift sets, speakers and drinkware for the festival of lights.',
+      head: 'Festive gifts for everyone you work with', text: 'Boxed sets feel special for clients and partners, while drinkware and tech suit larger teams. Add your logo to keep the gift personal to your company.',
+      cta: ['Gifting teams and partners?', 'Send us your quantities for each group. We will prepare one quotation.'],
+      skus: ['HK534', 'HK474', 'HK533', 'HK0511', 'HK0506', 'HK0447', 'HK296', 'HK0472', 'HK295'], more: ['uae-national-day', 'christmas', 'ramadan', 'new-year'] },
+    { slug: 'year-end', type: 'campaign', name: 'Year-end gifting', live: { from: '2026-11-15', until: '2026-12-31', forward: 'campaign.html?campaign=new-year' }, tone: 'navy', img: 'assets/images/banners/hero-navy-gift-set.webp', w: 1484, h: 1060, pos: '50% 55%', card: 'Thank clients and teams before the year closes.',
+      title: 'Year-end gifts for clients and teams', lead: 'Boxed sets, tech and drinkware to say thank you before the year closes.',
+      head: 'One order for clients and teams', text: 'Choose a boxed set for clients and useful pieces for the team, and brand them all in one go.',
+      cta: ['Short on time?', 'Send us your quantities and delivery date, and our team will tell you what is possible.'],
+      skus: ['HK533', 'HK0511', 'HK296', 'HK494', 'HK0449', 'HK0443', 'HK0472', 'HK534', 'HK474', 'HK0447', 'HK91'], more: ['christmas', 'new-year', 'ramadan', 'corporate-anniversaries'] },
+    { slug: 'exhibitions', type: 'event', name: 'Exhibitions and trade shows', when: 'All year', tone: 'lavender', img: `${E}exhibitions-and-trade-shows.webp`, w: 1200, h: 800, pos: '50% 60%', card: 'Giveaways and kit for your stand.',
+      title: 'Giveaways for a busy stand', lead: 'Bags, lanyards, pens and drinkware that carry your brand beyond the hall.',
+      head: 'Everything your stand team needs', text: 'Small giveaways bring people to your stand. Bags and bottles keep your brand with them for the rest of the day. Add caps and T-shirts so visitors can find your team.',
+      cta: ['Have an exhibition date?', 'Share the date, the hall and your quantities. We will suggest products and prepare a quotation.'],
+      skus: ['HK0052', 'HK182', 'HK394', 'HK91', 'HK0047', 'HK0516', 'HK317', 'HK0422', 'HK183', 'HK0356', 'HK542', 'HK467'], tags: { purpose: ['events'] }, more: ['conferences', 'product-launches', 'corporate-meetings', 'corporate-anniversaries'] },
+    { slug: 'conferences', type: 'event', name: 'Conferences and seminars', when: 'All year', tone: 'sand', img: `${E}conferences-and-seminars.webp`, w: 1200, h: 800, pos: '50% 60%', card: 'Delegate kits, notebooks and lanyards.',
+      title: 'Delegate kits for your next conference', lead: 'Notebooks, pens, lanyards and bags that work from registration to the last session.',
+      head: 'One kit for every delegate', text: 'Hand each guest a bag with a notebook, a pen and a bottle. Add a lanyard in your event colours, and brand every piece with the event or company logo.',
+      cta: ['Have a guest list?', 'Send us the number of delegates and the event date. We will prepare a quotation for the full kit.'],
+      skus: ['HK182', 'HK0107', 'HK394', 'HK0052', 'HK183', 'HK0446', 'HK0471', 'HK91', 'HK0459', 'HK0426', 'HK0432', 'HAK-LY001'], more: ['exhibitions', 'corporate-meetings', 'product-launches', 'corporate-anniversaries'] },
+    { slug: 'corporate-meetings', type: 'event', name: 'Corporate meetings', when: 'All year', tone: 'sand', img: `${E}corporate-meetings.webp`, w: 1200, h: 800, pos: '50% 60%', card: 'Notebooks, pens and desk pieces.',
+      title: 'Branded pieces for the meeting room', lead: 'Notebooks, pens, mugs and desk accessories for a professional setting.',
+      head: 'A table set for good conversation', text: 'Set each place with a notebook, a pen and a mug. Guests can take them along, and your brand goes with them.',
+      cta: ['Setting up a meeting room?', 'Tell us the number of places and your branding. We will prepare a quotation.'],
+      skus: ['HK494', 'HK0459', 'HK295', 'HK0446', 'HK466', 'HK394', 'HK0107', 'HK0443', 'HK0472', 'HK540'], more: ['conferences', 'corporate-anniversaries', 'new-year', 'exhibitions'] },
+    { slug: 'product-launches', type: 'event', name: 'Product launches', when: 'All year', tone: 'navy', img: `${E}product-launches.webp`, w: 1200, h: 800, pos: '50% 60%', card: 'Tech and gift kits for guests and media.',
+      title: 'Launch gifts guests will use', lead: 'Speakers, chargers and gift kits for guests, partners and media.',
+      head: 'Keep the launch in their hands', text: 'Tech pieces stay on the desk long after the event. Add your launch artwork, then box them as a kit for guests and media.',
+      cta: ['Planning a launch?', 'Share your launch date, guest numbers and artwork. We will prepare a quotation.'],
+      skus: ['HK0506', 'HK0447', 'HK0449', 'HK0511', 'HK0406', 'HK0443', 'HK538', 'HK533', 'HK542', 'HK540'], more: ['exhibitions', 'conferences', 'corporate-anniversaries', 'corporate-meetings'] },
+    { slug: 'corporate-anniversaries', type: 'event', name: 'Corporate anniversaries', when: 'All year', tone: 'sand', img: `${E}corporate-anniversaries.webp`, w: 1200, h: 800, pos: '50% 60%', card: 'Keepsakes for teams, clients and partners.',
+      title: 'Keepsakes for your company anniversary', lead: 'Gift sets, engraved pens and boxed pieces for teams, clients and partners.',
+      head: 'Mark the milestone together', text: 'Choose one keepsake for everyone, or a different gift for teams, clients and partners. Your anniversary logo can be added to every piece.',
+      cta: ['Celebrating a milestone?', 'Tell us who you are gifting and how many pieces you need. We will prepare a quotation.'],
+      skus: ['HK533', 'HK0511', 'HK0459', 'HK0472', 'HK534', 'HK494', 'HK474', 'HK296', 'HK0447'], more: ['corporate-meetings', 'conferences', 'product-launches', 'exhibitions'] },
+  ];
+  window.HK_CAMPAIGNS = { campaigns, pageSize: 24 };
+})();

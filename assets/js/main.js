@@ -927,22 +927,29 @@
   // D-502 (BRD 11.0 P-WEB-01): HAK can hide a product's price from guests. Prototype control hk-proto-prices = login.
   const pricesHidden = () => { try { return sessionStorage.getItem('hk-proto-prices') === 'login' && ['', 'guest', 'expired'].includes(sessionStorage.getItem('hk-proto-account') || ''); } catch (e) { return false; } };
   const loginPriceHTML = () => `<p class="hk-price hk-price--request hk-price--login"><a class="hk-link" href="login.html?next=${encodeURIComponent(`${location.pathname.split('/').pop() || 'index.html'}${location.search}`)}">Sign in to see the price</a></p>`;
+  /* D-553: Reseller and Corporate customers see prices excluding VAT (catalogue prices include it) */
+  const exVat = () => (window.HK && HK.commerce ? !HK.commerce.vatIncl() : (() => { try { return ['b2b', 'reseller', 'pending', 'pending-reseller'].includes(sessionStorage.getItem('hk-proto-account') || ''); } catch (e) { return false; } })());
+  const netOf = (v) => (v == null || !exVat() ? v : Math.round((v / 1.05) * 100) / 100);
   function priceHTML(pr) {
     if (pricesHidden()) return loginPriceHTML();
-    const p = pr || { type: 'request' };
+    const p0 = pr || { type: 'request' };
+    const p = { ...p0, value: netOf(p0.value), was: netOf(p0.was), note: [p0.note, exVat() && p0.value != null && p0.type !== 'configure' ? 'excl. VAT' : ''].filter(Boolean).join(' · ') };
     if (p.type === 'request' || p.value == null && p.type !== 'configure') return '<p class="hk-price hk-price--request"><span class="hk-price__now">Price on request</span></p>';
     if (p.type === 'configure') return '<p class="hk-price hk-price--request"><span class="hk-price__now">Configure for price</span></p>';
     const from = p.type === 'from' || p.type === 'tiered' ? '<span class="hk-price__from">From</span> ' : '';
     const was = p.type === 'promo' && p.was ? ` <s class="hk-price__was"><span class="sr-only">Was </span>${aed(p.was)}</s>` : '';
     const unit = p.unit ? ` <span class="hk-price__unit">${escapeHTML(p.unit)}</span>` : '';
-    const note = p.note ? `<span class="hk-price__note">${escapeHTML(p.note)}</span>` : '';
+    const noteText = [p.low != null && p.low < p.value ? `As low as ${aed(p.low)}` : '', p.note ? escapeHTML(p.note) : ''].filter(Boolean).join(' · ');
+    const note = noteText ? `<span class="hk-price__note">${noteText}</span>` : '';
     return `<p class="hk-price hk-price--${p.type || 'fixed'}">${from}<span class="hk-price__now">${p.type === 'promo' ? '<span class="sr-only">Now </span>' : ''}${aed(p.value)}</span>${was}${unit}${note}</p>`;
   }
 
   /* Stock: one semantic set. s: key or { key, detail } — detail names the variant ("Black: …") when known */
   const STOCK = { in: ['in', 'In stock'], low: ['low', 'Limited stock'], mto: ['mto', 'Made to order'], quote: ['sourced', 'Sourced to order'], sourced: ['sourced', 'Sourced to order'], out: ['out', 'Out of stock'] };
   function stockHTML(s) {
-    const o = typeof s === 'object' && s ? s : { key: s };
+    let o = typeof s === 'object' && s ? s : { key: s };
+    // D-552: guests see only In stock or Out of stock for stocked products
+    if (o.key === 'low' && !signedIn()) o = { ...o, key: 'in' };
     const [cls, txt] = STOCK[o.key] || STOCK.in;
     // "to order" is dropped when the price row is too narrow (CSS container query), so the label stays beside the price
     // v2.59.0: the text is one flex item, so the dot gap no longer doubles the spaces inside it
@@ -1001,11 +1008,63 @@
     });
   });
   const CARD_SWATCH_MAX = { compact: 4, standard: 5, expanded: 6 };
+  // D-552: "as low as" is the best quantity-band price, where the product has bands
+  const withLow = (p) => {
+    const cm = window.HK.commerce;
+    if (!cm || !p.sku || !p.price || p.price.value == null) return p.price;
+    const low = cm.lowest({ ...cm.record(p.sku), sku: p.sku, price: p.price.value });
+    return low == null ? p.price : { ...p.price, low };
+  };
+  /* D-558 (user, 17 Dec 2026): card laid out like the client's reference (design system, Option 4). Code with the product
+     type · name on two lines · colours · price row (old price struck through, or the best band price) · price note with the
+     saving · minimum and availability under a rule · full-width action. Product type, minimum and lead time come from the
+     catalogue (catalogue.js enrich(); PROTOTYPE values there) and, for detailed products, the customer type's minimum (D-553).
+     D-559 (user, 17 Dec): a Ready Stock card always shows type, minimum and availability; the minimum is the product page's
+     (product-data.js through HK.commerce.minQty), "Min. 1 pc" where the product has none. Sample Kit cards stay exempt.
+     D-562 (user, 17 Dec): the D-560 label/value pair is withdrawn; back to the D-559 layout, with the product type
+     in a soft tinted pill on the code row (.hk-shop-card__type--ready / --set / --sourced / --made). */
+  const PTYPE = { ready: 'Ready Stock', sourced: 'Sourced to Order', made: 'Made to Order', set: 'Gift Set' };
+  function cardFacts(p) {
+    const cm = window.HK && window.HK.commerce;
+    // The catalogue fills in product type, minimum and lead time in enrich(); the listing and campaign pages run it before
+    // their cards, other pages get it here once (running it twice would change the listing's filter values)
+    const C = window.HK_CATALOGUE; const cat = C && C.products && p.sku ? C.products.find((x) => x.sku === p.sku) : null;
+    if (cat && !cat.ptype && C.enrich && !C.cardEnriched) { C.cardEnriched = true; C.enrich(); }
+    const rec = (cm && p.sku && cm.record(p.sku)) || cat || {};
+    const key = (p.stock && typeof p.stock === 'object' ? p.stock.key : p.stock) || 'in';
+    const ptype = p.ptype || rec.ptype || (rec.cat === 'gift-sets' ? 'set' : key === 'mto' ? 'made' : ['sourced', 'quote'].includes(key) ? 'sourced' : 'ready');
+    const min = p.min != null ? p.min : rec.moq && typeof rec.moq === 'object' && cm && cm.minQty ? cm.minQty(rec) : rec.minQty;
+    const days = p.leadDays != null ? p.leadDays : rec.leadDays;
+    return { type: PTYPE[ptype] || '', key: PTYPE[ptype] ? ptype : '', min: Number(min) || 0, days, ready: ptype === 'ready' };
+  }
+  function cardPriceHTML(pr, sample) {
+    if (pricesHidden()) return loginPriceHTML();
+    const p0 = pr || { type: 'request' };
+    const value = netOf(p0.value); const was = netOf(p0.was);
+    if (p0.type === 'configure') return '<p class="hk-price hk-price--request"><span class="hk-price__now">Configure for price</span></p>';
+    if (p0.type === 'request' || value == null) return '<p class="hk-price hk-price--request"><span class="hk-price__from">Price</span> <span class="hk-price__now">On request</span></p>';
+    const promo = p0.type === 'promo' && was > value;
+    const from = p0.type === 'from' || p0.type === 'tiered' ? '<span class="hk-price__from">From</span> ' : '';
+    const second = promo ? ` <s class="hk-price__was"><span class="sr-only">Was </span>${aed(was)}</s>`
+      : p0.low != null && p0.low < value ? ` <span class="hk-price__low">As low as <b>${aed(p0.low)}</b></span>` : '';
+    const unit = p0.unit ? ` <span class="hk-price__unit">${escapeHTML(p0.unit)}</span>` : '';
+    const save = promo ? Math.floor(((was - value) / was) * 100) : 0;
+    const text = [sample ? '' : exVat() ? 'Excl. printing and VAT' : 'Incl. VAT, excl. printing', p0.note ? escapeHTML(p0.note) : ''].filter(Boolean).join(' · ');
+    const note = text || save ? `<p class="hk-shop-card__note">${text ? `<span>${text}</span>` : ''}${save ? `<span class="hk-shop-card__save">Save ${save}%</span>` : ''}</p>` : '';
+    return `<p class="hk-price hk-price--${p0.type || 'fixed'}">${from}<span class="hk-price__now">${promo ? '<span class="sr-only">Now </span>' : ''}${aed(value)}</span>${second}${unit}</p>${note}`;
+  }
+  function cardStockHTML(s, days) {
+    let o = s && typeof s === 'object' ? s : { key: s || 'in' };
+    if (o.key === 'low' && !signedIn()) o = { ...o, key: 'in' }; // D-552: guests see In stock or Out of stock only
+    const [cls, txt] = STOCK[o.key] || STOCK.in;
+    const label = (cls === 'mto' || cls === 'sourced') && days ? `About ${days} days` : txt;
+    return `<span class="hk-stock hk-stock--${cls}"><span class="hk-stock__text">${o.detail ? `<span class="hk-stock__variant">${escapeHTML(o.detail)}:</span> ` : ''}${label}</span></span>`;
+  }
   function productCard(p, o = {}) {
     const v = o.variant || 'standard';
     const id = o.id || `pc-${String(p.sku).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     const name = escapeHTML(p.name);
-    const showSpecs = v !== 'compact' && p.specs;
+    const f = cardFacts(p); const sample = !!(p.action && p.action.kind === 'sample'); // D-558: no material line on the card
     const sw = p.colours && p.colours.length > 1
       ? `<div class="hk-shop-card__swatches">${swatchesHTML(p.colours, { size: 'sm', label: `Colour for ${p.name}`, selected: p.selected, max: o.swatchMax || CARD_SWATCH_MAX[v], attrs: o.swatchAttrs })}</div>` : '';
     const wish = o.wishlist === false ? '' : `<button type="button" class="hk-shop-card__action" data-hk-wishlist data-name="${name}" aria-pressed="${!!(o.wishlist && o.wishlist.pressed)}" aria-label="Save ${name} to wishlist"${o.wishlist && o.wishlist.attrs ? ` ${o.wishlist.attrs}` : ''}>${icon('favorite')}</button>`;
@@ -1024,11 +1083,11 @@
         ${wish || cmp || qv ? `<div class="hk-shop-card__actions">${qv}${wish}${cmp}</div>` : ''}
       </div>
       <div class="hk-shop-card__body">
-        ${p.sku ? `<p class="hk-shop-card__code"><span class="sr-only">Product code </span>${escapeHTML(p.sku)}${p.brand ? ` <span class="hk-shop-card__brand">· ${escapeHTML(p.brand)}</span>` : ''}</p>` : ''}
+        ${p.sku ? `<p class="hk-shop-card__code"><span class="hk-shop-card__sku"><span class="sr-only">Product code </span>${escapeHTML(p.sku)}${p.brand ? ` <span class="hk-shop-card__brand">· ${escapeHTML(p.brand)}</span>` : ''}</span>${f.type ? `<span class="hk-shop-card__type hk-shop-card__type--${f.key}"><span class="sr-only">, </span>${f.type}</span>` : ''}</p>` : ''}
         <h3 class="hk-shop-card__name" id="${id}"><a href="${p.href || '#'}"${o.nameAttrs ? ` ${o.nameAttrs}` : ''}>${name}</a></h3>
-        ${showSpecs ? `<p class="hk-shop-card__specs">${escapeHTML(p.specs)}</p>` : ''}
         ${sw}
-        <div class="hk-shop-card__row">${priceHTML(p.price)}${stockHTML(p.stock)}</div>
+        <div class="hk-shop-card__buy">${cardPriceHTML(withLow(p), sample)}</div>
+        <div class="hk-shop-card__facts">${(f.min > 1 || f.ready) && !sample ? `<p class="hk-shop-card__min">${icon('package_2')}Min. ${Math.max(f.min, 1).toLocaleString('en-US')} ${f.min > 1 ? 'pcs' : 'pc'}</p>` : ''}${cardStockHTML(p.stock, f.days)}</div>
         <div class="hk-shop-card__cta-wrap"${o.ctaAttrs ? ` ${o.ctaAttrs}` : ''}>${actionHTML(cardAction(p), p.actionName || p.name)}</div>
       </div>
     </li>`;
@@ -1076,9 +1135,98 @@
     </div>`;
   }
 
+  /* ---------------------------------------------------------------------
+     D-556 sticky phone bar: below 768 px the product page and the cart keep the page's figure and main action at
+     the bottom of the screen. Tablet and desktop never get it. HK.phoneBar({ name, mode, watch, action, figure, observe }):
+       name     the bar's accessible name ("Your estimate", "Your request", "Order summary")
+       mode     'past': shown once watch() has scrolled above the screen (product pages, D-556);
+                'offscreen': shown while watch() is off screen, above or below (cart)
+       watch    () => the element whose position decides (the page's own actions); defaults to action()
+       action   () => the page's main control, read at every use because pages re-render their actions. The bar's
+                control copies its icon, label and disabled state; clicking it clicks that control, so validation,
+                scrolling to an error and popups stay the page's own.
+       figure   () => { label, value, muted, proto } or { html, ready } read from the page; the bar never works out
+                a price, a total or stock (D-265)
+       observe  the element whose changes repaint the bar (the page's summary)
+     No bar while the main control is hidden (an empty cart, a product that can't be ordered), while a text field
+     has focus (the phone keyboard), while the cookie bar is open, or (CSS) while a dialog or drawer is open.
+     --------------------------------------------------------------------- */
+  const PHONE_BAR_MQ = '(max-width: 767.98px)';
+  const TYPING = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="color"]):not([type="file"]), textarea, [contenteditable="true"]';
+  function phoneBar(o) {
+    const mq = window.matchMedia(PHONE_BAR_MQ);
+    const body = document.body; const rootStyle = document.documentElement.style;
+    const bar = document.createElement('div');
+    bar.className = 'hk-phonebar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', o.name); bar.hidden = true;
+    bar.innerHTML = '<p class="hk-phonebar__figure"></p>';
+    body.appendChild(bar);
+    const fig = bar.firstElementChild; let ctl = null; let last = '';
+    const watchEl = () => (o.watch ? o.watch() : o.action());
+    const shown = (el) => !!el && el.getClientRects().length > 0;
+    // The bar's control mirrors the page's: a link stays a link (the cart's checkout), a button stays a button
+    const paint = () => {
+      const main = o.action(); if (!main) return;
+      const f = (o.figure && o.figure()) || {};
+      const ic = main.querySelector('.material-symbols-rounded');
+      const text = Array.from(main.childNodes).filter((n) => n !== ic && !(n.classList && n.classList.contains('sr-only'))).map((n) => n.textContent).join('').trim();
+      const tag = main.tagName === 'A' ? 'a' : 'button';
+      const accent = main.classList.contains('hk-btn--accent');
+      const off = main.disabled || main.getAttribute('aria-disabled') === 'true';
+      const key = JSON.stringify([f, ic && ic.textContent, text, tag, accent, off, main.getAttribute('href')]);
+      if (key === last) return; last = key;
+      fig.innerHTML = f.html != null ? `<span class="hk-phonebar__status${f.ready ? ' is-ready' : ''}">${f.html}</span>`
+        : `<span class="hk-phonebar__label">${escapeHTML(f.label || '')}</span><span class="hk-phonebar__value${f.muted ? ' is-muted' : ''}"${f.proto ? ' data-proto' : ''}>${escapeHTML(f.value || '')}</span>`;
+      fig.hidden = f.html == null && !f.label && !f.value;
+      if (!ctl || ctl.tagName.toLowerCase() !== tag) {
+        const next = document.createElement(tag);
+        if (tag === 'button') next.type = 'button';
+        if (ctl) ctl.replaceWith(next); else bar.appendChild(next);
+        ctl = next;
+      }
+      ctl.className = `hk-btn hk-btn--lg hk-phonebar__go${accent ? ' hk-btn--accent' : ''}`;
+      ctl.innerHTML = `${ic ? `<span class="material-symbols-rounded" aria-hidden="true">${escapeHTML(ic.textContent)}</span>` : ''}<span>${escapeHTML(text)}</span>`;
+      if (tag === 'a') ctl.setAttribute('href', main.getAttribute('href') || '#');
+      if (tag === 'button') ctl.disabled = !!main.disabled;
+      if (main.getAttribute('aria-disabled') === 'true') ctl.setAttribute('aria-disabled', 'true'); else ctl.removeAttribute('aria-disabled');
+    };
+    const headerBottom = () => { const h = $('.hk-header'); return h ? Math.max(0, h.getBoundingClientRect().bottom) : 0; };
+    const typing = () => { const a = document.activeElement; return !!a && !bar.contains(a) && a.matches(TYPING); };
+    const want = () => {
+      if (!mq.matches || body.classList.contains('has-cookie-bar') || typing()) return false;
+      const main = o.action(); const w = watchEl();
+      if (!shown(main) || !shown(w)) return false;
+      const r = w.getBoundingClientRect(); const top = headerBottom();
+      return o.mode === 'offscreen' ? r.bottom <= top || r.top >= innerHeight : r.bottom <= top;
+    };
+    const measure = () => { if (!bar.hidden && bar.offsetHeight) rootStyle.setProperty('--hk-phonebar-h', `${bar.offsetHeight}px`); };
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      body.classList.toggle('hk-phonebar-page', mq.matches);
+      const on = want();
+      if (on) paint();
+      if (bar.hidden === on) { bar.hidden = !on; body.classList.toggle('has-phonebar', on); measure(); }
+    };
+    const soon = () => { if (!raf) raf = requestAnimationFrame(update); };
+    bar.addEventListener('click', (e) => {
+      if (!ctl || !ctl.contains(e.target)) return;
+      const main = o.action(); if (!main) return;
+      e.preventDefault(); main.click();
+    });
+    window.addEventListener('scroll', soon, { passive: true });
+    window.addEventListener('resize', soon);
+    if (mq.addEventListener) mq.addEventListener('change', soon);
+    document.addEventListener('focusin', soon); document.addEventListener('focusout', soon);
+    new MutationObserver(soon).observe(body, { attributes: true, attributeFilter: ['class'] });
+    if (o.observe) new MutationObserver(() => { last = ''; soon(); }).observe(o.observe, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'class'] });
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(bar);
+    update();
+    return { update: () => { last = ''; soon(); }, el: bar };
+  }
+
   window.HK = Object.assign(window.HK || {}, { init, toast, openDialog, closeDialog, setLoading, setDisclosure, store, escapeHTML,
     colours: COLOURS, colourOf, swatchesHTML, swatchDot, attrsHTML, badgesHTML, attrTagsHTML, priceHTML, stockHTML, actionHTML, productCard, aed,
-    giftmates: GIFTMATES, giftmateHTML, assistHTML, waHref, checkFields, pricesHidden, loginPriceHTML,
+    giftmates: GIFTMATES, giftmateHTML, assistHTML, waHref, checkFields, pricesHidden, loginPriceHTML, phoneBar,
     wishlist: savedList('hk-plp-wishlist'), compare: savedList('hk-plp-compare') });
   // WhatsApp button (D-280): one click still opens WhatsApp; hover/focus shows who answers (Mrs Giftmate, the HAK Plus team)
   const labelWhatsApp = () => document.querySelectorAll('.hk-whatsapp').forEach((a) => {

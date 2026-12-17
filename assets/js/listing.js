@@ -900,6 +900,9 @@
     el.grid.hidden = false;
     el.grid.setAttribute('aria-busy', 'true');
     el.grid.classList.toggle('hk-plp-grid--list', state.view === 'list');
+    // D-553 (call 15 Dec 2026): option for review, 3 larger cards per row (?cards=3 or the prototype control)
+    try { if (new URLSearchParams(location.search).get('cards') === '3') sessionStorage.setItem('hk-proto-cards', '3'); el.grid.classList.toggle('hk-plp-grid--3', sessionStorage.getItem('hk-proto-cards') === '3'); } catch (e) { /* storage unavailable */ }
+    if (window.HK && HK.commerce && HK.commerce.protoPanel) HK.commerce.protoPanel(); // account, figures and the card option
     el.grid.innerHTML = skeleton(8);
     el.empty.hidden = true; el.error.hidden = true; el.pages.hidden = true;
     el.count.textContent = 'Loading products…';

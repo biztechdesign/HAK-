@@ -321,5 +321,8 @@
     if (PROTO_SETS[p.sku]) Object.assign(p, PROTO_SETS[p.sku], kit ? { items: kit.components.length } : {});
   });
 
-  window.HK_CATALOGUE = { colours, categories, all, moreText, labels, products, occasions, enrich, imagePath: 'assets/images/products/', pageSize: 24, demoPrices: true };
+  // D-552: lead time of a sourced product (PROTOTYPE values above), shown on its product page
+  const sourcedLead = (sku) => (PROTO_SOURCED[sku] ? PROTO_SOURCED[sku][3] : null);
+
+  window.HK_CATALOGUE = { colours, categories, all, moreText, labels, products, occasions, enrich, sourcedLead, imagePath: 'assets/images/products/', pageSize: 24, demoPrices: true };
 })();

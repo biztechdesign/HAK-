@@ -117,7 +117,7 @@
       prices: { public: 32 },
       // Product-level packaging (D-390): standard is included; the others are quoted (cart.js uses the same list)
       packaging: ['standard', 'gift-wrap', 'special'],
-      moq: { unbranded: 1, branded: 25, src: 'proto' },
+      moq: { unbranded: 25, branded: 25, src: 'proto' },
       branding: {
         optional: true,
         // Positions per method (PROTOTYPE): 360° UV wraps the bottle, so it has one position only
@@ -162,7 +162,7 @@
       allow: { cart: true, quote: true },
       prices: { public: 18 },
       packaging: ['standard', 'gift-wrap'],
-      moq: { unbranded: 1, branded: 25, src: 'proto' },
+      moq: { unbranded: 25, branded: 25, src: 'proto' },
       branding: {
         optional: true,
         areas: [
@@ -205,7 +205,7 @@
         ],
         src: 'proto',
       },
-      moq: { unbranded: 1, branded: 25, src: 'proto' },
+      moq: { unbranded: 25, branded: 25, src: 'proto' }, // D-553: one minimum
       specs: [['SKU', 'HK474'], ['Items in the set', 'A5 cork notebook, metal ball pen', 'proto'], ['Branding methods', 'Laser engraving, UV printing', 'proto']],
       sources: { photo: 'site', price: 'proto (catalogue prototype price)', items: 'proto', positions: 'proto', stock: 'proto', moq: 'proto' },
     },

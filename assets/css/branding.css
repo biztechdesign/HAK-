@@ -248,14 +248,17 @@
   .hk-bwd { inline-size: 100vw; max-inline-size: 100vw; block-size: 100dvh; margin: 0; border-radius: 0; }
   .hk-bwd__media { inline-size: 2.75rem; block-size: 2.75rem; }
   .hk-bwd__title { font-size: var(--hk-text-body-lg, 1.125rem); }
-  .hk-bwd__acts { inline-size: 100%; margin: 0; }
-  .hk-bwd__acts > .hk-btn { flex: 1 1 0; min-inline-size: 0; padding-inline: var(--hk-space-3); }
-  .hk-bwd__acts > .hk-btn--ghost { flex: 0 0 auto; }
+  /* D-554: the bottom row matches the checkout bar (icon-only Back beside the main action); with two actions the secondary one runs full width above that row, so no label is cut */
+  .hk-bwd__acts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--hk-space-2) var(--hk-space-3); inline-size: 100%; margin: 0; }
+  .hk-bwd__acts > .hk-btn { min-inline-size: 0; padding-inline: var(--hk-space-3); }
+  .hk-bwd__acts > .hk-btn:only-child { grid-column: 1 / -1; }
+  .hk-bwd__acts > .hk-btn--ghost { min-inline-size: var(--hk-touch-target); padding-inline: var(--hk-space-2); }
+  .hk-bwd__acts > .hk-btn--ghost > span:not(.material-symbols-rounded) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hk-bwd__acts > .hk-btn--ghost:nth-last-child(3) { grid-area: 2 / 1; }
+  .hk-bwd__acts > .hk-btn--ghost:nth-last-child(3) + .hk-btn { grid-area: 1 / 1 / 2 / -1; }
+  .hk-bwd__acts > .hk-btn--ghost:nth-last-child(3) + .hk-btn + .hk-btn { grid-area: 2 / 2; }
   .hk-bwd__extra { padding: var(--hk-space-4); }
 }
-@media (max-width: 379px) { .hk-bwd__acts > .hk-btn--ghost > span:not(.material-symbols-rounded) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
-/* D-488: at 320 px two labelled actions beside Back need the room their icons take */
-@media (max-width: 379px) { .hk-bwd__acts > .hk-btn:not(.hk-btn--ghost) > .material-symbols-rounded { display: none; } .hk-bwd__acts > .hk-btn:not(.hk-btn--ghost) { padding-inline: var(--hk-space-2); } }
 .hk-bwd__acts .hk-btn .material-symbols-rounded { color: inherit; } /* a dialog-level icon colour made them invisible on primary buttons */
 /* Narrow print-area panel: the switch moves under the area name instead of squeezing it */
 .hk-bwd__aname .hk-areas__price { white-space: nowrap; }

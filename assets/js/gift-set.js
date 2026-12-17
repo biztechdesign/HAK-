@@ -150,11 +150,11 @@
   /* Shared bits ---------------------------------------------------------------- */
   const issuesFor = (c, stages) => ev.issues.filter((i) => i.comp === c.id && stages.includes(i.stage));
   const issueBox = (list, id) => (list.length ? `<div class="hk-alert hk-alert--${list.some((i) => i.level === 'error') ? 'warning' : 'neutral'} hk-gs-issues" id="${id}" role="status">${icon('info')}<div class="hk-alert__body"><ul class="hk-gs-issues__list">${list.map((i) => `<li>${esc(i.msg)}</li>`).join('')}</ul></div></div>` : '');
-  const availText = () => (ev.out ? 'This gift set is out of stock. You can request a quote.' : `Up to ${G.units(ev.maxSets)} can be assembled now${ev.limiting ? ` (the ${ev.limiting.name} sets the limit)` : ''}.`);
+  const availText = () => (ev.out ? 'This gift set is out of stock. You can request a quote.' : !G.seesQty() ? '' : `Up to ${G.units(ev.maxSets)} can be assembled now${ev.limiting ? ` (the ${ev.limiting.name} sets the limit)` : ''}.`);
   const moqNote = () => {
     const m = S.moq.branded;
-    if (!(ev.brandedCount > 0 && cfg.qty < m)) return '';
-    return `<p class="hk-opt-group__note hk-opt-group__note--warning hk-gs-moq" role="status">${icon('info')}<span>Branded gift sets start at ${G.units(m)}. Your order has ${G.units(cfg.qty)}. <button type="button" class="hk-btn--link" data-gs-setqty="${m}">Set to ${G.units(m)}</button></span></p>`;
+    if (!(cfg.qty < m)) return '';
+    return `<p class="hk-opt-group__note hk-opt-group__note--warning hk-gs-moq" role="status">${icon('info')}<span>Gift sets start at ${G.units(m)}. Your order has ${G.units(cfg.qty)}. <button type="button" class="hk-btn--link" data-gs-setqty="${m}">Set to ${G.units(m)}</button></span></p>`;
   };
 
   /* Customise: the active product ---------------------------------------------- */
@@ -177,7 +177,7 @@
     const split = c.multi ? `<label class="hk-check hk-gs-split__toggle"><input type="checkbox" data-gs-split="${c.id}"${st.split ? ' checked' : ''}><span>Split the pieces across colours</span></label>` : '';
     const rows = st.split ? `<fieldset class="hk-gs-split"><legend class="sr-only">Pieces per colour for the ${esc(c.name.toLowerCase())}</legend>${c.variants.map((v) => {
       const avail = G.stockOf(c, v);
-      return `<div class="hk-gs-split__row"><span class="hk-gs-split__col">${HK.swatchDot(v)}${esc(G.colourLabel(v))}</span><label class="sr-only" for="gs-split-${c.id}-${v}">${esc(G.colourLabel(v))} pieces</label><input class="hk-input hk-input--sm hk-gs-split__qty" id="gs-split-${c.id}-${v}" type="number" inputmode="numeric" min="0" step="1" value="${st.split[v] || 0}" data-gs-split-qty="${c.id}" data-colour="${v}"${avail ? '' : ' disabled'}><span class="hk-gs-split__avail">${avail ? `${num(avail)} available` : 'Out of stock'}</span></div>`;
+      return `<div class="hk-gs-split__row"><span class="hk-gs-split__col">${HK.swatchDot(v)}${esc(G.colourLabel(v))}</span><label class="sr-only" for="gs-split-${c.id}-${v}">${esc(G.colourLabel(v))} pieces</label><input class="hk-input hk-input--sm hk-gs-split__qty" id="gs-split-${c.id}-${v}" type="number" inputmode="numeric" min="0" step="1" value="${st.split[v] || 0}" data-gs-split-qty="${c.id}" data-colour="${v}"${avail ? '' : ' disabled'}><span class="hk-gs-split__avail">${avail ? (G.seesQty() ? `${num(avail)} available` : 'In stock') : 'Out of stock'}</span></div>`;
     }).join('')}<p class="hk-gs-split__sum" data-gs-split-sum="${c.id}">${splitSum(c)}</p></fieldset>` : '';
     const iss = issuesFor(c, ['set']);
     return `<section class="hk-gs-sec" aria-labelledby="gs-sec-colour">

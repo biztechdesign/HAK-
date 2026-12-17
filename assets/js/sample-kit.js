@@ -75,7 +75,6 @@
     if (RULES.maxScope === 'product') limits.push(o.max - productUnits);
     if (o.variantMax) limits.push(o.variantMax - qtyOf(variant));
     if (RULES.kitMax) limits.push(RULES.kitMax - kitUnits);
-    if (RULES.orderMax) limits.push(RULES.orderMax - kitUnits - cartSamples().reduce((s, l) => s + Number(l.qty), 0));
     return Math.max(0, Math.min(...limits));
   }
   const per = (o) => (o.sizes.length ? 'option' : 'colour');
@@ -462,17 +461,18 @@
         <dl class="hk-sk-sum__total">
           ${disc > 0.004 ? `<div class="hk-sk-sum__row"><dt>Samples at list price</dt><dd>${aed(listSubtotal())}</dd></div><div class="hk-sk-sum__row"><dt>Sample discount</dt><dd>−${aed(disc)}</dd></div>` : ''}
           <div class="hk-cost__total"><dt>Samples subtotal<small>${plural(n, 'sample', 'samples')}${tax}</small></dt><dd>${aed(subtotal())}</dd></div>
-          <div class="hk-sk-sum__row"><dt>Delivery</dt><dd>${PRICING.delivery == null ? 'Calculated at checkout' : aed(PRICING.delivery)}</dd></div>
+          <div class="hk-sk-sum__row"><dt>Delivery</dt><dd>${PRICING.delivery != null ? aed(PRICING.delivery) : RULES.payment ? 'Calculated at checkout' : 'Confirmed by our team'}</dd></div>
         </dl>
-        <p class="hk-order-sum__note">If you request samples instead, final pricing and delivery will be confirmed by our sales team.</p>
+        <p class="hk-order-sum__note">${RULES.payment ? 'You pay for your samples at checkout.' : 'Our sales team confirms the final pricing and delivery after your request.'}</p>
         ${actionsHTML(false)}
       </div>`;
   }
   function actionsHTML(empty) {
     const dis = empty ? ' aria-disabled="true"' : '';
     return `<div class="hk-sk-actions">
-      <button type="button" class="hk-btn hk-btn--accent hk-btn--lg hk-btn--block" data-sk-cart${dis}>${icon('add_shopping_cart')}<span>Add samples to cart</span></button>
-      <button type="button" class="hk-btn hk-btn--secondary hk-btn--block" data-sk-request aria-haspopup="dialog"${dis}>${icon('send')}<span>Request samples</span></button>
+      ${RULES.payment // D-553: "Sample kit payment allowed" on: checkout and payment; off: the request
+        ? `<button type="button" class="hk-btn hk-btn--accent hk-btn--lg hk-btn--block" data-sk-cart${dis}>${icon('add_shopping_cart')}<span>Add samples to cart</span></button>`
+        : `<button type="button" class="hk-btn hk-btn--accent hk-btn--lg hk-btn--block" data-sk-request aria-haspopup="dialog"${dis}>${icon('send')}<span>Request samples</span></button>`}
       <p class="hk-field-msg hk-field-msg--error" data-sk-act-err role="alert" hidden></p>
       ${empty ? '' : `<p class="hk-sk-assist"><a class="hk-link--editorial" href="${esc(HK.waHref('Hello HAK Plus, I need help choosing product samples.'))}" target="_blank" rel="noopener">Need help choosing samples?<span class="sr-only"> Chat with our sales team on WhatsApp (opens in a new tab)</span>${icon('arrow_forward', 'icon-dir')}</a></p>`}
     </div>`;
@@ -577,16 +577,14 @@
     // Mixed carts (§5.2, §17.4): when HAK does not allow samples with other products, nothing is removed from either
     if (!RULES.mixedCart && cartRegular().length) {
       stop();
-      notice = { type: 'warning', title: 'Samples can’t be ordered with other products', lines: [`Your cart has ${plural(cartRegular().length, 'other product', 'other products')}. Check them out first, or send a sample request instead. Nothing has been removed.`], actions: '<a class="hk-btn hk-btn--secondary hk-btn--sm" href="cart.html">Go to cart</a><button type="button" class="hk-btn hk-btn--secondary hk-btn--sm" data-sk-request>Request samples</button>' };
+      notice = { type: 'warning', title: 'Samples can’t be ordered with other products', lines: [`Your cart has ${plural(cartRegular().length, 'other product', 'other products')}. Check them out first, then add your samples. Nothing has been removed.`], actions: '<a class="hk-btn hk-btn--secondary hk-btn--sm" href="cart.html">Go to cart</a>' };
       renderSummaries(); focusNotice(); return;
     }
     // Samples already in the cart count towards each product's maximum (and towards an order maximum when set)
     const over = [...new Set(kit.map((k) => k.sku))].filter((sku) => RULES.maxScope === 'product' && units(sku) + cartSampleUnits(sku) > optOf(sku).max);
-    const orderOver = RULES.orderMax && totalUnits() + cartSamples().reduce((s, l) => s + Number(l.qty), 0) > RULES.orderMax;
-    if (over.length || orderOver) {
+    if (over.length) {
       stop('Some quantities are more than you can add. Adjust them and try again.');
       issues = over.map((sku) => { const inCart = cartSampleUnits(sku); const r = Math.max(0, optOf(sku).max - inCart); return `${optOf(sku).name}: you already have ${inCart} in your cart. ${r ? `You can add ${r} more.` : 'The maximum is reached.'}`; });
-      if (orderOver) issues.push(`An order can include up to ${RULES.orderMax} samples, including samples already in your cart.`);
       renderSummaries(); return;
     }
     const lines = linesOut(kit);
@@ -700,6 +698,7 @@
     const payload = {
       source: 'website / sample kit', kind: 'enquiry', sampleKit: true, customerId: a.customerId, companyId: a.companyId || null, accountType: a.type,
       contact: { name: fd.get('name'), company: fd.get('company'), email: fd.get('email'), phone: fd.get('phone') },
+      consent: { newsletter: !!fd.get('consentNewsletter'), email: !!fd.get('consentEmail'), whatsapp: !!fd.get('consentWhatsapp') }, // D-553: optional, unticked
       lines: linesOut(kit), subtotal: subtotal(), currency: PRICING.currency, taxIncluded: PRICING.taxIncluded,
     };
     payload.idempotencyKey = idemKey(payload);
@@ -801,7 +800,7 @@
     setRadios('proto-scope', RULES.maxScope);
     setRadios('proto-cart', raw.get('hk-proto-sk-cart', ''));
     $('#proto-change').value = raw.get('hk-proto-change', '');
-    const checks = { 'proto-fail': ['hk-proto-req-fail', '1'], 'proto-missing': ['hk-proto-missing', '1'], 'proto-verify': ['hk-proto-sk-verify', 'fail'], 'proto-discount': ['hk-proto-sk-discount', 'on'], 'proto-mixed': ['hk-proto-sk-mixed', 'off'], 'proto-kitmax': ['hk-proto-sk-kitmax', '8'], 'proto-ordermax': ['hk-proto-sk-ordermax', '10'], 'proto-noref': ['hk-proto-sk-ref', 'off'] };
+    const checks = { 'proto-fail': ['hk-proto-req-fail', '1'], 'proto-missing': ['hk-proto-missing', '1'], 'proto-verify': ['hk-proto-sk-verify', 'fail'], 'proto-discount': ['hk-proto-sk-discount', 'on'], 'proto-mixed': ['hk-proto-sk-mixed', 'on'], 'proto-kitmax': ['hk-proto-sk-kitmax', 'off'], 'proto-pay': ['hk-proto-sk-pay', 'on'], 'proto-noref': ['hk-proto-sk-ref', 'off'] };
     Object.entries(checks).forEach(([id, [k, v]]) => { const cb = $(`#${id}`); if (cb) cb.checked = raw.get(k) === v; });
     proto.addEventListener('change', (e) => {
       const t = e.target;
@@ -816,7 +815,7 @@
       if (checks[t.id]) {
         const [k, v] = checks[t.id]; raw.set(k, t.checked ? v : null);
         if (t.id === 'proto-missing') $('#sk-phone').value = '';
-        if (['proto-discount', 'proto-mixed', 'proto-kitmax', 'proto-ordermax'].includes(t.id)) location.reload(); // rules are read once, as from Odoo
+        if (['proto-discount', 'proto-mixed', 'proto-kitmax', 'proto-pay'].includes(t.id)) location.reload(); // rules are read once, as from Odoo
       }
     });
     $('[data-proto-reset]').addEventListener('click', () => { kit = []; issues = []; notice = null; saveKit(); refresh(); });

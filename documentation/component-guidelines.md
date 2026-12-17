@@ -858,14 +858,14 @@ Files: `checkout.html`, `order-confirmation.html`, `assets/css/checkout-guided.c
 - **Products** in an article are `HK.productCard` compact cards, four at most, chosen by code.
 - **Content:** sample copy stays free of figures, client names and claims. Reading time is counted from the text, never typed in.
 
-## Campaign and collection pages (D-550)
+## Campaign and collection pages (D-550, D-551)
 
-- **One layout** for every occasion, event and campaign: `campaign.html?campaign=<slug>`, content in `campaign-data.js`. Never build a separate page for one campaign; add an entry.
+- **One layout** for every occasion, event and campaign: `campaign.html?campaign=<slug>`, content in `campaign-data.js`. Never build a separate page for one campaign; add an entry. There is no overview page: visitors arrive from the homepage banner, the occasions section or the events section.
 - **Panel `.hk-campaign-hero`:** one tone (`--navy`, `--sand`, `--blush`, or lavender by default) and one photo that fades into it. No text on the photo, no eyebrow, one date line (`__when`). `--uae` adds the flag line and is for UAE National Day only.
 - **Filter row `.hk-campaign-bar`:** `.hk-filter-chip` buttons that open a shared `.hk-popover` with `.hk-check` rows and counts; chosen values are `.hk-chip` below. For short collections only; the full listing keeps its sidebar.
 - **Products** are `HK.productCard` with View details. No offer badge or price cut without an approved price.
 - **Quote band `.hk-campaign-cta`:** one question, one sentence, Request a quote first. Once per page.
-- **Other collections** are the homepage occasion tile in `.hk-campaign-tiles`; `--events` sets five tiles as two and three.
+- **Other collections** are the homepage occasion tile in `.hk-campaign-tiles`, four at most.
 
 ## Marketing materials (D-534)
 
@@ -877,3 +877,11 @@ Files: `checkout.html`, `order-confirmation.html`, `assets/css/checkout-guided.c
 
 ## Book a meeting (`booking.js`, `.hk-book`)
 `<div data-hk-booking></div>` draws the whole booking: meeting type, free time, details, confirmation with Reschedule and Cancel. Used in the Contact us tab (add `data-hk-booking-manage` there so the e-mail links `contact.html?booking=…#meeting` work) and in `#meeting-dialog`. Never build another meeting form. `CALENDAR` in the file is a prototype stand-in for HAK's calendar: replace its functions, not the screens. Review states: `?simulate=slots-error`, `no-slots`, `slot-taken`.
+
+## Sticky phone bar (`HK.phoneBar`, `.hk-phonebar`, D-556)
+Phones only (below 768 px); tablet and desktop never show it. Built only by `HK.phoneBar({ name, mode, watch, action, figure, observe })` in main.js; never write the markup in a page script. Showcase: design-system.html#pdp-phonebar (`.hk-phonebar--static` draws it in place there only).
+- **Product pages** (`mode: 'past'`, wired once in `phoneBar()` in product.js): appears once the page's own action buttons have scrolled above the screen (below the sticky header) and hides when they come back. Figure: the "Your estimate" total row exactly as the page shows it (label without its note, value, muted state). Button: the first action of the page's actions box (Add branding on the bottle, apparel, CraftLine B and gift set pages; Add to cart or Request a quote where that comes first).
+- **Lanyard (Type A, D-458):** the page's request status ("N required details remaining" / "Ready to send for a quotation") and Request a quote. Never a price or a total.
+- **Cart** (`mode: 'offscreen'`, cart.js): the estimated total and Continue to checkout while the summary's own button is off screen. No bar on an empty cart or a cart with quote items only (the summary is hidden).
+- **Same action:** the bar's control copies the main control's icon, label, link or button type and disabled state, and tapping it clicks the main control. Validation, scrolling to an error, blocked carts and popups stay the page's own. The bar never works out a price, total or stock.
+- **Never in the way:** hidden while a dialog or drawer is open, while the cookie bar is open and while a text field has focus (phone keyboard). WhatsApp, back to top, the prototype panel and toasts move up by `--hk-phonebar-h`; the page gets that much bottom padding so the last content is never covered. Giftmate Assist treats it as protected. Safe-area inset at the bottom.

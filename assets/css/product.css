@@ -18,6 +18,18 @@ main.hk-pdp-page > section + section { margin-block-start: 0; }
 .hk-pdp__id { grid-area: id; }
 .hk-pdp__media { grid-area: media; display: grid; gap: var(--hk-space-3); }
 .hk-pdp__buy { grid-area: buy; }
+/* D-554 phones (below 768): the photos follow the name, SKU and stock, as the rule above says; the summary and price
+   move under the gallery, so the first screen shows the product instead of a paragraph. The identity block's
+   children join the grid (display: contents) and keep their own spacing; focus order still matches the screen. */
+@media (max-width: 767px) {
+  .hk-pdp__grid { grid-template-areas: none; row-gap: 0; }
+  .hk-pdp__id { display: contents; }
+  .hk-pdp__id > * { order: 1; }
+  .hk-pdp__id > .hk-pdp-id__cat { justify-self: start; }
+  .hk-pdp__media { grid-area: auto; order: 2; margin-block-start: var(--hk-space-5); } /* grid-area auto: a named area that no longer exists would open an extra column */
+  .hk-pdp__id > .hk-pdp-id__summary, .hk-pdp__id > .hk-pdp-price { order: 3; }
+  .hk-pdp__buy { grid-area: auto; order: 4; margin-block-start: var(--hk-space-6); }
+}
 /* D-494 tablet (768–1023): gallery beside the title and options instead of a 700 px image above them; the gallery
    scrolls with the page here (sticky from 1024 px only) */
 @media (min-width: 768px) and (max-width: 1023px) {
@@ -818,8 +830,11 @@ legend.hk-opt-group__head + * { clear: both; }
    Inquire on WhatsApp is the last item, pushed to the end of the row and drawn as a soft green button so it reads
    as a contact action, not a fourth toggle. Label and mark in dark green. */
 .hk-pdp-utils__end { margin-inline-start: auto; }
-/* Phones: the three links fill the first line, so the pill wraps; it starts the second line instead of hanging at the end */
-@media (max-width: 639px) { .hk-pdp-utils__end { margin-inline-start: 0; flex-basis: 100%; } }
+/* Phones: the links sit in two aligned columns (D-554: with Save to concept a fourth link wrapped alone); the pill starts its own line */
+@media (max-width: 639px) {
+  .hk-pdp-utils { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; column-gap: var(--hk-space-8); }
+  .hk-pdp-utils__end { grid-column: 1 / -1; justify-self: start; margin-inline-start: 0; }
+}
 /* Client reference (10 Dec): soft green button, green border, dark green label and mark (all green-800 on green-50: 7:1) */
 .hk-pdp-util--wa { gap: var(--hk-space-2); margin-inline: 0; padding: 0 var(--hk-space-5); min-block-size: 2.5rem; border: var(--hk-border-1) solid var(--hk-green-200); border-radius: var(--hk-radius-lg); background: var(--hk-green-50); font-weight: var(--hk-weight-semibold); color: var(--hk-green-800); text-decoration: none; transition: border-color var(--hk-duration-fast) var(--hk-ease-standard), background-color var(--hk-duration-fast) var(--hk-ease-standard); }
 .hk-pdp-util--wa .hk-pdp-util__icon { inline-size: 18px; block-size: 18px; fill: currentColor; }
@@ -927,6 +942,22 @@ legend.hk-opt-group__head + * { clear: both; }
 @container (max-width: 26rem) {
   .hk-upload__file { grid-template-columns: auto minmax(0, 1fr); }
   .hk-upload__actions { grid-column: 1 / -1; flex-wrap: wrap; }
+}
+/* D-555: Preview, Replace and Remove need about 22rem in one row, so in boxes from 26rem to 40rem the file name column
+   shrank to nothing (0 px in the popup on a 768 px tablet, with Remove cut off at the edge). On screens under 1280 px
+   the actions now go under the file name in any box under 40rem; wider screens keep their layout. */
+@media (max-width: 1279.98px) {
+  @container (max-width: 39.99rem) {
+    .hk-upload__file { grid-template-columns: auto minmax(0, 1fr); }
+    .hk-upload__actions { grid-column: 1 / -1; flex-wrap: wrap; }
+  }
+}
+/* D-554: where the three labelled actions would wrap (cards under 24rem, phones), Preview, Replace and Remove form one
+   even row with the icon above the label, so Remove no longer drops to a line of its own. The popup's piece-allocation
+   rows keep their icon-only actions. */
+@container (max-width: 24rem) {
+  .hk-upload__actions:not(:is(.hk-bw-grow, .hk-bw-piece) *) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--hk-space-1); }
+  .hk-upload__actions:not(:is(.hk-bw-grow, .hk-bw-piece) *) > .hk-btn { flex-direction: column; gap: 2px; min-inline-size: 0; min-block-size: 3rem; padding: var(--hk-space-1); line-height: 1.2; }
 }
 /* Your estimate: artwork status and delivery under the money */
 .hk-buy-est__block { padding-block-start: var(--hk-space-4); border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
@@ -1337,3 +1368,10 @@ legend.hk-opt-group__head + * { clear: both; }
 .hk-bands__item.is-selected strong { color: var(--hk-color-text-brand); }
 .hk-bands__note { font-size: var(--hk-text-caption); color: var(--hk-color-text-muted); }
 @container (max-width: 30rem) { .hk-bands__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* D-552: product and printing prices side by side in the same quantity bands */
+.hk-bands__table { inline-size: 100%; border-collapse: collapse; border: var(--hk-border-1) solid var(--hk-color-border); font-size: var(--hk-text-caption); }
+.hk-bands__table th, .hk-bands__table td { padding: var(--hk-space-2) var(--hk-space-3); border-block-end: var(--hk-border-1) solid var(--hk-color-border); text-align: start; font-variant-numeric: tabular-nums; }
+.hk-bands__table thead th { font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-secondary); background: var(--hk-neutral-50); }
+.hk-bands__table tbody th { font-weight: var(--hk-weight-regular); }
+.hk-bands__table tbody td { font-weight: var(--hk-weight-semibold); }
+.hk-bands__table tr.is-selected > * { background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand); }

@@ -70,6 +70,13 @@
   const STOCK = { in: ['in', 'In stock'], low: ['low', 'Limited stock'], mto: ['mto', 'Made to order'], quote: ['sourced', 'Sourced to order'], out: ['out', 'Out of stock'] };
   const BADGE = { 'best-seller': ['bestseller', 'Best seller'], 'new-arrival': ['new', 'New arrival'], sale: ['sale', 'Sale'] };
   const vatOf = (gross) => gross - gross / (1 + R.vat.rate);
+  /* D-553: Guest and Personal customers see prices with VAT; Reseller and Corporate without VAT, plus a VAT line.
+     vatTotal(sub): the total to show and its note for an amount in the customer's basis. */
+  const vIncl = () => !(window.HK && HK.commerce) || HK.commerce.vatIncl();
+  const VATP = () => R.vat.rate * 100;
+  const vatShort = () => (vIncl() ? `Includes ${VATP()}% VAT` : `Excludes ${VATP()}% VAT`);
+  const vatTotal = (sub) => (vIncl() ? { val: sub, note: `Includes ${VATP()}% VAT (${money(vatOf(sub))})` }
+    : { val: Math.round(sub * (1 + R.vat.rate) * 100) / 100, note: `${money(sub)} plus ${VATP()}% VAT (${money(Math.round(sub * R.vat.rate * 100) / 100)})` });
   // Dispatch dates (D-311, D-312): today, or ?date=YYYY-MM-DD for reviews and tests
   const today = () => { const p = params.get('date'); const d = p && /^\d{4}-\d{2}-\d{2}$/.test(p) ? new Date(`${p}T09:00:00`) : new Date(); d.setHours(9, 0, 0, 0); return d; };
   // Working days Monday to Friday (UAE). Public holidays are not known yet, so dispatch stays an estimate.
@@ -722,8 +729,8 @@
     const vs = (c, z) => (CM ? CM.stock(m, c, z) : { status: m.stock || 'in' });
     const key = (c, z) => `${c || ''}|${z || ''}`;
     const cells = []; colours.forEach((c) => (hasSize ? sizes : [null]).forEach((z) => cells.push({ c, z, k: key(c, z) })));
-    const moqPlain = (m.moq && m.moq.unbranded) || 1;
-    const moqBrand = (m.moq && m.moq.branded) || moqPlain;
+    let moqPlain = CM ? CM.minQty(m) : (m.moq && m.moq.unbranded) || 1;
+    let moqBrand = moqPlain; // D-553: one minimum, with or without branding
 
     // Saved quantities: the cart line being edited, else this tab's last selection of the product
     const fromLine = (l) => {
@@ -747,10 +754,11 @@
     /* D-503 packs (BRD 01 PRD-007): quantities are always kept in single pieces; the customer may enter them in packs.
        A product sold in packs only takes whole packs; for others a loose quantity is only pointed out. */
     const pk = CM ? CM.pack(m) : null;
-    const st = { packaging: store.packaging || 'standard', by: pk && (pk.only || store.by === 'pack') ? 'pack' : 'piece' };
-    const fullPacks = () => { if (pk) Object.keys(q).forEach((k) => { q[k] = Math.ceil(q[k] / pk.size) * pk.size; }); };
-    if (st.by === 'pack') fullPacks();
-    const per = () => (st.by === 'pack' ? pk.size : 1);
+    const st = { packaging: store.packaging || 'standard' };
+    // D-552: with a pack size the smallest order is the next whole pack at or over the minimum, as in the cart
+    if (pk) { if (moqPlain > 1) moqPlain = Math.ceil(moqPlain / pk.size) * pk.size; if (moqBrand > 1) moqBrand = Math.ceil(moqBrand / pk.size) * pk.size; }
+    // D-552: a first visit starts on a whole number of packs
+    if (pk && !edit && Object.keys(q).length === 1) Object.keys(q).forEach((k) => { q[k] = Math.ceil(q[k] / pk.size) * pk.size; });
     const touched = { qty: false, tried: '' };
     const packs = arr(m.packaging).length ? arr(m.packaging) : ['standard'];
     if (!packs.includes(st.packaging)) st.packaging = 'standard';
@@ -764,7 +772,7 @@
     const total = () => variants().reduce((s, v) => s + v.qty, 0);
     const colourTotal = (c) => cells.filter((x) => x.c === c).reduce((s, x) => s + (q[x.k] || 0), 0);
     const chosenColours = () => colours.filter((c) => colourTotal(c) > 0);
-    const save = () => { if (!edit) session.set(`hk-pdp-${m.sku}`, { q, packaging: st.packaging, by: st.by }); };
+    const save = () => { if (!edit) session.set(`hk-pdp-${m.sku}`, { q, packaging: st.packaging }); };
     const productStock = (() => { const any = colours.some((c) => vs(c).status !== 'out'); const st0 = vs(colours[0]).status; return !any ? 'out' : st0 === 'out' ? 'in' : st0; })();
 
     /* ---- Quantity matrix. Colour only: one row per colour (swatch, name, availability, quantity).
@@ -772,14 +780,16 @@
        with its sizes in a grid (CSS container query, .hk-vq). Unavailable combinations cannot be ordered. */
     // D-503: stock by stage under the available quantity (Doc 12 §4.4), where the order system reports it
     const stageTxt = (c) => { const s = CM && c ? CM.stages(m, c) : null; return s ? `<small class="hk-vq__stage" data-proto>${[s.transit ? `${num(s.transit)} in transit` : '', s.production ? `${num(s.production)} in production` : ''].filter(Boolean).join(' · ')}</small>` : ''; };
-    const availTxt = (v) => (v.status === 'out' ? 'Out of stock' : v.available != null ? `${num(v.available)} available` : '');
+    // D-552: quantities (in stock, in transit, in production) are for signed-in customers; guests see the status only
+    const seesQty = CM ? CM.seesQty() : false;
+    const availTxt = (v) => (v.status === 'out' ? 'Out of stock' : v.available == null ? '' : seesQty ? `${num(v.available)} available` : 'In stock');
     const cellHTML = (x) => {
       const v = vs(x.c, x.z); const out = v.status === 'out'; const id = `vq-${x.c || 'p'}-${x.z || 'q'}`;
       const name = [cLabel(x.c), x.z ? sizeLabel(x.z) : ''].filter(Boolean).join(', ');
       return `<div class="hk-vq__cell${out ? ' is-out' : ''}" data-vq-cell="${x.k}">
           ${x.z ? `<label class="hk-vq__size" for="${id}">${esc(sizeLabel(x.z))}</label>` : ''}
-          <input class="hk-input hk-vq__input" id="${id}" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${q[x.k] ? q[x.k] / per() : ''}" data-vq="${x.k}"${out ? ' disabled' : ''} data-vq-name="${esc(name)}" aria-label="Quantity${st.by === 'pack' ? ' in packs' : ''}${name ? `, ${esc(name)}` : ''}" aria-describedby="${id}-a">
-          <span class="hk-vq__avail" id="${id}-a"${v.src === 'proto' || m.variantStock ? ' data-proto' : ''}>${x.z ? (out ? 'None' : v.available != null ? `${num(v.available)} left` : '') : `${esc(availTxt(v))}${stageTxt(x.c)}`}</span>
+          <input class="hk-input hk-vq__input" id="${id}" type="number" inputmode="numeric" min="0" step="${pk ? pk.size : 1}" placeholder="0" value="${q[x.k] || ''}" data-vq="${x.k}"${out ? ' disabled' : ''} data-vq-name="${esc(name)}" aria-label="Quantity${name ? `, ${esc(name)}` : ''}" aria-describedby="${id}-a">
+          <span class="hk-vq__avail" id="${id}-a"${v.src === 'proto' || m.variantStock ? ' data-proto' : ''}>${x.z ? (out ? (seesQty ? 'None' : 'Out of stock') : v.available == null ? '' : seesQty ? `${num(v.available)} left` : 'In stock') : `${esc(availTxt(v))}${seesQty ? stageTxt(x.c) : ''}`}</span>
         </div>`;
     };
     const rowsHTML = colours.map((c) => {
@@ -794,13 +804,19 @@
         ${hasSize ? `<div class="hk-vq__head" aria-hidden="true"><span>Colour</span>${sizes.map((z) => `<span>${esc(sizeLabel(z))}</span>`).join('')}<span>Total</span></div>` : ''}
         ${rowsHTML}
       </div>`;
-    const byHTML = pk ? (pk.only ? `<p class="hk-vq-by__only">${icon('package_2')}<span>Sold in packs of ${num(pk.size)} only. Enter the number of packs.</span></p>` : `<fieldset class="hk-vq-by"><legend class="hk-label">Order by</legend><div class="hk-vq-by__opts">
-        ${[['piece', 'Single pieces'], ['pack', `Packs of ${num(pk.size)}`]].map(([k, l]) => `<label class="hk-vq-by__opt"><input type="radio" name="vq-by" value="${k}"${st.by === k ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>`) : '';
-    const bandsHTML = tiers ? `<div class="hk-bands" role="group" aria-labelledby="bands-title"><p class="hk-label" id="bands-title">Price by quantity</p><ul class="hk-bands__list" role="list" data-bands data-proto></ul><p class="hk-bands__note">Per piece${canBrand ? ', before branding' : ''}. ${multiColour ? 'Your total across all colours sets the price.' : 'Your total quantity sets the price.'}</p></div>` : '';
+    const byHTML = pk ? `<p class="hk-vq-by__only">${icon('package_2')}<span>Sold in packs of ${num(pk.size)}.</span></p>` : '';
+    const printT = tiers && canBrand && CM ? CM.printTiers(m) : null;
+    const bandsHTML = tiers ? `<div class="hk-bands" role="group" aria-labelledby="bands-title"><p class="hk-label" id="bands-title">Price by quantity</p>${canBrand ? '<table class="hk-bands__table" data-proto><thead><tr><th scope="col">Pieces</th><th scope="col">Product</th><th scope="col">Printing</th></tr></thead><tbody data-bands></tbody></table>' : '<ul class="hk-bands__list" role="list" data-bands data-proto></ul>'}<p class="hk-bands__note">Per piece${canBrand ? '. Printing is for one print area; our team confirms it with your artwork' : ''}. ${multiColour ? 'Your total across all colours sets the price.' : 'Your total quantity sets the price.'}</p></div>` : '';
     const paintBands = (n) => {
       const ul = $('[data-bands]'); if (!ul) return;
       const on = n ? unitTier(n) : null;
-      ul.innerHTML = tiers.map((t, i) => { const nx = tiers[i + 1]; const sel = on && on.min === t.min; return `<li class="hk-bands__item${sel ? ' is-selected' : ''}"><span>${nx ? `${num(t.min)}–${num(nx.min - 1)}` : `${num(t.min)}+`}<span class="sr-only"> pieces</span></span><strong>${money(t.unit)}</strong>${sel ? '<span class="sr-only">, your quantity</span>' : ''}</li>`; }).join('');
+      const range = (t, i) => (tiers[i + 1] ? `${num(t.min)}–${num(tiers[i + 1].min - 1)}` : `${num(t.min)}+`);
+      // D-552: with branding, product and printing prices side by side in the same bands
+      if (canBrand) {
+        ul.innerHTML = tiers.map((t, i) => { const sel = on && on.min === t.min; const pt = printT && printT.find((x) => x.min === t.min); return `<tr${sel ? ' class="is-selected"' : ''}><th scope="row">${range(t, i)}${sel ? '<span class="sr-only">, your quantity</span>' : ''}</th><td>${money(t.unit)}</td><td>${pt ? money(pt.unit) : 'Quoted'}</td></tr>`; }).join('');
+        return;
+      }
+      ul.innerHTML = tiers.map((t, i) => { const sel = on && on.min === t.min; return `<li class="hk-bands__item${sel ? ' is-selected' : ''}"><span>${range(t, i)}<span class="sr-only"> pieces</span></span><strong>${money(t.unit)}</strong>${sel ? '<span class="sr-only">, your quantity</span>' : ''}</li>`; }).join('');
     };
     const packBody = packs.length > 1 ? `<div class="hk-field hk-buy__pack" style="margin:0"><label class="hk-label" for="buy-pack">Packaging</label>
         <select class="hk-select" id="buy-pack" data-buy-pack>${packs.map((k) => `<option value="${k}"${st.packaging === k ? ' selected' : ''}>${k === 'standard' ? 'Standard (included)' : `${esc(PACK[k] || k)} (quoted)`}</option>`).join('')}</select></div>` : '';
@@ -877,14 +893,17 @@
       if (!n) out.push({ key: 'empty', msg: hasSize ? 'Enter a quantity for at least one colour and size.' : multiColour ? 'Enter a quantity for at least one colour.' : 'Enter a quantity.' });
       if (action === 'quote') return out;
       const min = action === 'brand' ? moqBrand : moqPlain;
-      if (n && n < min) out.push({ key: 'moq', msg: `Minimum ${plural(min, 'piece', 'pieces')} in total${action === 'brand' && moqBrand > moqPlain ? ' for branded orders' : ''}. You have ${plural(n, 'piece', 'pieces')}.` });
+      if (n && n < min) out.push({ key: 'moq', msg: CM ? CM.minMsg(min, multiColour) : `Minimum ${min} pcs` });
+      if (pk) cells.forEach((x) => { if (q[x.k] % pk.size) out.push({ key: 'pack', cell: x.k, msg: CM.packMsg(pk.size) }); });
       cells.forEach((x) => {
         const v = vs(x.c, x.z); const want = q[x.k] || 0;
-        if (want && v.available != null && want > v.available) out.push({ key: 'stock', cell: x.k, msg: `Only ${num(v.available)} available in ${[cLabel(x.c), x.z ? `size ${sizeLabel(x.z)}` : ''].filter(Boolean).join(', ').toLowerCase()}.` });
+        if (want && v.available != null && want > v.available) out.push({ key: 'stock', cell: x.k, msg: ((where) => (seesQty ? `Only ${num(v.available)} available in ${where}.` : `Not enough stock in ${where} for this quantity. Reduce it, request a quote, or sign in to see the stock.`))([cLabel(x.c), x.z ? `size ${sizeLabel(x.z)}` : ''].filter(Boolean).join(', ').toLowerCase()) });
       });
       return out;
     }
-    const quoteOnly = base == null || m.type === 'quote';
+    const sourced = m.stock === 'quote';
+    const quoteOnly = base == null || m.type === 'quote' || sourced;
+    const leadDays = sourced ? m.leadDays || (C.sourcedLead && C.sourcedLead(m.sku)) : null;
     const canCart = allow.cart && !quoteOnly;
     const canQuote = allow.quote;
 
@@ -896,10 +915,11 @@
       $$('[data-vq-total]').forEach((el) => { const t = colourTotal(el.dataset.vqTotal); el.textContent = t ? num(t) : '—'; });
       $$('[data-vq-row]').forEach((el) => el.classList.toggle('is-chosen', colourTotal(el.dataset.vqRow || null) > 0));
       $('[data-vq-sum-text]').innerHTML = n ? `Total <strong>${plural(n, 'piece', 'pieces')}</strong>${multiColour && cs.length ? ` · ${plural(cs.length, 'colour', 'colours')}` : ''}${hasSize ? ` · ${plural(vars.length, 'size option', 'size options')}` : ''}` : 'Total <strong>0 pieces</strong>';
-      $('[data-vq-moq]').textContent = canBrand && moqBrand !== moqPlain ? `Minimum ${plural(moqPlain, 'piece', 'pieces')}, or ${plural(moqBrand, 'piece', 'pieces')} with branding` : moqPlain > 1 ? `Minimum ${plural(moqPlain, 'piece', 'pieces')}` : '';
-      const loose = pk && st.by === 'piece' ? cells.filter((x) => q[x.k] % pk.size) : [];
+      $('[data-vq-moq]').textContent = moqPlain > 1 ? (CM ? CM.minMsg(moqPlain, multiColour) : `Minimum ${moqPlain} pcs`) : '';
+      const loose = pk ? cells.filter((x) => q[x.k] % pk.size) : [];
       const ln = $('[data-vq-loose]'); ln.hidden = !loose.length;
-      ln.innerHTML = loose.length ? (() => { const x = loose[0]; const up = Math.ceil(q[x.k] / pk.size) * pk.size; return `${icon('package_2')}<span>${plural(q[x.k], 'piece', 'pieces')}${cLabel(x.c) ? ` in ${esc(cLabel(x.c).toLowerCase())}` : ''} is not a full pack. ${num(up)} pieces is ${plural(up / pk.size, 'pack', 'packs')} of ${num(pk.size)}.</span>`; })() : '';
+      ln.className = 'hk-opt-group__note hk-opt-group__note--error';
+      ln.innerHTML = loose.length ? `${icon('package_2')}<span>${esc(CM.packMsg(pk.size))}</span>` : '';
       paintBands(n);
       // Inline message: stock first (always), then the minimum once the customer has typed or tried
       const pc = problems(touched.tried === 'brand' ? 'brand' : 'cart');
@@ -912,32 +932,35 @@
       $('[data-pdp-price]').innerHTML = base == null
         ? priceBlock({ request: true, cond: `Price and availability are confirmed in a quotation${canBrand ? ', with or without your logo' : ''}.` })
         : priceBlock({ amount: base, unit: 'per piece', protoAttr: C.demoPrices ? ' data-proto' : '', cond: `${[
-          moqBrand !== moqPlain && canBrand ? `Minimum order ${plural(moqPlain, 'piece', 'pieces')} without branding, ${plural(moqBrand, 'piece', 'pieces')} with your logo` : moqPlain > 1 ? `Minimum order ${plural(moqPlain, 'piece', 'pieces')}` : '',
+          moqPlain > 1 ? `Minimum order ${plural(moqPlain, 'piece', 'pieces')}` : '',
           canBrand ? 'branding priced separately' : '',
-          `${R.vat.rate * 100}% VAT included`,
+          vIncl() ? `${VATP()}% VAT included` : `excluding ${VATP()}% VAT`,
         ].filter(Boolean).join(' · ').replace(/^b/, 'B')}.${listNote ? ` ${esc(listNote)}.` : ''}` });
       // Your estimate: products only. Branding is set up and priced in the workspace (never shown as free).
       const unit = unitPrice(n); const sub = unit != null ? unit * n : null; const tier = unitTier(n);
       const packQuoted = st.packaging !== 'standard';
       const breakdown = multiColour || hasSize ? cs.map((c) => `${cLabel(c)} ${num(colourTotal(c))}`).join(' · ') : '';
       const rws = [
-        ['Quantity', plural(n, 'piece', 'pieces'), esc([st.by === 'pack' && n ? `${plural(n / pk.size, 'pack', 'packs')} of ${num(pk.size)}` : '', breakdown].filter(Boolean).join(' · ')), n ? '' : 'is-muted'],
+        ['Quantity', plural(n, 'piece', 'pieces'), esc([pk && n && !loose.length ? `${plural(n / pk.size, 'pack', 'packs')} of ${num(pk.size)}` : '', breakdown].filter(Boolean).join(' · ')), n ? '' : 'is-muted'],
         ['Unit price', unit == null ? 'On request' : money(unit), unit != null && tier && tier.min > 1 ? `Price for ${num(tier.min)}+ pieces` : unit != null && acct.signedIn ? esc(pr.label) : '', unit == null ? 'is-pending' : '', tier ? ' data-proto' : ''],
         ['Packaging', packQuoted ? 'Quoted' : 'Included', esc(PACK[st.packaging] || ''), packQuoted ? 'is-pending' : 'is-muted'],
       ];
       if (canBrand) rws.push(['Branding', 'Not included', 'Set up with Add branding', 'is-muted']);
+      if (!vIncl() && sub != null && n) rws.push([`VAT (${VATP()}%)`, money(Math.round(sub * R.vat.rate * 100) / 100), 'Added to prices excluding VAT', '']);
       const minOK = n >= moqPlain;
-      const vatTxt = sub != null ? `Includes ${R.vat.rate * 100}% VAT (${money(vatOf(sub))})` : '';
+      const vt = sub != null ? vatTotal(sub) : null; const vatTxt = vt ? vt.note : '';
       const tot = unit == null ? { label: 'Estimated total', val: 'On request', note: 'Price confirmed in your quotation' }
         : !n ? { label: 'Products subtotal', val: money(0), note: 'Enter your quantities to see your estimate', muted: true }
         : !minOK ? { label: 'Products subtotal', val: money(sub), note: `Set at least ${plural(moqPlain, 'piece', 'pieces')} to see your estimate`, muted: true }
-        : packQuoted ? { label: 'Products subtotal', val: money(sub), note: `${vatTxt}. Not the final total: packaging is confirmed by our team, plus shipping.` }
-        : { label: 'Estimated total', val: money(sub), note: `${vatTxt}. Without branding. Excludes shipping.` };
+        : packQuoted ? { label: 'Products subtotal', val: money(vt.val), note: `${vatTxt}. Not the final total: packaging is confirmed by our team, plus shipping.` }
+        : { label: 'Estimated total', val: money(vt.val), note: `${vatTxt}. Without branding. Excludes shipping.` };
       const isAmount = /^AED/.test(tot.val);
       $('[data-buy-cost]').innerHTML = `<dl class="hk-cost__rows" style="margin:0">${costRows(rws)}</dl><dl style="margin:0"><div class="hk-cost__total${tot.muted ? ' is-muted' : ''}"><dt>${tot.label}<small>${tot.note}</small></dt><dd${isAmount ? (C.demoPrices ? ' data-proto' : '') : ' class="is-request"'}>${tot.val}</dd></div></dl>`;
       const F = { ...R.fulfilment, ...(m.fulfilment || {}) };
       const confirm = quoteOnly || pc.some((p) => p.key === 'stock');
-      const dl = [
+      const dl = sourced ? [
+        ['Lead time', leadDays ? `About ${num(leadDays)} days` : 'Confirmed in your quotation', leadDays ? 'Confirmed in your quotation' : '', leadDays ? '' : 'is-muted', leadDays ? ' data-proto' : ''],
+      ] : [
         ['Processing time', confirm ? 'Confirmed in your quotation' : workDays(F.processingDays), confirm ? '' : 'Without branding, in stock', confirm ? 'is-muted' : '', confirm ? '' : proto(F.src)],
         ['Estimated dispatch', confirm ? 'Confirmed in your quotation' : longDate(addWorkingDays(today(), F.processingDays)), confirm ? '' : 'If you order today', confirm ? 'is-muted' : '', confirm ? '' : proto(F.src)],
         ['Shipping', 'Calculated at checkout', '', 'is-muted'],
@@ -946,10 +969,10 @@
       // Product-level actions (D-468): Add branding primary; Add to cart (unbranded) and Design it secondary.
       // Only the actions the product allows are shown; Request a quote stays the approved quotation path (text button).
       const acts = [];
-      if (canBrand && (canCart || canQuote)) acts.push(`<button type="button" class="hk-btn hk-btn--lg" data-buy-brand>${icon('approval')}<span data-label>${editBranded ? 'Continue to branding' : 'Add branding'}</span></button>`);
+      if (canBrand && !sourced && (canCart || canQuote)) acts.push(`<button type="button" class="hk-btn hk-btn--lg" data-buy-brand>${icon('approval')}<span data-label>${editBranded ? 'Continue to branding' : 'Add branding'}</span></button>`);
       if (canCart && !editBranded) acts.push(`<button type="button" class="hk-btn hk-btn--lg${canBrand ? ' hk-btn--secondary' : ''}" data-buy-cart>${icon(edit ? 'sync' : 'add_shopping_cart')}<span data-label>${edit ? 'Update cart item' : 'Add to cart'}</span></button>`);
       if (designIt && canCart && !edit) acts.push(`<button type="button" class="hk-btn hk-btn--lg hk-btn--secondary" data-buy-design>${icon('draw')}<span data-label>Design it</span></button>`);
-      if (!canCart && canQuote && !canBrand) acts.push(`<button type="button" class="hk-btn hk-btn--lg hk-btn--accent" data-buy-quote>${icon('request_quote')}<span data-label>Request a quote</span></button>`);
+      if (!canCart && canQuote && (!canBrand || sourced)) acts.push(`<button type="button" class="hk-btn hk-btn--lg hk-btn--accent" data-buy-quote>${icon('request_quote')}<span data-label>Request a quote</span></button>`);
       const actions = $('[data-buy-actions]');
       actions.innerHTML = acts.join(''); actions.hidden = !acts.length;
       actions.style.setProperty('--acts', String(acts.length));
@@ -1005,21 +1028,14 @@
     const setCell = (input) => {
       const k = input.dataset.vq; const raw = String(input.value).trim();
       const v = raw === '' ? 0 : Math.round(Number(raw));
-      if (!Number.isFinite(v) || v < 0) { input.value = q[k] ? q[k] / per() : ''; $('[data-pdp-live]').textContent = 'Enter a whole number of 0 or more.'; return; }
-      if (v) q[k] = v * per(); else delete q[k];
+      if (!Number.isFinite(v) || v < 0) { input.value = q[k] || ''; $('[data-pdp-live]').textContent = 'Enter a whole number of 0 or more.'; return; }
+      if (v) q[k] = v; else delete q[k];
       if (raw !== '' && String(v) !== raw) input.value = v || '';
       touched.qty = true; update();
     };
     form.addEventListener('input', (e) => { if (e.target.matches('[data-vq]')) setCell(e.target); });
     form.addEventListener('focusin', (e) => { const i = e.target.closest && e.target.closest('[data-vq]'); if (i && multiColour) { const c = i.dataset.vq.split('|')[0]; if (c) gallery.setColour(c); } });
     form.addEventListener('keydown', (e) => { if (e.target.matches && e.target.matches('[data-vq]')) { if (['-', '+', 'e', 'E', '.', ','].includes(e.key)) e.preventDefault(); if (e.key === 'Enter') e.preventDefault(); } });
-    form.addEventListener('change', (e) => {
-      if (e.target.name !== 'vq-by') return;
-      const before = total(); st.by = e.target.value; if (st.by === 'pack') fullPacks();
-      $$('[data-vq]').forEach((i) => { const k = i.dataset.vq; i.value = q[k] ? q[k] / per() : ''; i.setAttribute('aria-label', `Quantity${st.by === 'pack' ? ' in packs' : ''}${i.dataset.vqName ? `, ${i.dataset.vqName}` : ''}`); });
-      update();
-      if (total() !== before) HK.toast(`Rounded up to full packs: ${plural(total(), 'piece', 'pieces')} in total.`);
-    });
     form.addEventListener('change', (e) => { if (e.target.matches('[data-buy-pack]')) { st.packaging = e.target.value; update(); } });
     let busy = false;
     form.addEventListener('click', (e) => {
@@ -1130,7 +1146,7 @@
         <div class="hk-gsp-head"><label class="hk-gsp-title" id="buy-qty-label" for="buy-qty">Number of ${many}</label><span class="hk-gsp-avail" id="buy-qty-avail" data-gs-avail${pa}></span></div>
         <div class="hk-gsp-qty__row"><div class="hk-stepper"><button type="button" class="hk-stepper__btn" data-qty="-1" aria-label="Decrease quantity">${icon('remove')}</button><input class="hk-stepper__input" id="buy-qty" type="number" inputmode="numeric" min="1" step="1" value="${cfg.qty}" aria-describedby="buy-qty-avail buy-qty-min buy-qty-msg"><button type="button" class="hk-stepper__btn" data-qty="1" aria-label="Increase quantity">${icon('add')}</button></div>
           <p class="hk-gsp-qty__sum" data-gs-qsum></p></div>
-        <p class="hk-gsp-qty__min" id="buy-qty-min" data-gs-min${pa}>${icon('info')}<span>Minimum quantity for branding: ${sets(s.moq.branded)}.</span></p>
+        <p class="hk-gsp-qty__min" id="buy-qty-min" data-gs-min${pa}>${icon('info')}<span>Minimum quantity: ${sets(s.moq.branded)}.</span></p>
         <p class="hk-opt-group__note" id="buy-qty-msg" role="status" data-buy-qty-msg hidden></p>
       </div>`;
     $('[data-pdp-slot]').innerHTML = shellHTML(m, s.components.length && G.evaluate(cfg).maxSets > 0 ? 'in' : 'out', '', `
@@ -1212,7 +1228,7 @@
       ];
       return { rows, sub: pr.subtotal, total: pending ? pr.subtotal : pr.confirmedTotal, pending, issues, quoteReasons: ev.quoteReasons,
         branding: !pr.positions ? 'Not set up yet' : pr.brandingPending ? 'Quoted after artwork review' : `${money(pr.branding)}${pr.brandingSample ? ' (sample)' : ''}`,
-        totalNote: pending ? 'Not the final total: quoted charges are confirmed by our team after artwork review, plus shipping.' : `Includes ${R.vat.rate * 100}% VAT. Excludes shipping.`,
+        totalNote: pending ? 'Not the final total: quoted charges are confirmed by our team after artwork review, plus shipping.' : `${vatShort()}. Excludes shipping.`,
         canCart: ev.perm.cart && !ev.quoteReasons.length && pr.unit != null, canQuote: ev.perm.quote };
     };
     const bwSubmit = (kind, sums, wsByKey, q, proof) => {
@@ -1287,20 +1303,20 @@
       const unitAttr = C.demoPrices ? ' data-proto' : '';
       $('[data-pdp-price]').innerHTML = pr.unit == null
         ? priceBlock({ request: true, cond: 'Price and availability are confirmed in a quotation.' })
-        : priceBlock({ amount: pr.unit, unit: `per ${one}`, cond: `Includes ${R.vat.rate * 100}% VAT · branding priced separately`, protoAttr: unitAttr });
+        : priceBlock({ amount: pr.unit, unit: `per ${one}`, cond: `${vatShort()} · branding priced separately`, protoAttr: unitAttr });
       const stockEl = $('[data-pdp-stock]');
       if (stockEl) { stockEl.className = `hk-stock hk-stock--${ev.out ? 'out' : 'in'}`; stockEl.textContent = ev.out ? 'Out of stock' : 'In stock'; stockEl.setAttribute('data-proto', ''); }
       qtyIn.value = cfg.qty; $('[data-qty="-1"]').disabled = cfg.qty <= 1;
       // Availability in complete sets (the lowest component stock per set still sets it; not shown to customers)
-      $('[data-gs-avail]').textContent = ev.out ? 'Out of stock' : `${num(ev.maxSets)} ${ev.maxSets === 1 ? one : many} available`;
+      $('[data-gs-avail]').textContent = ev.out ? 'Out of stock' : G.seesQty() ? `${num(ev.maxSets)} ${ev.maxSets === 1 ? one : many} available` : '';
       $('[data-gs-avail]').classList.toggle('is-out', !!ev.out);
       $('[data-gs-qsum]').innerHTML = `${sets(cfg.qty)} · <strong>${plural(cfg.qty * itemsPerSet, 'item', 'items')}</strong> in total`;
-      const bs0 = brandState(); const lowBrand = bs0.branded && cfg.qty < s.moq.branded;
+      const bs0 = brandState(); const lowBrand = cfg.qty < s.moq.branded; // D-553: one minimum, branded or not
       const qm = $('[data-buy-qty-msg]');
       const qp = ev.out ? ['warning', `This ${one} is out of stock. Request a quote and we confirm when it is available.`, null]
-        : ev.over ? ['warning', `Only ${sets(ev.maxSets)} available. Reduce the quantity, or request a quote and we confirm a date.`, ev.maxSets]
-        : lowBrand ? ['warning', `Your branded ${many} need at least ${sets(s.moq.branded)}. You have ${sets(cfg.qty)}.`, s.moq.branded] : null;
-      $('[data-gs-min]').hidden = !!lowBrand || !printable.length;
+        : ev.over ? ['warning', G.seesQty() ? `Only ${sets(ev.maxSets)} available. Reduce the quantity, or request a quote and we confirm a date.` : 'There is not enough stock for this quantity. Reduce it, or request a quote and we confirm a date.', G.seesQty() ? ev.maxSets : null]
+        : lowBrand ? ['warning', `Your ${many} need at least ${sets(s.moq.branded)}. You have ${sets(cfg.qty)}.`, s.moq.branded] : null;
+      $('[data-gs-min]').hidden = !!lowBrand;
       qm.hidden = !qp; qm.className = `hk-opt-group__note hk-opt-group__note--${qp ? qp[0] : 'warning'}`;
       qm.innerHTML = qp ? `${icon('warning')}<span>${esc(qp[1])}${qp[2] ? ` <button type="button" class="hk-link hk-link--btn" data-qty-set="${qp[2]}"><span class="hk-link__text">Set to ${sets(qp[2])}</span></button>` : ''}</span>` : '';
       // Your estimate: the set; branding is priced in the branding popup's review
@@ -1313,7 +1329,7 @@
         ['Packaging', 'Included', s.packaging.included, 'is-muted', pa],
         ['Shipping', R.delivery.chargeNote, '', 'is-muted'],
       ];
-      const tot = pr.subtotal == null ? ['On request', 'Price confirmed in your quotation'] : [money(pr.subtotal), bs.branded ? `Gift sets only, including ${R.vat.rate * 100}% VAT. Branding is added in the review.` : `Unbranded, including ${R.vat.rate * 100}% VAT, excluding shipping`];
+      const tot = pr.subtotal == null ? ['On request', 'Price confirmed in your quotation'] : [money(pr.subtotal), bs.branded ? `Gift sets only, ${vIncl() ? 'including' : 'excluding'} ${VATP()}% VAT. Branding is added in the review.` : `Unbranded, ${vIncl() ? 'including' : 'excluding'} ${VATP()}% VAT, excluding shipping`];
       const isAmount = /^AED/.test(tot[0]);
       $('[data-buy-cost]').innerHTML = `<dl class="hk-cost__rows" style="margin:0">${costRows(rows)}</dl><dl style="margin:0"><div class="hk-cost__total"><dt>Estimated total<small>${tot[1]}</small></dt><dd${isAmount ? unitAttr : ' class="is-request"'}>${tot[0]}</dd></div></dl>`;
       // Actions (D-495, client Figma): quantity, then Add branding as the main action, then Add to cart for the set
@@ -1469,7 +1485,7 @@
     const CM = HK.commerce || null;
     const acct = CM ? CM.account() : { signedIn: false, priceList: 'public' };
     const allow = CM ? CM.permissions(m) : { cart: true, quote: true };
-    const Q = m.quantity;
+    const Q = CM && m.quantity && Array.isArray(m.quantity.tiers) ? { ...m.quantity, tiers: m.quantity.tiers.map((t) => ({ ...t, unit: CM.net(t.unit) })) } : m.quantity;
     const printIncl = !!(Q.includes && Q.includes.printing); // D-407: one print area in the unit price where the data says so
     const O = Object.fromEntries(m.options.map((o) => [o.id, o]));
     const AREA = O.position;
@@ -1611,7 +1627,7 @@
     const VAT = R.vat.rate * 100;
     const priceHTML = priceOnRequest()
       ? priceBlock({ request: true, cond: `Quantities and lead times are shown as a guide. Minimum order ${plural(Q.moq, 'piece', 'pieces')}.` })
-      : priceBlock({ from: true, amount: best.unit, unit: 'per piece', protoAttr: proto('proto'), cond: `For ${num(best.min)} pieces · ${printIncl ? 'one print area included · ' : ''}minimum order ${plural(Q.moq, 'piece', 'pieces')} · ${VAT}% VAT included.${listNote ? ` ${esc(listNote)}.` : ''}` });
+      : priceBlock({ from: true, amount: best.unit, unit: 'per piece', protoAttr: proto('proto'), cond: `For ${num(best.min)} pieces · ${printIncl ? 'one print area included · ' : ''}minimum order ${plural(Q.moq, 'piece', 'pieces')} · ${vIncl() ? `${VAT}% VAT included` : `excluding ${VAT}% VAT`}.${listNote ? ` ${esc(listNote)}.` : ''}` });
 
     const slot = $('[data-pdp-slot]');
     slot.innerHTML = shellHTML(m, m.stock || 'mto', priceHTML, `
@@ -1763,7 +1779,7 @@
       // Your estimate
       const tot = e.unit == null
         ? { label: 'Estimated total', val: q >= minQty() ? 'On request' : '—', note: q >= minQty() ? esc(e.reason || 'Confirmed in your quotation') : 'Enter your quantities to see your estimate', muted: q < minQty() }
-        : { label: !e.areas.length ? 'Products subtotal' : e.pending ? 'Subtotal so far' : 'Estimated total', val: money(e.sub), note: `Before shipping. Includes ${VAT}% VAT (${money(vatOf(e.sub))}).${!e.areas.length ? ' Printing is added with Add branding.' : ''} ${e.pending ? 'Not the final total: quoted charges are confirmed by our team after artwork review.' : e.pc ? `${money(e.sub / e.q)} per piece with printing.` : ''}${listNote ? ` ${esc(listNote)}.` : ''}` };
+        : { label: !e.areas.length ? 'Products subtotal' : e.pending ? 'Subtotal so far' : 'Estimated total', val: money(vatTotal(e.sub).val), note: `Before shipping. ${vatTotal(e.sub).note}.${!e.areas.length ? ' Printing is added with Add branding.' : ''} ${e.pending ? 'Not the final total: quoted charges are confirmed by our team after artwork review.' : e.pc ? `${money(e.sub / e.q)} per piece with printing.` : ''}${listNote ? ` ${esc(listNote)}.` : ''}` };
       $('[data-cl-cost]').innerHTML = `<dl class="hk-cost__rows" style="margin:0">${costRows(e.rows)}</dl><dl style="margin:0"><div class="hk-cost__total${tot.muted ? ' is-muted' : ''}"><dt>${tot.label}<small>${tot.note}</small></dt><dd${e.unit == null ? ' class="is-request"' : C.demoPrices ? ' data-proto' : ''}>${tot.val}</dd></div></dl>`;
       $('[data-cl-delivery]').innerHTML = `<p class="hk-buy-est__title">Production and delivery</p><dl class="hk-cost__rows" style="margin:0">${costRows(e.lead)}</dl>`;
       // Actions (D-488): Add branding first (every T-shirt is printed); Request a quote with or without branding.
@@ -1884,7 +1900,7 @@
             foot: [['Quantity', plural(q, 'piece', 'pieces')], [label, sub != null ? money(sub) : 'On request', 'hk-bwd__sub'],
               pc ? ['Printing', money(pc.print + pc.setup), '', 'is-muted'] : ['Included printing', incl ? esc(incl.label) : !areas.length ? 'Not set up yet' : 'None', '', 'is-muted'], ['Quoted charges', quotedN ? `${num(quotedN)} to confirm` : 'None', '', 'is-muted']],
             totalLabel: label, totalValue: sub != null ? money(sub) : 'On request',
-            totalNote: sub != null ? `Before shipping. Includes ${VAT}% VAT.${pc && q ? ` ${money(sub / q)} per piece with printing.` : incl ? ' Includes the included print area.' : ''} ${pending ? 'Quoted charges are confirmed by our team after artwork review.' : ''}` : esc(reason || 'Confirmed in your quotation'),
+            totalNote: sub != null ? `Before shipping. ${vatShort()}.${pc && q ? ` ${money(sub / q)} per piece with printing.` : incl ? ' Includes the included print area.' : ''} ${pending ? 'Quoted charges are confirmed by our team after artwork review.' : ''}` : esc(reason || 'Confirmed in your quotation'),
           };
         },
         reviewExtra: () => {
@@ -1917,7 +1933,7 @@
           const w = brandWs() || {}; const line = { ...cfgLine(c.areasData, w, c.areas), ...(c.areasData.length && w.proof ? { proof: w.proof } : {}) };
           if (id === 'mockup') return { html: `${icon('draw')}<div><p style="margin:0;font-weight:var(--hk-weight-semibold)">Mock-up request prepared</p><p style="margin:0">${esc(`${m.name}, ${plural(total(), 'piece', 'pieces')}`)} with ${w.help ? 'design help' : 'your artwork'}. Prototype: the request was not sent.</p></div>` };
           if (id === 'quote') return addQuote(line) ? { html: quoteAdded() } : {};
-          if (CM) { if (CM.cart.find(line.id)) CM.cart.update(line.id, line); else { const cart = CM.cart.load(); cart.lines.push(line); CM.cart.save(cart); CM.cart.tell(line, 'lines'); } CM.syncBadge(); }
+          if (CM) { if (CM.cart.find(line.id)) CM.cart.update(line.id, line); else { const cart = CM.cart.load(); line.vatIncl = CM.vatIncl(); cart.lines.push(line); CM.cart.save(cart); CM.cart.tell(line, 'lines'); } CM.syncBadge(); }
           return { html: `${icon('check_circle')}<div><p style="margin:0;font-weight:var(--hk-weight-semibold)">Added to your cart</p><p style="margin:0">${esc(`${m.name}, ${plural(total(), 'piece', 'pieces')}, ${plural(c.areasData.length, 'print area', 'print areas')}`)}. Delivery is chosen at checkout.</p>
               <p class="hk-buy__added-actions"><a class="hk-btn hk-btn--sm" href="checkout.html">${icon('lock')}<span>Go to checkout</span></a><a class="hk-btn hk-btn--secondary hk-btn--sm" href="cart.html"><span>View cart</span></a></p></div>` };
         },
@@ -2376,7 +2392,31 @@
     document.title = `${m.name} | HAK Plus`;
     crumbs(m);
     if (m.kind === 'configurable') renderCraftB(m); else if (m.kind === 'enquiry') renderEnquiry(m); else if (window.HK_GIFTSUITE && HK_GIFTSUITE.SETS[m.sku] && HK_GIFTSUITE.set(m.sku)) renderGiftSet(m); else renderStandard(m);
+    phoneBar();
     renderRelated(m);
+  }
+  /* D-556 sticky phone bar (HK.phoneBar in main.js): below 768 px, once the page's own buttons have scrolled above
+     the screen, the bar keeps the page's figure and its first (main) action. Bottle, apparel and gift set: "Your
+     estimate" total and Add branding (or Add to cart / Request a quote where that comes first); CraftLine B: the same
+     from its own summary; lanyard (Type A, D-458): the request status and Request a quote, never a price. */
+  function phoneBar() {
+    if (!HK.phoneBar) return;
+    const total = (sel) => () => {
+      const t = $(`${sel} .hk-cost__total`); if (!t) return null;
+      const dt = $('dt', t); const dd = $('dd', t);
+      return {
+        label: dt ? Array.from(dt.childNodes).filter((n) => n.nodeName !== 'SMALL').map((n) => n.textContent).join('').trim() : '',
+        value: dd ? dd.textContent.trim() : '', muted: t.classList.contains('is-muted'), proto: !!dd && dd.hasAttribute('data-proto'),
+      };
+    };
+    if ($('[data-enq-actions]')) {
+      HK.phoneBar({ name: 'Request shortcut', mode: 'past', observe: $('#enq-summary'), watch: () => $('[data-enq-actions]'), action: () => $('[data-enq-quote]'),
+        figure: () => { const r = $('[data-enq-ready]'); return r ? { html: r.innerHTML, ready: r.classList.contains('is-ready') } : null; } });
+      return;
+    }
+    const [cost, acts] = $('[data-cl-actions]') ? ['[data-cl-cost]', '[data-cl-actions]'] : ['[data-buy-cost]', '[data-buy-actions]'];
+    if (!$(acts)) return;
+    HK.phoneBar({ name: 'Estimate shortcut', mode: 'past', observe: $('#buy-summary'), watch: () => $(acts), action: () => $(`${acts} > .hk-btn`), figure: total(cost) });
   }
   if (demo === 'loading') return; // keep the skeleton for review
   setTimeout(start, 250); // simulated fetch, matching the listing page

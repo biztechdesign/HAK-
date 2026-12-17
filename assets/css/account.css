@@ -554,6 +554,8 @@ button.hk-pagination__link { border: 0; background: none; font-family: inherit; 
 .hk-acct-stats:not([data-choices-summary]) > div::before { content: none; }
 .hk-acct-stats:not([data-choices-summary]) > div { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'value' 'label'; }
 @media (max-width: 379.98px) { .hk-acct-stats > div { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'icon label value'; } .hk-acct-stats dd, .hk-acct-stats dt { align-self: center; } }
+/* D-555: with the icon tile, three cards on a phone left about 20 px for the label ("Saved configurations" was cut off); below 640 px they stack as rows: icon, label, figure */
+@media (max-width: 639.98px) { .hk-acct-stats[data-choices-summary] { grid-template-columns: minmax(0, 1fr); } .hk-acct-stats[data-choices-summary] > div { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'icon label value'; } .hk-acct-stats[data-choices-summary] dd, .hk-acct-stats[data-choices-summary] dt { align-self: center; } }
 
 /* v2.91.0 — My Account pages sit on white above the white footer: no section bottom padding, the footer's own top
    padding is the only gap (D-439). */

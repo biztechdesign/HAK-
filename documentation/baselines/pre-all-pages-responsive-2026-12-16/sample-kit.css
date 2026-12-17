@@ -1,0 +1,73 @@
+/* ==========================================================================
+   HAK Plus — Sample kit additions (v1.0.0, D-391, D-392)
+   The Sample kit layout itself lives in checkout.css (D-375 to D-388). This file
+   holds only what the complete journey added: the availability filter, the
+   sample options dialog, summary rows, cart result notices, the request
+   confirmation facts and the access-state guidance. Tokens and shared
+   components only; no new colours, sizes or type styles.
+   ========================================================================== */
+
+/* Category tabs and the availability filter share one row; the filter wraps under the tabs when space runs out */
+.hk-sk-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-6); margin-block-end: var(--hk-space-6); }
+.hk-sk-filters .hk-sk-tabs { flex: 1 1 20rem; min-inline-size: 0; margin-block-end: 0; }
+.hk-sk-avail { flex: none; }
+.hk-sk-avail[hidden] { display: none; }
+
+/* A product opened from a product page or a sign-in return is outlined once, never added */
+.hk-sk-grid .hk-shop-card.is-focus { outline: 2px solid var(--hk-color-brand); outline-offset: var(--hk-space-1); border-radius: var(--hk-card-radius); }
+
+/* Sample options dialog: product, colour, sizes with steppers, the remaining allowance */
+.hk-sk-opt { inline-size: min(36rem, calc(100vw - 2 * var(--hk-space-4))); }
+.hk-sk-opt__body { display: grid; gap: var(--hk-space-5); }
+.hk-sk-opt__product { display: flex; align-items: center; gap: var(--hk-space-4); }
+.hk-sk-opt__product img { flex: none; inline-size: 4.5rem; block-size: 4.5rem; object-fit: contain; border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-md); background: var(--hk-color-surface); }
+.hk-sk-opt__name { margin: 0; font-weight: var(--hk-weight-semibold); line-height: 1.35; color: var(--hk-color-text-primary); }
+.hk-sk-opt__meta { margin: 2px 0 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-sk-opt__meta s { color: var(--hk-color-text-secondary); }
+.hk-sk-opt__group { display: grid; gap: var(--hk-space-3); }
+.hk-sk-opt__legend { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-sk-opt__legend strong { color: var(--hk-color-text-primary); font-weight: var(--hk-weight-semibold); }
+.hk-sk-opt__rows { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-block-start: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-sk-opt__row { display: flex; align-items: center; justify-content: space-between; gap: var(--hk-space-4); min-block-size: 3.5rem; padding-block: var(--hk-space-2); border-block-end: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-sk-opt__size { font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); }
+.hk-sk-opt__row.is-unavailable .hk-sk-opt__size { color: var(--hk-color-text-secondary); }
+.hk-sk-opt__na { display: inline-flex; align-items: center; gap: var(--hk-space-1); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-sk-opt__room { margin: 0; }
+.hk-sk-opt__room.is-alert { color: var(--hk-color-warning-text, var(--hk-color-text-primary)); font-weight: var(--hk-weight-medium); }
+.hk-sk-opt__chosen { margin: 0; font-size: var(--hk-text-body-sm); line-height: 1.45; }
+.hk-sk-opt__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-3); }
+.hk-sk-opt__total { display: grid; gap: 2px; margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-sk-opt__total strong { font-size: var(--hk-text-body-lg); color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; }
+.hk-sk-opt__actions { display: flex; flex-wrap: wrap; gap: var(--hk-space-3); margin-inline-start: auto; }
+@media (max-width: 399px) {
+  .hk-sk-opt__actions { inline-size: 100%; flex-wrap: nowrap; }
+  .hk-sk-opt__actions .hk-btn--accent { flex: 1 1 auto; }
+}
+
+/* Summary: Edit on sized lines; discount and delivery rows above and below the subtotal */
+.hk-sk-line__edit { justify-self: start; margin-block-start: var(--hk-space-1); font-size: var(--hk-text-caption); }
+.hk-sk-line__help s { color: var(--hk-color-text-secondary); }
+.hk-sk-sum__total { display: grid; gap: var(--hk-space-2); }
+.hk-sk-sum__row { display: flex; justify-content: space-between; gap: var(--hk-space-4); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-sk-sum__row dt, .hk-sk-sum__row dd { margin: 0; }
+.hk-sk-sum__row dd { color: var(--hk-color-text-primary); font-variant-numeric: tabular-nums; text-align: end; }
+.hk-sk-assist { margin: 0; text-align: center; font-size: var(--hk-text-body-sm); }
+
+/* Cart result and other notices at the top of the kit */
+.hk-sk-notice { margin-block-end: var(--hk-space-4); }
+.hk-sk-notice:focus { outline: 2px solid var(--hk-color-focus, var(--hk-color-brand)); outline-offset: 2px; }
+.hk-sk-notice ul { margin: var(--hk-space-1) 0 0; padding-inline-start: var(--hk-space-5); font-size: var(--hk-text-body-sm); }
+.hk-sk-notice__actions { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); margin-block-start: var(--hk-space-3); }
+
+/* Request confirmation facts (reference only when Odoo returns one) */
+.hk-sk-req__done-facts { display: grid; gap: var(--hk-space-2); inline-size: min(100%, 22rem); margin: var(--hk-space-2) 0 0; padding: var(--hk-space-4); border-radius: var(--hk-card-radius); background: var(--hk-color-bg-alt); text-align: start; }
+.hk-sk-req__done-facts div { display: flex; justify-content: space-between; gap: var(--hk-space-4); font-size: var(--hk-text-body-sm); }
+.hk-sk-req__done-facts dt { color: var(--hk-color-text-secondary); }
+.hk-sk-req__done-facts dd { margin: 0; font-weight: var(--hk-weight-medium); text-align: end; overflow-wrap: anywhere; }
+.hk-sk-req__done-facts:empty { display: none; }
+
+/* Access states: the eligibility line and business-account guidance under the actions */
+.hk-sk-gate__sub { margin-block-start: 0; font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); }
+.hk-sk-gate__help { margin: var(--hk-space-2) 0 0; text-align: center; }
+/* D-419: the summary sticks below the real header height (two rows on desktop), measured by sample-kit.js */
+@media (min-width: 1024px) { .hk-flow__sticky > .hk-sk-sum { inset-block-start: calc(var(--hk-sk-head, var(--hk-header-h)) + var(--hk-space-6)); max-block-size: calc(100vh - var(--hk-sk-head, var(--hk-header-h)) - var(--hk-space-12)); } }

@@ -1,6 +1,6 @@
 /* ==========================================================================
    HAK Plus — campaign and collection pages. One layout for both (BRD 11.1 WEB-110):
-   campaign.html = all occasions and events, campaign.html?campaign=<slug> = one page.
+   campaign.html?campaign=<slug>, opened from the homepage; no overview page (D-551).
    Filters: cat, colour, material, method, level (comma lists), sort, page. ?date=YYYY-MM-DD tests campaign dates.
    Product cards, badges, prices and stock come only from HK.* (main.js).
    ========================================================================== */
@@ -21,15 +21,8 @@
   // The homepage occasion tile, unchanged
   const tile = (x) => `<li class="hk-occ-tile"><div class="hk-occ-tile__media${/products\//.test(x.tile || '') ? ' hk-occ-tile__media--product' : ''}"><img src="${x.tile || x.img}" alt="" width="${x.w}" height="${x.h}" loading="lazy"></div><div class="hk-occ-tile__card"><h3 class="hk-occ-tile__name"><a href="${href(x)}">${esc(x.name)}</a></h3><p class="hk-occ-tile__text">${esc(x.card)}</p></div></li>`;
 
-  /* ---------------------------------------------------------- All collections */
-  if (!c) {
-    $('[data-campaign-index]').hidden = false;
-    $('[data-campaign-missing]').hidden = !slug;
-    $('[data-campaign-occasions]').innerHTML = D.campaigns.filter((x) => x.type === 'occasion').map(tile).join('');
-    $('[data-campaign-events]').innerHTML = D.campaigns.filter((x) => x.type === 'event').map(tile).join('');
-    const t = location.hash && document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView();
-    return;
-  }
+  // No overview page (D-551): without a known name, back to the homepage section that lists the occasions
+  if (!c) { location.replace('index.html#occasions'); return; }
   // An ended campaign goes to the page Marketing chose
   if (c.live && today > c.live.until) { location.replace(c.live.forward); return; }
 
@@ -38,7 +31,7 @@
   document.title = `${c.title} | HAK Plus`; const md = $('meta[name="description"]'); if (md) md.content = c.lead;
   const set = (k, v) => { $(`[data-campaign-${k}]`).textContent = v; };
   set('crumb', c.name); set('title', c.title); set('lead', c.lead); set('head', c.head); set('text', c.text); set('cta-title', c.cta[0]); set('cta-text', c.cta[1]);
-  const group = $('[data-campaign-group]'); if (c.type === 'event') { group.textContent = 'Corporate events'; group.href = 'campaign.html#events'; }
+  const group = $('[data-campaign-group]'); if (c.type === 'event') { group.textContent = 'Corporate events'; group.href = 'index.html#events'; }
   const hero = $('[data-campaign-hero]'); hero.classList.add(`hk-campaign-hero--${c.tone}`); if (c.line) hero.classList.add(`hk-campaign-hero--${c.line}`);
   if (c.tone === 'navy') { hero.classList.add('hk-on-dark'); $('[data-campaign-quote]', hero).classList.replace('hk-btn--secondary', 'hk-btn--inverse-outline'); }
   set('when', c.live ? (today < c.live.from ? `Starts ${dayMonth(c.live.from)}` : `Until ${dayMonth(c.live.until)}`) : c.when);

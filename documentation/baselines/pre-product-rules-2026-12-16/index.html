@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HAK Plus | Corporate gifts, promotional merchandise and branding in the UAE</title>
+  <meta name="description" content="Corporate gifts, promotional merchandise and in-house branding for businesses in the UAE. Browse drinkware, bags, technology, stationery and gift sets, or request a quote for bulk orders.">
+  <meta name="robots" content="noindex"><!-- prototype: remove before launch -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,200..300,0..1,0&display=block">
+
+  <link rel="stylesheet" href="assets/css/tokens.css?v=2.33.0">
+  <link rel="stylesheet" href="assets/css/styles.css?v=2.12.2">
+  <link rel="stylesheet" href="assets/css/components.css?v=3.29.0">
+  <link rel="stylesheet" href="assets/css/home.css?v=2.15.0">
+  <link rel="stylesheet" href="assets/css/journey.css?v=1.3.0">
+
+  <!-- Tailwind CSS v3 Play CDN for the prototype; replace with compiled CSS in production -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="tailwind.config.js?v=2.12.2"></script>
+</head>
+<body>
+  <a class="hk-skip-link" href="#main">Skip to content</a>
+
+  <!-- 01 + 02 · Top bar: announcement ticker (configurable, date-aware) and business links -->
+  <div class="hk-topbar">
+    <div class="hk-container hk-topbar__inner">
+      <div class="hk-ticker" data-hk-ticker role="region" aria-label="Announcements" aria-roledescription="carousel">
+        <button type="button" class="hk-ticker__btn" data-hk-ticker-prev aria-label="Previous announcement"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button>
+        <div class="hk-ticker__viewport" aria-live="polite">
+          <p class="hk-ticker__item" data-hk-ticker-item data-hk-campaign data-start="2026-11-01" data-end="2026-12-02">Eid Al Etihad: plan branded gifts for your teams and clients. <a href="campaign.html?campaign=uae-national-day">View gifting</a></p>
+          <p class="hk-ticker__item" data-hk-ticker-item data-hk-campaign data-start="2026-11-15" data-end="2026-12-31">Year-end gifting for clients and teams. <a href="campaign.html?campaign=year-end">See ideas</a></p>
+          <p class="hk-ticker__item" data-hk-ticker-item data-hk-campaign>The HAK Plus catalogue 2025–26 is available. <a href="marketing-materials.html#catalogues">Download</a></p>
+        </div>
+        <button type="button" class="hk-ticker__btn" data-hk-ticker-next aria-label="Next announcement"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
+      </div>
+      <ul class="hk-topbar__links" role="list">
+        <li><a href="track-order.html">Track order</a></li>
+        <li><a href="marketing-materials.html#catalogues">Catalogue 2025–26</a></li>
+        <li><a href="register.html?type=reseller">Resellers</a></li>
+        <li class="hk-topbar__lang"><button type="button" class="hk-lang-switch hk-lang-switch--pill" data-hk-lang aria-pressed="false"><span class="material-symbols-rounded" aria-hidden="true">language</span><span data-hk-lang-label lang="ar">العربية</span></button></li>
+      </ul>
+    </div>
+  </div>
+
+  <header class="hk-header is-sticky" data-hk-mega-scope>
+    <div class="hk-container hk-header__bar">
+      <button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-header__menu-btn" data-hk-dialog-open="mobile-nav" aria-label="Open menu"><span class="material-symbols-rounded" aria-hidden="true">menu</span></button>
+      <a class="hk-header__brand" href="index.html" aria-label="HAK Plus home"><img class="hk-logo-img" src="assets/images/brand/hak-plus-logo.png" alt="" width="439" height="240"></a>
+
+      <div class="hk-header__search hk-search" data-hk-search data-popular="Thermal bottles,Notebooks,Power banks,Lanyards,Gift sets">
+        <label class="sr-only" for="site-search">Search products or SKU</label>
+        <div class="hk-input-group">
+          <span class="hk-input-group__icon"><span class="material-symbols-rounded icon-20" aria-hidden="true">search</span></span>
+          <input class="hk-input" id="site-search" type="search" placeholder="Search products or SKU" autocomplete="off" spellcheck="false">
+          <button type="button" class="hk-input-group__action hk-search__clear" aria-label="Clear search" hidden><span class="material-symbols-rounded icon-20" aria-hidden="true">close</span></button>
+        </div>
+        <div class="hk-search__panel" id="site-search-panel" role="listbox" aria-label="Search suggestions" hidden></div>
+        <p class="sr-only" role="status" aria-live="polite" data-hk-search-status></p>
+      </div>
+
+      <ul class="hk-header__tools" role="list">
+        <li class="hk-header__tools-search"><button type="button" class="hk-tool hk-header__search-btn" data-hk-dialog-open="search-sheet" aria-label="Search products"><span class="material-symbols-rounded" aria-hidden="true">search</span></button></li>
+        <li><a class="hk-tool hk-tool--desktop" href="login.html"><span class="material-symbols-rounded" aria-hidden="true">person</span><span class="hk-tool__label">Account</span></a></li>
+        <li><a class="hk-tool hk-tool--desktop" href="compare.html"><span class="material-symbols-rounded" aria-hidden="true">compare_arrows</span><span class="hk-tool__label">Compare</span></a></li>
+        <li><a class="hk-tool hk-tool--desktop" href="wishlist.html"><span class="material-symbols-rounded" aria-hidden="true">favorite</span><span class="hk-tool__label">Wishlist</span></a></li>
+        <li><a class="hk-tool" href="quote.html" data-hk-quote-link aria-label="Quote basket, 0 items"><span class="material-symbols-rounded" aria-hidden="true">request_quote</span><span class="hk-tool__label" aria-hidden="true">Quotes</span><span class="hk-tool__badge" aria-hidden="true">0</span></a></li>
+        <li><a class="hk-tool" href="cart.html" data-hk-cart-link aria-label="Cart, 0 items"><span class="material-symbols-rounded" aria-hidden="true">shopping_cart</span><span class="hk-tool__label" aria-hidden="true">Cart</span><span class="hk-tool__badge" aria-hidden="true">0</span></a></li>
+      </ul>
+    </div>
+
+    <nav class="hk-nav hk-nav--bar" aria-label="Main">
+      <div class="hk-container">
+        <ul class="hk-nav__list" role="list">
+          <li><a class="hk-link--nav" href="index.html" aria-current="page">Home</a></li>
+          <li><a class="hk-link--nav" href="about.html">About us</a></li>
+          <li><button type="button" class="hk-link--nav hk-nav__mega-btn" aria-expanded="false" aria-controls="mega-categories" data-hk-mega-trigger>Products<span class="material-symbols-rounded hk-nav__chev" aria-hidden="true">expand_more</span></button></li>
+          <li><a class="hk-link--nav" href="marketing-materials.html#catalogues">Catalogue</a></li>
+          <li><a class="hk-link--nav" href="contact.html">Contact us</a></li>
+          <li class="hk-nav__meeting"><a class="hk-btn hk-btn--sm hk-nav__pill" href="contact.html#meeting"><span class="material-symbols-rounded" aria-hidden="true">video_call</span>Book an online meeting</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="hk-mega hk-mega--v3" id="mega-categories" aria-label="Products">
+      <div class="hk-container hk-mega__inner">
+        <ul class="hk-mega__parents" role="tablist" aria-orientation="vertical" aria-label="Product categories">
+          <li role="presentation"><button type="button" class="hk-mega__parent" role="tab" id="mg-t1" aria-selected="true" aria-controls="mg-p1"><span class="material-symbols-rounded" aria-hidden="true">water_bottle</span><span class="hk-mega__parent-name">Drinkware</span><span class="material-symbols-rounded hk-mega__parent-chev icon-dir" aria-hidden="true">chevron_right</span></button></li>
+          <li role="presentation"><button type="button" class="hk-mega__parent" role="tab" id="mg-t2" aria-selected="false" aria-controls="mg-p2"><span class="material-symbols-rounded" aria-hidden="true">backpack</span><span class="hk-mega__parent-name">Bags</span><span class="material-symbols-rounded hk-mega__parent-chev icon-dir" aria-hidden="true">chevron_right</span></button></li>
+          <li role="presentation"><button type="button" class="hk-mega__parent" role="tab" id="mg-t3" aria-selected="false" aria-controls="mg-p3"><span class="material-symbols-rounded" aria-hidden="true">speaker</span><span class="hk-mega__parent-name">Gadgets</span><span class="material-symbols-rounded hk-mega__parent-chev icon-dir" aria-hidden="true">chevron_right</span></button></li>
+          <li role="presentation"><button type="button" class="hk-mega__parent" role="tab" id="mg-t4" aria-selected="false" aria-controls="mg-p4"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span><span class="hk-mega__parent-name">Stationery</span><span class="material-symbols-rounded hk-mega__parent-chev icon-dir" aria-hidden="true">chevron_right</span></button></li>
+          <li role="presentation"><button type="button" class="hk-mega__parent" role="tab" id="mg-t5" aria-selected="false" aria-controls="mg-p5"><span class="material-symbols-rounded" aria-hidden="true">apparel</span><span class="hk-mega__parent-name">Apparel</span><span class="material-symbols-rounded hk-mega__parent-chev icon-dir" aria-hidden="true">chevron_right</span></button></li>
+          <li role="presentation"><button type="button" class="hk-mega__parent" role="tab" id="mg-t6" aria-selected="false" aria-controls="mg-p6"><span class="material-symbols-rounded" aria-hidden="true">badge</span><span class="hk-mega__parent-name">Lanyards and accessories</span><span class="material-symbols-rounded hk-mega__parent-chev icon-dir" aria-hidden="true">chevron_right</span></button></li>
+          <li role="presentation"><button type="button" class="hk-mega__parent" role="tab" id="mg-t7" aria-selected="false" aria-controls="mg-p7"><span class="material-symbols-rounded" aria-hidden="true">featured_seasonal_and_gifts</span><span class="hk-mega__parent-name">Gift sets</span><span class="material-symbols-rounded hk-mega__parent-chev icon-dir" aria-hidden="true">chevron_right</span></button></li>
+          <li role="presentation"><button type="button" class="hk-mega__parent" role="tab" id="mg-t8" aria-selected="false" aria-controls="mg-p8"><span class="material-symbols-rounded" aria-hidden="true">id_card</span><span class="hk-mega__parent-name">Promotional products</span><span class="material-symbols-rounded hk-mega__parent-chev icon-dir" aria-hidden="true">chevron_right</span></button></li>
+          <li role="presentation"><button type="button" class="hk-mega__parent" role="tab" id="mg-t9" aria-selected="false" aria-controls="mg-p9"><span class="material-symbols-rounded" aria-hidden="true">toys</span><span class="hk-mega__parent-name">Kids</span><span class="material-symbols-rounded hk-mega__parent-chev icon-dir" aria-hidden="true">chevron_right</span></button></li>
+        </ul>
+        <div class="hk-mega__panels">
+          <div class="hk-mega__panel" role="tabpanel" id="mg-p1" aria-labelledby="mg-t1">
+            <div class="hk-mega__panel-head"><div><p class="hk-mega__title">Drinkware</p><p class="hk-mega__text">Bottles, tumblers and mugs, ready for your logo</p></div><a class="hk-link--editorial" href="products.html?category=drinkware">View all drinkware<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <ul class="hk-mega__tiles" role="list">
+              <li><a class="hk-mega__tile" href="products.html?category=drinkware&amp;sub=bottles"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/bottles.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Bottles</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=drinkware&amp;sub=tumblers"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/tumblers.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Tumblers</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=drinkware&amp;sub=mugs"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/mugs.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Mugs</span></a></li>
+            </ul>
+            <a class="hk-mega__feature" href="products.html?category=gift-sets&amp;sub=ready"><img src="assets/images/banners/hero-slide-1.webp" alt="" width="700" height="88" loading="lazy" decoding="async" style="object-position:50% 62%"><span class="hk-mega__feature-body"><strong>Pair drinkware with a matching gift</strong><span>Ready gift sets, branded for your team or clients</span></span><span class="hk-mega__feature-cta">Shop gift sets<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></a>
+          </div>
+          <div class="hk-mega__panel" role="tabpanel" id="mg-p2" aria-labelledby="mg-t2" hidden>
+            <div class="hk-mega__panel-head"><div><p class="hk-mega__title">Bags</p><p class="hk-mega__text">Everyday, travel and shopping bags</p></div><a class="hk-link--editorial" href="products.html?category=bags">View all bags<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <ul class="hk-mega__tiles" role="list">
+              <li><a class="hk-mega__tile" href="products.html?category=bags&amp;sub=backpacks"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/bags.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Backpacks</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=bags&amp;sub=laptop-sleeves"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/hk0514-pioneer-laptop-sleeve.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Laptop sleeves</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=bags&amp;sub=travel-pouches"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/travel-pouches.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Travel pouches</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=bags&amp;sub=cooler-bags"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/cooler-bags.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Cooler bags</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=bags&amp;sub=string-bags"><span class="hk-mega__tile-pic"><span class="material-symbols-rounded" aria-hidden="true">backpack</span></span><span class="hk-mega__tile-name">String bags</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=bags&amp;sub=cotton"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/cotton-bags.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Cotton bags</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=bags&amp;sub=canvas"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/canvas-bags.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Canvas bags</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=bags&amp;sub=jute"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/jute-bags.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Jute bags</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=bags&amp;sub=non-woven"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/non-woven-bags.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Non-woven bags</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=bags&amp;sub=paper"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/paper-bags.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Paper bags</span></a></li>
+            </ul>
+          </div>
+          <div class="hk-mega__panel" role="tabpanel" id="mg-p3" aria-labelledby="mg-t3" hidden>
+            <div class="hk-mega__panel-head"><div><p class="hk-mega__title">Gadgets</p><p class="hk-mega__text">Chargers, speakers and desk tech for every day</p></div><a class="hk-link--editorial" href="products.html?category=gadgets">View all gadgets<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <ul class="hk-mega__tiles" role="list">
+              <li><a class="hk-mega__tile" href="products.html?category=gadgets&amp;sub=wireless-chargers"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/wireless-chargers.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Wireless chargers</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=gadgets&amp;sub=power-banks"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/power-banks.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Power banks</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=gadgets&amp;sub=speakers"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/bluetooth-speakers.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Bluetooth speakers</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=gadgets&amp;sub=mobile-holders"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/mobile-holders.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Mobile holders</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=gadgets&amp;sub=usb-cables"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/usb-cables.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">USB cables</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=gadgets&amp;sub=mouse-pads"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/mouse-pads.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Mouse pads</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=gadgets&amp;sub=travel-adapters"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/travel-adapters.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Travel adapters</span></a></li>
+            </ul>
+            <a class="hk-mega__feature" href="products.html?category=gadgets&amp;badge=new-arrival"><img src="assets/images/gifts/1400/premium-gifts.webp" alt="" width="700" height="88" loading="lazy" decoding="async" style="object-position:50% 55%"><span class="hk-mega__feature-body"><strong>New in gadgets</strong><span>See the latest tech gifts for your team or clients</span></span><span class="hk-mega__feature-cta">See what is new<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></a>
+          </div>
+          <div class="hk-mega__panel" role="tabpanel" id="mg-p4" aria-labelledby="mg-t4" hidden>
+            <div class="hk-mega__panel-head"><div><p class="hk-mega__title">Stationery</p><p class="hk-mega__text">Notebooks, pens and organisers for your team</p></div><a class="hk-link--editorial" href="products.html?category=stationery">View all stationery<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <ul class="hk-mega__tiles" role="list">
+              <li><a class="hk-mega__tile" href="products.html?category=stationery&amp;sub=notebooks&amp;size=a5"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/notebooks.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">A5 notebooks</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=stationery&amp;sub=notebooks"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/hk0471-affiche-bamboo-notebook.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">A6 notebooks</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=stationery&amp;sub=organisers"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/organisers.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Organisers</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=stationery&amp;sub=metal-pens"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/metal-pens.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Metal pens</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=stationery&amp;sub=plastic-pens"><span class="hk-mega__tile-pic"><span class="material-symbols-rounded" aria-hidden="true">edit</span></span><span class="hk-mega__tile-name">Plastic pens</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=stationery&amp;sub=eco-pens"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/pens.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Eco-friendly pens</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=stationery&amp;sub=pencils"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/pencils.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Pencils</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=stationery&amp;sub=pen-boxes"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/pen-boxes.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Pen boxes</span></a></li>
+            </ul>
+            <a class="hk-mega__feature" href="products.html?category=gift-sets"><img src="assets/images/banners/hero-desk-set.webp" alt="" width="700" height="88" loading="lazy" decoding="async" style="object-position:50% 45%"><span class="hk-mega__feature-body"><strong>Desk gift sets</strong><span>Stationery and desk gifts, packed together</span></span><span class="hk-mega__feature-cta">Shop gift sets<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></a>
+          </div>
+          <div class="hk-mega__panel" role="tabpanel" id="mg-p5" aria-labelledby="mg-t5" hidden>
+            <div class="hk-mega__panel-head"><div><p class="hk-mega__title">Apparel</p><p class="hk-mega__text">T-shirts and caps in your company colours</p></div><a class="hk-link--editorial" href="products.html?category=apparel">View all apparel<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <ul class="hk-mega__tiles" role="list">
+              <li><a class="hk-mega__tile" href="products.html?category=apparel&amp;sub=t-shirts"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/tshirts.webp?v=1" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">T-shirts</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=apparel&amp;sub=caps"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/caps.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Caps</span></a></li>
+            </ul>
+            <a class="hk-mega__feature" href="product.html?sku=HAK-TS001"><img src="assets/images/banners/tshirts-banner.webp?v=3" alt="" width="700" height="88" loading="lazy" decoding="async" style="object-position:50% 50%"><span class="hk-mega__feature-body"><strong>Make a custom T-shirt</strong><span>Choose the fabric, colours, sizes and print areas</span></span><span class="hk-mega__feature-cta">Start your T-shirt<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></a>
+          </div>
+          <div class="hk-mega__panel" role="tabpanel" id="mg-p6" aria-labelledby="mg-t6" hidden>
+            <div class="hk-mega__panel-head"><div><p class="hk-mega__title">Lanyards and accessories</p><p class="hk-mega__text">Lanyards, reel badges and card holders for teams and events</p></div><a class="hk-link--editorial" href="products.html?category=lanyards">View all lanyards<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <ul class="hk-mega__tiles" role="list">
+              <li><a class="hk-mega__tile" href="products.html?category=lanyards&amp;sub=lanyards"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/lanyards.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Lanyards</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=lanyards&amp;sub=reel-badges"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/reel-badges.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Reel badges</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=lanyards&amp;sub=id-card-holders"><span class="hk-mega__tile-pic"><span class="material-symbols-rounded" aria-hidden="true">id_card</span></span><span class="hk-mega__tile-name">ID card holders</span></a></li>
+            </ul>
+            <a class="hk-mega__feature" href="product.html?sku=HAK-LY001"><img src="assets/images/gifts/1400/welcome-kits.webp" alt="" width="700" height="88" loading="lazy" decoding="async" style="object-position:50% 60%"><span class="hk-mega__feature-body"><strong>Design your own lanyard</strong><span>Choose the material, width and fittings, then request a quote</span></span><span class="hk-mega__feature-cta">Start your lanyard<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></a>
+          </div>
+          <div class="hk-mega__panel" role="tabpanel" id="mg-p7" aria-labelledby="mg-t7" hidden>
+            <div class="hk-mega__panel-head"><div><p class="hk-mega__title">Gift sets</p><p class="hk-mega__text">Complete sets for clients, teams and occasions</p></div><a class="hk-link--editorial" href="products.html?category=gift-sets">View all gift sets<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <ul class="hk-mega__tiles" role="list">
+              <li><a class="hk-mega__tile" href="products.html?category=gift-sets&amp;sub=ready"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/hk534-barakah-gift-set.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Ready gift sets</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=gift-sets&amp;sub=custom"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/hk0511-astoria-gift-set.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Custom gift sets</span></a></li>
+            </ul>
+            <a class="hk-mega__feature" href="product.html?sku=HK474"><img src="assets/images/gifts/1400/elite-gifts.webp" alt="" width="700" height="88" loading="lazy" decoding="async" style="object-position:50% 60%"><span class="hk-mega__feature-body"><strong>Brand every product in a set</strong><span>Add your logo to each item, all in one place</span></span><span class="hk-mega__feature-cta">Brand a gift set<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></a>
+          </div>
+          <div class="hk-mega__panel" role="tabpanel" id="mg-p8" aria-labelledby="mg-t8" hidden>
+            <div class="hk-mega__panel-head"><div><p class="hk-mega__title">Promotional products</p><p class="hk-mega__text">Small giveaways for events and campaigns</p></div><a class="hk-link--editorial" href="products.html?category=promotional">View all promotional products<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <ul class="hk-mega__tiles" role="list">
+              <li><a class="hk-mega__tile" href="products.html?category=promotional&amp;sub=keychains"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/keychains.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Keychains</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=promotional&amp;sub=sun-shades"><span class="hk-mega__tile-pic"><span class="material-symbols-rounded" aria-hidden="true">sunny</span></span><span class="hk-mega__tile-name">Sun shades</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=promotional&amp;sub=mouse-pads"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/mouse-pads.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Mouse pads</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=promotional&amp;sub=stress-balls"><span class="hk-mega__tile-pic"><img src="assets/images/categories/norm/stress-balls.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Stress balls</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=promotional&amp;sub=wristbands"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/wristbands.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">Wristbands</span></a></li>
+              <li><a class="hk-mega__tile" href="products.html?category=promotional&amp;sub=badges"><span class="hk-mega__tile-pic"><span class="material-symbols-rounded" aria-hidden="true">verified</span></span><span class="hk-mega__tile-name">Badges</span></a></li>
+            </ul>
+            <a class="hk-mega__feature" href="products.html?badge=best-seller"><img src="assets/images/gifts/1400/promotional-giveaways.webp" alt="" width="700" height="88" loading="lazy" decoding="async" style="object-position:50% 60%"><span class="hk-mega__feature-body"><strong>Planning an event?</strong><span>Start with our best sellers</span></span><span class="hk-mega__feature-cta">Shop best sellers<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></a>
+          </div>
+          <div class="hk-mega__panel" role="tabpanel" id="mg-p9" aria-labelledby="mg-t9" hidden>
+            <div class="hk-mega__panel-head"><div><p class="hk-mega__title">Kids</p><p class="hk-mega__text">School outreach, family days and CSR giveaways</p></div><a class="hk-link--editorial" href="products.html?category=kids">View all kids products<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <ul class="hk-mega__tiles" role="list">
+              <li><a class="hk-mega__tile" href="products.html?category=kids"><span class="hk-mega__tile-pic"><img src="assets/images/categories/groups/kids.webp?v=3" alt="" width="56" height="56" loading="lazy" decoding="async"></span><span class="hk-mega__tile-name">All kids products</span></a></li>
+            </ul>
+            <a class="hk-mega__feature" href="products.html?category=promotional"><img src="assets/images/gifts/1400/promotional-giveaways.webp" alt="" width="700" height="88" loading="lazy" decoding="async" style="object-position:50% 60%"><span class="hk-mega__feature-body"><strong>Giveaways for family days</strong><span>Keychains, badges and wristbands for your event</span></span><span class="hk-mega__feature-cta">Shop giveaways<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></a>
+          </div>
+        </div>
+        <div class="hk-mega__quick">
+          <p class="hk-mega__group-title" id="mg-quick">Quick links</p>
+          <ul class="hk-mega__quick-list" role="list" aria-labelledby="mg-quick">
+            <li><a class="hk-mega__quick-link" href="products.html?badge=new-arrival">Latest products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+            <li><a class="hk-mega__quick-link" href="products.html?badge=best-seller">Best sellers<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+            <li><a class="hk-mega__quick-link" href="choice-concepts.html" data-hk-account-link>Your design<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+            <li><a class="hk-mega__quick-link" href="#" data-route="clearance-sale">Clearance products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+          </ul>
+          <div class="hk-mega__kit">
+            <p class="hk-mega__kit-title">Try before you order in bulk</p>
+            <ol class="hk-mega__kit-steps" role="list"><li>Choose unbranded samples</li><li>Check them in person</li><li>Place your bulk order</li></ol>
+            <a class="hk-btn hk-btn--accent hk-btn--sm" href="sample-kit.html">Build your sample kit</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- 03 + 04 · Showcase bento: hero card + four configurable banner tiles -->
+    <section class="hp-hero" id="collections" aria-labelledby="hero-title">
+      <div class="hk-container">
+        <div class="hk-showcase" data-hk-banner-row>
+          <div class="hk-showcase__hero hk-showcase__hero--photo">
+            <div class="hk-showcase__hero-media"><img src="assets/images/banners/hero-gift-set.webp" alt="Navy branded bottle, notebook, pen and mug beside a kraft gift box tied with navy ribbon" width="1635" height="962" fetchpriority="high"></div>
+            <div class="hk-showcase__hero-body">
+              <h1 class="hk-display" id="hero-title"><span class="hk-hero-line">Your brand.</span> <span class="hk-hero-line">Made memorable.</span></h1>
+              <p>Corporate gifts, promotional merchandise and professional branding, tailored to your business.</p>
+              <div class="hk-showcase__actions">
+                <a class="hk-btn hk-btn--accent hk-btn--lg" href="#categories">Explore products</a>
+              </div>
+            </div>
+          </div>
+          <article class="hk-showcase__tile hk-showcase__tile--accent hk-showcase__tile--photo" style="--_bg:var(--hk-tint-blush)" data-hk-campaign data-order="1">
+            <div class="hk-showcase__body"><h2 class="hk-showcase__title">Premium corporate gifts</h2><p class="hk-showcase__text">Executive pieces for clients and leadership.</p><a class="hk-showcase__link" href="#" data-route="collection/premium-corporate-gifts">View collection<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <div class="hk-showcase__media"><img src="assets/images/banners/premium-gift-set.webp" alt="" width="1600" height="558" loading="lazy"></div>
+          </article>
+          <article class="hk-showcase__tile hk-showcase__tile--photo" style="--_bg:var(--hk-tint-periwinkle)" data-hk-campaign data-order="2">
+            <div class="hk-showcase__body"><h2 class="hk-showcase__title">New arrivals</h2><p class="hk-showcase__text">The latest tech, drinkware and stationery.</p><a class="hk-showcase__link" href="#new-products">See what’s new<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <div class="hk-showcase__media"><img src="assets/images/banners/new-arrivals-stand.webp" alt="" width="1600" height="558" loading="lazy"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · Business benefits -->
+    <section class="hp-benefits" aria-labelledby="benefits-title">
+      <div class="hk-container">
+        <h2 class="sr-only" id="benefits-title">Why businesses choose HAK Plus</h2>
+        <!-- Campaign strip (special events and seasons): add data-start / data-end="YYYY-MM-DD" to schedule it; without dates it always shows. The regular trust strip below always shows. -->
+        <div class="hk-campaign-strip hk-campaign-strip--national-day" role="region" aria-label="UAE National Day" data-hk-campaign><div class="hk-campaign-strip__text"><p class="hk-campaign-strip__title">Celebrate UAE National Day</p><p class="hk-campaign-strip__desc">Gifts in the colours of the UAE flag.</p></div><a class="hk-btn hk-btn--md" href="campaign.html?campaign=uae-national-day">Shop gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+        <ul class="hk-usp-panel hk-usp-panel--bar" role="list">
+          <li><span class="hk-usp-panel__icon"><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span></span><div><h3 class="hk-usp-panel__title">Wide product range</h3><p class="hk-usp-panel__text">Drinkware, bags, tech, gift sets</p></div></li>
+          <li><span class="hk-usp-panel__icon"><span class="material-symbols-rounded" aria-hidden="true">print</span></span><div><h3 class="hk-usp-panel__title">In-house branding</h3><p class="hk-usp-panel__text">Printing, engraving, embroidery</p></div></li>
+          <li><span class="hk-usp-panel__icon"><span class="material-symbols-rounded" aria-hidden="true">package_2</span></span><div><h3 class="hk-usp-panel__title">Bulk-order support</h3><p class="hk-usp-panel__text">Quotes for teams and campaigns</p></div></li>
+          <li><span class="hk-usp-panel__icon"><span class="material-symbols-rounded" aria-hidden="true">local_shipping</span></span><div><h3 class="hk-usp-panel__title">UAE-wide delivery</h3><p class="hk-usp-panel__text">Lead times confirmed per order</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 06 · Shop by category (v0.18.0: square category cards, label below; D-365: no filter tabs, each tile opens its listing page; D-368: "View all products" on the right of the title row; D-370: Apparel first; D-389: Apparel → T-shirts, a product-type shortcut to the T-shirts listing; prototype illustration until photography exists) -->
+    <section class="hk-section" id="categories" aria-labelledby="categories-title">
+      <div class="hk-container">
+        <div class="hk-section-head">
+          <div class="hk-section-head__text"><h2 class="hk-h2" id="categories-title">Shop by category</h2></div>
+        </div>
+        <ul class="hk-cat-cards" role="list" id="cat-grid" data-hk-cat-grid>
+          <li data-hk-cat="apparel" class="hk-cat-card hk-cat-card--c4 hk-cat-card--group" data-proto><span class="hk-cat-card__media"><img src="assets/images/categories/groups/tshirts.webp?v=1" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">apparel</span></span><a class="hk-cat-card__name" href="products.html?category=apparel&amp;sub=t-shirts">T-shirts</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="gadgets" class="hk-cat-card hk-cat-card--c2 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/bluetooth-speakers.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">speaker</span></span><a class="hk-cat-card__name" href="products.html?category=gadgets&amp;sub=speakers">Bluetooth speakers</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="gadgets" class="hk-cat-card hk-cat-card--c1 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/power-banks.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">battery_charging_full</span></span><a class="hk-cat-card__name" href="products.html?category=gadgets&amp;sub=power-banks">Power banks</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="drinkware" class="hk-cat-card hk-cat-card--c6 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/bottles.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">water_bottle</span></span><a class="hk-cat-card__name" href="products.html?category=drinkware&amp;sub=bottles">Bottles</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="drinkware" class="hk-cat-card hk-cat-card--c4 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/tumblers.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">local_cafe</span></span><a class="hk-cat-card__name" href="products.html?category=drinkware&amp;sub=tumblers">Tumblers</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="drinkware" class="hk-cat-card hk-cat-card--c5 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/mugs.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">coffee</span></span><a class="hk-cat-card__name" href="products.html?category=drinkware&amp;sub=mugs">Mugs</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="stationery" class="hk-cat-card hk-cat-card--c3 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/pens.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">stylus</span></span><a class="hk-cat-card__name" href="products.html?category=stationery&amp;sub=metal-pens,plastic-pens,eco-pens">Pens</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="stationery" class="hk-cat-card hk-cat-card--c5 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/notebooks.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span></span><a class="hk-cat-card__name" href="products.html?category=stationery&amp;sub=notebooks">Notebooks</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="bags" class="hk-cat-card hk-cat-card--c3 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/cotton-bags.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">shopping_bag</span></span><a class="hk-cat-card__name" href="products.html?category=bags&amp;sub=cotton">Cotton bags</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="bags" class="hk-cat-card hk-cat-card--c2 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/bags.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">backpack</span></span><a class="hk-cat-card__name" href="products.html?category=bags">Bags</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="promotional" class="hk-cat-card hk-cat-card--c5 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/lanyards.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">id_card</span></span><a class="hk-cat-card__name" href="products.html?category=lanyards">Lanyards</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="apparel" class="hk-cat-card hk-cat-card--c6 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/caps.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">checkroom</span></span><a class="hk-cat-card__name" href="products.html?category=apparel&amp;sub=caps">Caps</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="stationery" class="hk-cat-card hk-cat-card--c1 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/organisers.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span></span><a class="hk-cat-card__name" href="products.html?category=stationery&amp;sub=organisers">Organisers</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="gadgets" class="hk-cat-card hk-cat-card--c3 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/wireless-chargers.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">charging_station</span></span><a class="hk-cat-card__name" href="products.html?category=gadgets&amp;sub=wireless-chargers">Wireless chargers</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="gadgets" class="hk-cat-card hk-cat-card--c4 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/mobile-holders.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">smartphone</span></span><a class="hk-cat-card__name" href="products.html?category=gadgets&amp;sub=mobile-holders">Mobile holders</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="gadgets" class="hk-cat-card hk-cat-card--c5 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/mouse-pads.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">crop_landscape</span></span><a class="hk-cat-card__name" href="products.html?category=gadgets&amp;sub=mouse-pads">Mouse pads</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="stationery" class="hk-cat-card hk-cat-card--c6 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/pen-boxes.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">package_2</span></span><a class="hk-cat-card__name" href="products.html?category=stationery&amp;sub=pen-boxes">Pen boxes</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="promotional" class="hk-cat-card hk-cat-card--c1 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/kids.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">toys</span></span><a class="hk-cat-card__name" href="products.html?category=kids">Kids</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="bags" class="hk-cat-card hk-cat-card--c2 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/paper-bags.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">takeout_dining</span></span><a class="hk-cat-card__name" href="products.html?category=bags&amp;sub=paper">Paper bags</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="bags" class="hk-cat-card hk-cat-card--c4 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/travel-pouches.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">luggage</span></span><a class="hk-cat-card__name" href="products.html?category=bags&amp;sub=travel-pouches">Travel pouches</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="promotional" class="hk-cat-card hk-cat-card--c5 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/wristbands.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">watch</span></span><a class="hk-cat-card__name" href="products.html?category=promotional&amp;sub=wristbands">Wristbands</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="promotional" class="hk-cat-card hk-cat-card--c6 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/reel-badges.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">badge</span></span><a class="hk-cat-card__name" href="products.html?category=lanyards&amp;sub=reel-badges">Reel badges</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="gadgets" class="hk-cat-card hk-cat-card--c1 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/electronic-accessories.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">mouse</span></span><a class="hk-cat-card__name" href="products.html?category=gadgets&amp;sub=computer-accessories,personal-gadgets">Electronic accessories</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="promotional" class="hk-cat-card hk-cat-card--c2 hk-cat-card--group"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/keychains.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">key</span></span><a class="hk-cat-card__name" href="products.html?category=promotional&amp;sub=keychains">Keychains</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="gadgets" class="hk-cat-card hk-cat-card--c3 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/groups/travel-adapters.webp?v=3" alt="" width="480" height="365" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">power</span></span><a class="hk-cat-card__name" href="products.html?category=gadgets&amp;sub=travel-adapters">Travel adapters</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="gift-sets" class="hk-cat-card hk-cat-card--c5 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/hk534-barakah-gift-set.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">featured_seasonal_and_gifts</span></span><a class="hk-cat-card__name" href="products.html?category=gift-sets&amp;sub=ready">Ready gift sets</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="gift-sets" class="hk-cat-card hk-cat-card--c6 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/hk0511-astoria-gift-set.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">redeem</span></span><a class="hk-cat-card__name" href="products.html?category=gift-sets&amp;sub=custom">Custom gift sets</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="bags" class="hk-cat-card hk-cat-card--c1 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/hk0514-pioneer-laptop-sleeve.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">laptop_mac</span></span><a class="hk-cat-card__name" href="products.html?category=bags&amp;sub=laptop-sleeves">Laptop sleeves</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="stationery" class="hk-cat-card hk-cat-card--c2 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/hk0471-affiche-bamboo-notebook.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">eco</span></span><a class="hk-cat-card__name" href="#" data-route="collection/eco-friendly">Eco-friendly products</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="gadgets" class="hk-cat-card hk-cat-card--c3 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/usb-cables.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">cable</span></span><a class="hk-cat-card__name" href="products.html?category=gadgets&amp;sub=usb-cables">USB cables</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="stationery" class="hk-cat-card hk-cat-card--c4 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/metal-pens.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">ink_pen</span></span><a class="hk-cat-card__name" href="products.html?category=stationery&amp;sub=metal-pens">Metal pens</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="stationery" class="hk-cat-card hk-cat-card--c6 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/pencils.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">edit</span></span><a class="hk-cat-card__name" href="products.html?category=stationery&amp;sub=pencils">Pencils</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="bags" class="hk-cat-card hk-cat-card--c1 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/jute-bags.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">shopping_basket</span></span><a class="hk-cat-card__name" href="products.html?category=bags&amp;sub=jute">Jute bags</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="bags" class="hk-cat-card hk-cat-card--c2 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/canvas-bags.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">local_mall</span></span><a class="hk-cat-card__name" href="products.html?category=bags&amp;sub=canvas">Canvas bags</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="bags" class="hk-cat-card hk-cat-card--c3 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/non-woven-bags.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">shopping_bag</span></span><a class="hk-cat-card__name" href="products.html?category=bags&amp;sub=non-woven">Non-woven bags</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="bags" class="hk-cat-card hk-cat-card--c4 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/cooler-bags.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">ac_unit</span></span><a class="hk-cat-card__name" href="products.html?category=bags&amp;sub=cooler-bags">Cooler bags</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li data-hk-cat="promotional" class="hk-cat-card hk-cat-card--c5 hk-cat-card--more"><span class="hk-cat-card__media"><img src="assets/images/categories/norm/stress-balls.webp" alt="" width="480" height="480" loading="lazy"></span><span class="hk-cat-card__icon" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">sports_baseball</span></span><a class="hk-cat-card__name" href="products.html?category=promotional&amp;sub=stress-balls">Stress balls</a><span class="hk-cat-card__arrow" aria-hidden="true"><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 06b · Main categories in the client's colour codes (D-499) -->
+    <section class="hk-section" id="main-categories" aria-labelledby="main-categories-title">
+      <div class="hk-container">
+        <div class="hk-section-head"><div class="hk-section-head__text"><h2 class="hk-h2" id="main-categories-title">Explore our main categories</h2></div></div>
+        <ul class="hk-cat-row" role="list">
+          <li><a class="hk-cat-row__item" data-hk-cat="gadgets" href="products.html?category=gadgets"><span class="hk-cat-row__hex" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">speaker</span></span><span class="hk-cat-row__name">Gadgets</span></a></li>
+          <li><a class="hk-cat-row__item" data-hk-cat="drinkware" href="products.html?category=drinkware"><span class="hk-cat-row__hex" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">water_bottle</span></span><span class="hk-cat-row__name">Drinkware</span></a></li>
+          <li><a class="hk-cat-row__item" data-hk-cat="stationery" href="products.html?category=stationery"><span class="hk-cat-row__hex" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span></span><span class="hk-cat-row__name">Stationery</span></a></li>
+          <li><a class="hk-cat-row__item" data-hk-cat="apparel" href="products.html?category=apparel"><span class="hk-cat-row__hex" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">apparel</span></span><span class="hk-cat-row__name">Apparel</span></a></li>
+          <li><a class="hk-cat-row__item" data-hk-cat="gift-sets" href="products.html?category=gift-sets"><span class="hk-cat-row__hex" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">featured_seasonal_and_gifts</span></span><span class="hk-cat-row__name">Gift sets</span></a></li>
+          <li><a class="hk-cat-row__item" data-hk-cat="promotional" href="products.html?category=promotional"><span class="hk-cat-row__hex" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">id_card</span></span><span class="hk-cat-row__name">Promotional</span></a></li>
+          <li><a class="hk-cat-row__item" data-hk-cat="bags" href="products.html?category=bags"><span class="hk-cat-row__hex" aria-hidden="true"><span class="material-symbols-rounded" aria-hidden="true">backpack</span></span><span class="hk-cat-row__name">Bags</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 08 · Festivals and occasions (v0.21.0: paged carousel of portrait cards, no dates) -->
+    <section class="hk-section hk-occasions--v2" id="occasions" aria-labelledby="occasions-title">
+      <div class="hk-container hk-carousel" data-hk-carousel data-hk-carousel-paged role="region" aria-roledescription="carousel" aria-labelledby="occasions-title">
+        <div class="hk-split-head hk-split-head--v2"><div class="hk-split-head__title"><h2 class="hk-h2" id="occasions-title">Gifts for the dates that matter</h2></div><div class="hk-split-head__aside"><div class="hk-carousel__controls">
+            <button type="button" class="hk-carousel__btn" data-hk-carousel-prev aria-label="Previous occasions"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button>
+            <button type="button" class="hk-carousel__btn hk-carousel__btn--primary" data-hk-carousel-next aria-label="Next occasions"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
+          </div></div></div>
+        <ul class="hk-carousel__track hk-carousel__track--4" role="list" data-hk-carousel-track>
+          <li class="hk-occ-tile"><div class="hk-occ-tile__media"><img src="assets/images/occasions/uae-national-day.webp" alt="" width="750" height="1000" loading="lazy"></div><div class="hk-occ-tile__card"><h3 class="hk-occ-tile__name"><a href="campaign.html?campaign=uae-national-day">UAE National Day</a></h3><p class="hk-occ-tile__text">Gifts in the colours of the UAE flag.</p></div><span class="hk-occ-tile__more" aria-hidden="true">Shop gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li class="hk-occ-tile"><div class="hk-occ-tile__media"><img src="assets/images/occasions/christmas.webp" alt="" width="750" height="1000" loading="lazy"></div><div class="hk-occ-tile__card"><h3 class="hk-occ-tile__name"><a href="campaign.html?campaign=christmas">Christmas</a></h3><p class="hk-occ-tile__text">Year-end gifts for clients and teams.</p></div><span class="hk-occ-tile__more" aria-hidden="true">Shop gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li class="hk-occ-tile"><div class="hk-occ-tile__media"><img src="assets/images/occasions/new-year.webp" alt="" width="750" height="1000" loading="lazy"></div><div class="hk-occ-tile__card"><h3 class="hk-occ-tile__name"><a href="campaign.html?campaign=new-year">New Year</a></h3><p class="hk-occ-tile__text">Desk essentials to start the year.</p></div><span class="hk-occ-tile__more" aria-hidden="true">Shop gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li class="hk-occ-tile"><div class="hk-occ-tile__media"><img src="assets/images/occasions/chinese-new-year.webp" alt="" width="750" height="1000" loading="lazy"></div><div class="hk-occ-tile__card"><h3 class="hk-occ-tile__name"><a href="campaign.html?campaign=chinese-new-year">Chinese New Year</a></h3><p class="hk-occ-tile__text">Lucky red gifts for the lunar year.</p></div><span class="hk-occ-tile__more" aria-hidden="true">Shop gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li class="hk-occ-tile"><div class="hk-occ-tile__media"><img src="assets/images/occasions/ramadan-and-eid.webp" alt="" width="750" height="1000" loading="lazy"></div><div class="hk-occ-tile__card"><h3 class="hk-occ-tile__name"><a href="campaign.html?campaign=ramadan">Ramadan and Eid</a></h3><p class="hk-occ-tile__text">Hampers and gifts for the holy month.</p></div><span class="hk-occ-tile__more" aria-hidden="true">Shop gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li class="hk-occ-tile"><div class="hk-occ-tile__media"><img src="assets/images/occasions/international-womens-day.webp" alt="" width="750" height="1000" loading="lazy"></div><div class="hk-occ-tile__card"><h3 class="hk-occ-tile__name"><a href="campaign.html?campaign=womens-day">International Women’s Day</a></h3><p class="hk-occ-tile__text">Gifts to celebrate the women on your team.</p></div><span class="hk-occ-tile__more" aria-hidden="true">Shop gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li class="hk-occ-tile"><div class="hk-occ-tile__media hk-occ-tile__media--product"><img src="assets/images/products/hk295-fysis-mugs.webp" alt="" width="413" height="488" loading="lazy"></div><div class="hk-occ-tile__card"><h3 class="hk-occ-tile__name"><a href="campaign.html?campaign=mothers-day">Mother’s Day</a></h3><p class="hk-occ-tile__text">Thoughtful gifts your team can share at home.</p></div><span class="hk-occ-tile__more" aria-hidden="true">Shop gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+          <li class="hk-occ-tile"><div class="hk-occ-tile__media"><img src="assets/images/occasions/diwali.webp" alt="" width="1000" height="750" loading="lazy"></div><div class="hk-occ-tile__card"><h3 class="hk-occ-tile__name"><a href="campaign.html?campaign=diwali">Diwali</a></h3><p class="hk-occ-tile__text">Festive gifts for the festival of lights.</p></div><span class="hk-occ-tile__more" aria-hidden="true">Shop gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></li>
+        </ul>
+      </div>
+    </section>
+    <!-- 09 · Corporate events (D-282: thumbnail list + photo with overlay card restored, the D-159/D-163 design; the D-196/D-197 pills design is kept in documentation/baselines/events-pills-v2.38.html) -->
+    <section class="hk-section" id="events" aria-labelledby="events-title">
+      <div class="hk-container">
+        <div class="hk-split-head hk-split-head--v2"><div class="hk-split-head__title"><h2 class="hk-h2" id="events-title">Branded merchandise <span class="hk-nowrap">for every event</span></h2></div><div class="hk-split-head__aside"><a class="hk-btn-soft" href="products.html?purpose=events">View all corporate events<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+        <div class="hk-event-index hk-event-index--v2">
+        <div class="hk-event-index__main">
+          <div class="hk-event-index__list" role="tablist" aria-label="Event types" aria-orientation="vertical" data-hk-hover-tabs data-hk-autotabs data-interval="5000">
+            <button type="button" class="hk-event-tab" role="tab" id="ev-t1" aria-selected="true" aria-controls="ev-p1"><span class="hk-event-tab__thumb" aria-hidden="true"><img src="assets/images/events/exhibitions-and-trade-shows.webp" alt="" width="1200" height="800" loading="lazy"></span><span><span class="hk-event-tab__title">Exhibitions and trade shows</span></span><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
+            <button type="button" class="hk-event-tab" role="tab" id="ev-t2" aria-selected="false" aria-controls="ev-p2"><span class="hk-event-tab__thumb" aria-hidden="true"><img src="assets/images/events/conferences-and-seminars.webp" alt="" width="1200" height="800" loading="lazy"></span><span><span class="hk-event-tab__title">Conferences and seminars</span></span><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
+            <button type="button" class="hk-event-tab" role="tab" id="ev-t3" aria-selected="false" aria-controls="ev-p3"><span class="hk-event-tab__thumb" aria-hidden="true"><img src="assets/images/events/corporate-meetings.webp" alt="" width="1200" height="800" loading="lazy"></span><span><span class="hk-event-tab__title">Corporate meetings</span></span><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
+            <button type="button" class="hk-event-tab" role="tab" id="ev-t4" aria-selected="false" aria-controls="ev-p4"><span class="hk-event-tab__thumb" aria-hidden="true"><img src="assets/images/events/product-launches.webp" alt="" width="1200" height="800" loading="lazy"></span><span><span class="hk-event-tab__title">Product launches</span></span><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
+            <button type="button" class="hk-event-tab" role="tab" id="ev-t5" aria-selected="false" aria-controls="ev-p5"><span class="hk-event-tab__thumb" aria-hidden="true"><img src="assets/images/events/corporate-anniversaries.webp" alt="" width="1200" height="800" loading="lazy"></span><span><span class="hk-event-tab__title">Corporate anniversaries</span></span><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button>
+          </div>
+        </div>
+        <div class="hk-event-index__media">
+          <div class="hk-event-panel" role="tabpanel" id="ev-p1" aria-labelledby="ev-t1" tabindex="0"><img src="assets/images/events/exhibitions-and-trade-shows.webp" alt="Branded tote bags, caps, bottles and notebooks displayed at an exhibition stand" width="1200" height="800" loading="lazy"><div class="hk-event-panel__card hk-overlay-card"><div class="hk-event-panel__text"><h3 class="hk-event-panel__title hk-overlay-card__title">Exhibitions and trade shows</h3><p class="hk-event-panel__desc hk-overlay-card__text">Attract visitors to your stand and keep your brand memorable with customised giveaways, delegate kits, branded bags and exhibition essentials.</p></div><div class="hk-event-panel__actions hk-overlay-card__actions"><a class="hk-link--editorial hk-event-panel__link" href="campaign.html?campaign=exhibitions">View gift ideas<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div></div>
+          <div class="hk-event-panel" role="tabpanel" id="ev-p2" aria-labelledby="ev-t2" tabindex="0" hidden><img src="assets/images/events/conferences-and-seminars.webp" alt="Delegate kit with notebook, pen, bottle and tote on a conference table" width="1200" height="800" loading="lazy"><div class="hk-event-panel__card hk-overlay-card"><div class="hk-event-panel__text"><h3 class="hk-event-panel__title hk-overlay-card__title">Conferences and seminars</h3><p class="hk-event-panel__desc hk-overlay-card__text">Enhance the delegate experience with branded notebooks, drinkware, lanyards, reel badges and thoughtfully curated welcome kits for every attendee.</p></div><div class="hk-event-panel__actions hk-overlay-card__actions"><a class="hk-link--editorial hk-event-panel__link" href="campaign.html?campaign=conferences">View gift ideas<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div></div>
+          <div class="hk-event-panel" role="tabpanel" id="ev-p3" aria-labelledby="ev-t3" tabindex="0" hidden><img src="assets/images/events/corporate-meetings.webp" alt="Branded notebook, mug, bottle and desk accessories laid out in a meeting room" width="1200" height="800" loading="lazy"><div class="hk-event-panel__card hk-overlay-card"><div class="hk-event-panel__text"><h3 class="hk-event-panel__title hk-overlay-card__title">Corporate meetings</h3><p class="hk-event-panel__desc hk-overlay-card__text">Create a professional impression at every meeting with premium notebooks and pens, executive accessories, drinkware and branded meeting room essentials.</p></div><div class="hk-event-panel__actions hk-overlay-card__actions"><a class="hk-link--editorial hk-event-panel__link" href="campaign.html?campaign=corporate-meetings">View gift ideas<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div></div>
+          <div class="hk-event-panel" role="tabpanel" id="ev-p4" aria-labelledby="ev-t4" tabindex="0" hidden><img src="assets/images/events/product-launches.webp" alt="Branded headphones, chargers and tech gifts displayed at a launch event" width="1200" height="800" loading="lazy"><div class="hk-event-panel__card hk-overlay-card"><div class="hk-event-panel__text"><h3 class="hk-event-panel__title hk-overlay-card__title">Product launches</h3><p class="hk-event-panel__desc hk-overlay-card__text">Generate excitement around your launch with distinctive promotional merchandise, customised gift kits, tech accessories and memorable branded items for guests and media.</p></div><div class="hk-event-panel__actions hk-overlay-card__actions"><a class="hk-link--editorial hk-event-panel__link" href="campaign.html?campaign=product-launches">View gift ideas<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div></div>
+          <div class="hk-event-panel" role="tabpanel" id="ev-p5" aria-labelledby="ev-t5" tabindex="0" hidden><img src="assets/images/events/corporate-anniversaries.webp" alt="Trophies, gift boxes and keepsakes arranged for a company anniversary" width="1200" height="800" loading="lazy"><div class="hk-event-panel__card hk-overlay-card"><div class="hk-event-panel__text"><h3 class="hk-event-panel__title hk-overlay-card__title">Corporate anniversaries</h3><p class="hk-event-panel__desc hk-overlay-card__text">Celebrate business milestones with commemorative gifts, personalised keepsakes, engraved pens and premium corporate gift sets for your teams, clients and partners.</p></div><div class="hk-event-panel__actions hk-overlay-card__actions"><a class="hk-link--editorial hk-event-panel__link" href="campaign.html?campaign=corporate-anniversaries">View gift ideas<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div></div>
+        </div>
+        </div>
+      </div>
+    </section>
+    <!-- 10 · Gifts by need (v0.83.0: six-panel expanding gallery, D-141; v2.29.0: discoverable panels and a phone/tablet category selector, D-262) -->
+    <section class="hk-section" id="gifting" aria-labelledby="gifting-title">
+      <div class="hk-container">
+        <div class="hk-split-head hk-split-head--v2"><div class="hk-split-head__title"><h2 class="hk-h2" id="gifting-title">Employee and partner gifts</h2></div><div class="hk-split-head__aside"><a class="hk-btn-soft" href="products.html?category=gift-sets">View all gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+        <div class="hk-need-pills" data-hk-need-pills>
+          <div class="hk-need-pills__list" role="tablist" aria-label="Gift categories" data-hk-bound="1">
+            <button type="button" class="hk-event-pill hk-need-pill" role="tab" id="need-elite-pill" aria-selected="true" aria-controls="need-elite" tabindex="0" data-hk-need-pill>Elite gifts</button>
+            <button type="button" class="hk-event-pill hk-need-pill" role="tab" id="need-premium-pill" aria-selected="false" aria-controls="need-premium" tabindex="-1" data-hk-need-pill>Premium gifts</button>
+            <button type="button" class="hk-event-pill hk-need-pill" role="tab" id="need-executive-pill" aria-selected="false" aria-controls="need-executive" tabindex="-1" data-hk-need-pill>Executive gifts</button>
+            <button type="button" class="hk-event-pill hk-need-pill" role="tab" id="need-welcome-pill" aria-selected="false" aria-controls="need-welcome" tabindex="-1" data-hk-need-pill>Welcome kits</button>
+            <button type="button" class="hk-event-pill hk-need-pill" role="tab" id="need-eco-pill" aria-selected="false" aria-controls="need-eco" tabindex="-1" data-hk-need-pill>Eco-friendly gifts</button>
+            <button type="button" class="hk-event-pill hk-need-pill" role="tab" id="need-promotional-pill" aria-selected="false" aria-controls="need-promotional" tabindex="-1" data-hk-need-pill>Promotional giveaways</button>
+          </div>
+        </div>
+        <ul class="hk-needs" role="list" data-hk-needs>
+          <li class="hk-need hk-need--indigo is-open" data-hk-need>
+            <button type="button" class="hk-need__tab" aria-expanded="true" aria-controls="need-elite" id="need-elite-tab"><span class="hk-need__name">Elite gifts</span></button>
+            <div class="hk-need__panel" id="need-elite" role="region" aria-labelledby="need-elite-tab">
+              <img class="hk-need__img" src="assets/images/gifts/1400/elite-gifts.webp" alt="" width="1400" height="591" loading="lazy">
+              <div class="hk-need__label hk-overlay-card"><h3 class="hk-need__title hk-overlay-card__title">Elite gifts</h3><p class="hk-need__desc hk-overlay-card__text">Luxury sets for VIPs, board members and key partners.</p><div class="hk-overlay-card__actions"><a class="hk-need__link hk-btn-soft" href="#" data-route="gifting/elite">Shop elite<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+            </div>
+          </li>
+          <li class="hk-need hk-need--peach" data-hk-need>
+            <button type="button" class="hk-need__tab" aria-expanded="false" aria-controls="need-premium" id="need-premium-tab"><span class="hk-need__name">Premium gifts</span></button>
+            <div class="hk-need__panel" id="need-premium" role="region" aria-labelledby="need-premium-tab">
+              <img class="hk-need__img" src="assets/images/gifts/1400/premium-gifts.webp" alt="" width="1400" height="591" loading="lazy">
+              <div class="hk-need__label hk-overlay-card"><h3 class="hk-need__title hk-overlay-card__title">Premium gifts</h3><p class="hk-need__desc hk-overlay-card__text">Refined pieces for valued clients and senior teams.</p><div class="hk-overlay-card__actions"><a class="hk-need__link hk-btn-soft" href="#" data-route="gifting/premium">Shop premium<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+            </div>
+          </li>
+          <li class="hk-need hk-need--mist" data-hk-need>
+            <button type="button" class="hk-need__tab" aria-expanded="false" aria-controls="need-executive" id="need-executive-tab"><span class="hk-need__name">Executive gifts</span></button>
+            <div class="hk-need__panel" id="need-executive" role="region" aria-labelledby="need-executive-tab">
+              <img class="hk-need__img" src="assets/images/gifts/1400/executive-gifts.webp" alt="" width="1400" height="591" loading="lazy">
+              <div class="hk-need__label hk-overlay-card"><h3 class="hk-need__title hk-overlay-card__title">Executive gifts</h3><p class="hk-need__desc hk-overlay-card__text">Polished everyday essentials for managers and partners.</p><div class="hk-overlay-card__actions"><a class="hk-need__link hk-btn-soft" href="#" data-route="gifting/executive">Shop executive<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+            </div>
+          </li>
+          <li class="hk-need hk-need--sand" data-hk-need>
+            <button type="button" class="hk-need__tab" aria-expanded="false" aria-controls="need-welcome" id="need-welcome-tab"><span class="hk-need__name">Welcome kits</span></button>
+            <div class="hk-need__panel" id="need-welcome" role="region" aria-labelledby="need-welcome-tab">
+              <img class="hk-need__img" src="assets/images/gifts/1400/welcome-kits.webp" alt="" width="1400" height="591" loading="lazy">
+              <div class="hk-need__label hk-overlay-card"><h3 class="hk-need__title hk-overlay-card__title">Welcome kits</h3><p class="hk-need__desc hk-overlay-card__text">Branded starter sets that make new joiners feel at home.</p><div class="hk-overlay-card__actions"><a class="hk-need__link hk-btn-soft" href="#" data-route="gifting/welcome">Shop welcome kits<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+            </div>
+          </li>
+          <li class="hk-need hk-need--sage" data-hk-need>
+            <button type="button" class="hk-need__tab" aria-expanded="false" aria-controls="need-eco" id="need-eco-tab"><span class="hk-need__name">Eco-friendly gifts</span></button>
+            <div class="hk-need__panel" id="need-eco" role="region" aria-labelledby="need-eco-tab">
+              <img class="hk-need__img" src="assets/images/gifts/1400/eco-friendly-gifts.webp" alt="" width="1400" height="591" loading="lazy">
+              <div class="hk-need__label hk-overlay-card"><h3 class="hk-need__title hk-overlay-card__title">Eco-friendly gifts</h3><p class="hk-need__desc hk-overlay-card__text">Bamboo, cork, jute and recycled pieces with a lighter footprint.</p><div class="hk-overlay-card__actions"><a class="hk-need__link hk-btn-soft" href="#" data-route="gifting/eco">Shop eco-friendly gifts<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+            </div>
+          </li>
+          <li class="hk-need hk-need--warm" data-hk-need>
+            <button type="button" class="hk-need__tab" aria-expanded="false" aria-controls="need-promotional" id="need-promotional-tab"><span class="hk-need__name">Promotional giveaways</span></button>
+            <div class="hk-need__panel" id="need-promotional" role="region" aria-labelledby="need-promotional-tab">
+              <img class="hk-need__img" src="assets/images/gifts/1400/promotional-giveaways.webp" alt="" width="1400" height="591" loading="lazy">
+              <div class="hk-need__label hk-overlay-card"><h3 class="hk-need__title hk-overlay-card__title">Promotional giveaways</h3><p class="hk-need__desc hk-overlay-card__text">Branded essentials for events, campaigns and teams.</p><div class="hk-overlay-card__actions"><a class="hk-need__link hk-btn-soft" href="#" data-route="gifting/promotional">Shop promotional giveaways<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 · Popular with our clients (v0.76.0: auto-scrolling row, each card tagged Best seller / New arrival / Offer, D-129; D-365: category tabs, All first; D-367: tabs styled as the category filter pills, "View all" centred below; D-369: pills on the right of the title row) -->
+    <section class="hk-section" id="featured" aria-labelledby="featured-title">
+      <div class="hk-container">
+        <div class="hk-split-head hk-split-head--v2 hk-popular-head"><div class="hk-split-head__title"><h2 class="hk-h2" id="featured-title">Popular with our clients</h2></div><div class="hk-filter-chips hk-popular-tabs__list" role="tablist" aria-label="Popular products by category"><button type="button" class="hk-filter-chip" role="tab" id="pop-t-all" aria-selected="true" aria-controls="pop-p-all">All</button><button type="button" class="hk-filter-chip" data-hk-cat="drinkware" role="tab" id="pop-t-drinkware" aria-selected="false" aria-controls="pop-p-drinkware">Drinkware</button><button type="button" class="hk-filter-chip" data-hk-cat="gadgets" role="tab" id="pop-t-gadgets" aria-selected="false" aria-controls="pop-p-gadgets">Gadgets</button><button type="button" class="hk-filter-chip" data-hk-cat="stationery" role="tab" id="pop-t-stationery" aria-selected="false" aria-controls="pop-p-stationery">Stationery</button><button type="button" class="hk-filter-chip" data-hk-cat="bags" role="tab" id="pop-t-shopping-bags" aria-selected="false" aria-controls="pop-p-shopping-bags">Shopping bags</button><button type="button" class="hk-filter-chip" data-hk-cat="gift-sets" role="tab" id="pop-t-gift-sets" aria-selected="false" aria-controls="pop-p-gift-sets">Gift sets</button></div></div>
+        <div class="hk-popular-tabs">
+          <div class="hk-tabpanel" role="tabpanel" id="pop-p-all" aria-labelledby="pop-t-all" tabindex="0">
+            <div class="hk-carousel hk-shop-carousel" data-hk-carousel data-hk-autoslide data-interval="4000" aria-roledescription="carousel" aria-label="Popular products">
+              <ul class="hk-carousel__track hk-shop-track" role="list" data-hk-carousel-track data-hk-products="tagged"></ul>
+              <div class="hk-shop-more"><div class="hk-carousel__controls"><button type="button" class="hk-carousel__btn" data-hk-carousel-prev aria-label="Previous products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button><button type="button" class="hk-carousel__btn hk-carousel__btn--primary" data-hk-carousel-next aria-label="Next products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></div></div>
+            </div>
+          </div>
+          <div class="hk-tabpanel" role="tabpanel" id="pop-p-drinkware" aria-labelledby="pop-t-drinkware" tabindex="0" hidden>
+            <div class="hk-carousel hk-shop-carousel" data-hk-carousel data-hk-autoslide data-interval="4000" aria-roledescription="carousel" aria-label="Popular drinkware">
+              <ul class="hk-carousel__track hk-shop-track" role="list" data-hk-carousel-track data-hk-products="cat:drinkware"></ul>
+              <div class="hk-shop-more"><div class="hk-carousel__controls"><button type="button" class="hk-carousel__btn" data-hk-carousel-prev aria-label="Previous products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button><button type="button" class="hk-carousel__btn hk-carousel__btn--primary" data-hk-carousel-next aria-label="Next products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></div></div>
+            </div>
+          </div>
+          <div class="hk-tabpanel" role="tabpanel" id="pop-p-gadgets" aria-labelledby="pop-t-gadgets" tabindex="0" hidden>
+            <div class="hk-carousel hk-shop-carousel" data-hk-carousel data-hk-autoslide data-interval="4000" aria-roledescription="carousel" aria-label="Popular gadgets">
+              <ul class="hk-carousel__track hk-shop-track" role="list" data-hk-carousel-track data-hk-products="cat:gadgets"></ul>
+              <div class="hk-shop-more"><div class="hk-carousel__controls"><button type="button" class="hk-carousel__btn" data-hk-carousel-prev aria-label="Previous products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button><button type="button" class="hk-carousel__btn hk-carousel__btn--primary" data-hk-carousel-next aria-label="Next products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></div></div>
+            </div>
+          </div>
+          <div class="hk-tabpanel" role="tabpanel" id="pop-p-stationery" aria-labelledby="pop-t-stationery" tabindex="0" hidden>
+            <div class="hk-carousel hk-shop-carousel" data-hk-carousel data-hk-autoslide data-interval="4000" aria-roledescription="carousel" aria-label="Popular stationery">
+              <ul class="hk-carousel__track hk-shop-track" role="list" data-hk-carousel-track data-hk-products="cat:stationery"></ul>
+              <div class="hk-shop-more"><div class="hk-carousel__controls"><button type="button" class="hk-carousel__btn" data-hk-carousel-prev aria-label="Previous products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button><button type="button" class="hk-carousel__btn hk-carousel__btn--primary" data-hk-carousel-next aria-label="Next products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></div></div>
+            </div>
+          </div>
+          <div class="hk-tabpanel" role="tabpanel" id="pop-p-shopping-bags" aria-labelledby="pop-t-shopping-bags" tabindex="0" hidden>
+            <div class="hk-carousel hk-shop-carousel" data-hk-carousel data-hk-autoslide data-interval="4000" aria-roledescription="carousel" aria-label="Popular shopping bags">
+              <ul class="hk-carousel__track hk-shop-track" role="list" data-hk-carousel-track data-hk-products="cat:shopping-bags"></ul>
+              <div class="hk-shop-more"><div class="hk-carousel__controls"><button type="button" class="hk-carousel__btn" data-hk-carousel-prev aria-label="Previous products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button><button type="button" class="hk-carousel__btn hk-carousel__btn--primary" data-hk-carousel-next aria-label="Next products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></div></div>
+            </div>
+          </div>
+          <div class="hk-tabpanel" role="tabpanel" id="pop-p-gift-sets" aria-labelledby="pop-t-gift-sets" tabindex="0" hidden>
+            <div class="hk-carousel hk-shop-carousel" data-hk-carousel data-hk-autoslide data-interval="4000" aria-roledescription="carousel" aria-label="Popular gift sets">
+              <ul class="hk-carousel__track hk-shop-track" role="list" data-hk-carousel-track data-hk-products="cat:gift-sets"></ul>
+              <div class="hk-shop-more"><div class="hk-carousel__controls"><button type="button" class="hk-carousel__btn" data-hk-carousel-prev aria-label="Previous products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button><button type="button" class="hk-carousel__btn hk-carousel__btn--primary" data-hk-carousel-next aria-label="Next products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></div></div>
+            </div>
+          </div>
+        </div>
+        <noscript><p class="hk-body-sm">Enable JavaScript to see products, or <a class="hk-link" href="#categories">browse categories</a>.</p></noscript>
+      </div>
+    </section>
+
+    <!-- 11b · New products (D-499): the hakplus.com new-products list, below Popular with our clients -->
+    <section class="hk-section" id="new-products" aria-labelledby="new-products-title">
+      <div class="hk-container hk-carousel" data-hk-carousel role="region" aria-roledescription="carousel" aria-labelledby="new-products-title">
+        <div class="hk-split-head hk-split-head--v2"><div class="hk-split-head__title"><h2 class="hk-h2" id="new-products-title">New products</h2></div><div class="hk-split-head__aside"><div class="hk-carousel__controls"><button type="button" class="hk-carousel__btn" data-hk-carousel-prev aria-label="Previous new products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_left</span></button><button type="button" class="hk-carousel__btn hk-carousel__btn--primary" data-hk-carousel-next aria-label="Next new products"><span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></div></div></div>
+        <ul class="hk-carousel__track hk-shop-track" role="list" data-hk-carousel-track data-hk-products="new"></ul>
+        <noscript><p class="hk-body-sm">Enable JavaScript to see products, or <a class="hk-link" href="#categories">browse categories</a>.</p></noscript>
+      </div>
+    </section>
+
+    <!-- 07a · Printing methods (v0.76.0: circle row after categories, client sequence D-129) -->
+    <section class="hk-section" id="printing-methods" aria-labelledby="methods-title">
+      <div class="hk-container">
+        <div class="hk-methods-split">
+        <div class="hk-methods-split__intro"><h2 class="hk-h2" id="methods-title">Printing methods</h2><p class="hk-methods-split__text">All branding is done in-house. Every quote comes with the method we recommend for your product.</p><p class="hk-methods-split__text">Not sure which suits your product? Share your logo and the items you have in mind, and we will match the method to the material, size and quantity.</p><ul class="hk-methods-split__points" role="list"><li><span class="material-symbols-rounded" aria-hidden="true">hexagon</span>Method matched to your product and artwork</li><li><span class="material-symbols-rounded" aria-hidden="true">hexagon</span>Digital mock-up to approve before production</li><li><span class="material-symbols-rounded" aria-hidden="true">hexagon</span>Written quotation before anything is printed</li></ul><a class="hk-btn-soft" href="#" data-route="printing-methods">View all methods<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+        <ul class="hk-method-cards2 hk-method-cards2--row" role="list">
+          <li><a class="hk-method-card2" href="#" data-route="printing-methods/laser-engraving"><span class="hk-method-card2__media"><img src="assets/images/printing/method-laser-engraving.webp" alt="" width="504" height="504" loading="lazy"></span><h3 class="hk-method-card2__name">Laser engraving</h3><p class="hk-method-card2__best">Metal bottles, pens and power banks</p></a></li>
+          <li><a class="hk-method-card2" href="#" data-route="printing-methods/embroidery"><span class="hk-method-card2__media"><img src="assets/images/printing/method-embroidery.webp" alt="" width="504" height="504" loading="lazy"></span><h3 class="hk-method-card2__name">Embroidery</h3><p class="hk-method-card2__best">Caps, polos, bags and jackets</p></a></li>
+          <li><a class="hk-method-card2" href="#" data-route="printing-methods/screen-printing"><span class="hk-method-card2__media"><img src="assets/images/printing/method-screen-printing.webp" alt="" width="504" height="504" loading="lazy"></span><h3 class="hk-method-card2__name">Screen printing</h3><p class="hk-method-card2__best">Tote bags, T-shirts and paper bags</p></a></li>
+          <li><a class="hk-method-card2" href="#" data-route="printing-methods/pad-printing"><span class="hk-method-card2__media"><img src="assets/images/printing/method-pad-printing.webp" alt="" width="504" height="504" loading="lazy"></span><h3 class="hk-method-card2__name">Pad printing</h3><p class="hk-method-card2__best">Pens, stress balls and USB drives</p></a></li>
+          <li><a class="hk-method-card2" href="#" data-route="printing-methods/uv-printing"><span class="hk-method-card2__media"><img src="assets/images/printing/method-uv-printing.webp" alt="" width="504" height="504" loading="lazy"></span><h3 class="hk-method-card2__name">UV printing</h3><p class="hk-method-card2__best">Notebooks, gift boxes and phone accessories</p></a></li>
+          <li><a class="hk-method-card2" href="#" data-route="printing-methods/heat-transfer"><span class="hk-method-card2__media"><img src="assets/images/printing/method-heat-transfer.webp" alt="" width="504" height="504" loading="lazy"></span><h3 class="hk-method-card2__name">Heat transfer</h3><p class="hk-method-card2__best">T-shirts, lanyards and sportswear</p></a></li>
+        </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12a · Offers (v0.77.0: three offer banners above the catalogue, client request D-131) -->
+    <section class="hk-section" id="offers" aria-labelledby="offers-title">
+      <div class="hk-container">
+        <div class="hk-section-head">
+          <div class="hk-section-head__text"><h2 class="hk-h2" id="offers-title">Current offers</h2></div>
+          <a class="hk-btn-soft" href="#" data-route="special-offers">View all offers<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+        </div>
+        <ul class="hk-offer-banners" role="list">
+          <li class="hk-showcase__tile hk-showcase__tile--offer" style="--_bg:color-mix(in srgb, var(--hk-cat-3-line) 50%, var(--hk-cat-3-bg))">
+            <div class="hk-showcase__body"><h3 class="hk-showcase__title">Special offers</h3><p class="hk-showcase__text">Limited-time prices on selected corporate gifts.</p><a class="hk-showcase__link" href="#" data-route="special-offers">Shop offers<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <div class="hk-showcase__media"><img src="assets/images/banners/offer-special.webp" alt="" width="1400" height="490" loading="lazy"></div>
+          </li>
+          <li class="hk-showcase__tile hk-showcase__tile--offer" style="--_bg:color-mix(in srgb, var(--hk-cat-4-line) 50%, var(--hk-cat-4-bg))">
+            <div class="hk-showcase__body"><h3 class="hk-showcase__title">Clearance sale</h3><p class="hk-showcase__text">Selected stationery and accessories, while stock lasts.</p><a class="hk-showcase__link" href="#" data-route="clearance-sale">Shop clearance<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <div class="hk-showcase__media"><img src="assets/images/banners/offer-clearance.webp" alt="" width="1400" height="490" loading="lazy"></div>
+          </li>
+          <li class="hk-showcase__tile hk-showcase__tile--offer" style="--_bg:color-mix(in srgb, var(--hk-cat-5-line) 50%, var(--hk-cat-5-bg))">
+            <div class="hk-showcase__body"><h3 class="hk-showcase__title">Back in stock</h3><p class="hk-showcase__text">Popular gifts are available again for bulk orders.</p><a class="hk-showcase__link" href="#" data-route="back-in-stock">See what’s back<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div>
+            <div class="hk-showcase__media"><img src="assets/images/banners/new-arrivals-stand.webp" alt="" width="1600" height="558" loading="lazy"></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 13 · Catalogue (v0.76.0: before the reseller section, client request D-129) -->
+    <section class="hk-section hk-catalogue-full" id="catalogue" aria-labelledby="catalogue-title">
+      <div class="hk-container hk-catalogue-full__inner">
+        <div class="hk-catalogue-full__body">
+          <h2 class="hk-h2" id="catalogue-title">Explore our corporate gifts catalogue</h2>
+          <p class="hk-catalogue-full__text">Browse the full HAK Plus range of drinkware, bags, tech, stationery, apparel and gift sets, with the branding options for each product.</p>
+          <div class="hk-catalogue-full__actions">
+            <a class="hk-btn hk-btn--accent hk-btn--lg" href="marketing-materials.html#catalogues">Download catalogue</a>
+          </div>
+        </div>
+        <div class="hk-catalogue-full__art"><img class="hk-catalogue-full__img" src="assets/images/brand/hak-catalogue-v3.webp" alt="HAK Plus corporate gifts catalogue, closed navy cover beside an open spread of drinkware, bags, stationery and tech" width="1240" height="786" loading="lazy"></div>
+      </div>
+    </section>
+
+    <!-- 07 · Printing and personalisation (v0.24.0: split head, step strip, method tiles) -->
+    <section class="hk-section" id="printing" aria-labelledby="printing-title">
+      <div class="hk-container">
+        <div class="hk-split-head hk-split-head--v2">
+          <div class="hk-split-head__title"><h2 class="hk-h2" id="printing-title">Your brand, brought to life</h2></div>
+        </div>
+        <ol class="hk-steps4" aria-label="How branded orders work">
+            <li class="hk-steps4__item">
+              <span class="hk-steps4__num" aria-hidden="true">01</span>
+              <div class="hk-steps4__media"><img src="assets/images/process/step-1.webp" alt="" width="600" height="400" loading="lazy"></div>
+              <h3 class="hk-steps4__title">Choose products</h3>
+              <p class="hk-steps4__text">Pick from the catalogue or share your brief, and we shortlist the right items.</p>
+            </li>
+            <li class="hk-steps4__item">
+              <span class="hk-steps4__num" aria-hidden="true">02</span>
+              <div class="hk-steps4__media"><img src="assets/images/process/step-2.webp" alt="" width="600" height="400" loading="lazy"></div>
+              <h3 class="hk-steps4__title">Share your branding</h3>
+              <p class="hk-steps4__text">Send your logo, colours and placement; we advise on the best printing method.</p>
+            </li>
+            <li class="hk-steps4__item">
+              <span class="hk-steps4__num" aria-hidden="true">03</span>
+              <div class="hk-steps4__media"><img src="assets/images/process/step-3.webp" alt="" width="600" height="400" loading="lazy"></div>
+              <h3 class="hk-steps4__title">Approve artwork and quote</h3>
+              <p class="hk-steps4__text">Review the digital mock-up and written quotation before anything is produced.</p>
+            </li>
+            <li class="hk-steps4__item">
+              <span class="hk-steps4__num" aria-hidden="true">04</span>
+              <div class="hk-steps4__media"><img src="assets/images/process/step-4.webp" alt="" width="600" height="400" loading="lazy"></div>
+              <h3 class="hk-steps4__title">Production and delivery</h3>
+              <p class="hk-steps4__text">We brand, quality-check, pack and deliver your order across the UAE.</p>
+            </li>
+        </ol>
+      </div>
+    </section>
+    <!-- 14 · Reseller + bulk orders (v0.25.0: benefit tiles; bulk card with mascot slot) -->
+    <section class="hk-section" id="bulk-orders" aria-labelledby="reseller-title">
+      <div class="hk-container hk-biz-split">
+        <div class="hk-reseller-card hk-reseller-card--v2">
+          <div class="hk-reseller-card__content">
+            <h2 class="hk-reseller-card__title" id="reseller-title">Grow your business with HAK Plus</h2>
+            <p class="hk-reseller-card__text">Corporate merchandise sourcing and wholesale opportunities for promotional product resellers.</p>
+            <div class="hk-reseller-card__actions">
+              <a class="hk-btn hk-btn--accent hk-btn--lg" href="register.html?type=reseller">Become a reseller</a>
+              <a class="hk-reseller-card__login" href="login.html">Reseller sign-in<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+            </div>
+          </div>
+          <ul class="hk-benefit-tiles" role="list" aria-label="Reseller benefits">
+            <li class="hk-benefit-tile"><span class="material-symbols-rounded" aria-hidden="true">sell</span><h3 class="hk-benefit-tile__title">Trade pricing</h3><p class="hk-benefit-tile__text">Tiered reseller prices</p></li>
+            <li class="hk-benefit-tile"><span class="material-symbols-rounded" aria-hidden="true">monitoring</span><h3 class="hk-benefit-tile__title">Live stock levels</h3><p class="hk-benefit-tile__text">Real-time availability</p></li>
+            <li class="hk-benefit-tile"><span class="material-symbols-rounded" aria-hidden="true">deployed_code</span><h3 class="hk-benefit-tile__title">Unbranded samples</h3><p class="hk-benefit-tile__text">Show clients the product</p></li>
+            <li class="hk-benefit-tile"><span class="material-symbols-rounded" aria-hidden="true">local_shipping</span><h3 class="hk-benefit-tile__title">White-label delivery</h3><p class="hk-benefit-tile__text">Ships under your brand</p></li>
+          </ul>
+        </div>
+        <div class="hk-bulk-wrap">
+        <div class="hk-bulk-card hk-bulk-card--v2 hk-bulk-card--mascot">
+          <picture class="hk-bulk-card__mascot-pic"><source media="(prefers-reduced-motion: reduce)" srcset="assets/images/brand/giftmate-still.webp?v=2"><img class="hk-bulk-card__mascot-img" src="assets/images/brand/giftmate-animated.webp?v=2" alt="" width="660" height="660" loading="lazy"></picture>
+          <div class="hk-bulk-card__head">
+            <h2 class="hk-h3" id="bulk-title">Planning a bulk order?</h2>
+          </div>
+          <p>Get a written quotation and artwork mock-up for your requirements.</p>
+          <div class="hk-bulk-card__actions">
+            <a class="hk-btn hk-btn--accent hk-btn--md" href="contact.html">Contact us</a>
+          </div>
+        </div>
+        <!-- D-424: Sample kit strip under the bulk card (replaces the D-391 line inside the card) -->
+        <div class="hk-bulk-strip">
+          <p class="hk-bulk-strip__text"><span class="material-symbols-rounded hk-bulk-strip__icon" aria-hidden="true">deployed_code</span>Not sure yet? Try samples first.</p>
+          <a class="hk-bulk-strip__link" href="sample-kit.html">Build your sample kit<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17 · About HAK Plus (client reference v0.15.0) -->
+    <section class="hk-about-band" id="about" aria-labelledby="about-title">
+      <img src="assets/images/brand/about-hak-plus.webp" alt="" width="2000" height="667" loading="lazy">
+      <div class="hk-container hk-about-band__inner">
+        <div class="hk-about-card">
+          <h2 class="hk-h3" id="about-title">Corporate gifting, from sourcing to delivery</h2>
+          <p>HAK Plus helps businesses across the UAE source branded merchandise their teams and clients value, with in-house printing and a single point of contact.</p>
+          <a class="hk-btn hk-btn--lg" href="about.html">More about us<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a>
+          <div class="hk-about-card__certs" aria-labelledby="about-certs-title">
+            <p class="hk-about-card__certs-title" id="about-certs-title">Certified and accredited</p>
+            <ul class="hk-about-certs" role="list">
+              <li class="hk-about-cert"><img src="assets/images/certifications/placeholder-iso-9001.svg?v=3" alt="ISO 9001:2015: Quality management" width="96" height="96" loading="lazy"></li>
+              <li class="hk-about-cert"><img src="assets/images/certifications/placeholder-iso-14001.svg?v=3" alt="ISO 14001:2015: Environmental management" width="96" height="96" loading="lazy"></li>
+              <li class="hk-about-cert"><img src="assets/images/certifications/placeholder-iso-45001.svg?v=3" alt="ISO 45001:2018: Health and safety" width="96" height="96" loading="lazy"></li>
+              <li class="hk-about-cert"><img src="assets/images/certifications/placeholder-chamber.svg?v=3" alt="Dubai Chamber: Registered member" width="96" height="96" loading="lazy"></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 19 · Blogs (v0.18.0: three equal article cards) -->
+    <section class="hk-section" id="blogs" aria-labelledby="blogs-title">
+      <div class="hk-container">
+        <div class="hk-split-head hk-split-head--v2"><div class="hk-split-head__title"><h2 class="hk-h2" id="blogs-title">Ideas for better gifting</h2></div><div class="hk-split-head__aside"><a class="hk-btn-soft" href="blog.html">View all articles<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></a></div></div>
+        <div class="hk-posts">
+          <article class="hk-post hk-post--lead"><div class="hk-post__media"><img src="assets/images/blog/ramadan-eid-employee-gifts.webp" alt="" width="1000" height="1000" loading="lazy"></div><div class="hk-post__body"><p class="hk-post__meta"><time datetime="2026-11-12">12 Nov 2026</time> · By HAK Plus</p><h3 class="hk-post__title"><a href="blog-article.html?post=ramadan-eid-employee-gifts">Planning employee gifts for Ramadan and Eid</a></h3><p class="hk-post__text">How to choose thoughtful, culturally appropriate gifts for your teams, and how far ahead to plan so branded sets arrive on time.</p><span class="hk-post__more" aria-hidden="true">Read more<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></div></article>
+          <div class="hk-posts__list"><article class="hk-post"><div class="hk-post__media"><img src="assets/images/blog/choose-printing-method.webp" alt="" width="1000" height="1000" loading="lazy"></div><div class="hk-post__body"><p class="hk-post__meta"><time datetime="2026-10-28">28 Oct 2026</time> · By HAK Plus</p><h3 class="hk-post__title"><a href="blog-article.html?post=choose-printing-method">How to choose the right printing method</a></h3><p class="hk-post__text">Laser engraving, embroidery, screen, pad, UV or heat transfer: a quick guide to matching the method to the product.</p><span class="hk-post__more" aria-hidden="true">Read more<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></div></article><article class="hk-post"><div class="hk-post__media"><img src="assets/images/blog/eco-friendly-gifts.webp" alt="" width="1000" height="1000" loading="lazy"></div><div class="hk-post__body"><p class="hk-post__meta"><time datetime="2026-10-09">9 Oct 2026</time> · By HAK Plus</p><h3 class="hk-post__title"><a href="blog-article.html?post=eco-friendly-gifts">Eco-friendly gifts your clients will keep</a></h3><p class="hk-post__text">Bamboo, cork, jute and recycled materials that look premium, last longer and reflect your sustainability commitments.</p><span class="hk-post__more" aria-hidden="true">Read more<span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></span></div></article></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 20 · Newsletter (card straddling the footer; four fields, work email primary) -->
+    <section class="hk-newsletter-band" id="newsletter" aria-labelledby="newsletter-title">
+      <div class="hk-container">
+        <div class="hk-newsletter hk-newsletter--card hk-newsletter--dark">
+          <div class="hk-newsletter__intro">
+            <h2 class="hk-h3" id="newsletter-title">Stay ahead of your next gifting campaign.</h2>
+            <p>New collections, corporate gifting ideas and business updates from HAK Plus.</p>
+          </div>
+          <form id="newsletter-form" data-hk-validate data-hk-custom-success aria-labelledby="newsletter-title">
+            <div class="hk-form-grid hk-form-grid--compact">
+              <div class="hk-field hk-field--float"><input class="hk-input" id="nl-name" name="name" type="text" autocomplete="name" placeholder=" "><label class="hk-label" for="nl-name">Full name</label></div>
+              <div class="hk-field hk-field--float"><input class="hk-input" id="nl-company" name="company" type="text" autocomplete="organization" placeholder=" "><label class="hk-label" for="nl-company">Company name</label></div>
+              <div class="hk-field hk-field--float"><input class="hk-input" id="nl-email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="name@company.com" data-hk-name="your work email"><label class="hk-label" for="nl-email">Work email<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label></div>
+              <div class="hk-field hk-field--float"><input class="hk-input" id="nl-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" dir="ltr" placeholder="+971 50 123 4567" pattern="^\+?[0-9][0-9\s\-]{6,17}$" data-hk-name="a phone number" data-hk-pattern-msg="Enter a phone number with 7–15 digits, including the country code if outside the UAE." aria-describedby="nl-phone-help"><label class="hk-label" for="nl-phone">Phone number</label><p class="sr-only" id="nl-phone-help">UAE and international numbers accepted, for example +971 50 123 4567.</p></div>
+            </div>
+            <p class="hk-form-note"><span aria-hidden="true">*</span> Required field</p>
+            <div class="hk-newsletter__footer">
+              <label class="hk-check"><input type="checkbox" id="nl-consent" name="consent" required data-hk-name="consent" data-hk-required-msg="Tick the box to agree to receive updates."><span>I agree to receive marketing emails from HAK Plus and can unsubscribe at any time. <a class="hk-link hk-nowrap" href="#" data-route="privacy-policy">Privacy policy</a></span></label>
+              <button type="submit" class="hk-btn hk-btn--accent hk-btn--lg"><span>Subscribe for updates</span></button>
+            </div>
+            <div class="hk-alert hk-alert--info" data-hk-newsletter-status role="status" hidden style="margin-block-start:var(--hk-space-4)"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 21 · Footer (client reference v0.15.0) -->
+  <footer class="hk-footer hk-footer--v2 hk-footer--light" id="footer">
+    <div class="hk-container">
+      <div class="hk-footer__top">
+        <div class="hk-footer__about">
+          <a href="index.html" aria-label="HAK Plus home" class="hk-footer__logo"><img src="assets/images/brand/hak-plus-logo.png" alt="" width="439" height="240"></a>
+          <p class="hk-footer__tagline">One-stop shop for all merchandise, from product to print.</p>
+          <p class="hk-footer__title hk-footer__follow">Follow us</p>
+          <ul class="hk-footer__social" role="list"><li><a href="#" data-route="social/instagram" aria-label="HAK Plus on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.75a3.05 3.05 0 1 1 0-6.1 3.05 3.05 0 0 1 0 6.1Zm5.98-7.94a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM21.1 8.2c-.07-1.47-.4-2.78-1.48-3.85C18.55 3.28 17.24 2.95 15.77 2.88c-1.52-.09-6.07-.09-7.59 0-1.47.07-2.77.4-3.85 1.47C3.25 5.42 2.93 6.73 2.85 8.2c-.09 1.52-.09 6.07 0 7.59.07 1.47.4 2.78 1.48 3.85 1.08 1.07 2.38 1.4 3.85 1.48 1.52.09 6.07.09 7.59 0 1.47-.07 2.78-.4 3.85-1.48 1.07-1.07 1.4-2.38 1.48-3.85.09-1.52.09-6.07 0-7.59Zm-1.98 9.22a3.1 3.1 0 0 1-1.75 1.75c-1.21.48-4.08.37-5.42.37s-4.21.1-5.42-.37a3.1 3.1 0 0 1-1.75-1.75c-.48-1.21-.37-4.08-.37-5.42s-.1-4.21.37-5.42a3.1 3.1 0 0 1 1.75-1.75c1.21-.48 4.08-.37 5.42-.37s4.21-.1 5.42.37a3.1 3.1 0 0 1 1.75 1.75c.48 1.21.37 4.08.37 5.42s.11 4.21-.37 5.42Z"/></svg></a></li><li><a href="#" data-route="social/facebook" aria-label="HAK Plus on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.7h2.6l.4-3h-3V8.4c0-.87.24-1.46 1.49-1.46h1.59V4.26A21 21 0 0 0 14.27 4.1c-2.3 0-3.87 1.4-3.87 3.97v2.23H7.8v3h2.6V21h3.1Z"/></svg></a></li><li><a href="#" data-route="social/youtube" aria-label="HAK Plus on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42a2.5 2.5 0 0 0-1.76 1.77C2 8.76 2 12 2 12s0 3.24.42 4.81a2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77C22 15.24 22 12 22 12s0-3.24-.42-4.81ZM10 15V9l5.2 3L10 15Z"/></svg></a></li><li><a href="#" data-route="social/linkedin" aria-label="HAK Plus on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm7 0h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11Z"/></svg></a></li></ul>
+        </div>
+        <div class="hk-footer__cols hk-footer__cols--v3">
+          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Marketing Materials<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Marketing Materials</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="marketing-materials.html#catalogues">HAK catalogue</a></li><li><a class="hk-link--footer" href="marketing-materials.html#your-catalogue">White-labelled catalogue</a></li><li><a class="hk-link--footer" href="marketing-materials.html#flyers">White-label flyers</a></li><li><a class="hk-link--footer" href="marketing-materials.html#image-bank">Image bank</a></li><li><a class="hk-link--footer" href="marketing-materials.html#videos">Product videos</a></li></ul></div>
+          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Company<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Company</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="about.html">About HAK Plus</a></li><li><a class="hk-link--footer" href="#certifications">Certifications</a></li><li><a class="hk-link--footer" href="#" data-route="sustainability">Sustainability</a></li><li><a class="hk-link--footer" href="blog.html">Blogs</a></li><li><a class="hk-link--footer" href="careers.html">Careers</a></li><li><a class="hk-link--footer" href="#" data-route="help">How the website works</a></li><li><a class="hk-link--footer" href="#" data-route="delivery-information">Delivery information</a></li><li><a class="hk-link--footer" href="#" data-route="returns-policy">Returns policy</a></li></ul></div>
+          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Services<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Services</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="#printing">Printing techniques</a></li><li><a class="hk-link--footer" href="contact.html#meeting">Book an online meeting</a></li><li><a class="hk-link--footer" href="sample-kit.html">Sample kit</a></li><li><a class="hk-link--footer" href="#" data-route="offers">Special offers</a></li><li><a class="hk-link--footer" href="#" data-route="offers/clearance">Clearance sale</a></li><li><a class="hk-link--footer" href="#" data-hk-commerce-link>Shop online<span class="sr-only"> (external online store)</span></a></li><li><a class="hk-link--footer" href="login.html">Reseller sign-in</a></li><li><a class="hk-link--footer" href="register.html?type=reseller">Register as a reseller</a></li></ul></div>
+          <div class="hk-footer__col hk-footer__col--contact" id="footer-contact"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Customer Support &amp; Contact<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Customer Support &amp; Contact</p>
+            <ul class="hk-footer__links hk-footer__contact" role="list">
+              <li><span class="material-symbols-rounded" aria-hidden="true">location_on</span><address><strong>HAK headquarters</strong><br>Warehouse 1, 2, 3, Wadi Al Rafesa St, opposite Alma Supermarket, Industrial Area 17, Sharjah, United Arab Emirates</address></li>
+              <li><span class="material-symbols-rounded" aria-hidden="true">schedule</span><span>Working hours: 9 AM to 6 PM</span></li>
+              <li><span class="material-symbols-rounded" aria-hidden="true">call</span><a href="tel:+971521294390" dir="ltr">+971 52 129 4390</a></li>
+              <li><span class="material-symbols-rounded" aria-hidden="true">mail</span><a href="mailto:enquiries@hakplus.com">enquiries@hakplus.com</a></li>
+            </ul>
+          
+          </div>
+        </div>
+      </div>
+      <div class="hk-footer__bottom">
+        <p>© 2026 HAK Plus. All rights reserved.</p>
+        <ul class="hk-footer__legal" role="list"><li><a href="#" data-route="privacy-policy">Privacy policy</a></li><li><a href="#" data-route="terms">Terms and conditions</a></li><li><a href="#" data-route="cookie-policy">Cookie policy</a></li></ul>
+      </div>
+    </div>
+  </footer>
+
+  <a class="hk-whatsapp" href="https://wa.me/971521294390?text=Hello%20HAK%20Plus%2C%20I%27d%20like%20help%20with%20corporate%20gifts." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.44-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.48.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35ZM12.04 21.8h-.01a9.8 9.8 0 0 1-4.99-1.37l-.36-.21-3.71.97.99-3.62-.23-.37a9.78 9.78 0 0 1-1.5-5.22c0-5.41 4.4-9.81 9.82-9.81 2.62 0 5.08 1.02 6.93 2.88a9.75 9.75 0 0 1 2.87 6.94c0 5.41-4.4 9.81-9.81 9.81Zm8.35-18.16A11.73 11.73 0 0 0 12.04.18C5.54.18.24 5.47.24 11.98c0 2.08.54 4.11 1.58 5.9L.14 24l6.26-1.64a11.77 11.77 0 0 0 5.64 1.43h.01c6.5 0 11.8-5.29 11.8-11.8 0-3.15-1.23-6.11-3.46-8.35Z"/></svg></a>
+  <button type="button" class="hk-btn hk-btn--icon hk-btn--neutral hk-backtop" aria-label="Back to top"><span class="material-symbols-rounded" aria-hidden="true">arrow_upward</span></button>
+
+  <!-- Mobile navigation -->
+  <dialog class="hk-dialog hk-dialog--drawer hk-dialog--drawer-start" id="mobile-nav" aria-label="Menu">
+    <div class="hk-mnav">
+      <div class="hk-mnav__head"><img class="hk-logo-img hk-logo-img--sm" src="assets/images/brand/hak-plus-logo.png" alt="HAK Plus" width="439" height="240"><button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-dialog__close" data-hk-dialog-close aria-label="Close menu"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+      <div class="hk-mnav__viewport">
+        <div class="hk-mnav__panel is-active" id="mn-root">
+          <ul class="hk-mnav__list" role="list">
+            <li><a class="hk-mnav__item" href="index.html" aria-current="page" data-hk-dialog-close>Home</a></li>
+            <li><a class="hk-mnav__item" href="about.html">About us</a></li>
+            <li><button type="button" class="hk-mnav__item" data-hk-mnav-target="mn-cats">Products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></button></li>
+            <li><a class="hk-mnav__item" href="marketing-materials.html#catalogues">Catalogue</a></li>
+            <li><a class="hk-mnav__item" href="contact.html">Contact us</a></li>
+          </ul>
+          <div class="hk-mnav__divider"></div>
+          <ul class="hk-mnav__list" role="list">
+            <li><button type="button" class="hk-mnav__item hk-mnav__item--sub" data-hk-lang aria-pressed="false"><span data-hk-lang-label lang="ar">العربية</span><span class="material-symbols-rounded" aria-hidden="true">language</span></button></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="login.html"><span>My account</span><span class="material-symbols-rounded" aria-hidden="true">person</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="track-order.html"><span>Track your order</span><span class="material-symbols-rounded" aria-hidden="true">local_shipping</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="compare.html"><span>Compare</span><span class="material-symbols-rounded" aria-hidden="true">compare_arrows</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="quote.html"><span>Quote basket</span><span class="material-symbols-rounded" aria-hidden="true">request_quote</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="wishlist.html"><span>Wishlist</span><span class="material-symbols-rounded" aria-hidden="true">favorite</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="marketing-materials.html#catalogues"><span>Download catalogue 2025–26</span><span class="material-symbols-rounded" aria-hidden="true">download</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="login.html"><span>Reseller sign-in</span><span class="material-symbols-rounded" aria-hidden="true">storefront</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="register.html?type=reseller"><span>Register as a reseller</span><span class="material-symbols-rounded" aria-hidden="true">how_to_reg</span></a></li>
+          </ul>
+        </div>
+        <div class="hk-mnav__panel" id="mn-cats">
+          <button type="button" class="hk-mnav__back" data-hk-mnav-back><span class="material-symbols-rounded icon-20 icon-dir" aria-hidden="true">arrow_back</span>Back to menu</button>
+          <p class="hk-mnav__title">Products</p>
+          <ul class="hk-mnav__list" role="list">
+            <li><a class="hk-mnav__item" href="products.html?category=drinkware">Drinkware</a></li>
+            <li><a class="hk-mnav__item" href="products.html?category=bags">Bags</a></li>
+            <li><a class="hk-mnav__item" href="products.html?category=gadgets">Gadgets</a></li>
+            <li><a class="hk-mnav__item" href="products.html?category=stationery">Stationery</a></li>
+            <li><a class="hk-mnav__item" href="products.html?category=apparel">Apparel</a></li>
+            <li><a class="hk-mnav__item" href="products.html?category=lanyards">Lanyards and accessories</a></li>
+            <li><a class="hk-mnav__item" href="products.html?category=gift-sets">Gift sets</a></li>
+            <li><a class="hk-mnav__item" href="products.html?category=promotional">Promotional products</a></li>
+            <li><a class="hk-mnav__item" href="products.html?category=kids">Kids</a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub hk-mnav__item--external" href="products.html">Browse full catalogue</a></li>
+          </ul>
+          <div class="hk-mnav__divider"></div>
+          <ul class="hk-mnav__list" role="list" aria-label="Quick links">
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="products.html?badge=new-arrival"><span>Latest products</span><span class="material-symbols-rounded" aria-hidden="true">new_releases</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="products.html?badge=best-seller"><span>Best sellers</span><span class="material-symbols-rounded" aria-hidden="true">trending_up</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="choice-concepts.html" data-hk-account-link><span>Your design</span><span class="material-symbols-rounded" aria-hidden="true">design_services</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="#" data-route="clearance-sale"><span>Clearance products</span><span class="material-symbols-rounded" aria-hidden="true">sell</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="hk-mnav__footer">
+        <a class="hk-btn hk-btn--secondary hk-btn--block" href="#" data-hk-commerce-link><span class="material-symbols-rounded" aria-hidden="true">shopping_bag</span>Shop online<span class="material-symbols-rounded icon-20" aria-hidden="true">open_in_new</span><span class="sr-only"> (external online store)</span></a>
+        <a class="hk-btn hk-btn--secondary hk-btn--block" href="contact.html#meeting"><span class="material-symbols-rounded" aria-hidden="true">video_call</span>Book an online meeting</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Mobile search sheet -->
+  <dialog class="hk-dialog hk-dialog--sheet" id="search-sheet" aria-labelledby="search-sheet-title" style="max-block-size:90dvh">
+    <div class="hk-dialog__header"><h2 class="hk-dialog__title" id="search-sheet-title">Search</h2><button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-dialog__close" data-hk-dialog-close aria-label="Close search"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="hk-dialog__body" style="min-block-size:22rem">
+      <div class="hk-search" data-hk-search>
+        <label class="sr-only" for="m-search">Search products, categories or SKU</label>
+        <div class="hk-input-group"><span class="hk-input-group__icon"><span class="material-symbols-rounded icon-20" aria-hidden="true">search</span></span><input class="hk-input" id="m-search" type="search" placeholder="Products, categories or SKU" autocomplete="off" autofocus><button type="button" class="hk-input-group__action hk-search__clear" aria-label="Clear search" hidden><span class="material-symbols-rounded icon-20" aria-hidden="true">close</span></button></div>
+        <div class="hk-search__panel" id="m-search-panel" role="listbox" aria-label="Search suggestions" hidden style="position:static;box-shadow:none;border:0;margin-block-start:var(--hk-space-2)"></div>
+        <p class="sr-only" role="status" aria-live="polite" data-hk-search-status></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Online meeting request (prototype: validation only, nothing is sent) -->
+  <dialog class="hk-dialog hk-dialog--lg" id="meeting-dialog" aria-labelledby="meeting-title">
+    <div class="hk-dialog__header"><h2 class="hk-dialog__title" id="meeting-title">Book a meeting with our team</h2><button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-dialog__close" data-hk-dialog-close aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="hk-dialog__body"><div data-hk-booking></div></div>
+  </dialog>
+
+  <script src="assets/js/main.js?v=3.17.0"></script>
+  <script src="assets/js/booking.js?v=1.0.0"></script>
+  <script src="assets/js/home.js?v=2.62.0"></script>
+  <script src="assets/js/giftmate-assist.js?v=1.3.0"></script>
+  <script src="assets/js/journey.js?v=1.0.1"></script>
+</body>
+</html>

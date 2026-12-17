@@ -88,17 +88,3 @@
 @media (max-width: 479px) { .hk-campaign-tiles .hk-occ-tile__media.hk-occ-tile__media { aspect-ratio: 4 / 3; } }
 @media (min-width: 480px) { .hk-campaign-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .hk-campaign-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.hk-campaign-index > section + section { padding-block: var(--hk-space-2) var(--hk-space-12); }
-.hk-campaign-index .hk-plp-intro { padding-block-end: var(--hk-space-8); }
-/* Five events: two wide photos, then three, so no tile sits alone */
-@media (min-width: 480px) and (max-width: 1023px) {
-  .hk-campaign-tiles--events > :first-child { grid-column: 1 / -1; }
-  .hk-campaign-tiles--events > :first-child .hk-occ-tile__media.hk-occ-tile__media { aspect-ratio: 2 / 1; }
-}
-@media (min-width: 1024px) {
-  .hk-campaign-tiles--events { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .hk-campaign-tiles--events > li { grid-column: span 2; }
-  .hk-campaign-tiles--events > :nth-child(-n+2) { grid-column: span 3; }
-  .hk-campaign-tiles--events .hk-occ-tile__media.hk-occ-tile__media { aspect-ratio: 4 / 3; }
-  .hk-campaign-tiles--events > :nth-child(-n+2) .hk-occ-tile__media.hk-occ-tile__media { aspect-ratio: 16 / 9; }
-}

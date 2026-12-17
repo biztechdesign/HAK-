@@ -99,7 +99,7 @@
 .hk-flow__aside .hk-cost__total dd { margin-inline-start: auto; font-size: var(--hk-text-h3); line-height: 1.1; }
 .hk-cost__row dd.is-quoted { font-weight: var(--hk-weight-regular); }
 /* Document links (Proforma invoice, Packing list): one aligned group, two across, stacked when narrow */
-.hk-order-sum__links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: var(--hk-space-2); margin: 0; padding: 0; list-style: none; }
+.hk-order-sum__links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); /* D-554: 9.5rem broke "Proforma invoice" onto two lines on phones; now the pair stacks when a line is too narrow */ gap: var(--hk-space-2); margin: 0; padding: 0; list-style: none; }
 .hk-cart-util { display: inline-flex; align-items: center; justify-content: center; gap: var(--hk-space-2); inline-size: 100%; min-block-size: var(--hk-touch-target); padding: 0 var(--hk-space-3); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-btn-radius); background: var(--hk-color-surface); font: inherit; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); line-height: 1.2; color: var(--hk-color-text-primary); cursor: pointer; }
 .hk-cart-util .material-symbols-rounded { flex: none; font-size: 20px; color: var(--hk-color-text-secondary); }
 .hk-cart-util:hover { border-color: var(--hk-color-border-strong); background: var(--hk-color-interactive-hover); }
@@ -619,4 +619,9 @@ a.hk-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 /* D-503: price band and approval on a cart line */
 .hk-cart-line__band { display: block; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-regular); color: var(--hk-color-text-muted); }
 .hk-cart-line__proof { margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+/* D-553: greeting card, a product add-on on each cart line, in its own row below the line */
+.hk-cart-line__card { grid-column: 1 / -1; grid-row: auto; margin: 0; font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-cart-line__card strong { font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }
+.hk-cart-line__card .hk-field { max-width: 32rem; }
+@container (min-width: 30rem) { .hk-cart-line__card { grid-column: 2 / -1; } }
 .hk-cart-line__proof strong { font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); }

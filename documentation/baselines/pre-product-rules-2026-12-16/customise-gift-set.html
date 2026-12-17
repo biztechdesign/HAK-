@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customise your gift set | HAK Plus corporate gifts and promotional merchandise</title>
+  <meta name="description" content="Customise a HAK Plus gift set: brand each included product with its own print positions, techniques and artwork, review the set, then add it to your cart or request a quote.">
+  <meta name="robots" content="noindex"><!-- prototype: remove before launch -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,200..300,0..1,0&display=block">
+
+  <link rel="stylesheet" href="assets/css/tokens.css?v=2.33.0">
+  <link rel="stylesheet" href="assets/css/styles.css?v=2.12.2">
+  <link rel="stylesheet" href="assets/css/components.css?v=3.29.0">
+  <link rel="stylesheet" href="assets/css/listing.css?v=3.13.0">
+  <link rel="stylesheet" href="assets/css/product.css?v=3.26.0">
+  <link rel="stylesheet" href="assets/css/checkout.css?v=3.22.0">
+  <link rel="stylesheet" href="assets/css/giftsuite.css?v=1.4.0">
+  <link rel="stylesheet" href="assets/css/journey.css?v=1.3.0">
+
+  <!-- Tailwind CSS v3 Play CDN for the prototype; replace with compiled CSS in production -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="tailwind.config.js?v=2.12.2"></script>
+</head>
+<body class="hk-page-gs-config">
+  <a class="hk-skip-link" href="#main">Skip to content</a>
+
+  <!-- GiftSuite configurator (D-399): a focused full-page workspace. The promotional header, mega menu and footer are left
+       out so the workspace has the room it needs; the logo, the set, the stage, progress and Exit stay in view. -->
+  <header class="hk-gs-head" data-gs-head>
+    <div class="hk-gs-head__bar">
+      <a class="hk-gs-head__brand" href="index.html" data-gs-exit-link aria-label="HAK Plus home"><img class="hk-logo-img hk-logo-img--sm" src="assets/images/brand/hak-plus-logo.png" alt="" width="439" height="240"></a>
+      <div class="hk-gs-head__title">
+        <h1 class="hk-gs-head__h1" id="gs-title">Customise your gift set</h1>
+        <p class="hk-gs-head__set" data-gs-setname></p>
+      </div>
+      <nav class="hk-gs-head__steps" aria-label="Configuration steps" data-gs-steps></nav>
+      <div class="hk-gs-head__tools">
+        <button type="button" class="hk-lang-switch hk-lang-switch--pill hk-gs-head__lang" data-hk-lang aria-pressed="false"><span class="material-symbols-rounded" aria-hidden="true">language</span><span data-hk-lang-label lang="ar">العربية</span></button>
+        <button type="button" class="hk-btn hk-btn--secondary hk-btn--sm" data-gs-exit><span class="material-symbols-rounded" aria-hidden="true">close</span><span>Exit</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="hk-gs-page" data-gs>
+    <div class="hk-gs-load" data-gs-loading role="status" aria-live="polite"><span class="hk-spinner" aria-hidden="true"></span>Loading your gift set…</div>
+
+    <div class="hk-empty hk-gs-empty" data-gs-empty hidden>
+      <img class="hk-giftmate hk-giftmate--empty hk-empty__giftmate" src="assets/images/giftmates/mrs-portrait.webp" alt="" width="192" height="192" loading="lazy" decoding="async">
+      <p class="hk-empty__title" data-gs-empty-title>This gift set can’t be customised</p>
+      <p class="hk-empty__text" data-gs-empty-text>We couldn’t find its contents. Choose another gift set, or ask our team to put one together for you.</p>
+      <div class="hk-empty__actions"><a class="hk-btn" href="products.html?category=gift-sets">Browse gift sets</a><a class="hk-btn hk-btn--secondary" href="contact.html">Contact us</a></div>
+    </div>
+
+    <div class="hk-gs-ws" data-gs-ws hidden>
+      <!-- Your gift set (D-402): the set, one progress count, the products to configure and, apart, the included
+           packaging that is not a task. Below 1024 px a compact selector opens the same overview in a sheet. -->
+      <aside class="hk-gs-nav" aria-labelledby="gs-nav-title" data-gs-nav>
+        <h2 class="hk-gs-nav__title" id="gs-nav-title">Your gift set</h2>
+        <div class="hk-gs-ov" data-gs-nav-body></div>
+      </aside>
+      <button type="button" class="hk-gs-picker" data-gs-picker aria-haspopup="dialog" aria-controls="gs-sheet"></button>
+
+      <div class="hk-gs-main">
+        <div class="hk-alert hk-alert--error" data-gs-errors tabindex="-1" hidden></div>
+        <div class="hk-gs-stage" data-gs-stage></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Persistent actions (D-402): previous / next product (configurable products only), then Review gift set -->
+  <div class="hk-gs-foot" data-gs-foot hidden>
+    <div class="hk-gs-foot__inner">
+      <div class="hk-gs-foot__nav">
+        <button type="button" class="hk-btn hk-btn--ghost hk-gs-foot__prev" data-gs-prev><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_back</span><span class="sr-only">Previous: </span><span data-gs-prev-label>Previous product</span></button>
+        <button type="button" class="hk-btn hk-btn--secondary hk-gs-foot__next" data-gs-next-comp><span class="hk-gs-foot__k">Next<span class="hk-gs-foot__c">:</span></span><span class="hk-gs-foot__name" data-gs-next-comp-label>Next product</span><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></button>
+      </div>
+      <div class="hk-gs-foot__go">
+        <button type="button" class="hk-btn hk-btn--secondary" data-gs-back-stage hidden><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_back</span><span data-gs-back-label>Back to products</span></button>
+        <button type="button" class="hk-btn" data-gs-continue><span data-gs-continue-label>Review gift set</span><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_forward</span></button>
+      </div>
+    </div>
+  </div>
+  <p class="sr-only" role="status" aria-live="polite" data-gs-live></p>
+
+  <!-- Component list on phones and tablets (bottom sheet) -->
+  <dialog class="hk-dialog hk-dialog--sheet" id="gs-sheet" aria-labelledby="gs-sheet-title">
+    <div class="hk-dialog__header"><h2 class="hk-dialog__title" id="gs-sheet-title">Your gift set</h2><button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-dialog__close" data-hk-dialog-close aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="hk-dialog__body hk-gs-ov" data-gs-sheet-body></div>
+  </dialog>
+
+  <!-- Select existing artwork: files already used in this gift set, and the account's artwork library -->
+  <dialog class="hk-dialog" id="gs-library" aria-labelledby="gs-library-title">
+    <div class="hk-dialog__header"><h2 class="hk-dialog__title" id="gs-library-title">Select existing artwork</h2><button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-dialog__close" data-hk-dialog-close aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="hk-dialog__body" data-gs-library-body></div>
+    <div class="hk-dialog__footer"><button type="button" class="hk-btn hk-btn--ghost" data-hk-dialog-close>Cancel</button></div>
+  </dialog>
+
+  <!-- PrintXpand design tool (not connected in the prototype) -->
+  <dialog class="hk-dialog" id="gs-design" aria-labelledby="gs-design-title">
+    <div class="hk-dialog__header"><h2 class="hk-dialog__title" id="gs-design-title">Open the design tool</h2><button type="button" class="hk-btn hk-btn--icon hk-btn--ghost hk-dialog__close" data-hk-dialog-close aria-label="Close"><span class="material-symbols-rounded" aria-hidden="true">close</span></button></div>
+    <div class="hk-dialog__body" data-gs-design-body></div>
+    <div class="hk-dialog__footer"><button type="button" class="hk-btn hk-btn--ghost" data-hk-dialog-close>Cancel</button><button type="button" class="hk-btn" data-gs-design-go autofocus><span class="material-symbols-rounded" aria-hidden="true">draw</span><span>Open design tool</span></button></div>
+  </dialog>
+
+  <!-- Exit confirmation -->
+  <dialog class="hk-dialog" id="gs-exit" role="alertdialog" aria-labelledby="gs-exit-title" aria-describedby="gs-exit-text">
+    <form method="dialog">
+      <div class="hk-dialog__header"><h2 class="hk-dialog__title" id="gs-exit-title">Leave the configurator?</h2></div>
+      <div class="hk-dialog__body"><p class="hk-body-sm" id="gs-exit-text" data-gs-exit-text></p></div>
+      <div class="hk-dialog__footer"><button type="submit" class="hk-btn hk-btn--secondary" value="leave">Leave</button><button type="submit" class="hk-btn" value="stay" autofocus>Keep configuring</button></div>
+    </form>
+  </dialog>
+
+  <script src="assets/js/main.js?v=3.17.0"></script>
+  <script src="assets/js/home.js?v=2.62.0"></script>
+  <script src="assets/js/catalogue.js?v=3.15.0"></script>
+  <script src="assets/js/product-data.js?v=3.19.0"></script>
+  <script src="assets/js/commerce.js?v=3.18.0"></script>
+  <script src="assets/js/giftsuite-data.js?v=1.3.0"></script>
+  <script src="assets/js/artwork-upload.js?v=1.0.0"></script>
+  <script src="assets/js/gift-set.js?v=4.0.3"></script>
+  <script src="assets/js/journey.js?v=1.0.1"></script>
+</body>
+</html>

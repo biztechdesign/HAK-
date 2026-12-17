@@ -324,7 +324,7 @@
   const PROTECT = [
     'dialog[open]', '.hk-btn--accent', 'button[type="submit"]', '[data-buy-actions]', '.hk-order-sum__actions', '.hk-cfg .hk-btn',
     '[data-buy-upload]', '[data-cfg-upload]', '.hk-file',
-    '.hk-flow__sticky', '[data-cfg-bar]', '.hk-cfg-bar', '.hk-sk-bar', '.hk-compare-tray', '.hk-cookie', '[data-cookie]', '.hk-proto', '.hk-toast',
+    '.hk-flow__sticky', '[data-cfg-bar]', '.hk-cfg-bar', '.hk-sk-bar', '.hk-phonebar', '.hk-compare-tray', '.hk-cookie', '[data-cookie]', '.hk-proto', '.hk-toast',
   ].join(', ');
   function roomOK() {
     const el = st.card; const r = el.getBoundingClientRect();

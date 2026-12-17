@@ -44,12 +44,27 @@
   /* D-511: add-ons for the whole order are chosen in the cart (they were a checkout step). Kept apart from the cart,
      because HK.commerce rewrites the cart object when a product is added. */
   const EXTRAS_KEY = 'hk-cart-extras-v1';
-  const ADDONS = ['greetingCard', 'stickers', 'repacking', 'express'];
+  const ADDONS = ['stickers', 'repacking', 'express']; // D-553: the greeting card is a product add-on on each cart line
   const extras = (() => { const d = { greetingCard: false, cardMessage: '', stickers: false, stickersPerCarton: '1', repacking: false, express: false }; try { return { ...d, ...JSON.parse(sessionStorage.getItem(EXTRAS_KEY) || '{}') }; } catch (e) { return d; } })();
   const saveExtras = () => { try { sessionStorage.setItem(EXTRAS_KEY, JSON.stringify(extras)); } catch (e) { /* storage unavailable */ } };
   const sampleOrder = () => cart.lines.length > 0 && cart.lines.every((l) => l.sample); // D-392: samples take no add-ons
-  const addonNames = () => { const L = { greetingCard: 'Greeting card', stickers: `Carton labels (${extras.stickersPerCarton} per carton)`, repacking: 'Re-packing', express: 'Express production' }; return sampleOrder() ? [] : ADDONS.filter((n) => extras[n]).map((n) => L[n]); };
-  const cardMissing = () => extras.greetingCard && !sampleOrder() && !extras.cardMessage.trim();
+  // skip: add-ons to leave out of a list because the page shows them elsewhere (checkout: carton labels and repacking are Delivery questions)
+  const addonNames = (skip = []) => { const L = { stickers: `Carton labels (${extras.stickersPerCarton} per carton)`, repacking: 'Re-packing', express: 'Express production' }; return sampleOrder() ? [] : ADDONS.filter((n) => extras[n] && !skip.includes(n)).map((n) => L[n]); };
+  const hasCard = (l) => !!(l.card && l.card.on && !l.sample && !l.gsQuote);
+  const cardMissing = () => cart.lines.some((l) => hasCard(l) && !String(l.card.message || '').trim());
+  const vatAmt = (t) => Math.round(t.subtotal * 0.05 * 100) / 100;
+  const grand = (t) => (t.incl === false ? Math.round((t.subtotal + vatAmt(t)) * 100) / 100 : t.subtotal);
+  // D-553: greeting card per product line, offered once the product is in the cart
+  const cardHTML = (l, o) => {
+    if (o.quote || l.sample) return '';
+    const c = l.card || {};
+    if (o.static) return c.on ? `<p class="hk-cart-line__card">Greeting card: <strong>${c.message ? `“${esc(c.message)}”` : 'message to follow'}</strong></p>` : '';
+    const id = `${o.prefix || 'ln'}-card-${l.id}`;
+    return `<div class="hk-cart-line__card">
+        <label class="hk-check"><input type="checkbox" data-line-card="${l.id}"${c.on ? ' checked' : ''}><span>Add a greeting card <span class="hk-text-secondary">(quoted with your order)</span></span></label>
+        ${c.on ? `<div class="hk-field hk-field--float hk-field--float-textarea" style="margin-block-start:var(--hk-space-2)"><textarea class="hk-textarea" id="${id}" rows="2" maxlength="300" placeholder=" " data-line-card-msg="${l.id}" aria-describedby="${id}-err">${esc(c.message || '')}</textarea><label class="hk-label" for="${id}">Card message<span class="hk-label__req" aria-hidden="true">*</span><span class="sr-only"> (required)</span></label><p class="hk-field-msg hk-field-msg--error" id="${id}-err" role="alert"></p></div>` : ''}
+      </div>`;
+  };
   const params = new URLSearchParams(location.search);
   let cart = params.get('state') === 'empty' ? { lines: [], quotes: [], saved: [] } : load();
   // D-503 (BRD 01 PRD-025): a product that is no longer sold leaves an open cart or quote basket, and the cart says so
@@ -60,17 +75,29 @@
   const PACKAGING = { standard: 'Standard packaging', 'gift-wrap': 'Gift wrap', special: 'Special packaging', 'mug-box': 'Mug box' };
   const packagingFor = (p) => Object.keys(PACKAGING).filter((k) => k !== 'mug-box' || p.sub === 'mugs');
   const QUOTED = '<span class="hk-badge hk-badge--brand">Quoted</span>';
-  const moqOf = (l) => (l.gs ? (GS && GS.SETS[l.sku] && l.gs.items.some((i) => i.positions && i.positions.length) ? GS.SETS[l.sku].moq.branded : 1) : l.sample ? 1 : l.config ? l.config.moq : packOf(l) && packOf(l).only ? Math.ceil((l.branding ? 25 : 1) / packOf(l).size) * packOf(l).size : l.branding ? 25 : 1); // prototype MOQ (product-data.js: unbranded 1, branded 25)
+  // D-552: one minimum per product, for all its colours, sizes and lines together; sample lines are exempt
+  const minGroup = (l) => cart.lines.filter((x) => x.sku === l.sku && !x.sample && !x.gs);
+  const baseMin = (l) => (l.config ? l.config.moq || 1 : CM ? CM.minQty(rec(l.sku)) : 1);
+  const moqOf = (l) => {
+    if (l.gs) return GS && GS.SETS[l.sku] && l.gs.items.some((i) => i.positions && i.positions.length) ? GS.SETS[l.sku].moq.branded : 1;
+    if (l.sample) return 1;
+    const k = packOf(l);
+    return k ? Math.ceil(baseMin(l) / k.size) * k.size : baseMin(l);
+  };
+  // The smallest number one line may hold: the whole minimum unless the product is on other lines too
+  const lineMin = (l) => (!l.gs && !l.sample && minGroup(l).length > 1 ? (packOf(l) ? packOf(l).size : 1) : moqOf(l));
   // D-375: sample-kit lines carry the per-SKU maximum set in the ERP (l.max); samples are never branded
   // D-360: a configured line carries its own estimated unit price (it depends on the quantity tier); others use the catalogue price
-  const unitOf = (l, p) => (l.gs ? l.gs.unit : l.sample && l.unitPrice != null ? l.unitPrice : l.config ? (l.unit != null ? l.unit : null) : bandOf(l) ? bandOf(l).unit : l.rs ? rsUnit(l, p) : p.price);
+  // D-553: prices kept on a line are shown in the customer's VAT basis (with VAT for Guest and Personal, without for Reseller and Corporate)
+  const inB = (l, v) => (CM ? CM.inBasis(v, l.vatIncl) : v);
+  const unitOf = (l, p) => (l.gs ? inB(l, l.gs.unit) : l.sample && l.unitPrice != null ? inB(l, l.unitPrice) : l.config ? (l.unit != null ? inB(l, l.unit) : null) : bandOf(l) ? bandOf(l).unit : l.rs ? rsUnit(l, p) : CM ? CM.net(p.price) : p.price);
   /* D-503 (PRD-036): the price band follows the total of the same product across the cart lines (samples, gift sets and
      configured products are priced on their own). A submitted line keeps the price it was ordered at. */
   const sameProduct = (l) => cart.lines.filter((x) => x.sku === l.sku && !x.sample && !x.gs && !x.config);
   const piecesOf = (list) => list.reduce((s, x) => s + Number(x.qty), 0);
   function bandOf(l) {
     if (!CM || l.sample || l.gs || l.config || cart.quotes.includes(l)) return null;
-    if (!cart.lines.includes(l)) return l.unitNow != null ? { unit: l.unitNow, min: 0 } : null;
+    if (!cart.lines.includes(l)) return l.unitNow != null ? { unit: inB(l, l.unitNow), min: 0 } : null;
     if (sim() === 'price' && firstRs() === l) return null;
     return CM.tierAt(rec(l.sku), piecesOf(sameProduct(l)));
   }
@@ -79,14 +106,12 @@
     const n = sameProduct(l);
     return `<small class="hk-cart-line__band" data-proto>${CM.bandText(rec(l.sku), t)} pieces${n.length > 1 ? `: ${piecesOf(n).toLocaleString('en-US')} across ${n.length} lines` : ''}</small>`;
   }
-  // D-503 (PRD-007): packs. A product sold in packs only moves in whole packs; others only get a note
+  // D-503, D-552 (PRD-007): a product with a pack size moves in whole packs only
   const packOf = (l) => (CM && !l.sample && !l.gs && !l.config ? CM.pack(rec(l.sku)) : null);
   function packNote(l) {
     const k = packOf(l); if (!k) return '';
     const n = Number(l.qty); const f = (v) => v.toLocaleString('en-US');
-    if (n % k.size === 0) return `${f(n / k.size)} ${n === k.size ? 'pack' : 'packs'} of ${k.size}${k.only ? ', sold in packs only' : ''}`;
-    const up = Math.ceil(n / k.size);
-    return k.only ? `Sold in packs of ${k.size} only` : `Not a full pack: ${f(up * k.size)} pieces is ${f(up)} ${up === 1 ? 'pack' : 'packs'} of ${k.size}`;
+    return offPack(l, k) ? '' : `${f(n / k.size)} ${n === k.size ? 'pack' : 'packs'} of ${k.size}`;
   }
   // Printing is quoted unless it is included in a configured line's unit price (one print area)
   // D-376: a product's sample maximum applies across all its sample lines (colours); regular lines never count
@@ -109,9 +134,9 @@
   const rec = (sku) => (CM ? CM.record(sku) : product(sku));
   const firstRs = () => cart.lines.find((x) => x.rs) || null;
   function rsUnit(l, p) {
-    if (l.rs.ackUnit != null) return l.rs.ackUnit;
+    if (l.rs.ackUnit != null) return inB(l, l.rs.ackUnit);
     const now = CM ? CM.priceFor(rec(l.sku)).value : p.price;
-    if (sim() === 'price' && firstRs() === l && l.rs.unit != null && !l.rs.ack) return +(l.rs.unit * 1.1).toFixed(2);
+    if (sim() === 'price' && firstRs() === l && l.rs.unit != null && !l.rs.ack) return +(inB(l, l.rs.unit) * 1.1).toFixed(2);
     return now != null ? now : p.price;
   }
   const artOf = (l) => (l.rs && l.rs.art ? Object.values(l.rs.art) : []);
@@ -123,31 +148,42 @@
   const artPending = (l) => artOf(l).filter((a) => !(a.route === 'upload' && a.file)).length;
   const designFee = (l) => artOf(l).some((a) => a.route === 'designer');
   const ART_TXT = (a) => (CM ? CM.artStatus(a).text : a.route);
+  // D-552: a pack size applies to each colour; the minimum to all of the product's pieces together
+  const offPack = (l, k) => (multiVar(l) ? l.rs.variants.some((v) => Number(v.qty) % k.size) : Number(l.qty) % k.size !== 0);
+  function ruleIssues(l) {
+    if (!CM || l.sample || l.gs || !cart.lines.includes(l)) return [];
+    const out = []; const k = packOf(l); const edit = `product.html?sku=${encodeURIComponent(l.sku)}&line=${encodeURIComponent(l.id)}`;
+    if (k && offPack(l, k)) out.push({ kind: 'stock', block: true, ...(multiVar(l) ? { edit } : { fix: Math.ceil(Number(l.qty) / k.size) * k.size }), msg: CM.packMsg(k.size) });
+    const group = minGroup(l); const min = moqOf(l);
+    if (piecesOf(group) < min) {
+      const together = group.length > 1 || multiVar(l) || (rec(l.sku).colours || []).length > 1;
+      out.push({ kind: 'stock', block: true, ...(group.length === 1 && !multiVar(l) ? { fix: min } : l.rs ? { edit } : {}), msg: CM.minMsg(min, together) });
+    }
+    return out;
+  }
   function lineIssues(l) {
     if (l.gs && GS) return GS.cartIssues(l);
-    const k0 = packOf(l);
-    if (k0 && k0.only && Number(l.qty) % k0.size && cart.lines.includes(l)) {
-      return [{ kind: 'stock', block: true, ...(multiVar(l) ? { edit: `product.html?sku=${encodeURIComponent(l.sku)}&line=${encodeURIComponent(l.id)}` } : { fix: Math.ceil(Number(l.qty) / k0.size) * k0.size }), msg: `Sold in packs of ${k0.size} only.` }];
-    }
-    if (!l.rs || !CM) return [];
-    const m = rec(l.sku); const out = [];
+    const out = ruleIssues(l);
+    if (!l.rs || !CM) return out;
+    const m = rec(l.sku); const seesQty = CM.seesQty();
+    const short = (n, where) => (seesQty ? `Stock changed: only ${n.toLocaleString('en-US')} available now${where}.` : `Stock changed: there is not enough stock${where} for this quantity.`);
     const perm = CM.permissions(m);
     if (Array.isArray(l.rs.variants) && l.rs.variants.length && (l.rs.variants.length > 1 || l.rs.variants[0].size)) {
       // D-468: each colour and size is checked on its own; the fix is on the product page (Edit)
       l.rs.variants.forEach((x) => {
         const v = CM.stock(m, x.colour, x.size); const nm = [HK.colourOf(x.colour) ? HK.colourOf(x.colour).label : '', x.size ? sizeName(x.size) : ''].filter(Boolean).join(', ');
         if (v.status === 'out') out.push({ kind: 'stock', block: true, quote: perm.quote, edit: `product.html?sku=${encodeURIComponent(l.sku)}&line=${encodeURIComponent(l.id)}`, msg: `${nm} is now out of stock.` });
-        else if (v.available != null && Number(x.qty) > v.available) out.push({ kind: 'stock', block: true, quote: perm.quote, edit: `product.html?sku=${encodeURIComponent(l.sku)}&line=${encodeURIComponent(l.id)}`, msg: `Stock changed: only ${v.available.toLocaleString('en-US')} available now in ${nm.toLowerCase()}.` });
+        else if (v.available != null && Number(x.qty) > v.available) out.push({ kind: 'stock', block: true, quote: perm.quote, edit: `product.html?sku=${encodeURIComponent(l.sku)}&line=${encodeURIComponent(l.id)}`, msg: short(v.available, ` in ${nm.toLowerCase()}`) });
       });
     } else {
     const v = CM.stock(m, l.colour);
     const col = HK.colourOf(l.colour);
     const avail = sim() === 'stock' && firstRs() === l ? Math.max(1, Math.floor(Number(l.qty) / 2)) : v.available;
     if (v.status === 'out') out.push({ kind: 'stock', block: true, quote: perm.quote, msg: `${col ? col.label : 'This variant'} is now out of stock.` });
-    else if (avail != null && Number(l.qty) > avail) out.push({ kind: 'stock', block: true, quote: perm.quote, fix: avail, msg: `Stock changed: only ${avail.toLocaleString('en-US')} available now${col ? ` in ${col.label.toLowerCase()}` : ''}.` });
+    else if (avail != null && Number(l.qty) > avail) out.push({ kind: 'stock', block: true, quote: perm.quote, ...(seesQty ? { fix: avail } : { edit: `product.html?sku=${encodeURIComponent(l.sku)}&line=${encodeURIComponent(l.id)}` }), msg: short(avail, col ? ` in ${col.label.toLowerCase()}` : '') });
     }
     const cur = rsUnit(l, product(l.sku));
-    if (cur != null && l.rs.unit != null && cur !== l.rs.unit && !bandOf(l)) out.push({ kind: 'price', msg: `Price updated from ${money(l.rs.unit)} to ${money(cur)} per piece.` });
+    if (cur != null && l.rs.unit != null && cur !== inB(l, l.rs.unit) && !bandOf(l)) out.push({ kind: 'price', msg: `Price updated from ${money(inB(l, l.rs.unit))} to ${money(cur)} per piece.` });
     if (!perm.cart) out.push({ kind: 'eligibility', block: true, quote: perm.quote, msg: perm.quote ? 'This product is now ordered by quotation only.' : 'This product can no longer be ordered online.' });
     return out;
   }
@@ -164,7 +200,7 @@
       return true;
     }
     if (HK.loader) HK.loader('Sending your request…');
-    setTimeout(() => { CM.submit({ kind: 'quote', lines: cart.quotes.map((l) => ({ ...l })) }); try { sessionStorage.removeItem(QUOTE_DRAFT); } catch (e) { /* storage unavailable */ } location.href = 'order-confirmation.html'; }, 1000);
+    setTimeout(() => { CM.submit({ kind: 'quote', lines: cart.quotes.map((l) => ({ ...l })), consent: ((f) => (f ? { newsletter: !!(f.elements.consentNewsletter || {}).checked, email: !!(f.elements.consentEmail || {}).checked, whatsapp: !!(f.elements.consentWhatsapp || {}).checked } : null))(document.getElementById('qr-form')) }); try { sessionStorage.removeItem(QUOTE_DRAFT); } catch (e) { /* storage unavailable */ } location.href = 'order-confirmation.html'; }, 1000);
     return true;
   }
   // Variant stock (Odoo) where the product data has it: the status only, quantities stay on the product page
@@ -177,7 +213,8 @@
     const sets = priced.reduce((s, x) => s + (x.l.gs ? Number(x.l.qty) : 0), 0); // D-399: gift sets count in sets, not pieces
     const subtotal = priced.reduce((s, x) => { const u = unitOf(x.l, x.p); return s + (u != null ? u * x.l.qty : 0); }, 0);
     return {
-      lines: priced.length, pieces, sets, subtotal,
+      lines: priced.length, pieces, sets, subtotal, incl: CM ? CM.vatIncl() : true,
+      cards: priced.filter((x) => hasCard(x.l)).length, // D-553: greeting cards, one per product line
       branded: priced.some((x) => printQuoted(x.l)),
       printing: priced.some((x) => x.l.branding),
       packaging: priced.some((x) => x.l.packaging && x.l.packaging !== 'standard'),
@@ -320,10 +357,10 @@
           <label class="hk-label" for="${qtyId}">Quantity</label>
           <div class="hk-stepper" data-hk-stepper data-hk-stepper-msg="${qtyId}-msg" data-unit="${units}">
             <button type="button" class="hk-stepper__btn" data-hk-step="down" aria-label="Decrease quantity of ${esc(p.name)}">${icon('remove', 'icon-20')}</button>
-            <input class="hk-stepper__input" id="${qtyId}" type="number" inputmode="numeric" min="${moqOf(l)}" max="${l.sample ? sampleRoom(l) : 100000}" step="${packOf(l) && packOf(l).only ? packOf(l).size : 1}" value="${l.qty}" data-line-qty="${l.id}" aria-describedby="${qtyId}-help ${qtyId}-msg">
+            <input class="hk-stepper__input" id="${qtyId}" type="number" inputmode="numeric" min="${lineMin(l)}" max="${l.sample ? sampleRoom(l) : 100000}" step="${packOf(l) ? packOf(l).size : 1}" value="${l.qty}" data-line-qty="${l.id}" aria-describedby="${qtyId}-help ${qtyId}-msg">
             <button type="button" class="hk-stepper__btn" data-hk-step="up" aria-label="Increase quantity of ${esc(p.name)}">${icon('add', 'icon-20')}</button>
           </div>
-          ${packNote(l) ? `<p class="hk-help">${esc(packNote(l))}</p>` : ''}<p class="hk-help" id="${qtyId}-help">${l.sample ? (l.maxScope === 'variant' ? `Sample: maximum ${l.variantMax || l.max || 1} for this option` : `Sample: maximum ${l.max || 1} per product${l.variantMax ? `, ${l.variantMax} per option` : ''}${sampleUnits(l.sku, l.id) ? ` (${sampleUnits(l.sku, l.id)} in other ${l.size ? 'options' : 'colours'})` : ''}`) : l.gs ? (moqOf(l) > 1 ? `Minimum ${moqOf(l)} sets when branded` : 'Quantity in complete sets') : k ? `Minimum ${moqOf(l)} ${units} with branding` : o.quote ? 'Minimum confirmed in the quotation' : `Minimum ${moqOf(l)} ${moqOf(l) === 1 ? 'piece' : 'pieces'}${l.branding ? ' with branding' : ''}`}</p>
+          ${packNote(l) ? `<p class="hk-help">${esc(packNote(l))}</p>` : ''}<p class="hk-help" id="${qtyId}-help">${l.sample ? (l.maxScope === 'variant' ? `Sample: maximum ${l.variantMax || l.max || 1} for this option` : `Sample: maximum ${l.max || 1} per product${l.variantMax ? `, ${l.variantMax} per option` : ''}${sampleUnits(l.sku, l.id) ? ` (${sampleUnits(l.sku, l.id)} in other ${l.size ? 'options' : 'colours'})` : ''}`) : l.gs ? (moqOf(l) > 1 ? `Minimum ${moqOf(l)} sets when branded` : 'Quantity in complete sets') : k ? CM.minMsg(moqOf(l), minGroup(l).length > 1 || (rec(l.sku).colours || []).length > 1) : o.quote ? 'Minimum confirmed in the quotation' : moqOf(l) > 1 ? CM.minMsg(moqOf(l), minGroup(l).length > 1 || (rec(l.sku).colours || []).length > 1) : 'Minimum 1 piece'}</p>
           <p class="hk-field-msg${l.sample && l.qty >= sampleRoom(l) ? ' hk-field-msg--error' : ''}" id="${qtyId}-msg" role="status">${l.sample && l.qty >= sampleRoom(l) ? 'Maximum sample quantity reached.' : ''}</p>
         </div>
         ${o.quote || l.sample || l.gs ? '' : `<div class="hk-field">
@@ -348,7 +385,8 @@
           ${issuesHTML}
         </div>
         ${cf ? cfDetails : details}
-        ${l.proof && CM && CM.proofText(l.proof) ? `<p class="hk-cart-line__proof">Approval before production: <strong>${esc(CM.proofText(l.proof))}</strong></p>` : ''}
+        ${l.proof && CM && CM.proofText(l.proof) ? `<p class="hk-cart-line__proof">Approval before production: <strong>${esc(CM.proofText(l.proof))}</strong>${l.proof.type === 'sample' ? ` <span${rec(l.sku).sampleCharge || CM.examplesOn() ? ' data-proto' : ''}>· ${esc(CM.sampleChargeText(rec(l.sku)))}</span>` : ''}</p>` : ''}
+        ${cardHTML(l, o)}
         ${o.static ? figures : `<div class="hk-cart-line__controls">${edit}${figures}</div>${actions}`}
       </div>
     </li>`;
@@ -364,22 +402,24 @@
   // shipping costs (meeting 9 Dec 2026, item 3.3).
   function costHTML(t, ship) {
     const add = addonNames();
-    const quoted = t.branded || t.packaging || t.design || t.options || add.length;
+    const quoted = t.branded || t.packaging || t.design || t.options || add.length || t.cards;
     const pending = [
       t.branded ? row('Printing and branding', 'Quoted', 'is-pending', 'After we review your artwork') : '',
       t.design ? row('Design service', 'Quoted', 'is-pending', 'Fee confirmed by our team') : '',
       t.packaging ? row('Packaging add-ons', 'Quoted', 'is-pending') : '',
       t.options ? row('Setup and product options', 'Quoted', 'is-pending', 'Confirmed after artwork review') : '',
       add.length ? row('Order add-ons', 'Quoted', 'is-pending', esc(add.join(', '))) : '',
+      t.cards ? row('Greeting cards', 'Quoted', 'is-pending', `${t.cards} ${t.cards === 1 ? 'product' : 'products'}`) : '',
       t.artwork ? row('Artwork', 'Pending', 'is-muted', 'Production starts once artwork is approved') : '',
       ship || (acct().signedIn ? row('Shipping', 'Calculated at checkout', 'is-muted') : row('Shipping', 'Confirmed by our team after you order', 'is-muted', 'Shown to signed-in customers')),
     ].join('');
     const rows = [
       row('Items', `${t.lines} ${t.lines === 1 ? 'product' : 'products'}${t.pieces || !t.sets ? ` · ${(t.pieces || 0).toLocaleString('en-US')} ${t.pieces === 1 ? 'piece' : 'pieces'}` : ''}${t.sets ? ` · ${t.sets.toLocaleString('en-US')} gift ${t.sets === 1 ? 'set' : 'sets'}` : ''}`),
       row('Products subtotal', money(t.subtotal)),
+      t.incl === false ? row('VAT (5%)', money(vatAmt(t)), '', 'Added to prices excluding VAT') : '',
     ].join('');
     const note = quoted ? 'Confirmed amounts only, including 5% VAT. Quoted charges and shipping are added when confirmed' : 'Including 5% VAT, excluding shipping';
-    return `<dl class="hk-cost__rows" style="margin:0">${rows}</dl><p class="hk-cost__group">To be confirmed</p><dl class="hk-cost__rows" style="margin:0">${pending}</dl>${cartonHTML(t)}<dl style="margin:0"><div class="hk-cost__total"><dt>Estimated total<small>${note}</small></dt><dd>${money(t.subtotal)}</dd></div></dl>`;
+    return `<dl class="hk-cost__rows" style="margin:0">${rows}</dl><p class="hk-cost__group">To be confirmed</p><dl class="hk-cost__rows" style="margin:0">${pending}</dl>${cartonHTML(t)}<dl style="margin:0"><div class="hk-cost__total"><dt>Estimated total<small>${note}</small></dt><dd>${money(grand(t))}</dd></div></dl>`;
   }
 
   // D-503: an estimate only, for the products whose carton data is known; the rest is confirmed by the team
@@ -483,7 +523,6 @@
     const min = CM ? CM.minOrder() : null; const sub = totals().subtotal;
     if (min != null && cart.lines.some((l) => !l.sample) && sub < min) notes.push(['warning', 'info', `Minimum order value: ${money(min)}`, `Your products come to ${money(sub)}. Add products worth ${money(min - sub)} to reach it.`]);
     if (gone.length) notes.push(['warning', 'info', gone.length === 1 ? 'A product was removed from your cart' : `${gone.length} products were removed from your cart`, `${gone.join(', ')} ${gone.length === 1 ? 'is' : 'are'} no longer available.`]);
-    if (new Set(cart.lines.filter((l) => l.proof).map((l) => l.proof.type)).size > 1) notes.push(['info', 'rule', 'Different approvals in one order', 'Your branded products use different approvals before production. Choose the same one for all of them with Edit, or our team contacts you about splitting the order.']);
     const nArt = cart.lines.filter((l) => artPending(l)).length;
     if (nArt) notes.push(['info', 'schedule', `Artwork pending for ${nArt === 1 ? 'one item' : `${nArt} items`}`, 'You can order now and send artwork later. Production starts once our team approves it.']);
     box.innerHTML = notes.map(([k, ic, title, text]) => `<div class="hk-alert${k === 'info' ? '' : ` hk-alert--${k}`}" role="${k === 'error' ? 'alert' : 'status'}">${icon(ic)}<div class="hk-alert__body"><p class="hk-alert__title">${esc(title)}</p><p>${esc(text)}</p></div></div>`).join('');
@@ -513,18 +552,20 @@
         showBlock($('.hk-addon__detail', item), ok && box.checked);
       });
     };
-    const err = (show) => { const t = f('cardMessage'); if (show) t.setAttribute('aria-invalid', 'true'); else t.removeAttribute('aria-invalid'); $('#cart-card-err').textContent = show ? 'Enter the message for your greeting card.' : ''; };
-    f('cardMessage').value = extras.cardMessage; f('stickersPerCarton').value = extras.stickersPerCarton;
+    const err = () => {
+      const l = cart.lines.find((x) => hasCard(x) && !String(x.card.message || '').trim()); if (!l) return;
+      const t = document.querySelector(`[data-line-card-msg="${l.id}"]`); if (!t) return;
+      t.setAttribute('aria-invalid', 'true'); document.getElementById(`${t.id}-err`).textContent = 'Enter the message for your greeting card.'; t.focus();
+    };
+    f('stickersPerCarton').value = extras.stickersPerCarton;
     sec.addEventListener('input', (e) => {
       const t = e.target; if (!(t.name in extras)) return;
       extras[t.name] = t.type === 'checkbox' ? t.checked : t.value; saveExtras();
-      if (t.name === 'cardMessage') { if (t.value.trim()) err(false); return; }
-      if (t.name === 'greetingCard') err(false);
       paint(); $('[data-cart-cost]').innerHTML = costHTML(totals());
     });
     $('[data-cart]').addEventListener('click', (e) => {
       const go = e.target.closest('a[href="checkout.html"]');
-      if (go && go.getAttribute('aria-disabled') !== 'true' && cardMissing()) { e.preventDefault(); err(true); f('cardMessage').focus(); }
+      if (go && go.getAttribute('aria-disabled') !== 'true' && cardMissing()) { e.preventDefault(); err(); }
     });
     cartAddons.paint = paint; paint();
   }
@@ -547,6 +588,18 @@
       else $('[data-cart-retry]', st).addEventListener('click', done);
     } else renderCart();
     if (gone.length) save(); // the notice shows once
+    // D-556 sticky phone bar (HK.phoneBar in main.js): below 768 px the estimated total and Continue to checkout stay
+    // at the bottom of the screen while the summary's own checkout button is off screen. Clicking it clicks that
+    // button, so blocked carts and a missing greeting card message behave the same. No bar on an empty cart or a
+    // cart with quote items only (the summary is hidden then).
+    if (HK.phoneBar) {
+      HK.phoneBar({ name: 'Checkout shortcut', mode: 'offscreen', observe: $('[data-cart-sum]'), action: () => $('[data-cart-sum] .hk-order-sum__actions a[href="checkout.html"]'),
+        figure: () => {
+          const t = $('[data-cart-cost] .hk-cost__total'); if (!t) return null;
+          const dt = $('dt', t); const dd = $('dd', t);
+          return { label: dt ? Array.from(dt.childNodes).filter((n) => n.nodeName !== 'SMALL').map((n) => n.textContent).join('').trim() : '', value: dd ? dd.textContent.trim() : '' };
+        } });
+    }
     // D-502: products put back by Reorder in My account
     try { const r = JSON.parse(sessionStorage.getItem('hk-reorder-note')); if (r) { sessionStorage.removeItem('hk-reorder-note'); HK.toast(`${r.n} ${r.n === 1 ? 'product' : 'products'} from order ${r.no} added at today's prices.${r.left.length ? ` Choose these again on their product page: ${r.left.join(', ')}.` : ''} Add branding again with Edit.`, { type: 'success' }); } } catch (e) { /* nothing to show */ }
     if (params.get('added') === 'samples') HK.toast('Your samples were added to the cart. They are unbranded and charged at the normal product price.', { type: 'success' });
@@ -604,8 +657,22 @@
       });
       save(); $('[data-cart-cost]').innerHTML = costHTML(totals());
       // Ready Stock lines re-check stock against the new quantity
-      if (cart.lines.some((l) => l.rs || l.gs || packOf(l) || (CM && CM.tiers(rec(l.sku)))) || (CM && CM.minOrder() != null)) { const f = document.activeElement && document.activeElement.id; renderCart(); if (f && document.getElementById(f)) document.getElementById(f).focus(); }
+      if (cart.lines.some((l) => l.rs || l.gs || packOf(l) || moqOf(l) > 1 || (CM && CM.tiers(rec(l.sku)))) || (CM && CM.minOrder() != null)) { const f = document.activeElement && document.activeElement.id; renderCart(); if (f && document.getElementById(f)) document.getElementById(f).focus(); }
     }
+    // D-553: greeting card on each product line
+    root.addEventListener('input', (e) => {
+      const t = e.target.closest('[data-line-card-msg]'); if (!t) return;
+      const l = cart.lines.find((x) => x.id === t.dataset.lineCardMsg); if (!l) return;
+      l.card = { on: true, message: t.value }; save();
+      if (t.value.trim()) { t.removeAttribute('aria-invalid'); const er = document.getElementById(`${t.id}-err`); if (er) er.textContent = ''; }
+    });
+    root.addEventListener('change', (e) => {
+      if (e.target.matches('[data-line-card]')) {
+        const l = cart.lines.find((x) => x.id === e.target.dataset.lineCard); if (!l) return;
+        l.card = { on: e.target.checked, message: (l.card && l.card.message) || '' }; save(); renderCart();
+        const t = document.querySelector(`[data-line-card-msg="${l.id}"]`); (t || document.querySelector(`[data-line-card="${l.id}"]`)).focus();
+      }
+    });
     root.addEventListener('change', (e) => {
       if (e.target.matches('[data-line-qty]')) requestAnimationFrame(syncQty);
       if (e.target.matches('[data-line-pack]')) {
@@ -680,6 +747,7 @@
       if (to && !form.elements.deliverTo.value) setField('deliverTo', to.city);
     }
     showBlock($('[data-qr-when]', form), val(form, 'delivery') === 'hakplus');
+    { const w = form.elements.whiteLabel; const box = w && w.closest('.hk-addon'); const ok = wlOk(acct().type); if (box) box.hidden = !ok; if (w) { w.disabled = !ok; if (!ok) w.checked = false; } }
 
     const valid = (k) => $$('input, select, textarea', secOf(k)).filter((x) => !x.disabled).every((x) => x.checkValidity());
     const ready = (k) => confirmed.has(k) && valid(k);
@@ -891,7 +959,8 @@
     own: { label: 'Your own courier', dd: 'Arranged by you', cls: 'is-muted' },
     collect: { label: 'Collect from HAK Plus, Sharjah', dd: 'Free', cls: '' },
   };
-  const PAY = { card: 'Card or online payment', link: 'Payment link by email', bank: 'Bank transfer', cheque: 'Cheque', 'on-collection': 'Cash or card on collection', credit: 'Credit terms' };
+  const PAY = { card: 'Card or online payment', link: 'Payment link by email', bank: 'Bank transfer', cheque: 'Cheque', 'on-collection': 'Cash or card on collection', cod: 'Cash on delivery', 'no-cash': 'No cash, no delivery', 'no-cheque': 'No cheque, no delivery', credit: 'Credit terms' };
+  const ON_DELIVERY = ['cod', 'no-cash', 'no-cheque']; // D-553: paid to our driver, only with HAK Plus delivery
   const CUSTOMER = { registered: 'Registered customer', new: 'New customer (account created)', guest: 'Guest' };
   const BUYER = { corporate: 'A company', reseller: 'A reseller or distributor', personal: 'Myself' };
   const ORDER = ['account', 'delivery', 'billing', 'payment']; const LAST = 'payment';
@@ -908,6 +977,8 @@
     el.hidden = !show;
     $$('input, select, textarea, button', el).forEach((f) => { if (!f.hasAttribute('data-ck-keep')) f.disabled = !show; });
   }
+  // D-553: white-label delivery for the customer types HAK sets (default Reseller and Corporate), on checkout and quote
+  const wlOk = (type) => (CM ? CM.whiteLabelFor(type) : type === 'reseller' || type === 'corporate');
   const val = (form, name) => { const f = form.elements[name]; if (!f) return ''; if (f instanceof RadioNodeList) return f.value; return f.type === 'checkbox' ? f.checked : f.value.trim(); };
 
   /* Charges for the checkout summary and the confirmation. Confirmed amounts come first, charges still to be confirmed
@@ -921,13 +992,14 @@
       q('Product packaging', t.packaging, 'Chosen in your cart'),
       q('Setup and product options', t.options, 'Confirmed after artwork review'),
       q('Order add-ons', o.addons && o.addons.length, (o.addons || []).map(esc).join(', ')),
+      q('Greeting cards', t.cards, `${t.cards} ${t.cards === 1 ? 'product' : 'products'}`),
       t.artwork ? row('Artwork', 'Pending', 'is-muted', 'Production starts once artwork is approved') : '',
       o.shipOpen ? o.ship : '',
     ].join('');
     const list = (rows) => `<dl class="hk-cost__rows" style="margin:0">${rows}</dl>`;
-    return `${list(row('Items', count) + row('Products subtotal', money(t.subtotal)) + row('VAT (5%)', 'Included', 'is-muted') + (o.shipOpen ? '' : o.ship))}
+    return `${list(row('Items', count) + row('Products subtotal', money(t.subtotal)) + (t.incl === false ? row('VAT (5%)', money(vatAmt(t)), '', 'Added to prices excluding VAT') : row('VAT (5%)', 'Included', 'is-muted')) + (o.shipOpen ? '' : o.ship))}
       ${open ? `<p class="hk-cost__group">To be confirmed</p>${list(open)}` : ''}${cartonHTML(t)}
-      <dl style="margin:0"><div class="hk-cost__total"><dt>${o.total}<small>${o.note}</small></dt><dd>${money(t.subtotal)}</dd></div></dl>`;
+      <dl style="margin:0"><div class="hk-cost__total"><dt>${o.total}<small>${o.note}</small></dt><dd>${money(grand(t))}</dd></div></dl>`;
   }
 
   function initCheckout() {
@@ -940,8 +1012,24 @@
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const secOf = (k) => $(`[data-ck-step="${k}"]`, form);
     const radio = (n, v) => form.querySelector(`input[name="${n}"][value="${v}"]`);
-    const chosen = () => [...addonNames(), ...(val(form, 'whiteLabel') ? ['White-label delivery'] : [])];
+    // Delivery step Yes/No questions (client reference, 17 Dec 2026): a Yes counts only while its block is in use (not disabled)
+    const yes = (n) => { const r = radio(n, 'yes'); return !!r && !r.disabled && r.checked; };
+    const PACK = ['stickers', 'repacking']; // cart add-ons that are also the Delivery step's carton label and repacking questions
+    const chosen = () => [...addonNames(), ...(yes('whiteLabel') ? ['White label delivery'] : [])];
     const fileName = (n) => { const f = form.elements[n]; return f && !f.disabled && f.files && f.files[0] ? f.files[0].name : ''; };
+    /* Label file for outer cartons: JPG, JPEG, PNG or PDF, up to 5 MB. A file of another type or a larger one is not kept: the
+       field is emptied and the message under it says why. A kept file shows with its size and a Remove button. */
+    const labelFile = (input) => {
+      const f = input.files && input.files[0]; const mb = Number(input.dataset.maxMb) || 5; let msg = '';
+      if (f && !/\.(jpe?g|png|pdf)$/i.test(f.name)) { msg = `${f.name} can’t be used. Choose a JPG, JPEG, PNG or PDF file.`; input.value = ''; }
+      else if (f && f.size > mb * 1024 * 1024) { msg = `${f.name} is larger than ${mb} MB. Choose a smaller file.`; input.value = ''; }
+      const err = $('#ck-label-file-err'); err.hidden = !msg; $('span:last-child', err).textContent = msg;
+      const kept = input.files && input.files[0]; const zone = input.closest('.hk-file'); const title = $('.hk-file__title', zone);
+      if (!title.dataset.label) title.dataset.label = title.textContent;
+      zone.classList.toggle('has-file', !!kept); title.textContent = kept ? 'Replace file' : title.dataset.label;
+      const size = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1)} MB`);
+      $('#ck-label-file-list').innerHTML = kept ? `<li class="hk-file__item">${icon('draft', 'icon-20')}<span>${esc(kept.name)}</span><span class="hk-caption hk-text-muted hk-num">${size(kept.size)}</span><button type="button" class="hk-btn hk-btn--ghost hk-btn--sm" data-ck-file-remove aria-label="Remove ${esc(kept.name)}">${icon('delete_outline')}<span>Remove</span></button></li>` : '';
+    };
 
     flowFrame();
 
@@ -967,7 +1055,7 @@
     /* Progress kept in this browser tab, so the customer can leave (sign in, edit the cart) and come back.
        Files cannot be kept by the browser: the customer is told to add them again. */
     const confirmed = new Set(); let current = 'account'; let reviewed = false; let lostFiles = false;
-    const FILES = ['lpoFile', 'vatCertificate', 'addressList', 'bankSlip', 'chequePhoto'];
+    const FILES = ['lpoFile', 'vatCertificate', 'addressList', 'labelFile', 'bankSlip', 'chequePhoto'];
     let draft = null; try { draft = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); } catch (e) { draft = null; }
     const saveDraft = () => {
       const v = {};
@@ -982,6 +1070,7 @@
       if (f instanceof RadioNodeList) { const r = radio(n, v); if (r) r.checked = true; } else if (f.type === 'checkbox') f.checked = !!v; else { f.value = v; f.classList.toggle('is-empty', f.type === 'date' && !v); }
     };
     if (draft && draft.values) {
+      if (typeof draft.values.whiteLabel === 'boolean') draft.values.whiteLabel = draft.values.whiteLabel ? 'yes' : 'no'; // was a Billing checkbox
       Object.entries(draft.values).forEach(([n, v]) => setField(n, v));
       (draft.confirmed || []).forEach((k) => confirmed.add(k)); current = draft.current || current; reviewed = !!draft.reviewed; lostFiles = !!draft.files;
     } else {
@@ -1011,6 +1100,8 @@
       $('[data-ck-desc]', secOf('account')).textContent = 'You are signed in, so your details are filled in for you.';
       if (A.pendingApproval) s.insertAdjacentHTML('afterend', `<p class="hk-ckg-note">${icon('hourglass_top')}<span>Your business account is waiting for approval. You can still order at list prices.</span></p>`);
     } else if (draft && draft.account !== A.key && val(form, 'customerType') === 'registered') { setField('customerType', 'guest'); confirmed.delete('account'); }
+    // Carton labels and repacking are the cart's order add-ons: the cart's choice shows in the Delivery step, a change there updates the cart
+    setField('cartonLabels', extras.stickers ? 'yes' : 'no'); setField('repack', extras.repacking ? 'yes' : 'no');
 
     /* Validity of a step: every radio group has a choice and every required field is filled in correctly */
     const valid = (k) => {
@@ -1032,10 +1123,13 @@
     const summary = (k, full) => {
       const ship = val(form, 'shipMethod'); const buyer = val(form, 'buyerType'); const biz = buyer !== 'personal'; const tax = val(form, 'taxInvoice');
       if (k === 'account') return [A.signedIn ? 'Signed in' : val(form, 'createAccount') ? CUSTOMER.new : CUSTOMER[val(form, 'customerType')], val(form, 'fullName'), val(form, 'email'), full ? val(form, 'mobile') : ''];
-      if (k === 'delivery') return full ? [SHIP[ship] ? SHIP[ship].label : '', ship === 'own' && val(form, 'ownCourier') ? `${val(form, 'ownCourier')} collects from our warehouse` : '', address(), ship === 'courier' || ship === 'dhl' ? val(form, 'recipientTel') : '', several() ? `Several addresses${fileName('addressList') ? `: ${fileName('addressList')}` : ''}` : '', val(form, 'neededBy') ? `Needed by ${fmtDate(val(form, 'neededBy'))}` : '', val(form, 'instructions') ? `Instructions: ${val(form, 'instructions')}` : '']
-        : [SHIP[ship] ? SHIP[ship].label : '', ship === 'courier' ? val(form, 'emirate') : ship === 'dhl' ? val(form, 'country') : '', several() ? 'Several addresses' : ''];
+      const labels = yes('cartonLabels');
+      if (k === 'delivery') return full ? [SHIP[ship] ? SHIP[ship].label : '', ship === 'own' && val(form, 'ownCourier') ? `${val(form, 'ownCourier')} collects from our warehouse` : '', address(), ship === 'courier' || ship === 'dhl' ? val(form, 'recipientTel') : '', several() ? `Several addresses${fileName('addressList') ? `: ${fileName('addressList')}` : ''}` : '',
+        yes('whiteLabel') ? 'White label delivery: Yes' : '', labels ? `Outer carton labels: Yes${fileName('labelFile') ? `, ${fileName('labelFile')}` : ''}` : '', labels && val(form, 'labelNotes') ? `Label comments: ${val(form, 'labelNotes')}` : '', yes('repack') ? 'Repacking: Yes, basic charge applies' : '',
+        val(form, 'neededBy') ? `Needed by ${fmtDate(val(form, 'neededBy'))}` : '', val(form, 'instructions') ? `Instructions: ${val(form, 'instructions')}` : '']
+        : [SHIP[ship] ? SHIP[ship].label : '', ship === 'courier' ? val(form, 'emirate') : ship === 'dhl' ? val(form, 'country') : '', several() ? 'Several addresses' : '', yes('whiteLabel') ? 'White label delivery' : '', labels ? 'Outer carton labels' : '', yes('repack') ? 'Repacking' : ''];
       if (k === 'billing') return [biz ? val(form, 'company') : '', BUYER[buyer] ? `For ${BUYER[buyer].toLowerCase()}` : '', !full ? (tax ? 'Tax invoice' : '') : '', ...(full ? [biz ? val(form, 'designation') : '', val(form, 'orderRef') ? `Purchase order reference: ${val(form, 'orderRef')}` : '', fileName('lpoFile') ? `Purchase order file: ${fileName('lpoFile')}` : '',
-        tax ? `Tax invoice, TRN ${val(form, 'trn')}` : '', tax && val(form, 'billingAddress') ? `Billing address: ${val(form, 'billingAddress')}` : '', tax && val(form, 'financeContact') ? `Accounts contact: ${val(form, 'financeContact')}` : '', fileName('vatCertificate') ? `VAT certificate: ${fileName('vatCertificate')}` : '', val(form, 'whiteLabel') ? 'White-label delivery' : ''] : [])];
+        tax ? `Tax invoice, TRN ${val(form, 'trn')}` : '', tax && val(form, 'billingAddress') ? `Billing address: ${val(form, 'billingAddress')}` : '', tax && val(form, 'financeContact') ? `Accounts contact: ${val(form, 'financeContact')}` : '', fileName('vatCertificate') ? `VAT certificate: ${fileName('vatCertificate')}` : ''] : [])];
       return [];
     };
 
@@ -1049,7 +1143,7 @@
       showBlock($('[data-ck-person]'), !signIn); showBlock($('[data-ck-create]'), cust === 'guest');
       showBlock($('[data-ck-newacc]'), cust === 'new' || (cust === 'guest' && val(form, 'createAccount')));
       showBlock($('[data-ck-guest]'), cust === 'guest');
-      showBlock($('[data-ck-buyer]'), !!buyer); showBlock($('[data-ck-billing]'), !!buyer); showBlock($('[data-ck-white]'), buyer === 'reseller');
+      showBlock($('[data-ck-buyer]'), !!buyer); showBlock($('[data-ck-billing]'), !!buyer);
       if (buyer) {
         showBlock($('[data-ck-company]'), biz); showBlock($('[data-ck-desig]'), biz); showBlock($('[data-ck-lpo]'), biz);
         showBlock($('[data-ck-tax]'), !!val(form, 'taxInvoice'));
@@ -1065,10 +1159,20 @@
       showBlock($('[data-ck-multi]'), !!ship && ship !== 'collect');
       showBlock($('[data-ck-multi-file]'), several());
       showBlock($('[data-ck-when-block]'), !!ship);
-      // Choices that depend on the buyer (Doc 12 §10.5): white label only for resellers, re-packing (chosen in the cart) not for a personal order
-      const white = form.elements.whiteLabel; if (buyer !== 'reseller') white.checked = false;
-      showBlock($('[data-ck-white] .hk-addon__detail'), buyer === 'reseller' && white.checked);
-      if (buyer === 'personal' && extras.repacking) { extras.repacking = false; saveExtras(); notice('billing', 'Re-packing was removed from your order, because it isn’t available for personal orders.'); }
+      // White label delivery and packaging requirements, once a delivery method is chosen. White label only for the customer types
+      // HAK sets (shown while the buyer is not known yet); carton labels and repacking are order add-ons: none for a sample-only order (D-392)
+      showBlock($('[data-ck-white]'), !!ship && (!buyer || wlOk(buyer)));
+      showBlock($('[data-ck-pack]'), !!ship && !sampleOnly);
+      if (ship && !sampleOnly) showBlock($('[data-ck-repack]'), buyer !== 'personal');
+      showBlock($('[data-ck-labels]'), yes('cartonLabels'));
+      { const c = $('[data-ck-count]'); const n = form.elements.labelNotes; if (c && n) c.textContent = `${n.value.length.toLocaleString('en-US')} / ${n.maxLength.toLocaleString('en-US')}`; }
+      // Choices that depend on the buyer (Doc 12 §10.5), made in Delivery or the cart before the buyer is known:
+      // white label only for the types HAK sets, repacking not for a personal order
+      const gone = [];
+      if (buyer === 'personal' && extras.repacking) { extras.repacking = false; saveExtras(); gone.push('repacking'); }
+      if (buyer === 'personal') setField('repack', 'no');
+      if (buyer && !wlOk(buyer) && val(form, 'whiteLabel') === 'yes') { setField('whiteLabel', 'no'); gone.push('white label delivery'); }
+      if (gone.length) { const s = gone.join(' and '); notice('billing', `${s[0].toUpperCase()}${s.slice(1)} ${gone.length > 1 ? 'were' : 'was'} removed from your order, because ${gone.length > 1 ? 'they aren’t' : 'it isn’t'} available for ${buyer === 'personal' ? 'personal orders' : 'this type of order'}.`); }
       // Payment availability (Doc 12 §10.8)
       let dropped = '';
       const payGate = (v, ok, reason) => {
@@ -1076,7 +1180,9 @@
         r.disabled = !ok; $('.hk-rcard__reason', r.closest('.hk-rcard')).textContent = ok ? '' : reason;
       };
       // D-502: a business account that waits for approval is not offered cash on collection or credit terms
-      ['on-collection', 'credit'].forEach((v) => { radio('payment', v).closest('.hk-rcard').hidden = !!A.pendingApproval; });
+      // D-553: nor the payments on delivery
+      ['on-collection', 'credit', ...ON_DELIVERY].forEach((v) => { radio('payment', v).closest('.hk-rcard').hidden = !!A.pendingApproval; });
+      ON_DELIVERY.forEach((v) => payGate(v, ship === 'courier' && !A.pendingApproval, 'Available with HAK Plus delivery in the UAE.'));
       payGate('on-collection', ship === 'collect' && !A.pendingApproval, 'Available when you collect from HAK Plus.');
       // Credit terms only for an approved credit account (Odoo); never offered to guests or new accounts
       const ct = A.creditTerms; const room = ct ? ct.limit - ct.used : 0;
@@ -1090,8 +1196,9 @@
       showBlock($('[data-ck-link]'), pay === 'link'); showBlock($('[data-ck-card]'), pay === 'card');
       // When each method is paid: now, or after our team confirms the open charges
       const later = 'After we confirm the total';
-      const when = pend ? { card: later, link: later, bank: later, cheque: later, 'on-collection': 'When you collect', credit: 'Invoiced on your terms' }
-        : { card: 'Paid now', link: 'Paid from the email link', bank: 'Needs finance approval', cheque: 'Needs finance approval', 'on-collection': 'When you collect', credit: 'Invoiced on your terms' };
+      const onDel = { cod: 'Cash to our driver on delivery', 'no-cash': 'Cash first, then we hand over', 'no-cheque': 'Cheque first, then we hand over' };
+      const when = pend ? { card: later, link: later, bank: later, cheque: later, 'on-collection': 'When you collect', credit: 'Invoiced on your terms', ...onDel }
+        : { card: 'Paid now', link: 'Paid from the email link', bank: 'Needs finance approval', cheque: 'Needs finance approval', 'on-collection': 'When you collect', credit: 'Invoiced on your terms', ...onDel };
       $$('[data-ck-when]', form).forEach((el) => { el.textContent = when[el.dataset.ckWhen]; });
       $('[data-ck-terms-print]').hidden = !pend || !pay;
       $('[data-ck-terms-noprint]').hidden = pend || !['bank', 'cheque'].includes(pay);
@@ -1106,9 +1213,9 @@
       const part = pend || !s; const total = part ? 'Confirmed so far' : 'Total to pay';
       $('[data-ck-cost]').innerHTML = chargesHTML(t, { ship: shipRow, shipOpen, addons: chosen(), total, note: part ? 'Not your final total. We add the open charges once they are confirmed' : 'All charges confirmed, including 5% VAT' });
       $('[data-ck-sum-count]').textContent = `${t.lines} ${t.lines === 1 ? 'product' : 'products'}`;
-      $('[data-ck-sum-label]').textContent = total; $('[data-ck-sum-amt]').textContent = money(t.subtotal);
+      $('[data-ck-sum-label]').textContent = total; $('[data-ck-sum-amt]').textContent = money(grand(t));
 
-      { const add = $('[data-ck-review-addons]'); const n = addonNames(); add.hidden = !n.length; add.innerHTML = n.length ? `<p><strong>Add-ons:</strong> ${esc(n.join(', '))}</p>${extras.greetingCard && extras.cardMessage ? `<p>Card message: “${esc(extras.cardMessage)}”</p>` : ''}` : ''; }
+      { const add = $('[data-ck-review-addons]'); const n = addonNames(PACK); const cards = cart.lines.filter(hasCard); add.hidden = !n.length && !cards.length; add.innerHTML = `${n.length ? `<p><strong>Add-ons:</strong> ${esc(n.join(', '))}</p>` : ''}${cards.map((l) => `<p>Greeting card, ${esc(product(l.sku).name)}: “${esc(l.card.message || '')}”</p>`).join('')}`; }
       // The button says what will happen (D-390)
       $('[data-ck-submit-label]').textContent = pend ? 'Submit order request' : pay === 'card' ? 'Pay and place order' : 'Place order';
       $('[data-ck-submit-note]').textContent = pend ? 'Nothing is charged now. Our team confirms the remaining charges and payment with you before production.'
@@ -1176,6 +1283,9 @@
     // The message goes while the customer types, not on leaving the field: the buttons must not move under a click
     const clearMsg = () => { if (valid(current)) $('[data-ck-msg]', secOf(current)).textContent = ''; };
     form.addEventListener('change', (e) => {
+      if (e.target.name === 'cartonLabels') { extras.stickers = e.target.value === 'yes'; saveExtras(); }
+      if (e.target.name === 'repack') { extras.repacking = e.target.value === 'yes'; saveExtras(); }
+      if (e.target.name === 'labelFile') labelFile(e.target);
       if (e.target.name === 'savedAddress') { const a = saved.find((x) => x.id === e.target.value); if (a) useAddress(a); else ['recipient', 'recipientTel', 'emirate', 'addrArea', 'addrLine', 'landmark'].forEach((n) => setField(n, '')); }
       refresh(); saveDraft();
       if (e.target.matches('input[type="radio"], input[type="checkbox"], input[type="file"], select')) clearMsg();
@@ -1185,6 +1295,7 @@
     $$('.hk-steps-ind__link').forEach((b) => b.addEventListener('click', () => open(b.closest('[data-ck-ind]').dataset.ckInd)));
     form.addEventListener('click', (e) => {
       const d = e.target.closest('[data-cart-demo]'); if (d) { e.preventDefault(); HK.toast(d.dataset.cartDemo); return; }
+      if (e.target.closest('[data-ck-file-remove]')) { const f = form.elements.labelFile; f.value = ''; labelFile(f); refresh(); saveDraft(); f.focus(); return; }
       if (e.target.closest('[data-ck-next]')) { next(); return; }
       if (e.target.closest('[data-ck-back]')) { open(ORDER[ORDER.indexOf(current) - 1]); return; }
       const ed = e.target.closest('[data-ck-edit]'); if (ed) open(ed.dataset.ckEdit);
@@ -1216,7 +1327,7 @@
       if (submitting || !CM) return;
       const done = $('[data-ck-done]'); const ship = val(form, 'shipMethod'); const pay = val(form, 'payment'); const pend = pendingCharges(ship);
       if (blockedLines) { done.innerHTML = `${icon('error')}<span><strong>Some items need attention.</strong> <a class="hk-link" href="cart.html"><span class="hk-link__text">Return to your cart</span></a> to resolve them before you order.</span>`; done.focus(); return; }
-      if (cardMissing()) { done.innerHTML = `${icon('error')}<span><strong>Your greeting card has no message yet.</strong> <a class="hk-link" href="cart.html#cart-addons-title"><span class="hk-link__text">Add it in your cart</span></a>, or remove the card.</span>`; done.focus(); return; }
+      if (cardMissing()) { done.innerHTML = `${icon('error')}<span><strong>Your greeting card has no message yet.</strong> <a class="hk-link" href="cart.html"><span class="hk-link__text">Add it in your cart</span></a>, or remove the card.</span>`; done.focus(); return; }
       submitting = true; const btn = $('[data-ck-submit]'); HK.setLoading(btn, true); btn.disabled = true; form.setAttribute('aria-busy', 'true');
       $$('[data-ck-back], [data-ck-edit], .hk-steps-ind__link').forEach((b) => { b.disabled = true; });
       $('[data-ck-submit-label]').textContent = !pend && pay === 'card' ? 'Processing payment…' : 'Sending…';
@@ -1224,9 +1335,11 @@
       const tx = {
         kind: 'order', pendingCharges: pend, payment: pay, paymentLabel: PAY[pay] || '',
         customer: val(form, 'createAccount') ? 'new' : val(form, 'customerType'), buyer: val(form, 'buyerType'), delivery: (SHIP[ship] || {}).label || '', reference: val(form, 'orderRef') || '',
-        addons: chosen(), cardMessage: addonNames().length && extras.greetingCard ? extras.cardMessage.trim() : '',
+        addons: chosen(), cardMessage: cart.lines.filter(hasCard).map((l) => `${product(l.sku).name}: ${String(l.card.message || '').trim()}`).join(' · '),
         contact: { name: val(form, 'fullName'), company: val(form, 'buyerType') === 'personal' ? '' : val(form, 'company'), email: val(form, 'email'), mobile: val(form, 'mobile') },
         ship, address: address(), several: several(), neededBy: fmtDate(val(form, 'neededBy')),
+        // Delivery step questions; addonsOther lists the add-ons the confirmation does not show as their own rows
+        whiteLabel: yes('whiteLabel'), cartonLabels: yes('cartonLabels') ? { file: fileName('labelFile'), notes: val(form, 'labelNotes') } : null, repack: yes('repack'), addonsOther: addonNames(PACK),
         lines: cart.lines.map((l) => ({ ...l, unitNow: unitOf(l, product(l.sku)) })),
         totals: { ...t }, // no card or bank details are kept: payment happens on the provider's page
         sample: sampleOnly, sampleLines: cart.lines.filter((l) => l.sample).length, // D-392: Sample kit marker for the confirmation
@@ -1297,7 +1410,7 @@
         title: 'Thank you for choosing HAK Plus!', sub: 'Your order is confirmed.',
         lead: 'We will keep you updated by email at every step, from packing to delivery.',
         // "Payment successful" only for a card payment the provider confirmed; other methods say what applies
-        pay: pay === 'card' ? 'Payment successful.' : pay === 'credit' ? 'Your order is invoiced within your approved credit terms.' : pay === 'on-collection' ? 'You pay by cash or card when you collect your order from HAK Plus.' : '',
+        pay: pay === 'card' ? 'Payment successful.' : pay === 'credit' ? 'Your order is invoiced within your approved credit terms.' : pay === 'on-collection' ? 'You pay by cash or card when you collect your order from HAK Plus.' : pay === 'cod' ? 'You pay our driver in cash on delivery.' : pay === 'no-cash' ? 'Our driver hands over your order once the cash payment is received.' : pay === 'no-cheque' ? 'Our driver hands over your order once the cheque is received.' : '',
         next: ['We send the order confirmation to your email address.', 'Our team packs your order and prepares any branding after artwork approval.', 'We let you know when it is dispatched or ready to collect.'],
         actions: [track.replace(' hk-btn--secondary', ''), shop('hk-btn--secondary')],
       },
@@ -1390,10 +1503,12 @@
     $('[data-confirm-lines]').innerHTML = lines.map((l) => lineHTML(l, tx.kind === 'quote' ? { quote: true, static: true, prefix: 'cf' } : { static: true, prefix: 'cf' })).join('');
     const ct = tx.contact || {}; const open = !!tx.pendingCharges;
     const sl = lines.filter((l) => l.sample); const nS = new Set(sl.map((l) => l.sku)).size;
-    const paid = { confirmed: pay === 'card' ? 'Paid' : pay === 'credit' ? 'Invoiced on your credit terms' : pay === 'on-collection' ? 'Due when you collect' : 'Received', request: 'Not charged. Due after we confirm the total', pending: 'Waiting for payment', failed: 'Not completed, nothing charged' }[tx.state];
+    const paid = { confirmed: pay === 'card' ? 'Paid' : pay === 'credit' ? 'Invoiced on your credit terms' : pay === 'on-collection' ? 'Due when you collect' : ON_DELIVERY.includes(pay) ? 'Due on delivery' : 'Received', request: 'Not charged. Due after we confirm the total', pending: 'Waiting for payment', failed: 'Not completed, nothing charged' }[tx.state];
     const facts = tx.kind === 'quote' ? [['Items', `${lines.length} ${lines.length === 1 ? 'product' : 'products'}`], ['Price', 'In your quotation']]
       : [['Customer', [ct.name, ct.company].filter(Boolean).join(', ') || CUSTOMER[tx.customer] || ''], ['Contact', [ct.email, ct.mobile].filter(Boolean).join(', ')], ['Samples', sl.length ? `${nS} ${nS === 1 ? 'product' : 'products'} · ${sl.reduce((a, l) => a + Number(l.qty), 0)} samples` : ''],
-        ['Delivery', [tx.delivery, tx.several ? 'several addresses' : tx.address].filter(Boolean).join(': ')], ['Needed by', tx.neededBy], ['Payment method', tx.paymentLabel], ['Payment status', paid], ['Add-ons', (tx.addons || []).join(', ')], ['Card message', tx.cardMessage], ['Your reference', tx.reference]];
+        ['Delivery', [tx.delivery, tx.several ? 'several addresses' : tx.address].filter(Boolean).join(': ')], ['Needed by', tx.neededBy],
+        ['White label delivery', tx.whiteLabel ? 'Yes' : ''], ['Outer carton labels', tx.cartonLabels ? ['Yes', tx.cartonLabels.file].filter(Boolean).join(', ') : ''], ['Label comments', tx.cartonLabels ? tx.cartonLabels.notes : ''], ['Repacking', tx.repack ? 'Yes, basic charge applies' : ''],
+        ['Payment method', tx.paymentLabel], ['Payment status', paid], ['Add-ons', (tx.addonsOther || tx.addons || []).join(', ')], ['Card message', tx.cardMessage], ['Your reference', tx.reference]];
     $('[data-confirm-facts]').innerHTML = facts.filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
     if (tx.kind !== 'quote' && tx.totals) {
       const collect = tx.delivery && /collect/i.test(tx.delivery); const own = tx.ship === 'own';

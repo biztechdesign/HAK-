@@ -101,7 +101,7 @@
   const colourQty = (c) => variants.filter((v) => v.colour === c).reduce((s, v) => s + Number(v.qty), 0);
   const allow = CM ? CM.permissions(m) : { cart: true, quote: true };
   const pr = CM ? CM.priceFor(m) : { value: m.price, list: 'public', label: 'List price' };
-  const moqBrand = (m.moq && m.moq.branded) || 1;
+  const moqBrand = (window.HK && HK.commerce && m.moq && m.moq.unbranded ? HK.commerce.minQty(m) : (m.moq && m.moq.branded)) || 1; // D-553: one minimum per customer type
   const help = arr((B.artwork && B.artwork.routes) || ['upload']).includes('designer');
   const designFee = B.artwork ? B.artwork.designFee : null;
   const MODES = {
@@ -238,7 +238,7 @@
       else if (!ws.help) { const s = artState(a); if (!s.ok) out.push({ area: a.id, key: 'art', msg: s.msg }); }
     });
     extraProblems(action, ctx()).forEach((p) => out.push(p));
-    if (action !== 'quote' && action !== 'review' && total < moqBrand) out.push({ key: 'moq', msg: `Branded orders need at least ${plural(moqBrand, 'piece', 'pieces')}. Change your quantities on the product page.` });
+    if (action !== 'quote' && action !== 'review' && total < moqBrand) out.push({ key: 'moq', msg: `Orders need at least ${plural(moqBrand, 'piece', 'pieces')}. Change your quantities on the product page.` });
     return out;
   }
 
@@ -543,7 +543,7 @@
             ${x.method ? `<div><dt>Personalisation</dt><dd>${esc(MODES[x.mode].title)}${x.mode === 'piece' ? `<small class="hk-bwd-rv__sub">${x.alloc === 'unique' ? 'Unique artwork for each piece' : 'Artwork for groups of pieces'}</small>` : ''}</dd></div><div><dt>Artwork</dt><dd class="${st.ok ? 'is-ok' : ws.help ? '' : 'is-missing'}">${esc(st.ok ? st.text : ws.help ? 'Design help requested' : st.text)}</dd></div>` : ''}</dl>${x.method ? artDetails(a) : ''}</section>`;
         }).join('') : '<p class="hk-bwd-rv__none">No print area is turned on yet.</p>'}
         ${ws.notes ? `<section class="hk-bwd-rv__card" aria-label="Branding instructions"><div class="hk-bwd-rv__chead"><p class="hk-bwd-rv__cname">Branding instructions</p><button type="button" class="hk-link hk-link--btn" data-bw-edit="notes">${icon('edit')}<span class="hk-link__text">Edit</span><span class="sr-only"> instructions</span></button></div><p class="hk-bwd-rv__notes">${esc(ws.notes)}</p></section>` : ''}
-        ${list.length && !doneMsg ? proofHTML(ws.proof) : ''}
+        ${list.length && !doneMsg ? proofHTML(ws.proof, on().map((a) => ws.areas[a.id].method)) : ''}
       </div>
       <aside class="hk-bwd-rv__side"><section class="hk-order-sum hk-order-sum--estimate" aria-labelledby="bw-cost-title"><h3 class="hk-cost__title" id="bw-cost-title">Your estimate</h3>
         <div class="hk-cost hk-cost--flat"><dl class="hk-cost__rows" style="margin:0">${c.rows.map(row).join('')}</dl><dl style="margin:0"><div class="hk-cost__total">${c.totalLabel ? `<dt>${c.totalLabel}<small>${c.totalNote || ''}</small></dt><dd${c.sub != null ? '' : ' class="is-request"'}>${c.totalValue}</dd>` : `<dt>${c.pending ? 'Product subtotal' : 'Estimated total'}<small>${c.sub != null ? `Includes ${R.vat.rate * 100}% VAT. ` : ''}${c.pending ? 'Not the final total: quoted charges are confirmed by our team after artwork review, plus shipping.' : 'Excludes shipping.'}</small></dt><dd${c.sub != null ? (C.demoPrices ? ' data-proto' : '') : ' class="is-request"'}>${c.sub != null ? money(c.sub) : 'On request'}</dd>`}</div></dl></div></section>${sideExtra(ctx())}</aside>
@@ -985,7 +985,7 @@
           <section class="hk-bwd-rv__card" aria-label="Gift set"><div class="hk-bwd-rv__chead"><p class="hk-bwd-rv__cname">${esc(S.name)}</p><button type="button" class="hk-link hk-link--btn" data-bws-back>${icon('edit')}<span class="hk-link__text">Edit</span><span class="sr-only"> selection</span></button></div>
             <p class="hk-bwd-rv__meta">${units(qty)} · ${plural(branded().length, 'product', 'products')} branded of ${P.length}${included.length ? ` · ${esc(included.map((x) => x.name).join(', '))} included` : ''}</p></section>
           ${cards}
-          ${branded().length && !doneMsg ? proofHTML(proof) : ''}
+          ${branded().length && !doneMsg ? proofHTML(proof, branded().flatMap((p) => arr(sums[p.key].areas).map((a) => a.method).filter(Boolean))) : ''}
           ${ev.quoteReasons.length ? `<div class="hk-alert" role="status">${icon('request_quote')}<div class="hk-alert__body"><p class="hk-alert__title">Ordered by quotation</p>${ev.quoteReasons.length > 1 ? `<ul style="margin:0;padding-inline-start:var(--hk-space-5)">${ev.quoteReasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : `<p style="margin:0">${esc(ev.quoteReasons[0])}</p>`}</div></div>` : ''}
         </div>
         <aside class="hk-bwd-rv__side"><section class="hk-order-sum hk-order-sum--estimate" aria-labelledby="bws-cost-title"><h3 class="hk-cost__title" id="bws-cost-title">Your estimate</h3>

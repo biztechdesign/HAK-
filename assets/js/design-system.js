@@ -51,6 +51,93 @@
       H.productCard({ ...base, sku: 'HK494', name: 'MagSafe wireless charging notebook', img: `${P}hk494-arduous-notebook.webp`, badges: ['new-arrival'], colours: ['navy', 'black'], specs: '', price: { type: 'request' }, stock: 'sourced', action: { kind: 'quote' } }, { variant: 'standard', id: 'ds-s2', quickview: true, compare: { pressed: false } }),
     ].join(''));
 
+    /* Proposed card content (sample for approval; BRD 11.1 §6.4 WEB-131). Built from the live card, so image, ribbon, name,
+       swatches and action are the real component; only the text parts below differ. If approved it moves into HK.productCard. */
+    const PROP = [
+      { p: { ...base, sku: 'HK296', name: 'Tumbler with cork bottom', img: `${P}hk296-dentro-tumblers.webp`, colours: ['black', 'white'], selected: '', specs: 'Stainless steel and cork', badges: [], attrs: ['natural'], price: { type: 'fixed', value: 28 } }, type: 'Ready Stock', from: 24, was: 28, min: 25, stock: 'in', ribbon: ['clearance', 'On sale'] },
+      { p: { ...base, sku: 'HK0422', name: 'Reusable coffee cup with silicone band', img: `${P}hk0422-chalice-tumblers.webp`, colours: ['black', 'red', 'blue'], selected: '', specs: 'Tumblers', badges: [], price: { type: 'request' }, stock: 'sourced' }, min: 100, stock: 'sourced', days: 18, ribbons: [['bestseller', 'Best seller'], ['eco', 'Eco-friendly']] },
+      { p: { ...base, sku: 'HK183', name: 'Lanyard 15 mm single hook', img: `${P}hk183-gertrude-lanyards.webp`, colours: ['black', 'green', 'blue', 'grey', 'navy', 'red'], selected: '', specs: '15 mm · polyester', badges: ['best-seller'], price: { type: 'fixed', value: 4 }, stock: 'mto' }, from: 4, low: 2.75, min: 50, stock: 'mto', days: 10, ribbon: ['bestseller', 'Best seller'] },
+      { p: { ...base, sku: 'HK474', name: 'Cork notebook and pen gift set', img: `${P}hk474-almanac-gift-set.webp`, colours: ['cork'], selected: '', specs: 'Cork and paper', badges: ['new-arrival'], attrs: ['natural'], price: { type: 'fixed', value: 75 } }, type: 'Gift Set', from: 75, min: 10, stock: 'in', ribbon: ['new', 'New'] },
+    ];
+    // D-558: the live card's buying rows (price, note, minimum, availability) give way to a sample's own rows; the type stays only in Option 4
+    const swapRow = (q, html) => { q('.hk-shop-card__facts').remove(); const t = q('.hk-shop-card__type'); if (t) t.remove(); q('.hk-shop-card__buy').outerHTML = html; };
+    const proposed = (x, i, pre, sw = 5) => {
+      const t = document.createElement('template');
+      t.innerHTML = H.productCard({ ...x.p, specs: '', badges: [] }, { variant: 'standard', id: `${pre}-${i}`, cls: 'ds-prop', swatchMax: sw, compare: { pressed: false } });
+      const q = (s) => t.content.querySelector(s);
+      if (x.ribbon) q('.hk-shop-card__media').insertAdjacentHTML('afterbegin', `<div class="hk-shop-card__badges"><span class="hk-shop-card__badge hk-shop-card__badge--${x.ribbon[0]}">${x.ribbon[1]}</span></div>`);
+      // Four fixed rows on every card: labels, prices, conditions, availability. The second price is the band price or the old price.
+      const cell = (label, value, cls = '') => `<p class="ds-prop__cell${cls}"><span class="ds-prop__label">${label}</span><span class="ds-prop__value">${value}</span></p>`;
+      const second = x.was ? cell('Was', `<s>${H.aed(x.was)}</s>`, ' ds-prop__cell--2') : x.low ? cell('As low as', H.aed(x.low), ' ds-prop__cell--2') : '';
+      const prices = x.from == null ? cell('Price', 'On request', ' ds-prop__cell--request') : cell('From', H.aed(x.from)) + second;
+      const meta = [x.from == null ? '' : 'Excl. printing', x.min > 1 ? `Min. ${x.min} pcs` : ''].filter(Boolean).map((t) => `<span>${t}</span>`).join('');
+      const stock = x.days ? `<span class="hk-stock hk-stock--${x.stock}"><span>${x.stock === 'mto' ? 'Made' : 'Sourced'} to order – about&nbsp;${x.days}&nbsp;days</span></span>` : `<span class="hk-stock hk-stock--in"><span>In stock<span class="ds-prop__type"> · ${x.type.replace(' ', '&nbsp;')}</span></span></span>`;
+      swapRow(q, `<div class="ds-prop__buy"><div class="ds-prop__prices">${prices}</div><p class="ds-prop__meta">${meta}</p>${stock}</div>`);
+      return t.innerHTML;
+    };
+    fill('ds-prop-now', PROP.map((x, i) => H.productCard(x.p, { variant: 'standard', id: `ds-now-${i}`, compare: { pressed: false } })).join(''));
+    fill('ds-prop-new', PROP.map((x, i) => proposed(x, i, 'ds-new')).join(''));
+    fill('ds-prop-phone', [PROP[0], PROP[2]].map((x, i) => proposed(x, i, 'ds-ph', 3)).join(''));
+
+    // D-557: up to two labels (BRD 11.1 §6.4), campaign label and artwork, guest wishlist; shared by Options 1 to 4
+    const extras = (q, x) => {
+        const ribbons = (x.ribbons || (x.ribbon ? [x.ribbon] : [])).slice(0, 2);
+        if (ribbons.length) q('.hk-shop-card__media').insertAdjacentHTML('afterbegin', `<div class="hk-shop-card__badges">${ribbons.map(([c, l]) => `<span class="hk-shop-card__badge hk-shop-card__badge--${c}">${l}</span>`).join('')}</div>`);
+        if (x.campaign) q('.hk-shop-card__media').insertAdjacentHTML('beforeend', `<p class="ds-opt__campaign"><span class="material-symbols-rounded" aria-hidden="true">featured_seasonal_and_gifts</span>${x.campaign}</p>`);
+        const wish = q('[data-hk-wishlist]');
+        if (x.guest && wish) wish.outerHTML = `<a class="hk-shop-card__action" href="login.html?next=wishlist.html" aria-label="Sign in to save ${x.p.name} to your wishlist" title="Sign in to save to your wishlist">${wish.innerHTML}</a>`;
+    };
+    // Three design options for the same data: one markup, the look comes from .ds-opt--a / --b / --c
+    const option = (x, i, kind, pre, sw = 5) => {
+      const t = document.createElement('template');
+      t.innerHTML = H.productCard({ ...x.p, specs: '', badges: [] }, { variant: 'standard', id: `${pre}-${i}`, cls: `ds-opt ds-opt--${kind}`, swatchMax: sw, compare: { pressed: false } });
+      const q = (s) => t.content.querySelector(s);
+      extras(q, x);
+      const cell = (label, value, cls) => `<p class="ds-opt__price ds-opt__price--${cls}"><span class="ds-opt__label">${label}</span> <span class="ds-opt__value">${value}</span></p>`;
+      const prices = x.guest ? `<p class="ds-opt__price ds-opt__price--login"><a class="hk-link" href="login.html?next=products.html">Sign in to see the price</a></p>`
+        : x.from == null ? cell('Price', 'On request', 'request')
+        : cell('From', H.aed(x.from), 'main') + (x.was ? cell('Was', `<s>${H.aed(x.was)}</s>`, 'was') : x.low ? cell('As low as', H.aed(x.low), 'low') : '');
+      const meta = [x.from == null || x.guest ? '' : 'Excl. printing and VAT', x.min > 1 ? `Min. ${x.min} pcs` : ''].filter(Boolean).map((m) => `<span>${m}</span>`).join('');
+      const avail = x.days ? `${x.stock === 'mto' ? 'Made' : 'Sourced'} to order – about&nbsp;${x.days}&nbsp;days` : `${x.stock === 'out' ? 'Out of stock' : 'In stock'} · ${x.type.replace(' ', '&nbsp;')}`;
+      const stock = `<p class="ds-opt__stock ds-opt__stock--${x.stock}"><span class="ds-opt__dot" aria-hidden="true"></span><span>${avail}</span></p>`;
+      swapRow(q, `<div class="ds-opt__buy"><div class="ds-opt__prices">${prices}</div>${meta ? `<p class="ds-opt__meta"><span class="ds-opt__meta-in">${meta}</span></p>` : ''}</div>${stock}`);
+      if (x.stock === 'out') t.content.firstElementChild.classList.add('ds-opt--out');
+      return t.innerHTML;
+    };
+    // D-557: card states the first four samples do not show (sample values, not HAK Plus data)
+    const STATES = [
+      { p: { ...base, sku: 'HK467', name: 'Stainless steel sports bottle with spout lid', img: `${P}hk467-brawny-bottles.webp`, colours: ['black', 'white'], selected: '', specs: '', badges: [], price: { type: 'fixed', value: 36 } }, type: 'Ready Stock', from: 36, low: 29, min: 25, stock: 'out' },
+      { p: { ...base, sku: 'HK0426', name: 'Hardcover backpack', img: `${P}hk0426-batoh-backpack.webp`, colours: ['black'], selected: '', specs: '', badges: [], price: { type: 'fixed', value: 120 } }, type: 'Ready Stock', guest: true, from: 120, min: 25, stock: 'in' },
+      { p: { ...base, sku: 'HK494', name: 'MagSafe wireless charging notebook', img: `${P}hk494-arduous-notebook.webp`, colours: ['navy', 'black'], selected: '', specs: '', badges: [], price: { type: 'fixed', value: 95 } }, type: 'Ready Stock', from: 95, was: 110, min: 25, stock: 'in', ribbon: ['clearance', 'Year-end offer'], campaign: 'Year-end gifting' },
+      { p: { ...base, sku: 'HK466', name: 'Pen stand', img: `${P}hk466-trencher-pen-stand.webp`, colours: ['black'], selected: '', specs: '', badges: [], price: { type: 'fixed', value: 18 } }, type: 'Ready Stock', from: 18, low: 14, min: 1, stock: 'in' },
+    ];
+    ['a', 'b', 'c'].forEach((k) => {
+      fill(`ds-opt-${k}`, [...PROP, ...STATES].map((x, i) => option(x, i, k, `ds-opt-${k}`)).join(''));
+      fill(`ds-opt-${k}-ph`, [PROP[0], PROP[2]].map((x, i) => option(x, i, k, `ds-opt-${k}-ph`, 3)).join(''));
+    });
+    // D-558: Option 4, laid out like the client's reference card (17 Dec). Same data as Options 1 to 3: code and product type,
+    // name in two lines, colours, price row, price note with the saving, minimum and availability under a rule, full-width button.
+    const rows = (x, i, pre, sw = 5) => {
+      const t = document.createElement('template');
+      t.innerHTML = H.productCard({ ...x.p, specs: '', badges: [] }, { variant: 'standard', id: `${pre}-${i}`, cls: 'ds-opt ds-opt--d', swatchMax: sw, compare: { pressed: false } });
+      const q = (s) => t.content.querySelector(s);
+      extras(q, x);
+      const type = x.type || (x.stock === 'mto' ? 'Made to Order' : 'Sourced to Order');
+      q('.hk-shop-card__code').insertAdjacentHTML('beforeend', `<span class="ds-opt__type"><span class="sr-only">. Product type: </span>${type}</span>`);
+      const save = x.was ? Math.floor(((x.was - x.from) / x.was) * 100) : 0;
+      const price = x.guest ? `<p class="ds-opt__price ds-opt__price--login"><a class="hk-link" href="login.html?next=products.html">Sign in to see the price</a></p>`
+        : x.from == null ? `<p class="ds-rw__price"><span class="ds-rw__from">Price</span> <span class="ds-rw__now ds-rw__now--request">On request</span></p>`
+        : `<p class="ds-rw__price"><span class="ds-rw__from">From</span> <span class="ds-rw__now">${H.aed(x.from)}</span>${x.was ? ` <s class="ds-rw__was"><span class="sr-only">Was </span>${H.aed(x.was)}</s>` : x.low ? ` <span class="ds-rw__low">As low as <b>${H.aed(x.low)}</b></span>` : ''}</p>`;
+      const note = x.from == null || x.guest ? '' : `<p class="ds-rw__note"><span>Excl. printing and VAT</span>${save ? `<span class="ds-rw__save">Save ${save}%</span>` : ''}</p>`;
+      const avail = x.stock === 'out' ? 'Out of stock' : x.days ? `About&nbsp;${x.days}&nbsp;days` : 'In stock';
+      const min = x.min > 1 || type === 'Ready Stock' ? `<p class="ds-rw__min"><span class="material-symbols-rounded" aria-hidden="true">package_2</span>Min. ${Math.max(x.min, 1)} ${x.min > 1 ? 'pcs' : 'pc'}</p>` : ''; // D-559
+      swapRow(q, `<div class="ds-rw__buy">${price}${note}</div><div class="ds-rw__facts">${min}<p class="ds-opt__stock ds-opt__stock--${x.stock}"><span class="ds-opt__dot" aria-hidden="true"></span><span>${avail}</span></p></div>`);
+      if (x.stock === 'out') t.content.firstElementChild.classList.add('ds-opt--out');
+      return t.innerHTML;
+    };
+    fill('ds-opt-d', [...PROP, ...STATES].map((x, i) => rows(x, i, 'ds-opt-d')).join(''));
+    fill('ds-opt-d-ph', [PROP[0], PROP[2]].map((x, i) => rows(x, i, 'ds-opt-d-ph', 3)).join(''));
+
     // RTL: the same component inside dir="rtl" (Arabic strings swapped in for the demo only)
     const ar = H.productCard({ ...base, name: 'زجاجة حرارية مطفأة سعة ٥٠٠ مل', specs: '٥٠٠ مل · فولاذ مقاوم للصدأ', badges: ['new-arrival'], href: '#rtl' }, { variant: 'compact', id: 'ds-ar1' })
       .replace('>New arrival<', '>وصل حديثاً<').replace('In stock', 'متوفر').replace('<span data-label>Add to cart</span>', '<span data-label>أضف إلى السلة</span>');

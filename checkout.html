@@ -14,12 +14,12 @@
 
   <link rel="stylesheet" href="assets/css/tokens.css?v=2.33.0">
   <link rel="stylesheet" href="assets/css/styles.css?v=2.12.2">
-  <link rel="stylesheet" href="assets/css/components.css?v=3.29.0">
+  <link rel="stylesheet" href="assets/css/components.css?v=3.36.0">
   <link rel="stylesheet" href="assets/css/home.css?v=2.15.0">
-  <link rel="stylesheet" href="assets/css/listing.css?v=3.13.0">
-  <link rel="stylesheet" href="assets/css/product.css?v=3.26.0">
-  <link rel="stylesheet" href="assets/css/checkout.css?v=3.22.0">
-  <link rel="stylesheet" href="assets/css/checkout-guided.css?v=1.4.0">
+  <link rel="stylesheet" href="assets/css/listing.css?v=3.15.0">
+  <link rel="stylesheet" href="assets/css/product.css?v=3.29.0">
+  <link rel="stylesheet" href="assets/css/checkout.css?v=3.24.0">
+  <link rel="stylesheet" href="assets/css/checkout-guided.css?v=1.5.0">
   <link rel="stylesheet" href="assets/css/giftsuite.css?v=1.4.0">
   <link rel="stylesheet" href="assets/css/journey.css?v=1.3.0">
 
@@ -206,6 +206,7 @@
             <li><a class="hk-mega__quick-link" href="products.html?badge=new-arrival">Latest products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
             <li><a class="hk-mega__quick-link" href="products.html?badge=best-seller">Best sellers<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
             <li><a class="hk-mega__quick-link" href="choice-concepts.html" data-hk-account-link>Your design<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+            <li><a class="hk-mega__quick-link" href="brandyours.html">BrandYours<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
             <li><a class="hk-mega__quick-link" href="#" data-route="clearance-sale">Clearance products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
           </ul>
           <div class="hk-mega__kit">
@@ -337,6 +338,47 @@
                   <ul class="hk-file__list" id="ck-multi-list" aria-live="polite"></ul>
                   </div>
                   </div>
+                  <!-- White label delivery and packaging requirements (client reference, 17 Dec 2026). White label moved here from Billing;
+                       carton labels and repacking are the cart's order add-ons (stickers, repacking), so the cart and this step stay one choice -->
+                  <div class="hk-ck-step__block" data-ck-white hidden>
+                  <p class="hk-ck-step__sub">White label delivery</p>
+                  <fieldset>
+                  <legend>Would you like white label delivery?</legend>
+                  <div class="hk-rcards hk-rcards--2">
+                  <label class="hk-rcard"><input type="radio" id="ck-white" name="whiteLabel" value="yes"><span class="hk-rcard__title">Yes, I need white label delivery (for resellers)</span><span class="hk-rcard__text">No HAK Plus branding on documents or cartons. Your company name appears as the sender on the delivery note.</span><span class="hk-rcard__price">Confirmed with your order</span></label>
+                  <label class="hk-rcard"><input type="radio" name="whiteLabel" value="no" checked><span class="hk-rcard__title">No, regular delivery is fine</span></label>
+                  </div>
+                  </fieldset>
+                  </div>
+                  <div class="hk-ck-step__block" data-ck-pack hidden>
+                  <h3 class="hk-ck-step__sub" id="ck-pack-title">Packaging requirements</h3>
+                  <div class="hk-ckg-reqs" role="group" aria-labelledby="ck-pack-title">
+                  <fieldset class="hk-ckg-req">
+                  <legend class="hk-ckg-req__q"><span class="hk-ckg-req__title">Outer carton labels</span><span class="hk-ckg-req__desc">Do you require special labels on outer cartons?</span></legend>
+                  <div class="hk-rcards hk-ckg-yn">
+                  <label class="hk-rcard"><input type="radio" id="ck-labels" name="cartonLabels" value="yes"><span class="hk-rcard__title">Yes</span></label>
+                  <label class="hk-rcard"><input type="radio" name="cartonLabels" value="no" checked><span class="hk-rcard__title">No</span></label>
+                  </div>
+                  <div class="hk-ckg-req__detail hk-ckg-reveal" data-ck-labels hidden>
+                  <div class="hk-field">
+                  <p class="hk-label" id="ck-label-file-label" style="margin:0">Upload label file <span class="hk-label__opt">(optional)</span></p>
+                  <div class="hk-file"><span class="material-symbols-rounded icon-32" aria-hidden="true">upload_file</span><span class="hk-file__title">Drop the file here or browse</span><span class="hk-caption" id="ck-label-file-help">JPG, JPEG, PNG or PDF · up to 5 MB</span><input type="file" id="ck-label-file" name="labelFile" accept=".jpg,.jpeg,.png,.pdf" aria-labelledby="ck-label-file-label" aria-describedby="ck-label-file-help ck-label-file-err" data-max-mb="5"></div>
+                  <p class="hk-field-msg hk-field-msg--error" id="ck-label-file-err" role="alert" hidden><span class="material-symbols-rounded" aria-hidden="true">error</span><span></span></p>
+                  <ul class="hk-file__list" id="ck-label-file-list" aria-live="polite"></ul>
+                  </div>
+                  <div class="hk-field hk-field--float hk-field--float-textarea"><textarea class="hk-textarea" id="ck-label-notes" name="labelNotes" placeholder=" " rows="3" maxlength="200" aria-describedby="ck-label-notes-count"></textarea><label class="hk-label" for="ck-label-notes">Add your comments <span class="hk-label__opt">(optional)</span></label><p class="hk-co-count" id="ck-label-notes-count"><bdi dir="ltr" data-ck-count>0 / 200</bdi></p></div>
+                  </div>
+                  </fieldset>
+                  <fieldset class="hk-ckg-req" data-ck-repack>
+                  <legend class="hk-ckg-req__q"><span class="hk-ckg-req__title">Repacking</span><span class="hk-ckg-req__desc">Would you like us to repack in larger cartons to reduce the number of cartons and courier charges?</span></legend>
+                  <div class="hk-rcards hk-ckg-yn">
+                  <label class="hk-rcard"><input type="radio" id="ck-repack" name="repack" value="yes" aria-describedby="ck-repack-note"><span class="hk-rcard__title">Yes</span></label>
+                  <label class="hk-rcard"><input type="radio" name="repack" value="no" checked aria-describedby="ck-repack-note"><span class="hk-rcard__title">No</span></label>
+                  </div>
+                  <p class="hk-ckg-note hk-ckg-req__note" id="ck-repack-note"><span class="material-symbols-rounded" aria-hidden="true">info</span><span>A basic repacking charge will apply.</span></p>
+                  </fieldset>
+                  </div>
+                  </div>
                   <div class="hk-ck-step__block" data-ck-when-block hidden>
                   <p class="hk-ck-step__sub">Date and instructions</p>
                   <div class="hk-form-grid">
@@ -395,13 +437,6 @@
                   </div>
                   <p class="hk-ckg-note" data-ck-creditnote data-proto hidden><span class="material-symbols-rounded" aria-hidden="true">contract</span><span></span></p>
                   </div>
-                  <div class="hk-ck-step__block" data-ck-white hidden>
-                  <p class="hk-ck-step__sub">For resellers</p>
-                  <div class="hk-addon hk-ckg-addon">
-                      <label class="hk-check"><input type="checkbox" name="whiteLabel" value="1" data-label="White-label delivery"><span class="hk-ckg-addon__icon" aria-hidden="true"><span class="material-symbols-rounded">visibility_off</span></span><span class="hk-ckg-addon__text"><span class="hk-ckg-addon__title">White-label delivery</span><span class="hk-ckg-addon__desc">No HAK Plus branding on documents or cartons.</span><span class="hk-rcard__price">Confirmed with your order</span></span></label>
-                      <div class="hk-addon__detail" hidden><p class="hk-body-sm hk-text-secondary" style="margin:0">Your company name appears as the sender on the delivery note.</p></div>
-                    </div>
-                  </div>
                   <p class="hk-ckg-error" role="alert" data-ck-msg></p>
                 </div>
                 <div class="hk-ckg-foot"><button type="button" class="hk-btn hk-btn--ghost hk-ckg-foot__back" data-ck-back><span class="material-symbols-rounded icon-dir" aria-hidden="true">arrow_back</span><span>Back</span></button><div class="hk-ckg-foot__main"><button type="button" class="hk-btn" data-ck-next><span data-ck-next-label data-next="payment">Continue<span class="hk-ckg-foot__to"> to payment</span></span></button></div></div>
@@ -425,6 +460,9 @@
                   <label class="hk-rcard hk-rcard--icon"><input type="radio" name="payment" value="bank"><span class="hk-rcard__icon" aria-hidden="true"><span class="material-symbols-rounded">account_balance</span></span><span class="hk-rcard__title">Bank transfer</span><span class="hk-rcard__text">Processed after our finance team confirms the transfer.</span><span class="hk-rcard__price" data-ck-when="bank"></span><span class="hk-rcard__reason"></span><span class="hk-rcard__mark material-symbols-rounded" aria-hidden="true"></span></label>
                   <label class="hk-rcard hk-rcard--icon"><input type="radio" name="payment" value="cheque"><span class="hk-rcard__icon" aria-hidden="true"><span class="material-symbols-rounded">receipt_long</span></span><span class="hk-rcard__title">Cheque</span><span class="hk-rcard__text">Processed after finance approval.</span><span class="hk-rcard__price" data-ck-when="cheque"></span><span class="hk-rcard__reason"></span><span class="hk-rcard__mark material-symbols-rounded" aria-hidden="true"></span></label>
                   <label class="hk-rcard hk-rcard--icon"><input type="radio" name="payment" value="on-collection"><span class="hk-rcard__icon" aria-hidden="true"><span class="material-symbols-rounded">point_of_sale</span></span><span class="hk-rcard__title">Cash or card on collection</span><span class="hk-rcard__text">Pay at HAK Plus when you collect.</span><span class="hk-rcard__price" data-ck-when="on-collection"></span><span class="hk-rcard__reason"></span><span class="hk-rcard__mark material-symbols-rounded" aria-hidden="true"></span></label>
+                  <label class="hk-rcard hk-rcard--icon"><input type="radio" name="payment" value="cod"><span class="hk-rcard__icon" aria-hidden="true"><span class="material-symbols-rounded">payments</span></span><span class="hk-rcard__title">Cash on delivery</span><span class="hk-rcard__text">Pay our driver in cash when your order arrives.</span><span class="hk-rcard__price" data-ck-when="cod"></span><span class="hk-rcard__reason"></span><span class="hk-rcard__mark material-symbols-rounded" aria-hidden="true"></span></label>
+                  <label class="hk-rcard hk-rcard--icon"><input type="radio" name="payment" value="no-cash"><span class="hk-rcard__icon" aria-hidden="true"><span class="material-symbols-rounded">local_shipping</span></span><span class="hk-rcard__title">No cash, no delivery</span><span class="hk-rcard__text">Our driver hands over the order once you pay in cash.</span><span class="hk-rcard__price" data-ck-when="no-cash"></span><span class="hk-rcard__reason"></span><span class="hk-rcard__mark material-symbols-rounded" aria-hidden="true"></span></label>
+                  <label class="hk-rcard hk-rcard--icon"><input type="radio" name="payment" value="no-cheque"><span class="hk-rcard__icon" aria-hidden="true"><span class="material-symbols-rounded">receipt_long</span></span><span class="hk-rcard__title">No cheque, no delivery</span><span class="hk-rcard__text">Our driver hands over the order once you give the cheque.</span><span class="hk-rcard__price" data-ck-when="no-cheque"></span><span class="hk-rcard__reason"></span><span class="hk-rcard__mark material-symbols-rounded" aria-hidden="true"></span></label>
                   <label class="hk-rcard hk-rcard--icon"><input type="radio" name="payment" value="credit"><span class="hk-rcard__icon" aria-hidden="true"><span class="material-symbols-rounded">contract</span></span><span class="hk-rcard__title">Credit terms</span><span class="hk-rcard__text">Within your approved credit limit.</span><span class="hk-rcard__price" data-ck-when="credit"></span><span class="hk-rcard__reason"></span><span class="hk-rcard__mark material-symbols-rounded" aria-hidden="true"></span></label>
                   </div>
                   </fieldset>
@@ -494,7 +532,7 @@
         <div class="hk-footer__cols hk-footer__cols--v3">
           <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Marketing Materials<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Marketing Materials</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="marketing-materials.html#catalogues">HAK catalogue</a></li><li><a class="hk-link--footer" href="marketing-materials.html#your-catalogue">White-labelled catalogue</a></li><li><a class="hk-link--footer" href="marketing-materials.html#flyers">White-label flyers</a></li><li><a class="hk-link--footer" href="marketing-materials.html#image-bank">Image bank</a></li><li><a class="hk-link--footer" href="marketing-materials.html#videos">Product videos</a></li></ul></div>
           <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Company<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Company</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="about.html">About HAK Plus</a></li><li><a class="hk-link--footer" href="index.html#certifications">Certifications</a></li><li><a class="hk-link--footer" href="#" data-route="sustainability">Sustainability</a></li><li><a class="hk-link--footer" href="blog.html">Blogs</a></li><li><a class="hk-link--footer" href="careers.html">Careers</a></li><li><a class="hk-link--footer" href="#" data-route="help">How the website works</a></li><li><a class="hk-link--footer" href="#" data-route="delivery-information">Delivery information</a></li><li><a class="hk-link--footer" href="#" data-route="returns-policy">Returns policy</a></li></ul></div>
-          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Services<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Services</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="index.html#printing">Printing techniques</a></li><li><button type="button" class="hk-link--footer" data-hk-dialog-open="meeting-dialog">Book an online meeting</button></li><li><a class="hk-link--footer" href="sample-kit.html">Sample kit</a></li><li><a class="hk-link--footer" href="#" data-route="offers">Special offers</a></li><li><a class="hk-link--footer" href="#" data-route="offers/clearance">Clearance sale</a></li><li><a class="hk-link--footer" href="#" data-hk-commerce-link>Shop online<span class="sr-only"> (external online store)</span></a></li><li><a class="hk-link--footer" href="login.html">Reseller sign-in</a></li><li><a class="hk-link--footer" href="register.html?type=reseller">Register as a reseller</a></li></ul></div>
+          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Services<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Services</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="index.html#printing">Printing techniques</a></li><li><a class="hk-link--footer" href="brandyours.html">BrandYours</a></li><li><button type="button" class="hk-link--footer" data-hk-dialog-open="meeting-dialog">Book an online meeting</button></li><li><a class="hk-link--footer" href="sample-kit.html">Sample kit</a></li><li><a class="hk-link--footer" href="#" data-route="offers">Special offers</a></li><li><a class="hk-link--footer" href="#" data-route="offers/clearance">Clearance sale</a></li><li><a class="hk-link--footer" href="#" data-hk-commerce-link>Shop online<span class="sr-only"> (external online store)</span></a></li><li><a class="hk-link--footer" href="login.html">Reseller sign-in</a></li><li><a class="hk-link--footer" href="register.html?type=reseller">Register as a reseller</a></li></ul></div>
           <div class="hk-footer__col hk-footer__col--contact" id="footer-contact"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Customer Support &amp; Contact<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Customer Support &amp; Contact</p>
             <ul class="hk-footer__links hk-footer__contact" role="list">
               <li><span class="material-symbols-rounded" aria-hidden="true">location_on</span><address><strong>HAK headquarters</strong><br>Warehouse 1, 2, 3, Wadi Al Rafesa St, opposite Alma Supermarket, Industrial Area 17, Sharjah, United Arab Emirates</address></li>
@@ -562,6 +600,7 @@
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="products.html?badge=new-arrival"><span>Latest products</span><span class="material-symbols-rounded" aria-hidden="true">new_releases</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="products.html?badge=best-seller"><span>Best sellers</span><span class="material-symbols-rounded" aria-hidden="true">trending_up</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="choice-concepts.html" data-hk-account-link><span>Your design</span><span class="material-symbols-rounded" aria-hidden="true">design_services</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="brandyours.html"><span>BrandYours</span><span class="material-symbols-rounded" aria-hidden="true">approval</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="#" data-route="clearance-sale"><span>Clearance products</span><span class="material-symbols-rounded" aria-hidden="true">sell</span></a></li>
           </ul>
         </div>
@@ -592,15 +631,15 @@
     <div class="hk-dialog__body"><div data-hk-booking></div></div>
   </dialog>
 
-  <script src="assets/js/main.js?v=3.17.0"></script>
+  <script src="assets/js/main.js?v=3.24.0"></script>
   <script src="assets/js/booking.js?v=1.0.0"></script>
   <script src="assets/js/home.js?v=2.62.0"></script>
-  <script src="assets/js/catalogue.js?v=3.15.0"></script>
-  <script src="assets/js/product-data.js?v=3.19.0"></script>
-  <script src="assets/js/giftsuite-data.js?v=1.3.0"></script>
-  <script src="assets/js/commerce.js?v=3.18.0"></script>
-  <script src="assets/js/sample-kit-data.js?v=1.1.0"></script>
-  <script src="assets/js/cart.js?v=3.25.0"></script>
+  <script src="assets/js/catalogue.js?v=3.16.0"></script>
+  <script src="assets/js/product-data.js?v=3.21.0"></script>
+  <script src="assets/js/giftsuite-data.js?v=1.5.0"></script>
+  <script src="assets/js/commerce.js?v=3.20.0"></script>
+  <script src="assets/js/sample-kit-data.js?v=1.2.0"></script>
+  <script src="assets/js/cart.js?v=3.29.0"></script>
   <script src="assets/js/journey.js?v=1.0.1"></script>
 </body>
 </html>

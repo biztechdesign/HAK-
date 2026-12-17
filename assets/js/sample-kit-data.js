@@ -29,30 +29,29 @@
 
   /* ------------------------------------------------------------------ Rules
      Confirmed: eligibility and a maximum sample quantity come from Odoo, per product.
-     NOT confirmed (brief §5), so kept configurable and OFF unless a prototype control turns them on:
+     Website settings (D-553, call 15 Dec 2026; prototype controls stand in for them):
+       payment    "Sample kit payment allowed": on = the kit goes through checkout and payment; off (default) = request only
+       kitMax     at most 5 samples in one kit (default; null = no limit)
+       mixedCart  samples and other products in the same cart (off by default)
        maxScope   'product' = one maximum shared by all variants of a product (current assumption);
                   'variant' = each variant SKU has its own maximum (a product can also set variantMax)
-       kitMax     maximum total samples in one kit (null = no limit)
-       orderMax   maximum sample pieces in one order, counting samples already in the cart (null = no limit)
-       mixedCart  samples and regular products in the same cart (true until HAK confirms otherwise)
+     Only signed-in Reseller and Corporate customers can use the Sample kit.
      Pricing treatment comes with the pricing response, never from the interface. */
   const RULES = {
     maxScope: raw.get('hk-proto-sk-scope', 'product') === 'variant' ? 'variant' : 'product',
-    kitMax: raw.get('hk-proto-sk-kitmax') ? Number(raw.get('hk-proto-sk-kitmax')) : null,
-    orderMax: raw.get('hk-proto-sk-ordermax') ? Number(raw.get('hk-proto-sk-ordermax')) : null,
-    mixedCart: raw.get('hk-proto-sk-mixed', 'on') !== 'off',
+    payment: raw.get('hk-proto-sk-pay') === 'on',
+    kitMax: raw.get('hk-proto-sk-kitmax') === 'off' ? null : 5,
+    mixedCart: raw.get('hk-proto-sk-mixed') === 'on',
   };
   // Pricing treatment returned with prices (PROTO: the site's catalogue prices include 5% VAT, as the product pages say)
   const PRICING = { currency: 'AED', taxIncluded: true, taxLabel: '5% VAT', delivery: null };
 
   /* ---------------------------------------------------------------- Access
      Prototype accounts. Keys are shared with commerce.js and the sign-in page (sessionStorage hk-proto-account).
-     state: ok | signedout | expired | ineligible | pending-reseller | pending-corporate | no-permission.
-     Company agents (Doc 12 §3.4) act for a company; sample access is one of the permissions the company sets. */
+     state: ok | signedout | expired | ineligible | pending-reseller | pending-corporate. */
   const CONTACTS = {
     b2b: { name: 'Demo Buyer', email: 'buyer@example.com', phone: '+971 50 000 0000', company: 'Example Trading LLC' },
     reseller: { name: 'Demo Reseller', email: 'orders@example-resellers.com', phone: '+971 55 000 0000', company: 'Example Resellers FZE' },
-    agent: { name: 'Demo Agent', email: 'agent@example.com', phone: '+971 52 000 0000', company: 'Example Trading LLC' },
   };
   const ACCOUNTS = {
     guest: { state: 'signedout' },
@@ -60,8 +59,6 @@
     unapproved: { state: 'ineligible', type: 'personal', customerId: 'PROTO-C-0003' },
     b2b: { state: 'ok', type: 'corporate', customerId: 'PROTO-C-1001', companyId: 'PROTO-CO-0200', contact: CONTACTS.b2b },
     reseller: { state: 'ok', type: 'reseller', customerId: 'PROTO-C-2001', companyId: 'PROTO-CO-0300', contact: CONTACTS.reseller },
-    'agent-ok': { state: 'ok', type: 'agent', customerId: 'PROTO-C-1002', companyId: 'PROTO-CO-0200', contact: CONTACTS.agent },
-    agent: { state: 'no-permission', type: 'agent', customerId: 'PROTO-C-1003', companyId: 'PROTO-CO-0200' },
     pending: { state: 'pending-corporate', type: 'corporate', customerId: 'PROTO-C-1004' },
     'pending-reseller': { state: 'pending-reseller', type: 'reseller', customerId: 'PROTO-C-2004' },
   };

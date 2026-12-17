@@ -57,12 +57,23 @@
 
   /* Price for the current account's price list. The product data holds one figure per list
      (Odoo price lists); nothing is calculated here. Lists without a figure use the list price. */
+  /* D-553 (call 15 Dec 2026): Guest and Personal customers see prices including VAT; Reseller and Corporate see them
+     excluding VAT, with VAT as its own line. Product data holds prices including VAT (the catalogue figures). */
+  const VAT_RATE = 0.05;
+  const vatIncl = () => !['corporate', 'reseller'].includes(account().type);
+  const r2 = (v) => Math.round(v * 100) / 100;
+  const net = (v) => (v == null ? v : vatIncl() ? v : r2(v / (1 + VAT_RATE)));
+  // A price saved in one basis (incl. true/false), shown in the current customer's basis
+  const inBasis = (v, savedIncl) => (v == null ? v : (savedIncl !== false) === vatIncl() ? v : vatIncl() ? r2(v * (1 + VAT_RATE)) : r2(v / (1 + VAT_RATE)));
+  // { incl, amount, total }: the VAT on an amount in the current basis
+  const vatOf = (v) => (vatIncl() ? { incl: true, amount: r2(v - v / (1 + VAT_RATE)), total: v } : { incl: false, amount: r2(v * VAT_RATE), total: r2(v * (1 + VAT_RATE)) });
+  const vatText = () => (vatIncl() ? '5% VAT included' : 'Excluding 5% VAT');
   function priceFor(m) {
     const acc = account();
     const own = m.prices && m.prices[acc.priceList] != null;
     const value = own ? m.prices[acc.priceList] : (m.prices && m.prices.public != null ? m.prices.public : (m.price == null ? null : m.price));
     const list = own ? acc.priceList : 'public';
-    return { value, list, label: PRICE_LISTS[list] };
+    return { value: net(value), list, label: PRICE_LISTS[list] };
   }
 
   /* Purchase permissions, set per product (Odoo). Default: both paths.
@@ -96,7 +107,7 @@
 
   /* D-503 (BRD 01 v0.3 PRD-007, PRD-008, PRD-035, PRD-036, PRD-041; Doc 12 §4.4): quantity-band prices, packs, stock by
      stage, carton data and the minimum order value. Each one works as soon as the record has it:
-       priceTiers [{ min, unit }] · pack { size, only } · carton { pcs, l, w, h, gross } (cm, kg)
+       priceTiers [{ min, unit }] · printTiers [{ min, unit }] (same bands) · pack { size } · sampleCharge · carton { pcs, l, w, h, gross } (cm, kg)
        variantStock[colour].transit / .production · HK_PRODUCTS.rules.minOrder { guest, personal, corporate, reseller } (AED)
      HAK has not supplied any of them, so by default none is shown. "Example figures" in the prototype controls
      (or ?figures=example) fills them with the EXAMPLES below for review: never real HAK prices or stock. */
@@ -108,20 +119,36 @@
     // Bands: BRD 01 default bands. Stages: the Doc 12 §4.4 example. Carton: the Doc 1 §4.4 example (water bottle).
     HK91: {
       priceTiers: [{ min: 1, unit: 32 }, { min: 50, unit: 30.5 }, { min: 100, unit: 29 }, { min: 250, unit: 27.5 }, { min: 500, unit: 26 }, { min: 1000, unit: 24.5 }],
-      pack: { size: 6, only: false }, carton: { pcs: 50, l: 50, w: 40, h: 30, gross: 12 },
+      printTiers: [{ min: 1, unit: 6 }, { min: 50, unit: 5 }, { min: 100, unit: 4 }, { min: 250, unit: 3.5 }, { min: 500, unit: 3 }, { min: 1000, unit: 2.5 }],
+      sampleCharge: 150, pack: { size: 6 }, moqByType: { guest: 25, personal: 25, corporate: 50, reseller: 100 }, carton: { pcs: 50, l: 50, w: 40, h: 30, gross: 12 },
       stages: { black: { transit: 300, production: 200 }, red: { transit: 500, production: 0 } },
     },
-    HK0107: { pack: { size: 10, only: true }, carton: { pcs: 40, l: 45, w: 35, h: 25, gross: 14 } },
+    HK0107: { pack: { size: 10 }, carton: { pcs: 40, l: 45, w: 35, h: 25, gross: 14 } },
   };
   const example = (m) => (examplesOn() && m && EXAMPLES[m.sku]) || {};
-  const tiers = (m) => { const t = m.priceTiers || example(m).priceTiers; return !(HK.pricesHidden && HK.pricesHidden()) && Array.isArray(t) && t.length && priceFor(m).value != null ? t : null; };
+  const tiers = (m) => { const t = m.priceTiers || example(m).priceTiers; return !(HK.pricesHidden && HK.pricesHidden()) && Array.isArray(t) && t.length && priceFor(m).value != null ? t.map((x) => ({ ...x, unit: net(x.unit) })) : null; };
   const tierAt = (m, n) => { const t = tiers(m); return t ? t.filter((x) => n >= x.min).pop() || null : null; };
   const unitAt = (m, n) => { const t = tierAt(m, n); return t ? t.unit : priceFor(m).value; };
   const bandText = (m, t) => {
     const l = tiers(m) || []; const nx = l[l.findIndex((x) => x.min === t.min) + 1]; const f = (v) => v.toLocaleString('en-US');
     return nx ? `${f(t.min)}–${f(nx.min - 1)}` : `${f(t.min)}+`;
   };
-  const pack = (m) => { const p = m.pack || example(m).pack; return p && p.size > 1 ? { size: p.size, only: !!p.only } : null; };
+  // D-552: a pack size means whole packs only; a product sold loose has none
+  const pack = (m) => { const p = m.pack || example(m).pack; return p && p.size > 1 ? { size: p.size } : null; };
+  const packMsg = (size) => `Available in packs of ${size.toLocaleString('en-US')} – please choose ${[size, size * 2, size * 3].map((v) => v.toLocaleString('en-US')).join(', ')} …`;
+  // D-552: one minimum per product, for all its colours and sizes together (sample kit lines are exempt)
+  // D-553: one minimum per product and customer type (moq.byType { guest, personal, corporate, reseller }), else the product's
+  const minQty = (m) => {
+    if (!m || !m.moq || typeof m.moq !== 'object') return 1;
+    const by = m.moq.byType || example(m).moqByType; const t = account().type;
+    return (by && by[t]) || m.moq.unbranded || 1;
+  };
+  const minMsg = (n, together) => `Minimum ${n.toLocaleString('en-US')} pcs${together ? ' (all colours together)' : ''}`;
+  // D-552: printing price per piece in the same bands as the product price
+  const printTiers = (m) => { const t = m.printTiers || example(m).printTiers; return tiers(m) && Array.isArray(t) && t.length ? t.map((x) => ({ ...x, unit: net(x.unit) })) : null; };
+  const lowest = (m) => { const t = tiers(m); return t ? Math.min(...t.map((x) => x.unit)) : null; };
+  // D-552: only signed-in customers see stock quantities
+  const seesQty = () => account().signedIn;
   const stages = (m, colour) => {
     const v = (m.variantStock && m.variantStock[colour]) || {}; const e = (example(m).stages || {})[colour] || {};
     const transit = v.transit != null ? v.transit : e.transit; const production = v.production != null ? v.production : e.production;
@@ -139,14 +166,26 @@
   };
 
   /* D-503: pre-production approval, chosen after the design step (Doc 12 §10.2, BRD 03 CRM-020). BRD 01 PRD-033: one type
-     per order, so the cart points out branded products with different types. */
+     per product line, so one cart can hold different types (D-552, replaces the one-type-per-order rule). */
   const PROOF = {
-    mockup: { label: 'Go ahead from the mock-up', text: 'You approve the mock-up, then production starts.' },
+    mockup: { label: 'As per mockup', text: 'You approve the mock-up, then production starts.' },
     photo: { label: 'Photo or video of the first piece', text: 'We share the first printed piece before the full run.' },
     sample: { label: 'Physical sample', text: 'We make one printed sample for you to approve first. Our team confirms the time and any charge.' },
     match: { label: 'Match a previous order', text: 'We print it the same way as an earlier order.' },
   };
   const proofText = (p) => (p && PROOF[p.type] ? `${PROOF[p.type].label}${p.type === 'match' && p.ref ? ` (${p.ref})` : ''}` : '');
+  /* D-552: a photo or physical sample only where the printing allows it. HK_PRODUCTS.rules.proofByMethod
+     { methodId: ['mockup', …] } limits a method; a method without an entry allows every type. */
+  const proofTypes = (methods) => {
+    const by = (window.HK_PRODUCTS && window.HK_PRODUCTS.rules && window.HK_PRODUCTS.rules.proofByMethod) || {};
+    return Object.keys(PROOF).filter((k) => k === 'mockup' || (methods || []).every((id) => !by[id] || by[id].includes(k)));
+  };
+  // The sample charge is shown where the record holds one; otherwise our team confirms it
+  const sampleChargeText = (m) => { const v = (m && m.sampleCharge) || example(m || {}).sampleCharge; return v != null && !(HK.pricesHidden && HK.pricesHidden()) ? `Sample charge: AED ${net(v).toFixed(2)}, not in this total` : 'Sample charge: confirmed by our team'; };
+
+  /* D-553: white-label delivery is offered to the customer types HAK sets (website setting; default Reseller and Corporate) */
+  const WHITE_LABEL_TYPES = ['reseller', 'corporate'];
+  const whiteLabelFor = (type) => WHITE_LABEL_TYPES.includes(type);
 
   /* Product-level packaging (per product; order-level add-ons are chosen at checkout) */
   const PACKAGING = { standard: 'Standard packaging', 'gift-wrap': 'Gift wrap', special: 'Special packaging', 'mug-box': 'Mug box' };
@@ -183,10 +222,10 @@
     load: store,
     save: (c) => json.set(KEY, c),
     find: (id) => store().lines.find((l) => l.id === id) || null,
-    add(line) { const c = store(); const l = { ...line, id: nextId('l') }; c.lines.push(l); json.set(KEY, c); tell(l, 'lines'); return l; },
+    add(line) { const c = store(); const l = { vatIncl: vatIncl(), ...line, id: nextId('l') }; c.lines.push(l); json.set(KEY, c); tell(l, 'lines'); return l; },
     // Editing replaces the line in place (same id), so it is never duplicated
-    update(id, line) { const c = store(); const i = c.lines.findIndex((l) => l.id === id); if (i < 0) return cart.add(line); c.lines[i] = { ...line, id }; json.set(KEY, c); tell(c.lines[i], 'lines', true); return c.lines[i]; },
-    addQuote(line) { const c = store(); const l = { ...line, id: nextId('q') }; c.quotes.push(l); json.set(KEY, c); tell(l, 'quotes'); return l; },
+    update(id, line) { const c = store(); const i = c.lines.findIndex((l) => l.id === id); if (i < 0) return cart.add(line); c.lines[i] = { vatIncl: vatIncl(), ...line, id }; json.set(KEY, c); tell(c.lines[i], 'lines', true); return c.lines[i]; },
+    addQuote(line) { const c = store(); const l = { vatIncl: vatIncl(), ...line, id: nextId('q') }; c.quotes.push(l); json.set(KEY, c); tell(l, 'quotes'); return l; },
     count: () => store().lines.length,
   };
 
@@ -249,6 +288,10 @@
           ${radio('hkc-prices', '', 'Shown', raw.get('hk-proto-prices', '') !== 'login')}
           ${radio('hkc-prices', 'login', 'Sign in to see the price', raw.get('hk-proto-prices', '') === 'login')}
         </fieldset>
+        ${document.querySelector('[data-plp-grid]') ? `<fieldset class="hk-proto__group"><legend>Listing cards (option for review)</legend>
+          ${radio('hkc-cards', '', '4 per row (current)', raw.get('hk-proto-cards', '') !== '3')}
+          ${radio('hkc-cards', '3', '3 per row, larger photos', raw.get('hk-proto-cards', '') === '3')}
+        </fieldset>` : ''}
         ${opts.cartSim ? `<fieldset class="hk-proto__group"><legend>Simulate in the cart</legend>
           ${radio('hkc-sim', '', 'Nothing', !sim)}
           ${radio('hkc-sim', 'stock', 'Stock changed (first ready-stock item)', sim === 'stock')}
@@ -275,6 +318,7 @@
       if (t.name === 'hkc-pay') raw.set('hk-proto-pay', t.value);
       if (t.name === 'hkc-prices') { raw.set('hk-proto-prices', t.value || null); location.reload(); }
       if (t.name === 'hkc-sim') { raw.set('hk-proto-cart-sim', t.value || null); location.reload(); }
+      if (t.name === 'hkc-cards') { raw.set('hk-proto-cards', t.value || null); { const u = new URL(location.href); if (u.searchParams.has('cards')) { u.searchParams.delete('cards'); history.replaceState(history.state, '', u.href); } } const g = document.querySelector('[data-plp-grid]'); if (g) g.classList.toggle('hk-plp-grid--3', t.value === '3'); }
     });
   }
 
@@ -291,5 +335,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncBadge); else syncBadge();
 
   HK.commerce = { ACCOUNTS, PRICE_LISTS, PACKAGING, ART, account, record, priceFor, permissions, stock, artStatus, cart, outcome, submit, lastTx, protoPanel, syncBadge,
-    examplesOn, tiers, tierAt, unitAt, bandText, pack, stages, cartons, minOrder, PROOF, proofText };
+    examplesOn, tiers, tierAt, unitAt, bandText, pack, vatIncl, net, inBasis, vatOf, vatText, VAT_RATE, WHITE_LABEL_TYPES, whiteLabelFor, packMsg, minQty, minMsg, printTiers, lowest, seesQty, stages, cartons, minOrder, PROOF, proofText, proofTypes, sampleChargeText };
 })();

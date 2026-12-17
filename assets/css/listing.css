@@ -116,6 +116,8 @@ main.hk-plp > section + section { margin-block-start: 0; }
 @container (min-width: 300px) { .hk-plp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hk-space-5) var(--hk-space-3); } }
 @container (min-width: 600px) { .hk-plp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hk-space-6) var(--hk-space-4); } }
 @container (min-width: 880px) { .hk-plp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--hk-space-8) var(--hk-gap-grid); } }
+/* D-553: option for review — 3 larger cards per row on wide screens (prototype control, ?cards=3) */
+@container (min-width: 880px) { .hk-plp-grid.hk-plp-grid--3:not(.hk-plp-grid--list) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hk-space-10) var(--hk-space-8); } }
 /* Four per row at most (D-219): cards stay large enough to compare at a glance on wide screens */
 
 /* 06 Listing card: the global product card, expanded variant (HK.productCard, components.css "Commerce components", D-265).
@@ -126,15 +128,16 @@ main.hk-plp > section + section { margin-block-start: 0; }
 /* List view: image beside the details */
 .hk-plp-grid--list { grid-template-columns: minmax(0, 1fr) !important; gap: var(--hk-space-4); }
 .hk-plp-grid--list .hk-plp-card { display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: stretch; gap: var(--hk-space-4); }
-.hk-plp-grid--list .hk-plp-card .hk-shop-card__body { padding-block: var(--hk-space-2); }
+.hk-plp-grid--list .hk-plp-card .hk-shop-card__body { padding-block: var(--hk-space-2); container-type: normal; } /* D-558: the rows below take their size from the listing, not the card body */
+.hk-plp-grid--list .hk-plp-card .hk-shop-card__media { align-self: start; inline-size: 100%; }
 @container (min-width: 640px) {
   .hk-plp-grid--list .hk-plp-card { grid-template-columns: 11rem minmax(0, 1fr); }
-  .hk-plp-grid--list .hk-plp-card .hk-shop-card__body { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; grid-template-areas: 'code action' 'name action' 'attr action' 'swatch action' 'row action'; align-content: center; column-gap: var(--hk-space-8); }
+  .hk-plp-grid--list .hk-plp-card .hk-shop-card__body { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; grid-template-areas: 'code action' 'name action' 'swatch action' 'buy action' 'facts action'; align-content: center; column-gap: var(--hk-space-8); }
   .hk-plp-grid--list .hk-shop-card__code { grid-area: code; }
   .hk-plp-grid--list .hk-shop-card__name { grid-area: name; }
-  .hk-plp-grid--list .hk-shop-card__specs { grid-area: attr; }
+  .hk-plp-grid--list .hk-shop-card__buy { grid-area: buy; margin: 0; }
   .hk-plp-grid--list .hk-shop-card__swatches { grid-area: swatch; }
-  .hk-plp-grid--list .hk-shop-card__row { grid-area: row; justify-content: flex-start; gap: var(--hk-space-4); flex-direction: row; align-items: center; }
+  .hk-plp-grid--list .hk-shop-card__facts { grid-area: facts; justify-content: flex-start; }
   .hk-plp-grid--list .hk-shop-card__cta-wrap { grid-area: action; align-self: center; margin: 0; }
 }
 

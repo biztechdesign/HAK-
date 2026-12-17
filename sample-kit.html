@@ -14,12 +14,12 @@
 
   <link rel="stylesheet" href="assets/css/tokens.css?v=2.33.0">
   <link rel="stylesheet" href="assets/css/styles.css?v=2.12.2">
-  <link rel="stylesheet" href="assets/css/components.css?v=3.29.0">
+  <link rel="stylesheet" href="assets/css/components.css?v=3.36.0">
   <link rel="stylesheet" href="assets/css/home.css?v=2.15.0">
-  <link rel="stylesheet" href="assets/css/listing.css?v=3.13.0">
-  <link rel="stylesheet" href="assets/css/product.css?v=3.26.0">
-  <link rel="stylesheet" href="assets/css/checkout.css?v=3.22.0">
-  <link rel="stylesheet" href="assets/css/account.css?v=3.0.0">
+  <link rel="stylesheet" href="assets/css/listing.css?v=3.15.0">
+  <link rel="stylesheet" href="assets/css/product.css?v=3.29.0">
+  <link rel="stylesheet" href="assets/css/checkout.css?v=3.24.0">
+  <link rel="stylesheet" href="assets/css/account.css?v=3.1.0">
   <link rel="stylesheet" href="assets/css/sample-kit.css?v=1.0.1">
   <link rel="stylesheet" href="assets/css/giftsuite.css?v=1.4.0">
   <link rel="stylesheet" href="assets/css/journey.css?v=1.3.0">
@@ -207,6 +207,7 @@
             <li><a class="hk-mega__quick-link" href="products.html?badge=new-arrival">Latest products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
             <li><a class="hk-mega__quick-link" href="products.html?badge=best-seller">Best sellers<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
             <li><a class="hk-mega__quick-link" href="choice-concepts.html" data-hk-account-link>Your design<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
+            <li><a class="hk-mega__quick-link" href="brandyours.html">BrandYours<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
             <li><a class="hk-mega__quick-link" href="#" data-route="clearance-sale">Clearance products<span class="material-symbols-rounded icon-dir" aria-hidden="true">chevron_right</span></a></li>
           </ul>
           <div class="hk-mega__kit">
@@ -322,6 +323,7 @@
               </div>
             </div>
           </section>
+          <div class="hk-sk-req__consent"><fieldset class="hk-field hk-span-full hk-consent"><legend class="hk-label">Marketing consent <span class="hk-label__opt">(optional)</span><span class="hk-label__opt"> · choose any</span></legend><div class="hk-check-grid"><label class="hk-check"><input type="checkbox" name="consentNewsletter" value="yes" id="sk-consentNewsletter"><span>Send me the HAK Plus newsletter</span></label><label class="hk-check"><input type="checkbox" name="consentEmail" value="yes" id="sk-consentEmail"><span>Send me marketing e-mails</span></label><label class="hk-check"><input type="checkbox" name="consentWhatsapp" value="yes" id="sk-consentWhatsapp"><span>Send me marketing messages on WhatsApp</span></label></div></fieldset></div>
         </div>
         <div class="hk-dialog__footer hk-sk-req__footer">
           <p class="hk-help hk-sk-req__nopay"><span class="material-symbols-rounded" aria-hidden="true">info</span>No payment is required at this stage.</p>
@@ -351,8 +353,6 @@
         <label class="hk-check"><input type="radio" name="proto-account" value="b2b"><span>Approved business customer</span></label>
         <label class="hk-check"><input type="radio" name="proto-account" value="reseller"><span>Approved reseller</span></label>
         <label class="hk-check"><input type="radio" name="proto-account" value="unapproved"><span>Personal account (not eligible)</span></label>
-        <label class="hk-check"><input type="radio" name="proto-account" value="agent-ok"><span>Company agent with sample access</span></label>
-        <label class="hk-check"><input type="radio" name="proto-account" value="agent"><span>Company agent without sample access</span></label>
         <label class="hk-check"><input type="radio" name="proto-account" value="pending"><span>Business account, approval pending</span></label>
         <label class="hk-check"><input type="radio" name="proto-account" value="pending-reseller"><span>Reseller account, approval pending</span></label>
         <label class="hk-check"><input type="radio" name="proto-account" value="expired"><span>Session expired</span></label>
@@ -369,9 +369,9 @@
       <fieldset class="hk-proto__group"><legend>Sample rules (unconfirmed)</legend>
         <label class="hk-check"><input type="radio" name="proto-scope" value="product"><span>Maximum per product (all variants)</span></label>
         <label class="hk-check"><input type="radio" name="proto-scope" value="variant"><span>Maximum per variant</span></label>
-        <label class="hk-check"><input type="checkbox" id="proto-kitmax"><span>Kit limit: 8 samples</span></label>
-        <label class="hk-check"><input type="checkbox" id="proto-ordermax"><span>Order limit: 10 samples incl. cart</span></label>
-        <label class="hk-check"><input type="checkbox" id="proto-mixed"><span>No samples with other products in the cart</span></label>
+        <label class="hk-check"><input type="checkbox" id="proto-pay"><span>Sample kit payment allowed</span></label>
+        <label class="hk-check"><input type="checkbox" id="proto-kitmax"><span>No kit limit (default 5 samples)</span></label>
+        <label class="hk-check"><input type="checkbox" id="proto-mixed"><span>Allow other products in the same cart</span></label>
         <label class="hk-check"><input type="checkbox" id="proto-discount"><span>Sample discount on HK0107 and HAK-TS002</span></label>
       </fieldset>
       <fieldset class="hk-proto__group"><legend>Add samples to cart</legend>
@@ -400,7 +400,7 @@
         <div class="hk-footer__cols hk-footer__cols--v3">
           <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Marketing Materials<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Marketing Materials</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="marketing-materials.html#catalogues">HAK catalogue</a></li><li><a class="hk-link--footer" href="marketing-materials.html#your-catalogue">White-labelled catalogue</a></li><li><a class="hk-link--footer" href="marketing-materials.html#flyers">White-label flyers</a></li><li><a class="hk-link--footer" href="marketing-materials.html#image-bank">Image bank</a></li><li><a class="hk-link--footer" href="marketing-materials.html#videos">Product videos</a></li></ul></div>
           <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Company<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Company</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="about.html">About HAK Plus</a></li><li><a class="hk-link--footer" href="index.html#certifications">Certifications</a></li><li><a class="hk-link--footer" href="#" data-route="sustainability">Sustainability</a></li><li><a class="hk-link--footer" href="blog.html">Blogs</a></li><li><a class="hk-link--footer" href="careers.html">Careers</a></li><li><a class="hk-link--footer" href="#" data-route="help">How the website works</a></li><li><a class="hk-link--footer" href="#" data-route="delivery-information">Delivery information</a></li><li><a class="hk-link--footer" href="#" data-route="returns-policy">Returns policy</a></li></ul></div>
-          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Services<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Services</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="index.html#printing">Printing techniques</a></li><li><button type="button" class="hk-link--footer" data-hk-dialog-open="meeting-dialog">Book an online meeting</button></li><li><a class="hk-link--footer" href="sample-kit.html">Sample kit</a></li><li><a class="hk-link--footer" href="#" data-route="offers">Special offers</a></li><li><a class="hk-link--footer" href="#" data-route="offers/clearance">Clearance sale</a></li><li><a class="hk-link--footer" href="#" data-hk-commerce-link>Shop online<span class="sr-only"> (external online store)</span></a></li><li><a class="hk-link--footer" href="login.html">Reseller sign-in</a></li><li><a class="hk-link--footer" href="register.html?type=reseller">Register as a reseller</a></li></ul></div>
+          <div class="hk-footer__col"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Our Services<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Our Services</p><ul class="hk-footer__links" role="list"><li><a class="hk-link--footer" href="index.html#printing">Printing techniques</a></li><li><a class="hk-link--footer" href="brandyours.html">BrandYours</a></li><li><button type="button" class="hk-link--footer" data-hk-dialog-open="meeting-dialog">Book an online meeting</button></li><li><a class="hk-link--footer" href="sample-kit.html">Sample kit</a></li><li><a class="hk-link--footer" href="#" data-route="offers">Special offers</a></li><li><a class="hk-link--footer" href="#" data-route="offers/clearance">Clearance sale</a></li><li><a class="hk-link--footer" href="#" data-hk-commerce-link>Shop online<span class="sr-only"> (external online store)</span></a></li><li><a class="hk-link--footer" href="login.html">Reseller sign-in</a></li><li><a class="hk-link--footer" href="register.html?type=reseller">Register as a reseller</a></li></ul></div>
           <div class="hk-footer__col hk-footer__col--contact" id="footer-contact"><button type="button" class="hk-footer__acc-trigger" aria-expanded="false">Customer Support &amp; Contact<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button><p class="hk-footer__title">Customer Support &amp; Contact</p>
             <ul class="hk-footer__links hk-footer__contact" role="list">
               <li><span class="material-symbols-rounded" aria-hidden="true">location_on</span><address><strong>HAK headquarters</strong><br>Warehouse 1, 2, 3, Wadi Al Rafesa St, opposite Alma Supermarket, Industrial Area 17, Sharjah, United Arab Emirates</address></li>
@@ -468,6 +468,7 @@
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="products.html?badge=new-arrival"><span>Latest products</span><span class="material-symbols-rounded" aria-hidden="true">new_releases</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="products.html?badge=best-seller"><span>Best sellers</span><span class="material-symbols-rounded" aria-hidden="true">trending_up</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="choice-concepts.html" data-hk-account-link><span>Your design</span><span class="material-symbols-rounded" aria-hidden="true">design_services</span></a></li>
+            <li><a class="hk-mnav__item hk-mnav__item--sub" href="brandyours.html"><span>BrandYours</span><span class="material-symbols-rounded" aria-hidden="true">approval</span></a></li>
             <li><a class="hk-mnav__item hk-mnav__item--sub" href="#" data-route="clearance-sale"><span>Clearance products</span><span class="material-symbols-rounded" aria-hidden="true">sell</span></a></li>
           </ul>
         </div>
@@ -498,14 +499,14 @@
     <div class="hk-dialog__body"><div data-hk-booking></div></div>
   </dialog>
 
-  <script src="assets/js/main.js?v=3.17.0"></script>
+  <script src="assets/js/main.js?v=3.24.0"></script>
   <script src="assets/js/booking.js?v=1.0.0"></script>
   <script src="assets/js/home.js?v=2.62.0"></script>
-  <script src="assets/js/catalogue.js?v=3.15.0"></script>
-  <script src="assets/js/giftsuite-data.js?v=1.3.0"></script>
-  <script src="assets/js/cart.js?v=3.25.0"></script>
-  <script src="assets/js/sample-kit-data.js?v=1.1.0"></script>
-  <script src="assets/js/sample-kit.js?v=3.1.1"></script>
+  <script src="assets/js/catalogue.js?v=3.16.0"></script>
+  <script src="assets/js/giftsuite-data.js?v=1.5.0"></script>
+  <script src="assets/js/cart.js?v=3.29.0"></script>
+  <script src="assets/js/sample-kit-data.js?v=1.2.0"></script>
+  <script src="assets/js/sample-kit.js?v=3.2.0"></script>
   <script src="assets/js/journey.js?v=1.0.1"></script>
 </body>
 </html>

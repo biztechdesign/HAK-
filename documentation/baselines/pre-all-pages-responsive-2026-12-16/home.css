@@ -1,0 +1,93 @@
+/* ==========================================================================
+   HAK Plus — Homepage-only styles (v0.2.0)
+   Section rhythm and prototype-only tools. Reusable components live in
+   components.css; nothing here defines new colours, type or radii.
+   ========================================================================== */
+
+/* Anchor offset below the sticky header */
+html { scroll-padding-block-start: calc(var(--hk-header-h-mobile) + var(--hk-space-4)); }
+@media (min-width: 1024px) { html { scroll-padding-block-start: calc(var(--hk-header-h) + 3rem + var(--hk-space-4)); } }
+
+/* Hero + banners sit close to the header; benefits strip directly below */
+.hp-hero { padding-block: var(--hk-space-6) 0; }
+@media (min-width: 1024px) { .hp-hero { padding-block-start: var(--hk-space-8); } }
+.hp-benefits { padding-block: var(--hk-section-y-compact) 0; }
+.hp-benefits__note { margin-block-start: var(--hk-space-2); }
+
+/* Page rhythm: the homepage has 18 sections, so it uses the compact end of the
+   approved spacing scale (40 → 72 px) instead of the editorial maximum. */
+main > .hk-section { padding-block: var(--hp-section-space); }
+main > .hk-section.hk-section--lg { padding-block: clamp(3rem, 2.2rem + 2.4vw, 5rem); }
+main > .hk-section.hk-section--compact { padding-block: var(--hk-space-6); }
+main .hk-section-head { margin-block-end: var(--hk-space-8); }
+
+
+/* Printing: steps in a compact 2 × 2 grid beside a square image */
+
+/* Offers strip sits between products and assistance without a large empty band */
+.hp-offer .hk-strip__text { font-weight: var(--hk-weight-regular); }
+.hp-offer #offers-title { font-weight: var(--hk-weight-semibold); }
+
+/* Product cards: decorative "View product" label; the whole card is the link */
+.hk-product__footer > span.hk-btn { pointer-events: none; }
+
+/* Prototype-only: customer view hides provisional labels */
+.is-customer-mode .hk-provisional,
+.is-customer-mode .hk-provisional-credit { display: none !important; }
+
+
+/* Printing section (v0.8.0) */
+#printing .hp-print-head { max-inline-size: 48rem; margin-inline: auto; margin-block-end: var(--hk-space-8); text-align: center; display: flex; flex-direction: column; gap: var(--hk-space-3); }
+/* Printing: "Explore our printing techniques" subsection — 32 px (mobile) / 40 px (≥768) after How it works,
+   24 px between the heading and the method grid (D-117) */
+#printing .hk-pstep { margin-block-end: 0; }
+#printing .hp-methods-head { margin-block-start: var(--hk-space-8); }
+#printing .hp-methods { margin-block-start: var(--hk-space-6); }
+@media (min-width: 768px) { #printing .hp-methods-head { margin-block-start: var(--hk-space-10); } }
+#printing .hp-print-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--hk-space-3); margin-block-start: var(--hk-space-8); }
+#printing .hp-print-note { margin-block-start: var(--hk-space-4); text-align: center; }
+
+/* v0.27.0 — one section rhythm on the white canvas (32 px → 56 px each side, so 64 → 112 px between sections) */
+:root { --hp-section-space: clamp(2rem, 1.6rem + 1.6vw, 3.5rem); }
+.hk-newsletter-band { padding-block-start: calc(var(--hp-section-space) * 2);  }
+.hp-benefits { padding-block: var(--hp-section-space) 0; }
+
+/* v0.38.0 — one gap between every section (D-78): 120 px on desktop → 64 px on phones.
+   Sections carry no vertical padding of their own; the gap is a single margin, so it never doubles up.
+   Attached pairs: hero + trust bar, About photo + certification strip. */
+:root { --hp-gap: clamp(2.5rem, 1.1rem + 3.4vw, 4rem); } /* 40 → 64 px (D-80) */
+main > .hk-section, main > .hp-benefits, main > .hk-newsletter-band { padding-block: 0; }
+main > .hp-hero { padding-block-end: 0; }
+main > section + section { margin-block-start: var(--hp-gap); }
+main > .hp-benefits { margin-block-start: var(--hk-space-6); }
+main > .hk-about-band .hk-about-band__inner { padding-block: var(--hk-section-y); }
+.hk-newsletter-band { background: var(--hk-color-surface); } /* D-85: dark card on white; no band colour */
+
+/* v0.40.0 — tighter heading-to-content distance with the 64 px rhythm */
+main .hk-section-head, .hk-split-head { margin-block-end: var(--hk-space-6); }
+/* Corporate events: eyebrow + heading like Festivals; 12 px heading-to-description (D-113) */
+.hk-event-index__main .hk-h2 { margin-block-end: var(--hk-space-3); }
+
+/* D-122: Printing — 32 px from the split heading to the steps and image (was 90 px: heading margin + row gap +
+   vertical centring of the step list against the taller image). Both columns start at the top. */
+#printing .hk-pstep__head { margin-block-end: 0; }
+#printing .hk-pstep { row-gap: var(--hk-space-8); }
+@media (min-width: 1024px) { #printing .hk-pstep__main, #printing .hk-pstep__visual { align-self: start; } }
+
+/* v0.80.0 — full-width hero sits directly under the header; the trust card overlaps its lower edge (D-137) */
+main > .hp-hero { padding-block: 0; }
+main > .hp-hero + .hp-benefits { position: relative; z-index: 2; margin-block-start: calc(var(--hk-hero-overlap) * -1); }
+
+
+/* v2.14.0 — Sample kit strip under the bulk-order card (D-424, client mock-up). The card and the strip share one grid
+   cell (.hk-bulk-wrap); the card keeps every mascot rule, so the Giftmate pair (D-292) still stands on the card's
+   bottom edge, now the top of the strip. Replaces the D-391 line inside the card (.hk-bulk-card__sample, retired). */
+.hk-bulk-wrap { display: flex; flex-direction: column; min-inline-size: 0; }
+.hk-bulk-wrap > .hk-bulk-card { flex: 1 1 auto; border-end-start-radius: 0; border-end-end-radius: 0; }
+.hk-bulk-strip { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hk-space-2) var(--hk-space-6); padding: var(--hk-space-4) var(--hk-space-8); border-end-start-radius: var(--hk-banner-radius); border-end-end-radius: var(--hk-banner-radius); background: var(--hk-color-bg-brand-deep); color: var(--hk-color-text-inverse); }
+.hk-bulk-strip__text { display: flex; align-items: center; gap: var(--hk-space-3); margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); line-height: 1.4; color: inherit; }
+.hk-bulk-strip__icon { flex: none; color: var(--hk-orange-300); }
+.hk-bulk-strip__link { display: inline-flex; align-items: center; gap: var(--hk-space-1); font-weight: var(--hk-weight-semibold); color: var(--hk-orange-300); text-decoration: none; }
+.hk-bulk-strip__link:hover .hk-link__text { text-decoration: underline; text-underline-offset: 0.2em; }
+.hk-bulk-strip__link:focus-visible { outline: 2px solid var(--hk-color-focus-ring-inverse); outline-offset: 2px; border-radius: var(--hk-radius-sm); }
+@media (max-width: 639px) { .hk-bulk-strip { padding: var(--hk-space-4) var(--hk-space-6); } }

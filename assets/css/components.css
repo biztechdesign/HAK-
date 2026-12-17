@@ -184,6 +184,8 @@
   border-radius: var(--hk-input-radius);
 }
 .hk-input--sm { min-block-size: var(--hk-input-h-sm); font-size: var(--hk-text-body-sm); }
+/* D-554: on touch screens text fields keep 16 px text, or iPhone Safari zooms the page when one is focused */
+@media (pointer: coarse) { .hk-input--sm { font-size: var(--hk-text-body); } }
 .hk-textarea { min-block-size: 7.5rem; resize: vertical; padding-block: var(--hk-space-3); }
 .hk-select {
   appearance: none; -webkit-appearance: none; padding-inline-end: var(--hk-space-10); cursor: pointer;
@@ -233,6 +235,7 @@
   border-start-start-radius: inherit; border-end-start-radius: inherit; cursor: pointer;
 }
 .hk-input-group__select:focus-visible { outline-offset: -2px; }
+@media (pointer: coarse) { .hk-input-group__select { font-size: var(--hk-text-body); } } /* D-555: 16 px on touch screens, like the other fields, so iOS does not zoom in on focus */
 
 /* Checkbox & radio */
 .hk-check {
@@ -599,6 +602,8 @@
 .hk-alert--warning { border-color: var(--hk-color-warning-border); background: var(--hk-color-warning-bg); color: var(--hk-color-warning-text); }
 .hk-alert--error { border-color: var(--hk-color-error-border); background: var(--hk-color-error-bg); color: var(--hk-color-error-text); }
 .hk-alert--neutral { border-color: var(--hk-color-border); background: var(--hk-color-surface-sunken); color: var(--hk-color-text-secondary); }
+/* D-555: on touch screens the links listed in an alert (form error summaries, the lanyard's "details needed") sat about 20 px apart; 8 px between items gives each link the 24 px target spacing */
+@media (pointer: coarse) { .hk-alert li + li { margin-block-start: var(--hk-space-2); } }
 
 .hk-toast-region {
   position: fixed; inset-block-end: var(--hk-space-4); inset-inline-end: var(--hk-space-4); z-index: var(--hk-z-toast);
@@ -1330,7 +1335,7 @@
   font-size: var(--hk-text-caption); color: var(--hk-color-text-inverse-muted);
 }
 .hk-footer__legal { display: flex; flex-wrap: wrap; gap: var(--hk-space-2) var(--hk-space-5); list-style: none; padding: 0; }
-.hk-footer__legal a { color: var(--hk-color-text-inverse-muted); }
+.hk-footer__legal a { display: inline-flex; align-items: center; min-block-size: 1.5rem; color: var(--hk-color-text-inverse-muted); } /* D-554: 24 px tap height (was 15 px) */
 .hk-footer__legal a:hover { color: var(--hk-color-text-inverse); text-decoration: underline; }
 
 /* ==========================================================================
@@ -4365,6 +4370,7 @@ main .hk-eyebrow, .hk-hero2__eyebrow {
 .hk-nav--bar .hk-link--nav { font-size: 0.9375rem; font-weight: var(--hk-weight-medium); color: var(--hk-color-text-primary); }
 .hk-nav--bar .hk-link--nav[aria-current='page'], .hk-nav--bar .hk-link--nav.is-active { color: var(--hk-color-text-brand); }
 .hk-header__search input { font-size: var(--hk-text-body-sm); }
+@media (pointer: coarse) { .hk-header__search input { font-size: var(--hk-text-body); } } /* D-555: 16 px on touch screens so iOS does not zoom in on focus (the inline search shows from 1024 px, e.g. a tablet held sideways) */
 
 /* 10. Trust strip: lighter shadow, smaller icon tiles -------------------- */
 .hp-hero--split + .hp-benefits .hk-usp-panel--bar { box-shadow: var(--hk-shadow-2); }
@@ -4964,6 +4970,12 @@ main .hk-eyebrow:not(.hk-reseller-card .hk-eyebrow, .hk-newsletter--dark .hk-eye
   min-block-size: 3rem; padding-inline: var(--hk-space-4); border-radius: var(--hk-radius-base);
   background: var(--_nl-field); border: var(--hk-border-1) solid var(--_nl-border); color: var(--hk-neutral-0);
   font-size: 0.9375rem; font-weight: var(--hk-weight-regular);
+}
+/* D-554: 16 px text on touch screens so focusing a field does not zoom the page (iPhone Safari) */
+@media (pointer: coarse) {
+  .hk-newsletter--dark .hk-field--float .hk-input,
+  .hk-newsletter--dark.hk-newsletter--spectrum .hk-field--float .hk-input,
+  .hk-newsletter--dark .hk-field--float .hk-input:focus-visible { font-size: var(--hk-text-body); }
 }
 .hk-newsletter--dark .hk-field--float > .hk-label { inset-inline-start: calc(var(--hk-space-4) - 4px); font-size: 0.9375rem; font-weight: var(--hk-weight-regular); color: var(--_nl-fg); }
 .hk-newsletter--dark .hk-field--float .hk-input:hover { border-color: var(--_nl-fg-2); }
@@ -6434,3 +6446,80 @@ legend.hk-book__title { margin-block-end: var(--hk-space-4); }
 @container (min-width: 30rem) { .hk-book__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .hk-book__facts dt { font-size: var(--hk-text-caption); color: var(--hk-color-text-secondary); }
 .hk-book__facts dd { margin: 2px 0 0; font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-medium); line-height: 1.5; color: var(--hk-color-text-primary); overflow-wrap: anywhere; }
+
+/* ==========================================================================
+   v3.32.0 (D-556) — Sticky phone bar: product pages and the cart, phones only
+   Built only by HK.phoneBar() in main.js. The page's figure (estimate, request status or order total) and its
+   main action stay at the bottom of the screen once the page's own buttons have scrolled away. Tablet (768 px)
+   and desktop never show it. Floating buttons, toasts and the prototype panel move above it; the page gets
+   bottom padding so the last content is never covered. Hidden while a dialog, drawer or the cookie bar is open.
+   ========================================================================== */
+.hk-phonebar { display: none; align-items: center; justify-content: space-between; gap: var(--hk-space-3); }
+.hk-phonebar__figure { display: grid; flex: 1 1 0; margin: 0; line-height: 1.3; }
+.hk-phonebar__figure[hidden] { display: none; }
+.hk-phonebar__label { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-phonebar__value { font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); color: var(--hk-color-text-primary); letter-spacing: var(--hk-tracking-price-lg); font-variant-numeric: lining-nums proportional-nums; overflow-wrap: break-word; }
+.hk-phonebar__value.is-muted { color: var(--hk-color-text-secondary); }
+/* The lanyard's request status: the page's own readiness line, never a price (D-458) */
+.hk-phonebar__status { display: flex; align-items: flex-start; gap: var(--hk-space-1); font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-phonebar__status .material-symbols-rounded { flex: none; font-size: 1.125rem; }
+.hk-phonebar__status.is-ready { color: var(--hk-color-success-text); }
+/* The figure takes what the button leaves, never less than its longest word; the button keeps its label on one line
+   when there is room and wraps it on the narrowest phones */
+.hk-phonebar .hk-phonebar__go { flex: 0 1 auto; max-inline-size: 62%; padding-inline: var(--hk-space-4); white-space: normal; line-height: 1.2; text-align: center; }
+@media (max-width: 767.98px) {
+  .hk-phonebar:not([hidden]):not(.hk-phonebar--static) {
+    position: fixed; inset-inline: 0; inset-block-end: 0; z-index: var(--hk-z-sticky);
+    display: flex; padding: var(--hk-space-3) var(--hk-page-gutter) calc(var(--hk-space-3) + env(safe-area-inset-bottom, 0px));
+    border-block-start: var(--hk-border-1) solid var(--hk-color-border); background: var(--hk-color-surface);
+    box-shadow: 0 -4px 16px rgb(22 24 64 / 0.08);
+  }
+  body:has(dialog[open]) .hk-phonebar:not(.hk-phonebar--static), body.has-cookie-bar .hk-phonebar:not(.hk-phonebar--static) { display: none; }
+  body.hk-phonebar-page { padding-block-end: var(--hk-phonebar-h, 5rem); }
+  body.has-phonebar:not(.has-cookie-bar) :is(.hk-whatsapp, .hk-backtop, .hk-proto) { translate: 0 calc(-1 * var(--hk-phonebar-h, 5rem)); }
+  body.has-phonebar .hk-toast-region { inset-block-end: calc(var(--hk-space-4) + var(--hk-phonebar-h, 5rem)); }
+}
+/* Design system showcase only: the bar drawn in place, at any width, inside a phone-width frame */
+.hk-phonebar--static { display: flex; inline-size: 100%; max-inline-size: 24.375rem; padding: var(--hk-space-3) var(--hk-space-4); border: var(--hk-border-1) solid var(--hk-color-border); border-radius: var(--hk-radius-base); background: var(--hk-color-surface); box-shadow: 0 -4px 16px rgb(22 24 64 / 0.08); }
+@media print { .hk-phonebar { display: none !important; } }
+
+/* D-558 (user, 17 Dec 2026): product card laid out like the client's reference (design system, Option 4).
+   Code with the product type · name on two lines · colours · price row · price note with the saving ·
+   minimum and availability under a rule · full-width action. HK.productCard() in main.js. */
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__media { border-radius: var(--hk-radius-lg); }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__body { gap: 0; padding: var(--hk-space-3) var(--hk-space-2) var(--hk-space-2); }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__code { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--hk-space-2); margin: 0; }
+.hk-shop-card__sku { min-inline-size: 0; overflow-wrap: anywhere; }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__name,
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__name a { font-family: var(--hk-font-heading); font-size: var(--hk-text-body); font-weight: var(--hk-weight-semibold); line-height: 1.35; color: var(--hk-indigo-800); }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-block-size: calc(2 * 1.35em); margin: var(--hk-space-1) 0 0; overflow-wrap: anywhere; }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__name a { display: inline; }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__swatches { margin-block-start: var(--hk-space-3); }
+.hk-shop-card__buy { margin-block-start: auto; padding-block-start: var(--hk-space-4); }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__buy .hk-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--hk-space-2); margin: 0; }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__buy .hk-price__from { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__buy .hk-price__now { font-family: var(--hk-font-body); font-size: 1.5rem; font-weight: var(--hk-weight-bold); line-height: 1.25; color: var(--hk-indigo-800); white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__buy .hk-price--request .hk-price__now { font-size: 1.125rem; font-weight: var(--hk-weight-semibold); }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__buy :is(.hk-price__was, .hk-price__low, .hk-price__unit) { font-size: var(--hk-text-body-sm); color: var(--hk-color-text-secondary); white-space: nowrap; }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__buy .hk-price__low b { font-weight: var(--hk-weight-semibold); color: var(--hk-indigo-800); }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__buy .hk-price--login { font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); }
+.hk-shop-card__note { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--hk-space-1) var(--hk-space-2); margin: var(--hk-space-1) 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--hk-color-text-secondary); }
+.hk-shop-card__save { padding: 1px var(--hk-space-2); border-radius: 4px; background: var(--hk-orange-50); color: var(--hk-orange-700); font-size: var(--hk-text-caption); font-weight: var(--hk-weight-semibold); white-space: nowrap; }
+/* D-562 (user, 17 Dec 2026): D-560 pair withdrawn; minimum and availability on one line under the rule (D-559) */
+.hk-shop-card__facts { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--hk-space-1) var(--hk-space-2); margin-block-start: var(--hk-space-3); padding-block-start: var(--hk-space-3); border-block-start: var(--hk-border-1) solid var(--hk-neutral-200); }
+.hk-shop-card__min { display: flex; align-items: center; gap: 4px; margin: 0; font-size: var(--hk-text-caption); line-height: 1.5; color: var(--hk-color-text-secondary); white-space: nowrap; }
+.hk-shop-card__min .material-symbols-rounded { font-size: 16px; }
+/* D-563 (user, 17 Dec): the availability or lead time always sits on the end side, on the minimum's line wherever the card is wide
+   enough (12 px, the code row's size, so "Min. 100 pcs" and "About 18 days" share one line on a 1440 grid); on phone-width cards both stack */
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__facts .hk-stock { font-size: var(--hk-text-caption); gap: 5px; margin-inline-start: auto; white-space: nowrap; }
+@container (max-width: 10rem) { .hk-shop-card.hk-shop-card--v5 .hk-shop-card__facts { flex-direction: column; align-items: flex-start; } .hk-shop-card.hk-shop-card--v5 .hk-shop-card__facts .hk-stock { margin-inline-start: 0; } }
+/* D-562: product type as a soft tinted pill on the code row; lighter than the Best seller ribbon, never the stock-dot green.
+   Ready Stock and Gift Set take the brand tint, Sourced and Made to Order the neutral tint (text contrast above 7:1 on both). */
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__code:has(.hk-shop-card__type) { align-items: center; row-gap: var(--hk-space-1); }
+.hk-shop-card__type { display: inline-flex; align-items: center; padding: 2px var(--hk-space-2); border-radius: 999px; font-size: var(--hk-text-caption); font-weight: var(--hk-weight-medium); line-height: 1.4; letter-spacing: 0; white-space: nowrap; background: var(--hk-indigo-50); color: var(--hk-indigo-700); }
+.hk-shop-card__type--sourced, .hk-shop-card__type--made { background: var(--hk-neutral-100); color: var(--hk-neutral-700); }
+@media (forced-colors: active) { .hk-shop-card__type { border: 1px solid CanvasText; } }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__cta-wrap { margin-block-start: var(--hk-space-3); }
+.hk-shop-card.hk-shop-card--v5 .hk-shop-card__cta-wrap > .hk-shop-card__cta { inline-size: 100%; }
+@media (max-width: 639px) { .hk-shop-card.hk-shop-card--v5 .hk-shop-card__buy .hk-price__now { font-size: 1.25rem; } }
+@media (forced-colors: active) { .hk-shop-card__save { border: 1px solid CanvasText; } }

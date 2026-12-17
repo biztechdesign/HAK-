@@ -102,7 +102,7 @@
       sku: 'HK474',
       summary: 'A cork notebook and a metal pen in a kraft gift box, ready for your logo on each piece. A practical set for onboarding, events and client thank-yous.',
       packaging: { included: 'Kraft gift box with a fitted insert', upgrades: [{ id: 'giftWrap', label: 'Gift wrap', text: 'Each set wrapped by our packing team.', price: null }] },
-      moq: { unbranded: 1, branded: 25 },
+      moq: { unbranded: 25, branded: 25 }, // D-553: one minimum (PROTO)
       components: [
         { id: 'box', sku: null, name: 'Kraft gift box', role: 'packaging', qtyPerSet: 1, stock: 400, img: `${IMG}hk474-almanac-gift-set.webp`, spec: 'Fitted insert for the notebook and pen', variant: { fixed: null }, branding: null },
         { id: 'notebook', sku: 'HK0107', name: 'A5 cork notebook', qtyPerSet: 1, stock: 180, img: `${IMG}hk0107-lidsky-cork-notebook.webp`, spec: 'A5, cork cover', shape: 'notebook', variant: { fixed: 'cork' },
@@ -115,7 +115,7 @@
       sku: 'HK0511',
       summary: 'A notebook, a card holder and a keychain in a black presentation box. Price confirmed in a quotation.',
       packaging: { included: 'Black presentation box', upgrades: [] },
-      moq: { unbranded: 1, branded: 25 },
+      moq: { unbranded: 25, branded: 25 }, // D-553: one minimum (PROTO)
       components: [
         { id: 'box', sku: null, name: 'Presentation box', role: 'packaging', qtyPerSet: 1, stock: 500, img: `${IMG}hk0511-astoria-gift-set.webp`, spec: 'Black, magnetic lid', variant: { fixed: 'black' }, branding: null },
         { id: 'notebook', sku: 'HK0446', name: 'Fabric cover notebook with pen loop', qtyPerSet: 1, stock: 720, img: `${IMG}hk0446-ecoflex-notebook.webp`, spec: 'A5, fabric cover', shape: 'notebook', variant: { fixed: 'grey' },
@@ -130,7 +130,7 @@
       sku: 'HK533',
       summary: 'Six pieces for leadership and VIP gifting: a thermal bottle, a mug, a notebook, a pen and a power bank in a black gift box you can brand.',
       packaging: { included: 'Black gift box with a foam insert', upgrades: [{ id: 'giftWrap', label: 'Gift wrap', text: 'Each box wrapped by our packing team.', price: null }, { id: 'sleeve', label: 'Branded sleeve', text: 'A printed sleeve around each box, agreed with your salesperson.', price: null }] },
-      moq: { unbranded: 1, branded: 25 },
+      moq: { unbranded: 25, branded: 25 }, // D-553: one minimum (PROTO)
       components: [
         { id: 'box', sku: null, name: 'Black gift box', role: 'packaging', qtyPerSet: 1, stock: 300, img: `${IMG}hk533-prestige-gift-box.jpg`, spec: 'Rigid box, foam insert', shape: 'box', variant: { fixed: 'black' },
           branding: { optional: true, max: 1, positions: [{ id: 'lid', label: 'Lid', methods: ['deboss', 'screen'] }] } },
@@ -151,7 +151,7 @@
       sku: 'HK534',
       summary: 'Two stainless steel tumblers in a black gift box. Out of stock: ask for a quotation and we confirm when it is back.',
       packaging: { included: 'Black gift box', upgrades: [] },
-      moq: { unbranded: 1, branded: 25 },
+      moq: { unbranded: 25, branded: 25 }, // D-553: one minimum (PROTO)
       components: [
         { id: 'box', sku: null, name: 'Black gift box', role: 'packaging', qtyPerSet: 1, stock: 0, img: `${IMG}hk534-barakah-gift-set.webp`, spec: 'Window lid', variant: { fixed: 'black' }, branding: null },
         { id: 'tumbler', sku: 'HK296', name: 'Tumbler with cork bottom', qtyPerSet: 2, stock: 2400, img: `${IMG}hk296-dentro-tumblers.webp`, spec: 'Stainless steel, cork base', shape: 'tumbler', variant: { fixed: 'black' },
@@ -163,6 +163,8 @@
   /* Helpers ---------------------------------------------------------------- */
   const num = (v) => Number(v).toLocaleString('en-US');
   const units = (n) => `${num(n)} ${n === 1 ? RULES.unit[0] : RULES.unit[1]}`;
+  // D-552: stock quantities are for signed-in customers only
+  const seesQty = () => !!(window.HK && window.HK.commerce && window.HK.commerce.seesQty());
   const colourLabel = (c) => (C && C.colours && C.colours[c] ? C.colours[c].label : c ? c[0].toUpperCase() + c.slice(1) : '');
   const methodLabel = (k) => (D && D.methods && D.methods[k] ? D.methods[k].label : k);
   const product = (sku) => (C ? C.products.find((p) => p.sku === sku) : null);
@@ -263,7 +265,7 @@
           const total = cols.reduce((a, x) => a + x.qty, 0);
           if (cols.length < 1) vIssues.push('Choose at least one colour.');
           else if (total !== pieces(cfg, c)) vIssues.push(`${num(total)} of ${num(pieces(cfg, c))} pieces assigned to colours.`);
-          cols.forEach((x) => { if (x.qty > stockOf(c, x.colour)) vIssues.push(`Only ${num(stockOf(c, x.colour))} available in ${colourLabel(x.colour).toLowerCase()}.`); });
+          cols.forEach((x) => { if (x.qty > stockOf(c, x.colour)) vIssues.push(seesQty() ? `Only ${num(stockOf(c, x.colour))} available in ${colourLabel(x.colour).toLowerCase()}.` : `Not enough stock in ${colourLabel(x.colour).toLowerCase()} for this quantity.`); });
         } else if (stockOf(c, st.colour) === 0) vIssues.push(`${colourLabel(st.colour)} is out of stock. Choose another colour.`);
       }
       vIssues.forEach((m) => issues.push({ comp: c.id, stage: 'set', level: 'error', msg: m }));
@@ -321,7 +323,7 @@
     const branded = s.components.filter((c) => cfg.comps[c.id].brand === 'brand');
     const moq = branded.length ? s.moq.branded : s.moq.unbranded;
     if (!Number.isInteger(cfg.qty) || cfg.qty < 1) issues.push({ comp: null, stage: 'set', level: 'error', msg: 'Enter the number of gift sets.' });
-    else if (cfg.qty < moq) issues.push({ comp: null, stage: 'set', level: 'error', msg: `Branded gift sets start at ${units(moq)}.` });
+    else if (cfg.qty < moq) issues.push({ comp: null, stage: 'set', level: 'error', msg: `Gift sets start at ${units(moq)}.` });
     const out = maxSets <= 0;
     const over = !out && cfg.qty > maxSets;
     // Pricing (brief §21): set price from the price list; branding confirmed only when Odoo returns a figure
@@ -353,7 +355,7 @@
     if (advanced.pieces && !RULES.direct.pieces) quoteReasons.push('Different artwork on each piece is arranged by our sales team, so this set is ordered by quotation.');
     if (advanced.colours && !RULES.direct.colours) quoteReasons.push('Different artwork for each colour is arranged by our sales team, so this set is ordered by quotation.');
     if (out) quoteReasons.push('This gift set is out of stock. Request a quote and we confirm when it is available.');
-    else if (over) quoteReasons.push(`Only ${units(maxSets)} can be assembled now. Request a quote for ${units(cfg.qty)} and we confirm a date.`);
+    else if (over) quoteReasons.push(seesQty() ? `Only ${units(maxSets)} can be assembled now. Request a quote for ${units(cfg.qty)} and we confirm a date.` : `There is not enough stock for ${units(cfg.qty)}. Request a quote and we confirm a date.`);
     if (!perm.cart) quoteReasons.push('This gift set is ordered by quotation only.');
     const canCart = perm.cart && !quoteReasons.length && !incomplete.length;
     // A quotation needs a complete configuration too; only the minimum quantity and stock are left to the salesperson
@@ -436,10 +438,10 @@
     const ev = evaluate(cfg); const out = [];
     const edit = `customise-gift-set.html?sku=${encodeURIComponent(l.sku)}&line=${encodeURIComponent(l.id)}`;
     if (ev.out) out.push({ kind: 'stock', block: true, quote: ev.perm.quote, msg: 'This gift set is now out of stock.' });
-    else if (ev.over) out.push({ kind: 'stock', block: true, quote: ev.perm.quote, fix: ev.maxSets, msg: `Only ${units(ev.maxSets)} can be assembled now. ${ev.limiting ? `The ${ev.limiting.name} sets the limit.` : ''}` });
+    else if (ev.over) out.push({ kind: 'stock', block: true, quote: ev.perm.quote, ...(seesQty() ? { fix: ev.maxSets } : {}), msg: seesQty() ? `Only ${units(ev.maxSets)} can be assembled now. ${ev.limiting ? `The ${ev.limiting.name} sets the limit.` : ''}` : 'There is not enough stock for this quantity.' });
     if (Number(l.qty) !== Number(g.cfg.qty) && ev.issues.some((i) => i.stage === 'artwork' && /allocated|no artwork group|pieces assigned/.test(i.msg))) out.push({ kind: 'config', block: true, edit, msg: `The quantity changed from ${units(g.cfg.qty)} to ${units(Number(l.qty))}, so the artwork allocation no longer adds up. Review the configuration.` });
     else if (ev.issues.some((i) => i.stage === 'set' && /colours/.test(i.msg))) out.push({ kind: 'config', block: true, edit, msg: 'The colour split no longer matches the number of sets. Review the configuration.' });
-    if (ev.incomplete.some((i) => /start at/.test(i.msg))) out.push({ kind: 'config', block: true, msg: `Branded gift sets start at ${units(ev.moq)}.`, fix: ev.moq });
+    if (ev.incomplete.some((i) => /start at/.test(i.msg))) out.push({ kind: 'config', block: true, msg: `Gift sets start at ${units(ev.moq)}.`, fix: ev.moq });
     if (!ev.canCart && ev.quoteReasons.length && !out.length) out.push({ kind: 'eligibility', block: true, quote: ev.perm.quote, msg: ev.quoteReasons[0] });
     return out;
   }
@@ -470,5 +472,5 @@
     });
   }
 
-  window.HK_GIFTSUITE = { RULES, SETS, set, blank, normalize, blankArt, evaluate, line, pieces, coloursOf, stockOf, activePositions, colourLabel, methodLabel, units, cartMeta, cartDetails, cartIssues, editHref, store, proto, fileOk };
+  window.HK_GIFTSUITE = { seesQty, RULES, SETS, set, blank, normalize, blankArt, evaluate, line, pieces, coloursOf, stockOf, activePositions, colourLabel, methodLabel, units, cartMeta, cartDetails, cartIssues, editHref, store, proto, fileOk };
 })();

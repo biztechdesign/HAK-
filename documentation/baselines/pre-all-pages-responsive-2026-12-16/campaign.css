@@ -1,0 +1,90 @@
+/* ==========================================================================
+   HAK Plus — campaign and collection pages (campaign.html). Tokens only.
+   Reuses .hk-occ-tile (homepage), .hk-plp-grid, .hk-dropdown + .hk-popover, .hk-filter-chip, .hk-check, .hk-chip,
+   .hk-pagination and the shared product card. Adds the campaign panel, the filter row and the quote band.
+   ========================================================================== */
+.hk-campaign-page [hidden] { display: none !important; }
+.hk-campaign-top { padding-block: var(--hk-space-6) 0; }
+.hk-campaign-top .hk-breadcrumb { margin-block-end: var(--hk-space-4); }
+
+/* Campaign panel: the text on the tone, the photo fading into it */
+.hk-campaign-hero {
+  --_bg: var(--hk-color-bg-brand-soft); --_title: var(--hk-indigo-800); --_text: var(--hk-color-text-secondary);
+  position: relative; display: grid; overflow: hidden; border-radius: var(--hk-banner-radius); background: var(--_bg);
+}
+.hk-campaign-hero--navy { --_bg: var(--hk-color-bg-brand-deep); --_title: var(--hk-color-text-inverse); --_text: var(--hk-color-text-inverse-muted); }
+.hk-campaign-hero--sand { --_bg: var(--hk-warm-100); }
+.hk-campaign-hero--blush { --_bg: var(--hk-tint-blush); }
+/* UAE National Day: a short line in the flag's four colours above the title */
+.hk-campaign-hero--uae .hk-campaign-hero__text::before { content: ''; inline-size: 7rem; block-size: 6px; border-radius: var(--hk-radius-full); background: linear-gradient(90deg, var(--hk-red-600) 25%, var(--hk-green-600) 25% 50%, var(--hk-neutral-0) 50% 75%, var(--hk-neutral-900) 75%); }
+.hk-campaign-hero__text { order: 2; display: grid; justify-items: start; align-content: center; gap: var(--hk-space-4); padding: var(--hk-space-5) var(--hk-space-5) var(--hk-space-8); }
+.hk-campaign-hero__title { margin: 0; font-family: var(--hk-font-heading); font-size: var(--hk-text-h1); font-weight: var(--hk-weight-bold); line-height: 1.12; color: var(--_title); text-wrap: balance; }
+.hk-campaign-hero__lead { margin: 0; max-inline-size: 32rem; font-size: var(--hk-text-body); line-height: var(--hk-leading-body); color: var(--_text); }
+.hk-campaign-hero__when { display: inline-flex; align-items: center; gap: var(--hk-space-2); margin: 0; min-block-size: 2.25rem; padding-inline: var(--hk-space-3) var(--hk-space-4); border-radius: var(--hk-radius-full); background: var(--hk-color-surface); font-size: var(--hk-text-body-sm); font-weight: var(--hk-weight-semibold); color: var(--hk-indigo-800); }
+.hk-campaign-hero__when .material-symbols-rounded { font-size: 20px; color: var(--hk-color-text-accent); }
+.hk-campaign-hero__actions { display: flex; flex-wrap: wrap; gap: var(--hk-space-3); margin-block-start: var(--hk-space-2); }
+.hk-campaign-hero__media { position: relative; order: 1; aspect-ratio: 3 / 2; -webkit-mask-image: linear-gradient(0deg, transparent, #000 22%); mask-image: linear-gradient(0deg, transparent, #000 22%); }
+.hk-campaign-hero__media img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+@media (max-width: 479px) { .hk-campaign-hero__actions { inline-size: 100%; } .hk-campaign-hero__actions .hk-btn { flex: 1 1 100%; } }
+@media (min-width: 640px) and (max-width: 1023px) { .hk-campaign-hero__media { aspect-ratio: 2 / 1; } .hk-campaign-hero__text { padding: var(--hk-space-5) var(--hk-space-8) var(--hk-space-10); } }
+@media (min-width: 1024px) {
+  .hk-campaign-hero { grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); min-block-size: 27rem; }
+  .hk-campaign-hero__text { order: 1; gap: var(--hk-space-5); padding-block: var(--hk-space-10); padding-inline: var(--hk-space-12) var(--hk-space-6); }
+  .hk-campaign-hero__media { --_to: 90deg; order: 2; aspect-ratio: auto; -webkit-mask-image: linear-gradient(var(--_to), transparent, #000 24%); mask-image: linear-gradient(var(--_to), transparent, #000 24%); }
+  [dir='rtl'] .hk-campaign-hero__media { --_to: 270deg; }
+}
+@media (min-width: 1600px) { .hk-campaign-hero { min-block-size: 30rem; } }
+
+/* Introduction: heading at the start, the text beside it */
+.hk-campaign-intro { display: grid; gap: var(--hk-space-3) var(--hk-space-12); padding-block: var(--hk-space-10) var(--hk-space-8); }
+.hk-campaign-intro h2 { margin: 0; text-wrap: balance; }
+.hk-campaign-intro p { margin: 0; max-inline-size: var(--hk-measure); line-height: var(--hk-leading-body); color: var(--hk-color-text-secondary); }
+@media (min-width: 1024px) { .hk-campaign-intro { grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-items: center; padding-block: var(--hk-space-12) var(--hk-space-10); } }
+
+/* Filter row */
+.hk-campaign-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--hk-space-3) var(--hk-space-6); padding-block: var(--hk-space-4); border-block: var(--hk-border-1) solid var(--hk-color-border); }
+.hk-campaign-bar__filters { display: flex; flex-wrap: wrap; gap: var(--hk-space-2); }
+.hk-campaign-bar__end { display: flex; align-items: center; gap: var(--hk-space-5); margin-inline-start: auto; }
+.hk-campaign-bar__count { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--hk-color-text-secondary); }
+.hk-campaign-bar .hk-plp-sort { display: flex; }
+.hk-campaign-filter .hk-filter-chip { display: inline-flex; align-items: center; gap: var(--hk-space-2); }
+.hk-campaign-filter .hk-filter-chip.is-on { border-color: var(--hk-color-border-selected); background: var(--hk-color-bg-brand-soft); color: var(--hk-color-text-brand); }
+.hk-campaign-filter .hk-filter-chip .icon-20 { transition: transform var(--hk-duration-fast) var(--hk-ease-standard); }
+.hk-campaign-filter .hk-filter-chip[aria-expanded='true'] { border-color: var(--hk-color-border-interactive); }
+.hk-campaign-filter .hk-filter-chip[aria-expanded='true'] .icon-20 { transform: rotate(180deg); }
+.hk-campaign-filter__count { display: inline-grid; place-items: center; min-inline-size: 1.25rem; block-size: 1.25rem; padding-inline: 0.3125rem; border-radius: var(--hk-radius-full); background: var(--hk-color-action-primary); font-size: 0.75rem; color: var(--hk-color-action-primary-text); }
+.hk-campaign-filter .hk-popover { min-inline-size: 17rem; padding: var(--hk-space-2); }
+.hk-campaign-filter__list { display: grid; max-block-size: min(20rem, 50vh); overflow-y: auto; overscroll-behavior: contain; }
+.hk-campaign-filter__list .hk-check { align-items: center; min-block-size: 2.75rem; padding-inline: var(--hk-space-2); border-radius: var(--hk-radius-base); }
+.hk-campaign-filter__list .hk-check:not(:has(input:disabled)):hover { background: var(--hk-color-interactive-hover); }
+.hk-campaign-filter__list .hk-check input:focus-visible { outline-offset: 1px; }
+@media (max-width: 1279px) { .hk-campaign-bar__end { inline-size: 100%; justify-content: space-between; margin: 0; } }
+@media (max-width: 767px) {
+  .hk-campaign-bar__filters { inline-size: 100%; }
+  .hk-campaign-filter { position: static; }
+  .hk-campaign-filter .hk-filter-chip { min-block-size: 2.75rem; }
+  .hk-campaign-filter .hk-popover { inset-inline: 0; inset-block-start: auto; margin-block-start: var(--hk-space-2); min-inline-size: 0; max-inline-size: none; }
+  .hk-campaign-bar .hk-plp-sort__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hk-campaign-bar .hk-plp-sort__select { min-inline-size: 0; min-block-size: 2.75rem; }
+}
+.hk-campaign-results { container-type: inline-size; padding-block-end: var(--hk-space-12); }
+.hk-campaign-results .hk-empty { margin-block-start: var(--hk-space-5); }
+#campaign-products:focus, .hk-campaign-filter .hk-popover:focus { outline: none; }
+.hk-campaign-pages { margin-block-start: var(--hk-space-10); }
+.hk-campaign-pages .hk-pagination__link { text-decoration: none; }
+
+/* Quote band */
+.hk-campaign-cta { display: grid; gap: var(--hk-space-5) var(--hk-space-10); padding: var(--hk-space-6) var(--hk-space-5); border-radius: var(--hk-banner-radius); background: var(--hk-color-bg-accent-soft); }
+.hk-campaign-cta h2 { margin: 0; }
+.hk-campaign-cta p { margin: var(--hk-space-2) 0 0; max-inline-size: 42rem; line-height: var(--hk-leading-body); color: var(--hk-color-text-secondary); }
+.hk-campaign-cta__actions { display: flex; flex-wrap: wrap; gap: var(--hk-space-3); }
+@media (min-width: 1024px) { .hk-campaign-cta { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: var(--hk-space-10) var(--hk-space-12); } }
+
+/* Collection tiles: the homepage occasion tile in a grid */
+.hk-campaign-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--hk-gap-grid); margin: var(--hk-space-6) 0 0; padding: 0; list-style: none; }
+/* The tile's link area reaches far above its card (the homepage carousel clips it), so each tile clips it here */
+.hk-campaign-tiles .hk-occ-tile { overflow: hidden; border-radius: var(--hk-banner-radius); }
+.hk-campaign-tiles .hk-occ-tile:has(a:focus-visible) .hk-occ-tile__media { outline-offset: calc(var(--hk-focus-ring-width) * -1); }
+@media (max-width: 479px) { .hk-campaign-tiles .hk-occ-tile__media.hk-occ-tile__media { aspect-ratio: 4 / 3; } }
+@media (min-width: 480px) { .hk-campaign-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .hk-campaign-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
